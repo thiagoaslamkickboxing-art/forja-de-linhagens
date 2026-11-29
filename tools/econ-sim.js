@@ -1,0 +1,123 @@
+// Simulação de economia de baús — Forja de Linhagens (GDD 7 e 7.1).
+// Uso: node tools/econ-sim.js [sementes]   (compara o sistema antigo "atual" com o altar "novo")
+// Variáveis para testar variantes: BAG=30,9,1 LEG=200 TP=30 TO=180 MINST=0 (Madeira no altar) TM=15 W=0 (sem peso) SKIP=0 (sem gastar gemas) NPD=0.5 (metade do ritmo de fases) ONLY=1 (só o novo)
+// Atenção: os números de CHESTS e recompensas estão copiados do index.html; se mudarem lá, atualize aqui.
+// Valores do index.html (29/11/2026). Premissas de comportamento marcadas HIP.
+const SEEDS=+process.argv[2]||300, DAYS=60;
+let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const CHESTS={m:{slots:5,coins:[25,45],w:{C:75,R:22,E:3,L:0}},p:{slots:6,coins:[60,100],w:{C:54.5,R:34,E:11,L:0.5},min:"R"},
+ o:{slots:8,coins:[150,250],w:{C:42,R:38,E:19.5,L:0.5},min:"E"},l:{slots:6,coins:[250,400],w:{C:0,R:0,E:70,L:30},min:"L"}};
+const PITY_FIRST=8,PITY_MAX=20;
+// heróis-base por escola e raridade (GDD 3.1)
+const H={F:{C:["piro","alquimista"],R:["anao","brasa"],E:["dragonesa"],L:[]},G:{C:["crio","yeti"],R:["lanceira","bardo"],E:["rainha","sentinela"],L:[]},
+ L:{C:["cleriga","novica"],R:["cacadora"],E:["paladino","arcanjo"],L:[]},N:{C:["druida","domadora"],R:["elfa","cogumelos"],E:[],L:["ent"]},
+ R:{C:["xama","gnoma"],R:["monge","grifo"],E:["tempestade"],L:["runas"]},S:{C:["ladino","mercador"],R:["necro"],E:["corvos","lanterna"],L:["sombra"]}};
+const unlockedSchools=ph=>{const s=["N","L"];if(ph>=10)s.push("S");if(ph>=20)s.push("R");if(ph>=30)s.push("G");if(ph>=40)s.push("F");return s};
+const stageWaves=s=>s===10?10:Math.min(10,5+Math.ceil(s/2));
+const cMult=s=>s===6?3:(s===4||s===8)?2:1;
+const PROFILES={casual:{wpd:4,sess:[20*60],newPerDay:1,inf:0},medio:{wpd:10,sess:[12.5*60,20*60],newPerDay:2.5,inf:1},intenso:{wpd:20,sess:[8.5*60,13*60,20*60],newPerDay:4,inf:1}};
+// NOVO [P]
+const E=process.env,bagS=(E.BAG||"30,9,1").split(",").map(Number);
+const T={m:+(E.TM||15),p:+(E.TP||30),o:+(E.TO||180),l:480},SPEED=10,GEM_PER_MIN=0.2,SLOTS=4,LEG_EVERY=+(E.LEG||200),WEIGHT=E.W!=="0",SKIP=E.SKIP!=="0",BAG=[...Array(bagS[0]).fill("m"),...Array(bagS[1]).fill("p"),...Array(bagS[2]).fill("o")];
+
+function run(prof,mode){
+  const S={coins:0,gems:0,pity:0,owned:{},cleared:0,stars:{},realmCh:{},wins:0,legCtr:0,bag:[],bi:0,
+    altar:[],wait:[],lost:{m:0,p:0,o:0,l:0},opened:{m:0,p:0,o:0,l:0},firstL:null,allL:null,gemSpentSkip:0,gemSpentBuy:0,now:0,day:0};
+  const ownL=()=>["ent","sombra","runas"].filter(id=>S.owned[id]).length;
+  function open(t){
+    const ch=CHESTS[t];S.opened[t]++;S.coins+=ch.coins[0]+Math.floor(rnd()*(ch.coins[1]-ch.coins[0]+1));
+    const roll=()=>{let tot=0;for(const k in ch.w)tot+=ch.w[k];let r=rnd()*tot;for(const k in ch.w){r-=ch.w[k];if(r<0)return k}return"C"};
+    const rs=[];for(let i=0;i<ch.slots;i++)rs.push(roll());
+    if(ch.min&&!rs.some(r=>"CREL".indexOf(r)>="CREL".indexOf(ch.min)))rs[0]=ch.min;
+    if(t==="o"){const cap=ownL()?PITY_MAX:PITY_FIRST;S.pity++;if(rs.includes("L"))S.pity=0;else if(S.pity>=cap){rs[1]="L";S.pity=0}}
+    const sch=unlockedSchools(S.cleared),allowNew=t==="o"||t==="l";
+    for(const r of rs){
+      let pool=sch.flatMap(s=>H[s][r]);
+      if(r==="L"&&!allowNew){const o=pool.filter(id=>S.owned[id]);pool=o.length?o:sch.flatMap(s=>H[s].E)}
+      if(!pool.length)pool=sch.flatMap(s=>H[s].E);
+      let id;
+      if(mode==="novo"&&WEIGHT){const w=pool.map(x=>S.owned[x]?1:2),tot=w.reduce((a,b)=>a+b,0);let q=rnd()*tot;id=pool[pool.length-1];for(let i=0;i<pool.length;i++){q-=w[i];if(q<0){id=pool[i];break}}}
+      else id=pool[Math.floor(rnd()*pool.length)];
+      S.owned[id]=1;
+    }
+    const n=ownL();if(n>=1&&S.firstL===null)S.firstL=S.day;if(n>=3&&S.allL===null)S.allL=S.day;
+  }
+  // ----- altar (novo) -----
+  function tickAltar(){ // avança: o mais antigo trancado começa quando nada está abrindo
+    let changed=true;while(changed){changed=false;
+      const op=S.altar.find(c=>c.st==="open");
+      if(op&&op.ready<=S.now){op.st="ready";op.readyAt=op.ready;changed=true}
+      if(!S.altar.some(c=>c.st==="open")){const nx=S.altar.find(c=>c.st==="lock");if(nx){const start=Math.max(S.now-0,lastReadyTime());nx.st="open";nx.ready=Math.max(start,nx.got)+T[nx.t];if(nx.ready<=S.now)changed=true}}
+    }}
+  function lastReadyTime(){let m=-1e9;for(const c of S.altar)if(c.st==="ready")m=Math.max(m,c.readyAt);return m}
+  function collect(){ // jogador presente: abre os prontos
+    tickAltar();
+    for(const c of S.altar.filter(c=>c.st==="ready")){open(c.t);S.altar.splice(S.altar.indexOf(c),1)}
+    while(S.wait.length&&S.altar.length<SLOTS)S.altar.push({t:S.wait.shift(),st:"lock",got:S.now});
+    tickAltar();
+  }
+  function give(t,present){
+    if(mode==="atual"||(E.MINST!=="0"&&t==="m")){open(t);return}
+    if(present)collect();
+    if(S.altar.length>=SLOTS&&present&&SKIP){ // HIP: gasta gemas para terminar o que está abrindo
+      const op=S.altar.find(c=>c.st==="open");if(op){const cost=Math.ceil((op.ready-S.now)*GEM_PER_MIN);if(S.gems>=cost){S.gems-=cost;S.gemSpentSkip+=cost;op.ready=S.now;collect()}}
+    }
+    if(S.altar.length<SLOTS){S.altar.push({t,st:"lock",got:S.now});tickAltar();return}
+    if((t==="o"||t==="l")&&S.wait.length<1){S.wait.push(t);return}
+    S.lost[t]++;S.coins+=CHESTS[t].coins[0]+Math.floor(rnd()*(CHESTS[t].coins[1]-CHESTS[t].coins[0]+1));
+  }
+  function bagNext(){if(S.bi>=S.bag.length){S.bag=BAG.slice();for(let i=S.bag.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[S.bag[i],S.bag[j]]=[S.bag[j],S.bag[i]]}S.bi=0}return S.bag[S.bi++]}
+  function realmStars(){ // REALM_CHESTS
+    for(let r=0;r<6;r++){let tot=0;for(let s=1;s<=10;s++)tot+=S.stars[r*10+s]||0;
+      for(const[need,ct]of[[10,"p"],[20,"p"],[30,"o"]])if(tot>=need&&!S.realmCh[r+"_"+need]){S.realmCh[r+"_"+need]=1;give(ct,true)}}}
+  let newBudget=0;
+  for(let d=0;d<DAYS;d++){
+    S.day=d+1;newBudget+=prof.newPerDay*(+(E.NPD||1));let dayWins=0;
+    // calendário
+    const cd=d%7;const CAL=[{c:100},{g:10},{c:150,ch:"m"},{g:15},{ch:"p"},{g:20,c:250},{g:30,ch:"o"}][cd];
+    for(let si=0;si<prof.sess.length;si++){
+      S.now=d*1440+prof.sess[si];
+      if(mode==="novo")collect();
+      if(si===0){S.coins+=CAL.c||0;S.gems+=CAL.g||0;if(CAL.ch)give(CAL.ch,true);
+        S.coins+=300;S.gems+=10; // desafio diário HIP: feito todo dia
+        S.gems+=15; // conquistas HIP: ~2570 g em 90 conquistas, ~15 g/dia
+      }
+      const n=Math.round(prof.wpd/prof.sess.length);
+      for(let k=0;k<n;k++){
+        S.now+=6; // HIP: 6 min por partida
+        let ph,first=false;
+        if(newBudget>=1&&S.cleared<60){ph=++S.cleared;newBudget--;first=true}
+        else{ph=1;for(let i=1;i<=S.cleared;i++)if((S.stars[i]||0)<3){ph=i;break};if(ph===1&&(S.stars[1]||0)>=3)ph=1+Math.floor(rnd()*Math.max(1,S.cleared))}
+        const s=((ph-1)%10)+1,r=Math.floor((ph-1)/10)+1;
+        const stars=first?(rnd()<1/3?3:2):3,prev=S.stars[ph]||0;S.stars[ph]=Math.max(prev,stars);
+        S.coins+=(10*stageWaves(s)+30*stars)*cMult(s);S.wins++;dayWins++;
+        if(first&&s===10)S.gems+=15;
+        if(stars===3&&prev<3)S.gems+=5;
+        if(mode==="atual"){
+          if(first)give(s===10?(r<3?"p":"o"):"m");else give("m");
+          if(stars===3&&prev<3)give("m");
+        }else{
+          const op=S.altar.find(c=>c.st==="open");if(op)op.ready-=SPEED;
+          if(first&&s===10)give(r<6?"o":"l",true);else give(bagNext(),true);
+          if(S.cleared>=50){S.legCtr++;if(S.legCtr>=LEG_EVERY){S.legCtr=0;give("l",true)}}
+        }
+        realmStars();
+        if(dayWins===3)give("p",true),S.gems+=5; // bônus missão diária
+      }
+      if(si===prof.sess.length-1&&prof.inf){S.now+=15;S.coins+=120;if(mode==="atual"){give("m");give("m")}else give("m",true)} // HIP: Infinito até a onda 12
+      if(si===0)S.coins+=360; // HIP: 3 missões diárias ~120 c
+    }
+    if(cd===6){S.gems+=100+40;give("o",true);give("o",true)} // semanais + desafio semanal
+    if(mode==="atual")while(S.gems>=180){S.gems-=180;S.gemSpentBuy+=180;give("o")} // HIP: compra Ouro com toda gema
+  }
+  return S;
+}
+const pct=(a,p)=>{const s=a.filter(x=>x!==null).sort((x,y)=>x-y);if(s.length<a.length*p+0.5)return">60";return s[Math.floor((a.length-1)*p)]};
+for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
+  const R=[];for(let i=0;i<SEEDS;i++){seed=i*7919+13;R.push(run(PROFILES[pn],mode))}
+  const avg=f=>Math.round(R.reduce((a,s)=>a+f(s),0)/R.length);
+  const fl=R.map(s=>s.firstL),al=R.map(s=>s.allL);
+  console.log([pn,mode,"1ºL p10/med/p90",pct(fl,.1),pct(fl,.5),pct(fl,.9),"3L",pct(al,.1),pct(al,.5),pct(al,.9),
+   "abertos m/p/o/l",avg(s=>s.opened.m),avg(s=>s.opened.p),avg(s=>s.opened.o),avg(s=>s.opened.l),
+   "perdidos m/p/o",avg(s=>s.lost.m),avg(s=>s.lost.p),avg(s=>s.lost.o),"moedas",avg(s=>s.coins),"gemas sobra",avg(s=>s.gems),"gemas pulo",avg(s=>s.gemSpentSkip),"fases",avg(s=>s.cleared)].join(" | "));
+}
