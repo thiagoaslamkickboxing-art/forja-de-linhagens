@@ -8,8 +8,10 @@ if (sa !== sb) { bad++; console.log('ETAPAS diferentes\nA:\n' + sa + '\nB:\n' + 
 if (b.steps.some(s => !s.ok)) { bad++; console.log('B tem etapas com falha'); }
 if (b.logs.length) { bad++; console.log('B tem logs de erro/aviso:', b.logs); }
 const keys = new Set([...Object.keys(a.snapshot), ...Object.keys(b.snapshot)]);
-const NOISE = new Set(['IMG', 'FXIMG']); // cache de imagens: depende de quais arquivos já terminaram de carregar (varia entre duas rodadas do mesmo código)
-const dif = [...keys].filter(k => !NOISE.has(k) && a.snapshot[k] !== b.snapshot[k]);
+// Caches de imagem são preenchidos na ordem em que os arquivos terminam de carregar: compara o conjunto, não a ordem.
+const CACHES = new Set(['IMG', 'FXIMG', 'MIMG', 'RIMG_TRY', 'ART_CACHE', 'BG_CACHE']);
+const sorted = s => { try { const o = JSON.parse(s); return JSON.stringify(o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).sort().map(k => [k, o[k]]) : o); } catch (e) { return s; } };
+const dif = [...keys].filter(k => a.snapshot[k] !== b.snapshot[k] && !(CACHES.has(k) && sorted(a.snapshot[k]) === sorted(b.snapshot[k])));
 console.log(`snapshot: ${keys.size} globais, ${dif.length} diferentes${dif.length ? ': ' + dif.join(', ') : ''}`);
 if (dif.length) bad++;
 const fn = Object.values(a.snapshot).filter(v => /^"?fn:/.test(v)).length;
