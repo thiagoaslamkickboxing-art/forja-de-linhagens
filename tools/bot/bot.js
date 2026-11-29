@@ -1,0 +1,112 @@
+// Bot headless de batalha — Forja de Linhagens (Fase A da Escalada).
+// Carrega o index.html real num Chromium headless, desliga desenho/UI e roda step(dt) em laço,
+// com um jogador automático simples. Uso: node bot.js <config.json>  → imprime JSON de resultados.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const URL = process.env.GAME_URL || 'http://localhost:8765/index.html';
+
+// Código injetado na página: define window.__runGame(cfg)
+const PAGE_SIM = () => {
+  const noop = () => {};
+  window.__setup = () => {
+    // desliga desenho, UI, som e efeitos visuais
+    for (const f of ['draw', 'tick', 'ui', 'toast', 'hToast', 'sfx', 'buildBg', 'resize', 'placeTip', 'renderHome', 'persist', 'save', 'saveP', 'fxSpawn'])
+      try { if (typeof window[f] === 'function' || eval('typeof ' + f) === 'function') eval(f + '=noop'); } catch (e) {}
+    try { eval('puff=function(){}'); } catch (e) {}
+    try { eval('track=function(){}'); } catch (e) {}
+  };
+  window.__runGame = (cfg) => {
+    // ---- perfil do jogador ----
+    P.heroes = {}; for (const id of cfg.owned) P.heroes[id] = { lv: cfg.lv, cards: 0 };
+    let dk=cfg.deck; if(dk==='auto'){ P.decks=[{name:"A",cards:[]},{name:"B",cards:[]},{name:"C",cards:[]}];P.activeDeck=0;P.deck=[]; try{buildAutoDeck('strong')}catch(e){} syncActiveDeck(); dk=P.decks[0].cards.length?P.decks[0].cards:P.deck; }
+    P.deck = dk.slice(); P.decks=[{name:"A",cards:dk.slice()},{name:"B",cards:[]},{name:"C",cards:[]}]; P.activeDeck=0; P.xp = need(cfg.plvl);
+    eval('areGodsUnlocked=function(){return ' + (!!cfg.gods) + '}');
+    let res = null;
+    eval('finish=function(w){G.over=true;window.__res={won:w,wave:G.wave,lives:G.lives,max:G.maxLives}}');
+    if (cfg.escPts == null) eval('finishChallenge=finish');
+    window.__res = null;
+    if (cfg.escPts != null) { escState(); P.esc.pts = cfg.escPts; P.esc.season = escSeason(); startPhase({ mode: 'esc' }); } else startPhase({ r: cfg.r, s: cfg.s || 5, hard: false });
+    if (cfg.seed != null) G.seed = cfg.seed;
+    if (cfg.esc) { // fase da Escalada montada por cima de uma fase de campanha
+      const e = cfg.esc, rm = REALM_MULT[cfg.r];
+      G.ph.waves = e.waves; G.ph.type = 'boss'; G.ph.bossHpMult = 1.65; G.ph.bossDpsMult = 1.45;
+      G.ph.hpFactor = e.mult / rm.hp; G.ph.factor = e.mult * Math.pow(rm.d, -1 / 0.85); // vida efetiva = mult; dano efetivo = mult^0.85 (mesma relação da campanha)
+      G.ph.affix = null; G.ph.chal = null;
+      for (const ai of e.aff || []) { const a = AFF[ai % AFF.length]; G.aff.push(a.n); if (a.hp) G.affHp *= a.hp; if (a.d) G.affD *= a.d; if (a.s) G.affS *= a.s; if (a.fly) G.affFly += a.fly; if (a.shield) G.affSh += a.shield; }
+      G.ph.waves = e.waves;
+    }
+    G.next = genWave(G.wave);
+    // ---- jogador automático ----
+    const DT = 0.05, MAXT = 3600; let t = 0, think = 0;
+    const real = () => G.units.filter(u => !u.minion);
+    const tryFuse = () => {
+      let did = true, guard = 0;
+      while (did && guard++ < 20 && (freeCells().length === 0 || real().length > (cfg.keep||12))) {
+        did = false;
+        const us = real().filter(u => C[u.cls].tier < 5).sort((a, b) => C[a.cls].tier - C[b.cls].tier);
+        outer: for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) {
+          const a = us[i], b = us[j]; if (C[a.cls].tier !== C[b.cls].tier) continue;
+          const f = fusionOf(a, b); if (f.err) continue;
+          fuse(a, b); did = true; break outer;
+        }
+      }
+    };
+    const arrange = () => { // preparação: frente (r=0) cheia nas 5 colunas; vanguardas e mais vida na frente
+      const us = real().slice().sort((a, b) => ((C[b.cls].role === 'V') - (C[a.cls].role === 'V')) || (b.mhp - a.mhp));
+      const mins = G.units.filter(u => u.minion);
+      const cells = []; for (let r = 0; r < FROWS; r++) for (let c = 0; c < LANES; c++) if (!(G.blocked && G.blocked.has(c))) cells.push([c, r]);
+      // lacaios ficam onde estão se não atrapalharem; heróis ocupam as casas na ordem
+      for (const m of mins) { vanishMinion(m); } G.units = G.units.filter(u => !u.minion);
+      us.forEach((u, i) => { if (cells[i]) place(u, cells[i][0], cells[i][1]); });
+      recalc();
+    };
+    while (!G.over && t < MAXT) {
+      think -= DT;
+      if (think <= 0) {
+        think = 0.25;
+        tryFuse();
+        while (G.gold >= cost() && freeCells().length) { summon(); tryFuse(); }
+        if (!G.inWave) arrange();
+        if (G.inWave && G.enemies.length) {
+          if (G.cdG <= 0) order('g'); if (G.cdR <= 0) order('r');
+          if (G.cdH <= 0 && real().some(u => u.down || u.hp < u.mhp * 0.5)) order('h');
+          if (!G.noMeteor && G.mana >= 100) { // meteoro no inimigo com mais vizinhos
+            let best = null, bn = -1;
+            for (const e of G.enemies) { const n = G.enemies.filter(o => Math.hypot(o.x - e.x, o.y - e.y) <= 1.4).length + (e.boss ? 2 : 0); if (n > bn) { bn = n; best = e; } }
+            if (best) cast(best.x, best.y);
+          }
+        }
+      }
+      step(DT); t += DT; if(cfg.trace && Math.abs(t%10)<DT/2){ (window.__tr=window.__tr||[]).push([Math.round(t),G.wave,G.inWave?1:0,Math.floor(G.gold),real().length,G.enemies.length,Math.round(G.lives),G.enemies.filter(e=>e.boss).map(e=>Math.round(e.hp)).join('/')].join(',')) }
+    }
+    if(cfg.trace){window.__trOut=window.__tr;window.__tr=[]}
+    const r = window.__res || { won: false, wave: G.wave, lives: G.lives, max: G.maxLives, timeout: true };
+    r.deck=P.deck.join(' '); if(cfg.trace) r.trace=window.__trOut; r.tier = Math.max(0, ...real().map(u => C[u.cls].tier)); r.god = real().some(u => C[u.cls].tier === 5);
+    return r;
+  };
+};
+
+(async () => {
+  const cfg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await page.route(/gstatic|googleapis|firebase/, r => r.abort());
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.goto(URL); await page.waitForTimeout(500);
+  await page.evaluate(`(${PAGE_SIM.toString()})(); __setup();`);
+  const out = [];
+  for (const job of cfg.jobs) {
+    const rs = [];
+    for (let i = 0; i < job.n; i++) {
+      try { rs.push(await page.evaluate(c => __runGame(c), { ...job, seed: (job.seed0 || 1000) + i })); }
+      catch (e) { rs.push({ err: String(e).slice(0, 200) }); }
+    }
+    const ok = rs.filter(r => !r.err), w = ok.filter(r => r.won).length;
+    out.push({ id: job.id, n: ok.length, err: rs.length - ok.length, win: ok.length ? w / ok.length : null,
+      avgWave: ok.reduce((a, r) => a + r.wave, 0) / (ok.length || 1), wallLeft: ok.filter(r => r.won).reduce((a, r) => a + r.lives / r.max, 0) / (w || 1),
+      god: ok.filter(r => r.god).length, traces: job.trace? ok.map(r=>({won:r.won,wave:r.wave,tr:r.trace})):undefined, deck: (ok[0]||{}).deck, maxTier: ok.reduce((a,r)=>a+r.tier,0)/(ok.length||1), firstErr: (rs.find(r => r.err) || {}).err });
+  }
+  console.log(JSON.stringify({ out, pageErrors: errs.slice(0, 5) }));
+  await browser.close();
+})();

@@ -1,7 +1,7 @@
 # Forja de Linhagens — Documento de Design (GDD)
 
 > Fonte da verdade do projeto. Atualizar este arquivo sempre que um sistema, número ou fluxo mudar.
-> Última revisão: 29/11/2026 (hub e altar de baús). Os números abaixo foram lidos do `index.html` nessa data; se divergirem, **o código vale** e este documento deve ser corrigido.
+> Última revisão: 29/11/2026 (hub e altar de baús; Escalada). Os números abaixo foram lidos do `index.html` nessa data; se divergirem, **o código vale** e este documento deve ser corrigido.
 
 ---
 
@@ -142,8 +142,66 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - Baús, ofertas e recompensas só sorteiam cartas de escolas liberadas. Saves antigos (`SAVE_VER<3`) migram liberando as escolas das cartas já possuídas.
 - **Dificuldade:** `BAL={hp:128,g:1.165,d:20.5,dg:1.09,eg:1.35}` + multiplicador por reino `REALM_MULT` (HP e dano: R1 0,45 · R2 0,64 · R3 0,83 · R4 1,30 · R5 1,22 · R6 2,35).
   - Meta de vitória do bot por reino: ~70 / 58 / 47 / 38 / 30 / 24%. A dificuldade sobe dentro do reino, e o chefe é a fase mais difícil.
-- **Modos:** campanha (60 fases), Infinito procedural (meta ~14 ondas para o bot), Desafios (diário, semanal, chefe, quebra-cabeças etc.).
+- **Modos:**
+  - **campanha** (60 fases);
+  - **Escalada** (ligas, ver §6.1);
+  - **Infinito** procedural (meta ~14 ondas para o bot; usado para recordes);
+  - **Desafios** (diário, semanal, chefe, quebra-cabeças etc.).
 - **Nível da conta:** XP por partida; libera níveis de fusão.
+
+### 6.1 Escalada (ligas)
+
+- **O que é:** partidas de duração fixa em que o jogador ganha e perde **Brasões** e sobe por 15 ligas. Cada liga deixa a horda mais difícil.
+  - É o 1º cartão da aba **Desafios** (o carrossel agora tem 8 cartões). Ele já mostra ondas, modificadores e "+30 / −20"; não há tela de pré-batalha separada.
+  - É separada do Infinito.
+  - Usa o deck ativo **com o NV das cartas**, então é um modo de progressão. A disputa justa, com deck fixo, fica para o futuro Desafio Global.
+- **Liberação:** ao vencer o chefe do Reino 2 (`escUnlocked`).
+- **Ligas** (`ESC_LEAGUES`, `ESC_BANDS`, `ESC_MULT`):
+
+| Liga | Entra com (Brasões) | Ondas | `ESC_MULT` | Reino de tema e horda | Modificadores |
+|---|---|---|---|---|---|
+| Ferro I · II · III | 0 · 120 · 240 | 10 | 1,0 · 1,3 · 1,6 | R2 | — |
+| Bronze I · II · III | 360 · 560 · 760 | 10 · 10 · 12 | 1,9 · 2,2 · 2,5 | R3 | Couraça |
+| Prata I · II · III | 960 · 1260 · 1560 | 12 | 2,8 · 3,1 · 3,4 | R4 | Couraça, Fúria |
+| Ouro I · II · III | 1860 · 2260 · 2660 | 12 · 14 · 14 | 3,7 · 4,0 · 4,3 | R5 | + Pressa |
+| Astral I · II · III | 3060 · 3660 · 4260 | 14 | 4,6 · 4,9 · 5,2 | R6 | + Céu negro |
+
+  - **Força dos inimigos:** a vida é multiplicada por `ESC_MULT` (`hpFactor = ESC_MULT / REALM_MULT[r].hp`) e o dano por `ESC_MULT^0,85`, a mesma relação da campanha.
+  - A última onda tem o chefe do reino do tema (`bossHpMult` 1,65 e `bossDpsMult` 1,45).
+  - O modificador "Escudos" fica fora porque **deixa a fase mais fácil** (medido).
+  - A liga 15 não tem teto, e os Brasões continuam somando. A faixa "Divino" fica para o futuro.
+- **Brasões:**
+  - **Vitória:** `+30` mais `round(10 × muralha restante)`.
+  - **Derrota:** `−20`. Abandonar conta como derrota.
+  - **Piso** (`ESC_FLOOR_MAX=3`): nas ligas 1–3 (Ferro), ninguém cai abaixo da entrada da liga. Da liga 4 em diante, pode cair de liga.
+  - O saldo zera com **~34% de vitória**, porque o bônus de muralha médio é de +8 a +9.
+- **Recompensas:**
+  - **Vitória:** 1 baú da **mesma** bolsa da campanha (`bagNext`, `P.bag`), −10 min no altar (`WIN_SPEEDUP_MIN`) e `ESC_COINS=100` moedas. Não conta para o Lendário a cada 200 vitórias.
+  - **1ª vez em cada liga** (`ESC_FIRST_GEMS`): 5/5/10/10/10/15/15/15/20/20/20/30/30/30 gemas (ligas 2–15; 235 g no total, uma vez por conta).
+  - **Fim da temporada** (`ESC_SEASON_GEMS`): pela faixa da liga **máxima** da temporada, 10 · 20 · 40 · 60 · 100 gemas. Só paga se a pessoa jogou na temporada.
+  - O cartão mostra também "Título: <melhor faixa>" das temporadas passadas. **Ainda não há moldura de perfil.**
+- **Temporada:**
+  - 4 semanas (`ESC_SEASON_WEEKS`) em UTC. A Temporada 1 começa em 30/11/2026 (`ESC_SEASON_DAY0`).
+  - **Na virada:**
+    - paga o prêmio;
+    - guarda `{temporada, liga máx.}` em `hist` (últimas 12);
+    - quem está acima da liga 9 volta a 1560 Brasões (entrada da Prata III, `ESC_SOFT_RESET_LG`).
+  - Se o relógio do aparelho voltar no tempo, a temporada não é paga de novo.
+- **Save v5 (`SAVE_VER=5`):** `P.esc = {pts, maxLg, season, seasonMax, first:{}, w, l, hist:[], lastReward}`.
+  - É criado na primeira leitura. Saves v4 abrem sem perda.
+  - Na nuvem, fica a versão com mais partidas (`w+l`). `first` soma e `maxLg` fica o maior.
+- **Calibração** (bot headless, 29/11/2026; `tools/bot/` e `escalada/fase-a-resultados.md`):
+  - O perfil de referência (todas as escolas, NV 7, conta 18) vence ~81% na liga 1, ~58% na 9, ~40% na 11 e ~14% na 15.
+  - **Depois de implementado** (200 partidas): 80% / 61% / 10% nas ligas 1, 9 e 15.
+  - O bot nunca forma Deuses, então veteranos reais devem vencer mais.
+- **Ritmo** (estimativa, 10 partidas/dia):
+  - o perfil de referência chega à liga 12 em ~25 dias e para por volta da liga 11–12;
+  - o veterano chega à liga 15 em ~33 dias.
+- **Economia** (`node tools/econ-sim.js` com `ESC=3`, perfil médio): o 1º Lendário segue no dia 8 e os 3 Lendários no dia 25. As moedas em 60 dias sobem de 236 mil para 260 mil (+10%).
+- **Riscos conhecidos:**
+  - O veterano leva vantagem pelo NV das cartas (aceito).
+  - Adiantar o relógio antecipa uma virada de temporada (uma vez).
+  - **O ranking da liga 15 premia volume:** o ranking competitivo aberto deve vir do Desafio Global.
 
 ---
 
@@ -283,7 +341,8 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 | `manifest.webmanifest` | instalação PWA |
 | `asset-manifest.json` | lista de recursos com hash (regenerar antes de publicar) |
 | `generate-assets.ps1` | gera o asset-manifest |
-| `tools/econ-sim.js` | simulação de economia dos baús (node, sem dependências) |
+| `tools/econ-sim.js` | simulação de economia dos baús (node, sem dependências); `ESC=n` soma vitórias de Escalada |
+| `tools/bot/` | bot headless de batalha (Playwright): calibração da Escalada e taxas de vitória (ver README) |
 | `_headers` | cabeçalhos do Netlify |
 | `tools/` | scripts auxiliares (animação etc.) |
 | `img/`, `music/`, `videos/`, `anim/` | recursos |
@@ -303,7 +362,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 
 **Regras de ouro:**
 - Uma ferramenta editando por vez.
-- Toda mudança de balanceamento passa pela simulação headless (bot).
+- Toda mudança de balanceamento passa pela simulação headless (bot em `tools/bot/`; criado em 29/11/2026, antes não existia).
 - Não alterar saves sem migração.
 - Nada de segredo em texto puro.
 
@@ -321,3 +380,9 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - [ ] Revisar o excesso de moedas (~240 mil em 60 dias contra ~25 mil para o deck no NV 10).
 - [ ] Futuro: “toques” para subir o baú na tela de vitória (estilo sorte), avaliar depois da v1 do altar.
 - [ ] Revisar se o REALM_MULT do R5 (1,22) menor que o do R4 (1,30) é intencional (compensa a entrada do Fogo?).
+- [ ] **R6 duro demais?** O bot com NV 7 e conta 18 vence só ~6% nas fases do Reino 6 (meta 24%). Conferir jogando.
+- [ ] **Bot:** ensinar fusões altas e Deuses (hoje ele subestima veteranos).
+- [ ] **Escalada:** testar no celular. Ajuste fino sugerido (não medido): +0,3 no `ESC_MULT` das ligas 5–9 e "Céu negro" mais fraco no Astral.
+- [ ] **Escalada:** moldura e título de temporada no perfil (cosmético).
+- [ ] **Ranking online e Desafio Global com deck fixo:** exigem jogo determinístico (~96 `Math.random` hoje) e validação no servidor (Cloud Function, plano Blaze).
+- [ ] Maestria de herói (dreno de moedas) e marcos do Grimório.

@@ -1,5 +1,6 @@
 // Simulação de economia de baús — Forja de Linhagens (GDD 7 e 7.1).
 // Uso: node tools/econ-sim.js [sementes]   (compara o sistema antigo "atual" com o altar "novo")
+// ESC=n vitórias extras de Escalada/dia após o Reino 2 (puxam da mesma bolsa); ESCC=moedas por vitória (100, ESC_COINS).
 // Variáveis para testar variantes: BAG=30,9,1 LEG=200 TP=30 TO=180 MINST=0 (Madeira no altar) TM=15 W=0 (sem peso) SKIP=0 (sem gastar gemas) NPD=0.5 (metade do ritmo de fases) ONLY=1 (só o novo)
 // Atenção: os números de CHESTS e recompensas estão copiados do index.html; se mudarem lá, atualize aqui.
 // Valores do index.html (29/11/2026). Premissas de comportamento marcadas HIP.
@@ -103,6 +104,10 @@ function run(prof,mode){
         }
         realmStars();
         if(dayWins===3)give("p",true),S.gems+=5; // bônus missão diária
+      }
+      if(mode==="novo"&&si===prof.sess.length-1&&+(E.ESC||0)>0&&S.cleared>=20){ // ESC=n: n vitórias extras de Escalada por dia (PROP, Fase A)
+        for(let k=0;k<+E.ESC;k++){S.now+=7;S.coins+=+(E.ESCC||100);S.wins++;const op=S.altar.find(c=>c.st==="open");if(op)op.ready-=SPEED;give(bagNext(),true)}
+        if(!S.escG){S.escG=1;S.gems+=0}
       }
       if(si===prof.sess.length-1&&prof.inf){S.now+=15;S.coins+=120;if(mode==="atual"){give("m");give("m")}else give("m",true)} // HIP: Infinito até a onda 12
       if(si===0)S.coins+=360; // HIP: 3 missões diárias ~120 c
