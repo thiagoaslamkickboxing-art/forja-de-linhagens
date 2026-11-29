@@ -19,6 +19,7 @@ const PAGE_SIM = () => {
     if (window.__detSeed) window.__detSeed(cfg.seed == null ? 1 : cfg.seed); // DET=1: Math.random/relógios reprodutíveis
     // ---- perfil do jogador ----
     P.heroes = {}; for (const id of cfg.owned) P.heroes[id] = { lv: cfg.lv, cards: 0 };
+    if (cfg.heroes) for (const id in cfg.heroes) P.heroes[id] = { lv: cfg.heroes[id], cards: 0 }; // níveis reais de um save
     let dk=cfg.deck; if(dk==='auto'){ P.decks=[{name:"A",cards:[]},{name:"B",cards:[]},{name:"C",cards:[]}];P.activeDeck=0;P.deck=[]; try{buildAutoDeck('strong')}catch(e){} syncActiveDeck(); dk=P.decks[0].cards.length?P.decks[0].cards:P.deck; }
     P.deck = dk.slice(); P.decks=[{name:"A",cards:dk.slice()},{name:"B",cards:[]},{name:"C",cards:[]}]; P.activeDeck=0; P.xp = need(cfg.plvl);
     eval('areGodsUnlocked=function(){return ' + (!!cfg.gods) + '}');
