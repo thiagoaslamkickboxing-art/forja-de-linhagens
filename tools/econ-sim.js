@@ -15,9 +15,10 @@ const {CHESTS,PITY_FIRST,PITY_MAX}=(()=>{
   return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX})",{},{filename:"src/data/economy.js"});
 })();
 // heróis-base por escola e raridade (GDD 3.1)
-const H={F:{C:["piro","alquimista"],R:["anao","brasa"],E:["dragonesa"],L:[]},G:{C:["crio","yeti"],R:["lanceira","bardo"],E:["rainha","sentinela"],L:[]},
- L:{C:["cleriga","novica"],R:["cacadora"],E:["paladino","arcanjo"],L:[]},N:{C:["druida","domadora"],R:["elfa","cogumelos"],E:[],L:["ent"]},
+const H={F:{C:["piro","alquimista"],R:["anao","brasa"],E:["dragonesa"],L:["arqueiraF"]},G:{C:["crio","yeti"],R:["lanceira","bardo"],E:["rainha","sentinela"],L:["golemante"]},
+ L:{C:["cleriga","novica"],R:["cacadora"],E:["paladino","arcanjo"],L:["serafina"]},N:{C:["druida","domadora"],R:["elfa","cogumelos"],E:["urso"],L:["ent"]},
  R:{C:["xama","gnoma"],R:["monge","grifo"],E:["tempestade"],L:["runas"]},S:{C:["ladino","mercador"],R:["necro"],E:["corvos","lanterna"],L:["sombra"]}};
+const ALL_L=Object.values(H).flatMap(x=>x.L);
 const unlockedSchools=ph=>{const s=["N","L"];if(ph>=10)s.push("S");if(ph>=20)s.push("R");if(ph>=30)s.push("G");if(ph>=40)s.push("F");return s};
 const stageWaves=s=>s===10?10:Math.min(10,5+Math.ceil(s/2));
 const cMult=s=>s===6?3:(s===4||s===8)?2:1;
@@ -29,7 +30,7 @@ const T={m:+(E.TM||15),p:+(E.TP||30),o:+(E.TO||180),l:480},SPEED=10,GEM_PER_MIN=
 function run(prof,mode){
   const S={coins:0,gems:0,pity:0,owned:{},cleared:0,stars:{},realmCh:{},wins:0,legCtr:0,bag:[],bi:0,
     altar:[],wait:[],lost:{m:0,p:0,o:0,l:0},opened:{m:0,p:0,o:0,l:0},firstL:null,allL:null,gemSpentSkip:0,gemSpentBuy:0,now:0,day:0};
-  const ownL=()=>["ent","sombra","runas"].filter(id=>S.owned[id]).length;
+  const ownL=()=>ALL_L.filter(id=>S.owned[id]).length;
   function open(t){
     const ch=CHESTS[t];S.opened[t]++;S.coins+=ch.coins[0]+Math.floor(rnd()*(ch.coins[1]-ch.coins[0]+1));
     const roll=()=>{let tot=0;for(const k in ch.w)tot+=ch.w[k];let r=rnd()*tot;for(const k in ch.w){r-=ch.w[k];if(r<0)return k}return"C"};
@@ -46,7 +47,7 @@ function run(prof,mode){
       else id=pool[Math.floor(rnd()*pool.length)];
       S.owned[id]=1;
     }
-    const n=ownL();if(n>=1&&S.firstL===null)S.firstL=S.day;if(n>=3&&S.allL===null)S.allL=S.day;
+    const n=ownL();if(n>=1&&S.firstL===null)S.firstL=S.day;if(n>=ALL_L.length&&S.allL===null)S.allL=S.day;
   }
   // ----- altar (novo) -----
   function tickAltar(){ // avança: o mais antigo trancado começa quando nada está abrindo
@@ -127,7 +128,7 @@ for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
   const R=[];for(let i=0;i<SEEDS;i++){seed=i*7919+13;R.push(run(PROFILES[pn],mode))}
   const avg=f=>Math.round(R.reduce((a,s)=>a+f(s),0)/R.length);
   const fl=R.map(s=>s.firstL),al=R.map(s=>s.allL);
-  console.log([pn,mode,"1ºL p10/med/p90",pct(fl,.1),pct(fl,.5),pct(fl,.9),"3L",pct(al,.1),pct(al,.5),pct(al,.9),
+  console.log([pn,mode,"1ºL p10/med/p90",pct(fl,.1),pct(fl,.5),pct(fl,.9),ALL_L.length+"L",pct(al,.1),pct(al,.5),pct(al,.9),
    "abertos m/p/o/l",avg(s=>s.opened.m),avg(s=>s.opened.p),avg(s=>s.opened.o),avg(s=>s.opened.l),
    "perdidos m/p/o",avg(s=>s.lost.m),avg(s=>s.lost.p),avg(s=>s.lost.o),"moedas",avg(s=>s.coins),"gemas sobra",avg(s=>s.gems),"gemas pulo",avg(s=>s.gemSpentSkip),"fases",avg(s=>s.cleared)].join(" | "));
 }
