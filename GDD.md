@@ -38,7 +38,7 @@
 
 | Nível | Quantidade | Origem |
 |---|---|---|
-| 1 | 33 heróis-base | baús / coleção |
+| 1 | 37 heróis-base | baús / coleção |
 | 2 | 21 (uma por dupla de escolas) | fusão de dois nível 1 |
 | 3 | 12 | fusão de dois nível 2 |
 | 4 | 21 (uma por dupla de escolas) | fusão de dois nível 3 |
@@ -50,10 +50,10 @@
 ### 3.1 Heróis-base (nível 1) por escola e raridade fixa
 | Escola | Comum | Raro | Épico | Lendário |
 |---|---|---|---|---|
-| F | piro, alquimista | anao, brasa | dragonesa | — |
-| G | crio, yeti | lanceira, bardo | rainha, sentinela | — |
-| L | cleriga, novica | cacadora | paladino, arcanjo | — |
-| N | druida, domadora | elfa, cogumelos | — | ent |
+| F | piro, alquimista | anao, brasa | dragonesa | arqueiraF |
+| G | crio, yeti | lanceira, bardo | rainha, sentinela | golemante |
+| L | cleriga, novica | cacadora | paladino, arcanjo | serafina |
+| N | druida, domadora | elfa, cogumelos | urso | ent |
 | R | xama, gnoma | monge, grifo | tempestade | runas |
 | S | ladino, mercador | necro | corvos, lanterna | sombra |
 
@@ -120,7 +120,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Limites globais:**
   - Cura total máxima de 8% PV/s por herói (`HEAL_CAP_PER_SEC=0.08`).
   - Máximo de 1 reviver por herói por onda (Fênix Imperial e CELESTIAL 4 não acumulam).
-- **Lacaios (INV):** lobo, esqueleto, torreta, broto (`img/m_*.png`, mapa `MART`).
+- **Lacaios (INV):** lobo, esqueleto, torreta, broto, golem (`img/m_*.png`, mapa `MART`).
   - Só ocupam casa vazia e cedem a casa se o jogador invocar sem espaço.
   - Não podem ser fundidos, movidos nem vendidos.
 
@@ -162,7 +162,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Garantia de Lendário no Baú de Ouro:** `PITY_FIRST=8` (até o primeiro Lendário), depois `PITY_MAX=20`.
 - **Oferta do dia:** 1 carta específica de escola liberada (Lendário 350 g · Épico 120 · Raro 40).
 - **Gemas grátis:** calendário de 7 dias (75 g + Baú de Ouro), bônus das diárias (5 g/dia), semanais (5 × 20 g), 3 estrelas (+5 g por fase, uma vez), primeiro abate de cada chefe (+15 g), conquistas.
-- **Metas de ritmo:** 1º Lendário entre 7 e 14 dias; os 3 Lendários em até ~60 dias (jogador que faz todas as missões).
+- **Metas de ritmo (6 Lendários-base, medido em `node tools/econ-sim.js 300`):** 1º Lendário entre 5 e 16 dias (perfil médio p10/med/p90: 5 / 8 / 9 dias; casual: 7 / 15 / 16; intenso: 3 / 7 / 7); completar todos os 6 Lendários leva ~42 dias no perfil intenso (mediana; p10 23 d) e >60 dias no perfil médio (p10 40 d) e casual.
 
 ---
 
@@ -270,6 +270,6 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 - [x] Tabelas de combate (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC) em `src/data/combat.js`; o econ-sim lê CHESTS/PITY de `src/data/economy.js`. FXART e MART (arte) ficam em `src/render/`.
 - [ ] Música com cache `immutable` e nome fixo: ao trocar um `.m4a`, renomear o arquivo (ou tirar o `immutable` do `public/_headers`), senão quem já baixou fica com a versão antiga.
 - [ ] Fundos de batalha, mapas de fases e menus por reino (prompts prontos).
-- [ ] Futuro: um herói-base Lendário para Fogo, Gelo e Luz (equilibra as escolas).
+- [x] Um herói-base Lendário para Fogo (`arqueiraF`), Gelo (`golemante`) e Luz (`serafina`), mais Épico para Natureza (`urso`) — equilibra as escolas.
 - [ ] Futuro: “Despertar” dos Deuses (estrelas ao formar de novo), sem arte nova.
 - [ ] Revisar se o REALM_MULT do R5 (1,22) menor que o do R4 (1,30) é intencional (compensa a entrada do Fogo?).
