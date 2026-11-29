@@ -7,6 +7,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "forja-de-linhagens",
   "compatibility_date": "2026-11-29",
+  // igual à config que o Wrangler gerava sozinho no build antigo (Workers Logs ligados)
+  "observability": {
+    "enabled": true
+  },
   "assets": {
     "directory": "./dist"
   }
