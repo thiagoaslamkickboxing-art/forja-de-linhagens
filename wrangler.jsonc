@@ -13,5 +13,7 @@
   },
   "assets": {
     "directory": "./dist"
-  }
+  },
+  // exigido pelo "npx wrangler preview" (Worker Previews, branches que não são main); vazio = mesma config acima
+  "previews": {}
 }
