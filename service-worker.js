@@ -1,5 +1,5 @@
 ﻿// Aumente o numero da versao ao publicar uma nova atualizacao do jogo
-const CACHE_VERSION = "forja-de-linhagens-v14";
+const CACHE_VERSION = "forja-de-linhagens-v16";
 const PACK_CACHE_ESS = "forja-pack-essential";
 const PACK_CACHE_CMP = "forja-pack-complete";
 const VIDEO_CACHE = "forja-de-linhagens-videos-v1";
@@ -8,6 +8,13 @@ const KEEP_CACHES = new Set([CACHE_VERSION, PACK_CACHE_ESS, PACK_CACHE_CMP, VIDE
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./css/fonts.css",
+  "./css/theme.css",
+  "./img/ui/ui_canto.png",
+  "./img/ui/ui_divisor.png",
+  "./img/ui/ui_gema.png",
+  "./img/ui/ui_moeda.png",
+  "./img/ui/ui_titulo.png",
   "./audio-manager.js",
   "./tutorial.js",
   "./img/anim/manifest.js",

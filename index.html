@@ -17,8 +17,7 @@
 <script src="img/anim/manifest.js"></script>
 <script src="asset-manager.js"></script>
 <script type="module" src="firebase-cloud.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
 <style>
 :root{
   /* layout: duas telas (mapa de fases e batalha). Batalha: HUD fino, tabuleiro no meio, inspetor e bandeja embaixo. Mundo único, escuro. */
@@ -662,6 +661,7 @@ body.title #titleMenu{display:flex;justify-content:space-between}
 #tutTxt{font-size:14px;color:var(--parch);line-height:1.35}
 #tutNext{align-self:flex-end;padding:6px 14px;font-size:13px}
 </style>
+<link rel="stylesheet" href="css/theme.css">
 </head>
 <body class="home">
 
@@ -672,6 +672,7 @@ body.title #titleMenu{display:flex;justify-content:space-between}
   <div id="menuTabBg"></div>
   <div id="menuTabShade"></div>
 </div>
+<div class="tm-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <section id="splashScr" role="button" tabindex="0" aria-label="Toque para começar">
   <img class="spLogo" src="img/icon-192.png" alt="Forja de Linhagens">
@@ -709,7 +710,7 @@ body.title #titleMenu{display:flex;justify-content:space-between}
 </section>
 
 <section id="titleMenu">
-  <div class="tmTop">
+  <div class="tmTop painel">
     <button type="button" class="tmUser" id="tmUserBtn" title="Abrir Conta">
       <div class="tmAv" id="tmAvatar">⚔</div>
       <div class="tmUInfo">
@@ -721,17 +722,17 @@ body.title #titleMenu{display:flex;justify-content:space-between}
   </div>
   <div class="tmCenter">
     <img class="spLogo" src="img/icon-192.png" alt="Forja de Linhagens">
-    <h1 class="spTitle">Forja de Linhagens</h1>
+    <h1 class="spTitle titulo-tela">Forja de Linhagens</h1>
     <div class="tmBtns">
-      <button type="button" class="btn go" id="tmPlay">Jogar</button>
-      <button type="button" class="btn" id="tmAcct">Conta</button>
-      <button type="button" class="btn" id="tmCfg">Configurações</button>
-      <button type="button" class="btn" id="tmCred">Créditos</button>
+      <button type="button" class="btn go botao primario" id="tmPlay">Jogar</button>
+      <button type="button" class="btn botao secundario" id="tmAcct">Conta</button>
+      <button type="button" class="btn botao secundario" id="tmCfg">Configurações</button>
+      <button type="button" class="btn botao secundario" id="tmCred">Créditos</button>
     </div>
-    <div class="tmSuggest" id="tmDlSuggest" hidden>
+    <div class="tmSuggest painel" id="tmDlSuggest" hidden>
       <div style="flex:1;min-width:0"><b>Jogar 100% offline e sem esperas?</b><small id="tmDlSugTxt">Baixe todos os recursos no Wi-Fi.</small></div>
-      <button type="button" class="btn go" id="tmDlSugGo" style="padding:7px 10px;font-size:12px">Baixar</button>
-      <button type="button" class="btn" id="tmDlSugNo" aria-label="Dispensar" style="padding:7px 9px;font-size:12px">✕</button>
+      <button type="button" class="btn go botao primario" id="tmDlSugGo" style="padding:7px 10px;font-size:12px">Baixar</button>
+      <button type="button" class="btn botao secundario" id="tmDlSugNo" aria-label="Dispensar" style="padding:7px 9px;font-size:12px">✕</button>
     </div>
   </div>
   <div class="tmFoot">Forja de Linhagens · PWA</div>
@@ -748,7 +749,7 @@ body.title #titleMenu{display:flex;justify-content:space-between}
     <button class="btn" id="hCfg" aria-label="Configurações" title="Configurações">⚙</button>
     <button class="btn" id="hSound" aria-pressed="true">Som</button>
   </div>
-  <div class="lvl">
+  <div class="lvl painel">
     <div class="badge"><small>Nível</small><b class="num" id="hLvl">1</b></div>
     <div class="xp"><div class="xpbar"><i id="hXp"></i></div><div id="hXpT"></div><div id="hNext"></div></div>
   </div>
@@ -793,27 +794,27 @@ body.title #titleMenu{display:flex;justify-content:space-between}
     </div>
   </div>
   <div id="tabH">
-    <button class="btn" id="hGrim">Abrir grimório de fusões</button>
-    <div class="secT"><span>Decks salvos</span><span id="deckN"></span></div>
+    <button class="btn botao secundario" id="hGrim">Abrir grimório de fusões</button>
+    <div class="secT titulo-sec"><span>Decks salvos</span><span id="deckN"></span></div>
     <div class="dkTabs" id="dkTabs"></div>
     <div class="dkBar">
       <input class="dkName" id="dkName" type="text" maxlength="20" aria-label="Nome do deck" placeholder="Nome do deck">
-      <button class="btn sm" id="bAutoDeck">⚡ Deck automático</button>
-      <button class="btn sm warn" id="bClearDeck">Limpar</button>
+      <button class="btn sm botao secundario" id="bAutoDeck">⚡ Deck automático</button>
+      <button class="btn sm warn botao perigo" id="bClearDeck">Limpar</button>
     </div>
-    <div class="autoBar" id="autoBar" hidden>
-      <button class="btn sm" data-auto="strong">⚔ Mais forte</button>
-      <button class="btn sm" data-auto="grim">📖 Caçar versões</button>
-      <button class="btn sm" data-auto="lin">✧ Sinergia de linhagem</button>
+    <div class="autoBar painel" id="autoBar" hidden>
+      <button class="btn sm botao secundario" data-auto="strong">⚔ Mais forte</button>
+      <button class="btn sm botao secundario" data-auto="grim">📖 Caçar versões</button>
+      <button class="btn sm botao secundario" data-auto="lin">✧ Sinergia de linhagem</button>
     </div>
-    <div class="dkSwap" id="dkSwap" hidden><span id="dkSwapTxt"></span><button class="btn sm" id="dkSwapCancel">Cancelar</button></div>
+    <div class="dkSwap" id="dkSwap" hidden><span id="dkSwapTxt"></span><button class="btn sm botao secundario" id="dkSwapCancel">Cancelar</button></div>
     <div id="deck"></div>
-    <div id="deckAnalysis"></div>
-    <div class="secT"><span>Coleção</span><span id="collN"></span></div>
+    <div id="deckAnalysis" class="painel"></div>
+    <div class="secT titulo-sec"><span>Coleção</span><span id="collN"></span></div>
     <div class="colTools">
       <div class="colSearchRow">
         <input class="colSearch" id="hSearch" type="search" placeholder="Buscar herói por nome..." aria-label="Buscar herói por nome">
-        <button class="btn sm" id="hFilterReset" hidden>Limpar filtros</button>
+        <button class="btn sm botao secundario" id="hFilterReset" hidden>Limpar filtros</button>
       </div>
       <div class="colFilters">
         <select id="fSch" aria-label="Filtrar por escola"></select>
@@ -2408,7 +2409,7 @@ const FXQ_CFG={
   baixo:{n:"Baixo",trail:0,part:0.5,shake:0,max:60}
 };
 let FXQ=FXQ_CFG.alto;
-function applyFxq(){FXQ=FXQ_CFG[getCfg().fxq]||FXQ_CFG.alto}
+function applyFxq(){FXQ=FXQ_CFG[getCfg().fxq]||FXQ_CFG.alto;document.body.classList.toggle("fx-low",getCfg().fxq==="baixo")}
 function syncCfgUI(){
   const cf=getCfg();applyFxq();
   const it=$("cfgIntroTxt");if(it)it.textContent=CFG_INTRO_LBL[cf.introVid]||"Só na primeira vez";
@@ -5443,8 +5444,13 @@ function renderHeroes(){
     const c=C[id],h=P.heroes[id],r=RAR[c.rar],si=SCH[c.s],tr=safeEntry(TROLE,heroTRole(id),"TROLE",{n:"?",c:"#fff"});
     const inDk=P.deck.includes(id),schOpen=unlSet.has(c.s),lockedSch=!h&&!schOpen;
     const b=document.createElement("button");
-    b.className="hc"+(h?"":lockedSch?" lock schLock":" lock")+(inDk?" inDk":"");
-    b.style.borderTopColor=lockedSch?"#3b4640":r.c;
+    b.className="hc card-heroi"+(h?"":lockedSch?" lock schLock":" lock")+(inDk?" inDk":"");
+    b.dataset.rar=lockedSch?"C":c.rar;
+    b.dataset.sch=c.s;
+    if(!lockedSch&&(c.rar==="L"||c.rar==="S"||c.rar==="D")){const sh=document.createElement("span");sh.className="hc-sheen";sh.setAttribute("aria-hidden","true");b.appendChild(sh)}
+    const art=document.createElement("div");art.className="hc-art";
+    art.appendChild(icon(c,60,!h));
+    const gem=document.createElement("span");gem.className="hc-gem";gem.textContent=h?("Nv "+h.lv):(lockedSch?"🔒":r.n[0]);art.appendChild(gem);
     const nm=document.createElement("div");nm.className="nm";nm.textContent=h?c.n:"???";
     const rr2=document.createElement("div");rr2.className="rr";rr2.style.color=lockedSch?"var(--dim)":r.c;rr2.textContent=r.n+(h?" · Nv "+h.lv:"");
     const meta=document.createElement("div");meta.className="metaRow";
@@ -5457,7 +5463,7 @@ function renderHeroes(){
       const sp=document.createElement("span");sp.className="linIco";sp.textContent=lm.ico;sp.style.color=lm.c;sp.style.borderColor=lm.c+"88";sp.title=lm.n;
       lRow.appendChild(sp);
     }
-    b.append(icon(c,60,!h),nm,rr2,meta,lRow);
+    b.append(art,nm,rr2,meta,lRow);
     if(h){
       const need=cardsNeed(id),price=h.lv<10?UPG[h.lv-1]:0,canUp=!!(need&&h.cards>=need&&P.coins>=price);
       const pb=document.createElement("div");pb.className="pb"+(need&&h.cards>=need?" ok":"");
@@ -6511,7 +6517,12 @@ function renderHome(){
   $("hXpT").textContent="";const xb=document.createElement("b");xb.textContent=(P.xp-a)+"/"+(b-a)+" XP";$("hXpT").append(xb," · bônus de dano +"+Math.round(dmgBonus()*100)+"%");
   let nx="";for(let l=lv+1;l<=12&&!nx;l++){const u=unlocksAt(l);if(u.length)nx="Nível "+l+" libera: "+u.join(", ")+"."}
   $("hNext").textContent=nx||"Todas as fusões liberadas. Cada nível ainda soma +4% de dano.";
-  $("hCoins").textContent=P.coins;$("hGems").textContent=P.gems;$("hGrim").textContent="Grimório de fusões · Versões descobertas: "+foundVerCount()+"/"+(FUSED.length*RAR_ORD.length);renderHeroes();renderChests();renderShop();renderQuests();
+  {const ce=$("hCoins"),ge=$("hGems");
+    if(ce.textContent!==""&&ce.textContent!==String(P.coins)){const p=ce.parentElement;if(p){p.classList.remove("val-pop");void p.offsetWidth;p.classList.add("val-pop")}}
+    if(ge.textContent!==""&&ge.textContent!==String(P.gems)){const p=ge.parentElement;if(p){p.classList.remove("val-pop");void p.offsetWidth;p.classList.add("val-pop")}}
+    ce.textContent=P.coins;ge.textContent=P.gems;
+  }
+  $("hGrim").textContent="Grimório de fusões · Versões descobertas: "+foundVerCount()+"/"+(FUSED.length*RAR_ORD.length);renderHeroes();renderChests();renderShop();renderQuests();
   {const nx=nextOpenStage(),ps=$("tPlayS");if(ps)ps.textContent=nx?(nx.r+1)+"-"+nx.s:""}
   renderRealmMap();renderChallenges();
 }

@@ -1,7 +1,7 @@
 # Forja de Linhagens — Documento de Design (GDD)
 
 > Fonte da verdade do projeto. Atualizar este arquivo sempre que um sistema, número ou fluxo mudar.
-> Última revisão: 29/11/2026 (hub e altar de baús; Escalada). Os números abaixo foram lidos do `index.html` nessa data; se divergirem, **o código vale** e este documento deve ser corrigido.
+> Última revisão: 28/11/2026. Os números abaixo foram lidos do `index.html` nessa data; se divergirem, **o código vale** e este documento deve ser corrigido.
 
 ---
 
@@ -142,138 +142,29 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - Baús, ofertas e recompensas só sorteiam cartas de escolas liberadas. Saves antigos (`SAVE_VER<3`) migram liberando as escolas das cartas já possuídas.
 - **Dificuldade:** `BAL={hp:128,g:1.165,d:20.5,dg:1.09,eg:1.35}` + multiplicador por reino `REALM_MULT` (HP e dano: R1 0,45 · R2 0,64 · R3 0,83 · R4 1,30 · R5 1,22 · R6 2,35).
   - Meta de vitória do bot por reino: ~70 / 58 / 47 / 38 / 30 / 24%. A dificuldade sobe dentro do reino, e o chefe é a fase mais difícil.
-- **Modos:**
-  - **campanha** (60 fases);
-  - **Escalada** (ligas, ver §6.1);
-  - **Infinito** procedural (meta ~14 ondas para o bot; usado para recordes);
-  - **Desafios** (diário, semanal, chefe, quebra-cabeças etc.).
+- **Modos:** campanha (60 fases), Infinito procedural (meta ~14 ondas para o bot), Desafios (diário, semanal, chefe, quebra-cabeças etc.).
 - **Nível da conta:** XP por partida; libera níveis de fusão.
-
-### 6.1 Escalada (ligas)
-
-- **O que é:** partidas de duração fixa em que o jogador ganha e perde **Brasões** e sobe por 15 ligas. Cada liga deixa a horda mais difícil.
-  - É o 1º cartão da aba **Desafios** (o carrossel agora tem 8 cartões). Ele já mostra ondas, modificadores e "+30 / −20"; não há tela de pré-batalha separada. O botão **"Ver ligas"** lista as 15 ligas (entrada, ondas e modificadores por faixa) e funciona também com a Escalada bloqueada.
-  - É separada do Infinito.
-  - Usa o deck ativo **com o NV das cartas**, então é um modo de progressão. A disputa justa, com deck fixo, fica para o futuro Desafio Global.
-- **Liberação:** ao vencer o chefe do Reino 2 (`escUnlocked`).
-- **Ligas** (`ESC_LEAGUES`, `ESC_BANDS`, `ESC_MULT`):
-
-| Liga | Entra com (Brasões) | Ondas | `ESC_MULT` | Reino de tema e horda | Modificadores |
-|---|---|---|---|---|---|
-| Ferro I · II · III | 0 · 120 · 240 | 10 | 1,0 · 1,3 · 1,6 | R2 | — |
-| Bronze I · II · III | 360 · 560 · 760 | 10 · 10 · 12 | 1,9 · 2,2 · 2,5 | R3 | Couraça |
-| Prata I · II · III | 960 · 1260 · 1560 | 12 | 2,8 · 3,1 · 3,4 | R4 | Couraça, Fúria |
-| Ouro I · II · III | 1860 · 2260 · 2660 | 12 · 14 · 14 | 3,7 · 4,0 · 4,3 | R5 | + Pressa |
-| Astral I · II · III | 3060 · 3660 · 4260 | 14 | 4,6 · 4,9 · 5,2 | R6 | + Céu negro |
-
-  - **Força dos inimigos:** a vida é multiplicada por `ESC_MULT` (`hpFactor = ESC_MULT / REALM_MULT[r].hp`) e o dano por `ESC_MULT^0,85`, a mesma relação da campanha.
-  - A última onda tem o chefe do reino do tema (`bossHpMult` 1,65 e `bossDpsMult` 1,45).
-  - O modificador "Escudos" fica fora porque **deixa a fase mais fácil** (medido).
-  - A liga 15 não tem teto, e os Brasões continuam somando. A faixa "Divino" fica para o futuro.
-- **Brasões:**
-  - **Vitória:** `+30` mais `round(10 × muralha restante)`.
-  - **Derrota:** `−20`. Abandonar conta como derrota.
-  - **Piso** (`ESC_FLOOR_MAX=3`): nas ligas 1–3 (Ferro), ninguém cai abaixo da entrada da liga. Da liga 4 em diante, pode cair de liga.
-  - O saldo zera com **~34% de vitória**, porque o bônus de muralha médio é de +8 a +9.
-- **Recompensas:**
-  - **Vitória:** 1 baú da **mesma** bolsa da campanha (`bagNext`, `P.bag`), −10 min no altar (`WIN_SPEEDUP_MIN`) e `ESC_COINS=100` moedas. Não conta para o Lendário a cada 200 vitórias.
-  - **1ª vez em cada liga** (`ESC_FIRST_GEMS`): 5/5/10/10/10/15/15/15/20/20/20/30/30/30 gemas (ligas 2–15; 235 g no total, uma vez por conta).
-  - **Fim da temporada** (`ESC_SEASON_GEMS`): pela faixa da liga **máxima** da temporada, 10 · 20 · 40 · 60 · 100 gemas. Só paga se a pessoa jogou na temporada.
-  - O cartão mostra também "Título: <melhor faixa>" das temporadas passadas. **Ainda não há moldura de perfil.**
-- **Temporada:**
-  - 4 semanas (`ESC_SEASON_WEEKS`) em UTC. A Temporada 1 começa em 29/11/2026 (`ESC_SEASON_DAY0=20786`) e termina em 27/12/2026, 00h UTC (26/12, 21h em Brasília).
-  - **Na virada:**
-    - paga o prêmio;
-    - guarda `{temporada, liga máx.}` em `hist` (últimas 12);
-    - quem está acima da liga 9 volta a 1560 Brasões (entrada da Prata III, `ESC_SOFT_RESET_LG`).
-  - Se o relógio do aparelho voltar no tempo, a temporada não é paga de novo.
-- **Save v5 (`SAVE_VER=5`):** `P.esc = {pts, maxLg, season, seasonMax, first:{}, w, l, hist:[], lastReward}`.
-  - É criado na primeira leitura. Saves v4 abrem sem perda.
-  - Na nuvem, fica a versão com mais partidas (`w+l`). `first` soma e `maxLg` fica o maior.
-- **Calibração** (bot headless, 29/11/2026; `tools/bot/` e `escalada/fase-a-resultados.md`):
-  - O perfil de referência (todas as escolas, NV 7, conta 18) vence ~81% na liga 1, ~58% na 9, ~40% na 11 e ~14% na 15.
-  - **Depois de implementado** (200 partidas): 80% / 61% / 10% nas ligas 1, 9 e 15.
-  - O bot nunca forma Deuses, então veteranos reais devem vencer mais.
-- **Ritmo** (estimativa, 10 partidas/dia):
-  - o perfil de referência chega à liga 12 em ~25 dias e para por volta da liga 11–12;
-  - o veterano chega à liga 15 em ~33 dias.
-- **Economia** (`node tools/econ-sim.js` com `ESC=3`, perfil médio): o 1º Lendário segue no dia 8 e os 3 Lendários no dia 25. As moedas em 60 dias sobem de 236 mil para 260 mil (+10%).
-- **Riscos conhecidos:**
-  - O veterano leva vantagem pelo NV das cartas (aceito).
-  - Adiantar o relógio antecipa uma virada de temporada (uma vez).
-  - **O ranking da liga 15 premia volume:** o ranking competitivo aberto deve vir do Desafio Global.
 
 ---
 
 ## 7. Economia
 
 - **Moedas (c) e gemas (g).** Código de desenvolvedor reutilizável (1000/1000), guardado **só como hash SHA-256**.
-- **Para que servem:**
-  - **Moedas:** evoluir cartas (`UPG`, NV 1→10), ofertas de cartas da loja.
-  - **Gemas:** abrir baús do altar na hora, Oferta do dia, Renovar ofertas (20 g), Saco de Moedas (10 g → 500 c).
-- **Baús não são vendidos** (desde 29/11/2026). Só vêm jogando, de missões, de eventos e de conquistas (ver 7.1).
-  - A loja mantém 4 ofertas de cartas por dia: 2 comuns (18 cartas, 150 c), 2 raras (5 cartas, 350 c). A 4ª era um baú com desconto e virou a 2ª rara.
-- **Conteúdo dos baús (`CHESTS`):**
+- **Baús (`CHESTS`):**
 
-| Baú | Cartas | Chances C/R/E/L (%) | Moedas dentro | Abertura (`CHEST_TIME`) |
-|---|---|---|---|---|
-| Madeira | 5 | 75 / 22 / 3 / 0 | 25–45 | na hora (não usa o altar) |
-| Prata | 6 | 54,5 / 34 / 11 / 0,5 (mín. R) | 60–100 | 30 min |
-| Ouro | 8 | 42 / 38 / 19,5 / 0,5 (mín. E) | 150–250 | 3 h |
-| Lendário | 6 | 0 / 0 / 70 / 30 (mín. L) | 250–400 | 8 h |
+| Baú | Preço | Cartas | Chances C/R/E/L (%) |
+|---|---|---|---|
+| Madeira | 100 c | 5 | 75 / 22 / 3 / 0 |
+| Prata | 300 c | 6 | 54,5 / 34 / 11 / 0,5 (mín. R) |
+| Ouro | 180 g | 8 | 42 / 38 / 19,5 / 0,5 (mín. E) |
+| Lendário (a partir do Reino 6) | 900 g | 6 | 0 / 0 / 70 / 30 (mín. L) |
 
-- **Sorteio das cartas:**
-  - Só saem escolas liberadas.
-  - Lendário **novo** só sai de Ouro ou Lendário.
-  - Cartas em NV 10 ficam fora do sorteio.
-  - Dentro da raridade, herói que o jogador ainda não tem pesa 2 (`CHEST_NEW_W`) e os outros pesam 1.
-- **Garantia de Lendário no Baú de Ouro:** `PITY_FIRST=8` (até o primeiro Lendário), depois `PITY_MAX=20`. Todo Baú de Ouro aberto conta, de qualquer fonte.
+- **Garantia de Lendário no Baú de Ouro:** `PITY_FIRST=8` (até o primeiro Lendário), depois `PITY_MAX=20`.
 - **Oferta do dia:** 1 carta específica de escola liberada (Lendário 350 g · Épico 120 · Raro 40).
-- **Gemas grátis:**
-  - calendário de 7 dias;
-  - bônus das diárias (5 g/dia) e das semanais (5 × 20 g);
-  - desafios;
-  - 3 estrelas (+5 g por fase, uma vez);
-  - primeiro abate de cada chefe (+15 g);
-  - conquistas.
-- **Metas de ritmo** (perfil médio: 10 vitórias/dia em 2 sessões):
-  - 1º Lendário entre 7 e 14 dias;
-  - os 3 Lendários em até ~60 dias.
-  - Medir com `node tools/econ-sim.js`. Em 29/11/2026, a simulação deu 1º Lendário no dia 8 a 11 e 3 Lendários no dia 25 a 48, conforme o ritmo de avanço nas fases (premissa).
-- **Moedas sobram:** a simulação mostra ~240 mil moedas em 60 dias, contra ~25 mil para levar o deck de 6 ao NV 10. Revisão pendente (seção 13).
+- **Gemas grátis:** calendário de 7 dias (75 g + Baú de Ouro), bônus das diárias (5 g/dia), semanais (5 × 20 g), 3 estrelas (+5 g por fase, uma vez), primeiro abate de cada chefe (+15 g), conquistas.
+- **Metas de ritmo:** 1º Lendário entre 7 e 14 dias; os 3 Lendários em até ~60 dias (jogador que faz todas as missões).
 
-### 7.1 Altar de baús
-
-- **Espaços:** 4 (`ALTAR_SLOTS`), sempre visíveis no hub, acima da barra de abas.
-- **Abertura:**
-  - Só 1 baú abre por vez. Quando nenhum está abrindo, o mais antigo começa sozinho, a partir do fim do anterior, então a fila anda com o jogo fechado.
-  - O save guarda a hora de término (`end`, ms).
-  - Se o relógio do aparelho voltar no tempo, nenhum baú espera mais do que o próprio tempo de abertura.
-- **Acelerar:**
-  - Cada vitória de campanha tira 10 min (`WIN_SPEEDUP_MIN`) do baú que está abrindo.
-  - Abrir na hora custa 1 gema a cada 5 min restantes (`GEM_PER_MIN=0.2`), arredondando para cima; Ouro cheio = 36 g.
-- **Vaga de espera:** 1 vaga extra só para Ouro e Lendário (`P.altarWait`).
-- **Altar cheio:**
-  - O baú vira moedas (média de `CHESTS[t].coins`).
-  - Na tela de vitória, o jogador pode **trocar** o baú novo por um do altar que ainda não começou a abrir; o trocado vira moedas.
-  - A pré-batalha avisa “Altar cheio”.
-- **Prontos para abrir:** Madeira, baús de códigos e baús guardados antes da v4 (`P.chests`) abrem na hora, na aba de baús (toque no altar).
-- **Fontes:**
-
-| Fonte | Baú |
-|---|---|
-| Vitória de campanha (normal/difícil, 1ª vez ou repetição) | 1 da bolsa `CHEST_BAG` de 40: 30 Madeira · 9 Prata · 1 Ouro, embaralhada e reembaralhada ao esvaziar (`P.bag`) |
-| 1º abate de chefe | Ouro (Reinos 1–5) · Lendário (Reino 6), no lugar do baú da bolsa |
-| A cada 200 vitórias de campanha com o Reino 6 liberado (`LEG_EVERY`, `P.legCtr`) | Lendário, além do baú da bolsa |
-| Estrelas do reino (`REALM_CHESTS` 10/20/30) | Prata · Prata · Ouro |
-| Missão diária (bônus) / semanal (bônus) | Prata / Ouro |
-| Desafio semanal | Ouro |
-| Calendário (dias 3/5/7) | Madeira · Prata · Ouro |
-| Infinito (1 por partida) | onda 10: Madeira · onda 14: Prata |
-| Tutorial (1ª vez) | Madeira |
-| Códigos | ficam prontos para abrir, sem passar pelo altar |
-
-- **Save v4 (`SAVE_VER=4`):** campos novos `altar`, `altarLast`, `altarWait`, `bag` e `legCtr`. Os baús guardados em `P.chests` continuam e abrem na hora. A migração de escolas continua só para saves < 3.
+---
 
 ## 8. Deck e coleção
 
@@ -287,14 +178,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Login:** Firebase Auth (Google + anônimo/convidado com vínculo posterior). Save na nuvem no Firestore, em `saves/{uid}`; localStorage como cache e para jogar offline.
   - Regras do Firestore: cada usuário só lê e escreve o próprio documento.
   - Domínio autorizado: `forja-de-linhagens.netlify.app`.
-- **Fluxo de abertura:** “Toque para começar” → vídeo de abertura (configurável) → login → menu inicial (Jogar, Conta, Configurações, Créditos, Tutorial) → hub.
-- **Hub (layout A, desde 29/11/2026):**
-  - O **mapa do reino** é a tela principal.
-  - **Topo:** ☰ menu inicial, nuvem, moedas, gemas e ⚙. O botão Códigos fica dentro de Configurações; Som já estava lá.
-  - **Altar de baús** (4 espaços) fixo acima da barra. Tocar num baú pronto abre; tocar nos outros abre a aba de baús.
-  - **Barra inferior fixa:** Loja · Heróis · **JOGAR** (central, mostra a próxima fase não vencida; no mapa, um toque abre a pré-batalha dela) · Desafios · Missões, com contadores.
-  - **Tela de vitória:** além de moedas, XP e estrelas, mostra o baú ganho grande, com sorteios, mínimo e destino (abre na hora / foi para o altar / vaga de espera / virou moedas com opção de trocar), e “Próximo Baú de Ouro em N vitórias”.
-  - **Pré-batalha:** mostra “1 baú” (ou o baú garantido do chefe) e o aviso “Altar cheio”.
+- **Fluxo de abertura:** “Toque para começar” → vídeo de abertura (configurável) → login → menu inicial (Jogar, Conta, Configurações, Créditos, Tutorial).
 - **Tutorial:** batalha roteirizada até uma prévia do Deus do Sol (não registra no Panteão). Automático em conta nova; “Rever tutorial” em Configurações; teste com `?tutorial=1`.
 - **PWA:**
   - O site no Netlify precisa estar **Público** (“Who can see it”); senão o manifest volta 401 e não instala.
@@ -341,8 +225,6 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 | `manifest.webmanifest` | instalação PWA |
 | `asset-manifest.json` | lista de recursos com hash (regenerar antes de publicar) |
 | `generate-assets.ps1` | gera o asset-manifest |
-| `tools/econ-sim.js` | simulação de economia dos baús (node, sem dependências); `ESC=n` soma vitórias de Escalada |
-| `tools/bot/` | bot headless de batalha (Playwright): calibração da Escalada e taxas de vitória (ver README) |
 | `_headers` | cabeçalhos do Netlify |
 | `tools/` | scripts auxiliares (animação etc.) |
 | `img/`, `music/`, `videos/`, `anim/` | recursos |
@@ -362,7 +244,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 
 **Regras de ouro:**
 - Uma ferramenta editando por vez.
-- Toda mudança de balanceamento passa pela simulação headless (bot em `tools/bot/`; criado em 29/11/2026, antes não existia).
+- Toda mudança de balanceamento passa pela simulação headless (bot).
 - Não alterar saves sem migração.
 - Nada de segredo em texto puro.
 
@@ -377,12 +259,4 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - [ ] Fundos de batalha, mapas de fases e menus por reino (prompts prontos).
 - [ ] Futuro: um herói-base Lendário para Fogo, Gelo e Luz (equilibra as escolas).
 - [ ] Futuro: “Despertar” dos Deuses (estrelas ao formar de novo), sem arte nova.
-- [ ] Revisar o excesso de moedas (~240 mil em 60 dias contra ~25 mil para o deck no NV 10).
-- [ ] Futuro: “toques” para subir o baú na tela de vitória (estilo sorte), avaliar depois da v1 do altar.
 - [ ] Revisar se o REALM_MULT do R5 (1,22) menor que o do R4 (1,30) é intencional (compensa a entrada do Fogo?).
-- [ ] **R6 duro demais?** O bot com NV 7 e conta 18 vence só ~6% nas fases do Reino 6 (meta 24%). Conferir jogando.
-- [ ] **Bot:** ensinar fusões altas e Deuses (hoje ele subestima veteranos).
-- [ ] **Escalada:** testar no celular. Ajuste fino sugerido (não medido): +0,3 no `ESC_MULT` das ligas 5–9 e "Céu negro" mais fraco no Astral.
-- [ ] **Escalada:** moldura e título de temporada no perfil (cosmético).
-- [ ] **Ranking online e Desafio Global com deck fixo:** exigem jogo determinístico (~96 `Math.random` hoje) e validação no servidor (Cloud Function, plano Blaze).
-- [ ] Maestria de herói (dreno de moedas) e marcos do Grimório.

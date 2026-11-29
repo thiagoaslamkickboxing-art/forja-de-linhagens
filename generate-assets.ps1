@@ -8,6 +8,8 @@ Set-Location $root
 
 $coreFiles = @(
   "index.html",
+  "css/fonts.css",
+  "css/theme.css",
   "audio-manager.js",
   "tutorial.js",
   "firebase-cloud.js",
@@ -15,8 +17,8 @@ $coreFiles = @(
   "manifest.webmanifest"
 )
 
-$scanDirs = @("img", "music", "videos", "video", "sfx", "audio")
-$allowedExt = @(".html", ".js", ".json", ".webmanifest", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".mp4", ".webm", ".m4a", ".mp3", ".ogg", ".wav")
+$scanDirs = @("fonts", "img", "music", "videos", "video", "sfx", "audio")
+$allowedExt = @(".html", ".css", ".woff2", ".js", ".json", ".webmanifest", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".mp4", ".webm", ".m4a", ".mp3", ".ogg", ".wav")
 
 function Get-ShortHash([string]$filePath) {
   $h = Get-FileHash -Path $filePath -Algorithm SHA256
@@ -28,7 +30,7 @@ function Classify-Asset([string]$relPath) {
   if ($coreFiles -contains $relPath) {
     return @{ pack = "essential"; realm = $null }
   }
-  if ($relPath -match '^(sfx|audio)/') {
+  if ($relPath -match '^(fonts|css|sfx|audio)/') {
     return @{ pack = "essential"; realm = $null }
   }
   if ($relPath -match '^music/') {
