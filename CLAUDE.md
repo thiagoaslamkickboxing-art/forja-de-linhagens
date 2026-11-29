@@ -3,25 +3,55 @@
 Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e o fluxo de trabalho. Se o código divergir do GDD, o código vale; aponte a divergência e proponha a atualização do GDD.
 
 ## Sobre o projeto
-- Jogo PWA em HTML/JS sem build: `index.html` (arquivo grande, ~490 KB, com linhas longas) + `tutorial.js`, `audio-manager.js`, `asset-manager.js`, `firebase-cloud.js`, `service-worker.js`.
-- Publicado no Netlify a partir da branch `main`. Não há framework nem npm no jogo em si.
+- Jogo PWA em HTML/CSS/JS **sem framework**, organizado em `src/` e empacotado pelo **Vite**. O `index.html` só tem o HTML.
+- O código do jogo **não usa ES modules**. São 52 arquivos `.js` comuns que compartilham ~450 globais (`P`, `G`, tabelas, funções). O plugin `build/forja-classic.mjs` concatena esses arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido. Uma tabela ou função usada no carregamento precisa vir num arquivo **anterior** da lista. Não converter para `import/export` sem um plano aprovado: o bot (`tools/bot/bot.js`) troca funções globais via `eval`.
+- Mapa dos sistemas: GDD §11. Resumo:
+  - `src/core/`: estado, save, laço e boot.
+  - `src/data/`: tabelas editáveis.
+  - `src/battle/`, `src/render/`, `src/ui/` e `src/meta/` (altar, Escalada, desafios, progresso).
+  - `src/services/`: áudio, tutorial, pacotes e Firebase.
+  - `src/styles/`: CSS.
+- Recursos estáticos (`img/`, `music/`, `videos/`, `fonts/`, `manifest.webmanifest`, `_headers`) ficam em `public/` e vão para o site sem hash.
+- Publicação: Cloudflare Workers a partir da branch `main`. O Workers Builds roda `npm run build` e `npx wrangler deploy`, e só a pasta `dist/` é publicada (`wrangler.jsonc`). `GDD.md`, `CLAUDE.md`, `tools/`, `src/` e `build/` **não** vão para o site.
 - O dono (Thiago) fala português do Brasil, quer respostas diretas e críticas, sem elogios, e quer que erros e premissas frágeis sejam apontados antes da execução.
+
+## Comandos
+- `npm install`: uma vez, depois de clonar.
+- `npm run dev`: abre `http://localhost:5173` e recarrega ao salvar. No dev, o service worker se desinstala sozinho.
+- `npm run build`: gera `dist/` + `asset-manifest.json` + `service-worker.js`.
+- `npm run preview`: serve `dist/` em `http://localhost:8765`, a URL padrão do bot.
+- `npm run check`: só para refatoração pura. Prova que o código publicado é idêntico byte a byte ao do commit `3227267` (antes da modularização).
+- `npm run verify`: com o preview no ar, compara com a linha de base em `tools/baseline/out/`. Cobre bot `DET=1`, econ-sim, smoke, 231 globais, save e telas.
+- Bot: `DET=1 RAW=1 PW_CHANNEL=msedge GAME_URL=http://127.0.0.1:8765/index.html node tools/bot/bot.js jobs.json`.
+  - `DET=1` deixa a partida reproduzível: semeia o `Math.random` e fixa o relógio.
+  - `PW_CHANNEL=msedge` usa o Edge instalado em vez de baixar o Chromium.
 
 ## Como trabalhar
 1. **Planejar antes de mudanças grandes:** sistemas novos, save, login, economia e balanceamento exigem um plano curto (o que muda, onde, riscos, como testar) e a aprovação dele antes de editar. Correções pequenas e localizadas podem ir direto.
-2. **Ler antes de editar:** use busca (grep) para localizar funções e tabelas no `index.html`; não reescreva o arquivo inteiro. Faça edições pontuais.
-3. **Uma ferramenta por vez:** pergunte se o Antigravity está com alguma tarefa aberta antes de editar; edições simultâneas no `index.html` se sobrescrevem.
-4. **Validar:** depois de editar, extraia os `<script>` e rode `node --check`. Quando possível, rode um teste headless (Playwright/Chrome) que abra o jogo, faça fusões e confira o console sem erros.
-5. **Balanceamento:** qualquer mudança em números de combate, inimigos, raridade ou economia passa pela simulação headless (bot) e reporta antes/depois. Metas no GDD (vitória por reino, Infinito ~14 ondas, níveis 4 dentro de ±15% da média).
-6. **Saves:** nunca mudar a estrutura de `P` sem migração e incremento de `SAVE_VER`. Não pode haver perda de progresso.
-7. **Robustez:** nenhum erro dentro de `tick`/`draw`/UI pode parar o laço do jogo; use fallback e `console.warn` uma única vez.
-8. **Recursos:** novos arquivos de arte, som ou vídeo exigem fallback se faltarem. Após mudar recursos, regenerar o `asset-manifest.json` (`generate-assets.ps1`) e subir o `CACHE_VERSION` do service worker se `index.html` ou `service-worker.js` mudarem.
-9. **Segredos:** o código de desenvolvedor fica só como hash SHA-256. Não guardar e-mail no save. A config do Firebase é pública; a proteção são as regras do Firestore.
-10. **Git:** commits pequenos e descritivos em português; não fazer push sem o dono pedir.
+2. **Ler antes de editar:** use busca (grep) em `src/` para localizar funções e tabelas. Edite em `src/`, nunca em `dist/`. Faça edições pontuais.
+3. **Uma ferramenta por vez:** pergunte se o Antigravity está com alguma tarefa aberta antes de editar; edições simultâneas se sobrescrevem.
+4. **Arquivo novo de código:** inclua-o em `src/game.order.json` na posição certa (depois de tudo de que ele precisa no carregamento).
+5. **Validar:** `npm run build` (falha se faltar algo) e `node --check` no arquivo editado. Depois, um teste headless: `node tools/verify/smoke.js <url> <pasta>` abre o jogo, joga uma fase, abre baú, Grimório, Configurações, Escalada e tutorial, e confere o console.
+6. **Balanceamento:** qualquer mudança em números de combate, inimigos, raridade ou economia passa pela simulação headless (bot, com `DET=1` para comparar antes/depois com as mesmas sementes) e reporta antes/depois. Metas no GDD (vitória por reino, Infinito ~14 ondas, níveis 4 dentro de ±15% da média). O `tools/econ-sim.js` tem as tabelas copiadas: se `CHESTS` ou as recompensas mudarem, atualize-o também.
+7. **Saves:** nunca mudar a estrutura de `P` sem migração e incremento de `SAVE_VER` (`src/data/realms.js`). A chave do localStorage é `forja-progresso-v2` (`src/core/state.js`). Não pode haver perda de progresso.
+8. **Robustez:** nenhum erro dentro de `tick`/`draw`/UI pode parar o laço do jogo; use fallback e `console.warn` uma única vez.
+9. **Recursos:** novos arquivos de arte, som ou vídeo exigem fallback se faltarem.
+   - Coloque-os em `public/`.
+   - O `asset-manifest.json` e o `CACHE_VERSION` do service worker são gerados no build; não há passo manual.
+   - Regras de pacote (Essencial/Completo) em `build/gen-assets.mjs`; molde do SW em `build/service-worker.template.js`.
+10. **Segredos:** o código de desenvolvedor fica só como hash SHA-256. Não guardar e-mail no save. A config do Firebase é pública; a proteção são as regras do Firestore.
+11. **Git:** commits pequenos e descritivos em português; não fazer push sem o dono pedir. O git do Windows pode não estar no PATH; use o do GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`).
 
 ## Convenções
-- Ids de heróis e arquivos: ver GDD seções 3 e 10 (`img/<id>.png`, `img/<id>_<C|R|E|L>.png`, `videos/v_<id>.mp4`, `music/*.m4a`).
-- Tabelas editáveis importantes: `FUSION_SAME`, `FUSION_SUM`, `FUSION_PITY_MAX`, `RAR`, `CHESTS`, `PITY_FIRST/PITY_MAX`, `REALM_UNLOCK`, `REALM_MULT`, `BAL`, `PREP_TIME`, `PREP_GOLD_PER_SEC`, `HEAL_CAP_PER_SEC`, `ABIL`, `LINEAGES`, `TRIG`, `TROLE`, `FXART`, `MART`.
+- Ids de heróis e arquivos: ver GDD seções 3 e 10 (`img/<id>.png`, `img/<id>_<C|R|E|L>.png`, `videos/v_<id>.mp4`, `music/*.m4a`; no repositório, dentro de `public/`).
+- Tabelas editáveis importantes e onde ficam:
+  - `src/data/heroes.js`: `FUSION_SAME`, `FUSION_SUM`, `FUSION_PITY_MAX`, `RAR`.
+  - `src/data/economy.js`: `CHESTS`, `PITY_FIRST/PITY_MAX`, `PREP_TIME`, `PREP_GOLD_PER_SEC`.
+  - `src/data/realms.js`: `REALM_UNLOCK`.
+  - `src/battle/field.js`: `REALM_MULT`, `BAL`, `HEAL_CAP_PER_SEC`.
+  - `src/data/abilities.js`: `ABIL`, `LINEAGES`, `TRIG`, `TROLE`.
+  - `src/render/fx.js`: `FXART`.
+  - `src/render/art.js`: `MART`.
 - Papéis: `V`, `A`, `M`, `SUPP` (suporte antigo), `SUP`, `ARM`, `INV`, `CAT`. A raridade `S` é Supremo; não confundir com papel.
 
 ## Ao terminar uma tarefa

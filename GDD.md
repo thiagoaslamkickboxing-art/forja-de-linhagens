@@ -1,7 +1,7 @@
 # Forja de Linhagens — Documento de Design (GDD)
 
 > Fonte da verdade do projeto. Atualizar este arquivo sempre que um sistema, número ou fluxo mudar.
-> Última revisão: 28/11/2026. Os números abaixo foram lidos do `index.html` nessa data; se divergirem, **o código vale** e este documento deve ser corrigido.
+> Última revisão: 29/11/2026 (modularização: §1, §9, §10, §11, §12, §13). Os números abaixo foram lidos do código (hoje em `src/`); se divergirem, **o código vale** e este documento deve ser corrigido.
 
 ---
 
@@ -10,7 +10,7 @@
 - **Gênero:** defesa em colunas (lane defense) com fusão de heróis, coleção e progressão, para celular (PWA).
 - **Núcleo:** a horda desce por 5 colunas em direção à muralha do castelo. O jogador invoca heróis aleatórios do seu deck, posiciona-os numa grade à frente da muralha e **funde heróis do mesmo nível** para criar linhagens novas, cada vez mais fortes, até os **Deuses**.
 - **Gancho:** a surpresa de descobrir o que cada fusão vira (Grimório) e em qual raridade ela sai.
-- **Plataforma:** HTML/CSS/JS em arquivo único (`index.html`) + módulos JS auxiliares, publicado como PWA no Netlify a partir de um repositório privado no GitHub.
+- **Plataforma:** HTML/CSS/JS sem framework, organizado em `src/` e empacotado pelo Vite; publicado como PWA no Cloudflare Workers (só a pasta `dist/`) a partir do GitHub (`main`).
 - **Público:** projeto pessoal do autor (Thiago), jogado no Galaxy S25 FE e no PC.
 
 ---
@@ -177,14 +177,15 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 
 - **Login:** Firebase Auth (Google + anônimo/convidado com vínculo posterior). Save na nuvem no Firestore, em `saves/{uid}`; localStorage como cache e para jogar offline.
   - Regras do Firestore: cada usuário só lê e escreve o próprio documento.
-  - Domínio autorizado: `forja-de-linhagens.netlify.app`.
+  - Domínios autorizados (Firebase → Authentication → Settings → Authorized domains): `forja-de-linhagens.thiagoaslamkickboxing.workers.dev`, `localhost` (para `npm run dev`) e, para testar login numa URL de preview do Cloudflare, o domínio exato dessa URL.
 - **Fluxo de abertura:** “Toque para começar” → vídeo de abertura (configurável) → login → menu inicial (Jogar, Conta, Configurações, Créditos, Tutorial).
 - **Tutorial:** batalha roteirizada até uma prévia do Deus do Sol (não registra no Panteão). Automático em conta nova; “Rever tutorial” em Configurações; teste com `?tutorial=1`.
 - **PWA:**
-  - O site no Netlify precisa estar **Público** (“Who can see it”); senão o manifest volta 401 e não instala.
-  - `service-worker.js` com `CACHE_VERSION`.
-  - `asset-manifest.json` com hash por arquivo e pacotes Essencial/Completo; “Baixar recursos” em Configurações.
-- **Áudio:** `audio-manager.js` (barramentos master/music/sfx/ui).
+  - `service-worker.js` e `asset-manifest.json` são **gerados no build** (`build/gen-assets.mjs`); não há passo manual.
+  - `CACHE_VERSION` muda sozinho a cada build com conteúdo diferente; o SW pré-carrega `index.html`, os scripts/CSS com hash (`assets/`), `img/ui/*`, `img/anim/manifest.js` e o manifest. Molde: `build/service-worker.template.js`.
+  - `asset-manifest.json`: hash por arquivo e pacotes Essencial/Completo; “Baixar recursos” em Configurações.
+  - Cabeçalhos em `public/_headers` (aplicados pelo Cloudflare): músicas como `audio/mp4` com cache longo; `assets/*` com cache imutável.
+- **Áudio:** `src/services/audio-manager.js` (barramentos master/music/sfx/ui).
   - Trilha em `music/*.m4a`: m_titulo, m_menu, m_floresta, m_pantano, m_deserto, m_neve, m_vulcao, m_abismo, m_chefe, j_vitoria, j_derrota.
   - Efeitos sonoros em arquivo: **ainda não gerados** (o jogo usa síntese).
 
@@ -196,14 +197,14 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Personagens:** gerar sobre **fundo magenta puro #FF00FF** (aceita JPG).
   - Recorte: chroma key + despill + erodir 1 px + feather 1 px + remover manchas soltas → PNG com transparência.
   - Alturas: heróis 300 px · Deuses 340 px · inimigos 320 px · lacaios 220 px.
-- **Nomes de arquivo:**
+- **Nomes de arquivo** (no repositório ficam em `public/img/`; no site, em `img/`):
   - `img/<id>.png` (base, Deuses, inimigos `e_*`, chefes `b_*`)
   - `img/<id>_<C|R|E|L>.png` (heróis de fusão; o Supremo usa o L)
   - `img/m_*.png` (lacaios)
 - **Efeitos visuais (`FXART`, `img/fx/`):** brilhos gerados sobre **fundo preto** e desenhados em modo aditivo; objetos sólidos (armadilhas, flecha) sobre magenta.
 - **Fundos:** `img/fundos/` (batalha por reino 1080×1920, mapas de fases 1080×3840, menus).
-- **Animação quadro a quadro (`anim/`):**
-  - Vídeo no Flow (“Frames to video”, sprite como quadro inicial, fundo magenta, câmera fixa, sem sombra) → script extrai quadros → atlas `img/anim/<id>_<walk|atk>.png` + json.
+- **Animação quadro a quadro:**
+  - Vídeo no Flow (“Frames to video”, sprite como quadro inicial, fundo magenta, câmera fixa, sem sombra) salvo em `tools/anim-fonte/` → `tools/anim.ps1` extrai quadros → atlas `public/img/anim/<id>_<walk|atk>.png` + json + `manifest.js`.
   - **Inimigos:** WALK + ATTACK.
   - **Heróis:** só ATTACK, por prioridade (base → Deuses → nível 4 → níveis 2/3), carregando só os heróis do deck.
 - **Vídeos:**
@@ -214,20 +215,26 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 
 ## 11. Arquivos do repositório
 
-| Arquivo | Função |
+O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas (`P`, `G`, tabelas, funções que o bot troca). Cada sistema fica num arquivo `.js` comum, e o build concatena os arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido no `index.html`. **A ordem importa**: uma função ou tabela usada no carregamento precisa estar num arquivo anterior da lista.
+
+| Caminho | Função |
 |---|---|
-| `index.html` | jogo (dados, lógica, UI) |
-| `tutorial.js` | batalha tutorial |
-| `audio-manager.js` | áudio e música |
-| `asset-manager.js` | download e cache de recursos |
-| `firebase-cloud.js` | login e save na nuvem |
-| `service-worker.js` | PWA e cache |
-| `manifest.webmanifest` | instalação PWA |
-| `asset-manifest.json` | lista de recursos com hash (regenerar antes de publicar) |
-| `generate-assets.ps1` | gera o asset-manifest |
-| `_headers` | cabeçalhos do Netlify |
-| `tools/` | scripts auxiliares (animação etc.) |
-| `img/`, `music/`, `videos/`, `anim/` | recursos |
+| `index.html` | só o HTML (telas e overlays) e as tags `<script src="/@forja/...">` |
+| `src/game.order.json` | ordem dos 52 arquivos do jogo (não reordenar sem testar) |
+| `src/core/` | `util` ($, warnOnce), `state` (P, chave do save), `save` (backup, nuvem, carga do save), `loop` (frame), `boot` (start, SW) |
+| `src/data/` | `heroes` (RAR, ROSTER, C/RES, FUSION_SAME/SUM/PITY_MAX), `abilities` (TRIG, TROLE, REACT_CFG, ABIL, LINEAGES), `economy` (PREP_*, CHESTS, CHEST_TIME, CHEST_BAG, PITY_*, DAILY_OFFER_CFG), `realms` (PHASES, REALMS, REALM_UNLOCK, SAVE_VER), `stages`, `challenges`, `escalada` (ESC_*), `quests` (QUESTS, ACH) |
+| `src/battle/` | `field` (BAL, REALM_MULT, ET, AFF, HEAL_CAP_PER_SEC, recalc), `abilities` (gatilhos), `waves`, `combat` (reações, dano), `step`, `finish`, `fusion`, `start` (startPhase) |
+| `src/render/` | `warriors`, `art` (ART, MART), `fx` (FXART, pool de efeitos), `sprites-bg` (atlas, fundos), `scene`, `reach` (RANGE_STYLE), `draw` |
+| `src/ui/` | `hud`, `missions`, `tabs`, `heroes` (deck/coleção), `shop`, `realm-map`, `challenges`, `home`, `grimoire`, `reveals`, `input`, `settings` (FXQ_CFG), `account` (intro/login), `tutorial-setup`, `title-menu` |
+| `src/meta/` | `stages`, `challenges`, `escalada`, `progress`, `altar` (altar e baús), `codes` |
+| `src/services/` | `audio-manager.js`, `tutorial.js`, `asset-manager.js`, `firebase-cloud.js` (módulo), `audio-sfx`, `god-video`, `packs` |
+| `src/styles/` | `fonts.css` → `base.css` → `theme.css` (nessa ordem) |
+| `public/` | copiado sem hash para o site: `img/` (inclui `img/anim/`), `music/`, `videos/`, `fonts/`, `manifest.webmanifest`, `_headers` |
+| `build/` | `forja-classic.mjs` (concatenação), `gen-assets.mjs` (asset-manifest + SW), `service-worker.template.js` |
+| `vite.config.mjs`, `package.json` | build (Vite) e scripts npm |
+| `wrangler.jsonc`, `.node-version` | publicação no Cloudflare Workers (só `dist/`) |
+| `tools/` | bot, econ-sim, animação, auditoria e `tools/verify/` (checagens). **Não vai para o site.** |
+| `dist/` | saída do build (não versionada) |
 
 **Pasta antiga “Forja de Linhagens”: desatualizada, não usar.**
 
@@ -236,11 +243,14 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 ## 12. Fluxo de trabalho
 
 1. **Design e prompts:** Projeto “Forja de Linhagens” no Claude.
-2. **Implementação do dia a dia:** Antigravity, sempre na pasta do repositório e recarregando o `index.html` antes de editar.
-3. **Correções difíceis:** Claude Code (ver `CLAUDE.md`).
-4. **Antes de publicar:** rodar `powershell -ExecutionPolicy Bypass -File .\generate-assets.ps1` (até existir a automação no Netlify).
-5. **Publicar:** GitHub Desktop → Summary → Commit to main → Push origin. O Netlify publica sozinho.
+2. **Implementação do dia a dia:** Antigravity ou Claude Code, sempre na pasta do repositório, editando em `src/` (nunca em `dist/`).
+3. **Rodar localmente:** `npm install` (uma vez) → `npm run dev` → abrir `http://localhost:5173`. Salvar um arquivo recarrega a página.
+4. **Antes de publicar:** `npm run build` (gera `dist/`, o `asset-manifest.json` e o `service-worker.js`) e `npm run preview` (`http://localhost:8765`) para conferir o build. Não há mais passo manual de asset-manifest.
+5. **Publicar:** GitHub Desktop → Commit to main → Push origin. O Cloudflare (Workers Builds) roda `npm run build` e `npx wrangler deploy`, publicando só `dist/`.
 6. **Testar no celular:** fechar e abrir o app; se algo ficar preso, Configurações do site → Limpar e redefinir.
+7. **Checagens de refatoração** (só fazem sentido quando a intenção é NÃO mudar comportamento):
+   - `npm run check`: o código publicado é idêntico byte a byte ao do commit `3227267` (antes da modularização). Depois que o jogo for editado de propósito, ele passa a acusar diferença; é normal.
+   - `npm run verify` (com `npm run preview` no ar): bot determinístico (`DET=1`), econ-sim, smoke, dados, save e telas contra a linha de base em `tools/baseline/out/` (não versionada; regenerar a partir de uma versão de referência, ver `tools/verify/run-all.js`).
 
 **Regras de ouro:**
 - Uma ferramenta editando por vez.
@@ -255,7 +265,10 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - [ ] Gerar e integrar os **efeitos sonoros** (lista de arquivos `atk_*`, `fx_*`, `merge_t2..4`, `rarity_*`, `summon`, `boss_in`, `victory`, etc.).
 - [ ] Gerar as 7 folhas de **efeitos visuais** e integrar (`FXART`).
 - [ ] **Animação** dos 8 inimigos e 6 chefes (teste do goblin aprovado em vídeo 3/4); depois o ataque dos heróis.
-- [ ] Automatizar o `asset-manifest` no Netlify (`generate-assets.js` + `netlify.toml`) e remover o passo manual.
+- [x] Automatizar o `asset-manifest` (feito: gerado no build do Vite; `generate-assets.ps1` removido).
+- [ ] **Bug herdado do generate-assets.ps1 (mantido de propósito na modularização):** o `-match` do PowerShell ignora maiúsculas, então `img/e_l.png` e `img/e_r.png` (inimigos) caem no pacote **Completo** como se fossem arte de raridade `_L`/`_R`. Correção: tirar o `/i` da regra `_[CREL]` em `build/gen-assets.mjs`.
+- [ ] Mover para `src/data/` as tabelas que ainda estão junto da lógica (BAL, REALM_MULT, ET, AFF, HEAL_CAP_PER_SEC em `src/battle/field.js`; FXART em `src/render/fx.js`; MART em `src/render/art.js`), conferindo dependências de ordem e rodando `npm run verify`.
+- [ ] Música com cache `immutable` e nome fixo: ao trocar um `.m4a`, renomear o arquivo (ou tirar o `immutable` do `public/_headers`), senão quem já baixou fica com a versão antiga.
 - [ ] Fundos de batalha, mapas de fases e menus por reino (prompts prontos).
 - [ ] Futuro: um herói-base Lendário para Fogo, Gelo e Luz (equilibra as escolas).
 - [ ] Futuro: “Despertar” dos Deuses (estrelas ao formar de novo), sem arte nova.
