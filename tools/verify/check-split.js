@@ -1,11 +1,12 @@
 // Prova que a divisão do código não mudou NADA: a concatenação dos arquivos de src/<bundle>.order.json
 // tem de ser byte a byte igual ao código original (o <script> do index.html na branch main, ou o arquivo
 // .js original para os bundles do <head>).
-// Uso: node tools/verify/check-split.js [ref-git=main]
+// Uso: node tools/verify/check-split.js [ref-git=3227267]
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..', '..');
-const REF = process.argv[2] || 'main';
+// referência: último commit antes da modularização (o index.html com o <script> embutido)
+const REF = process.argv[2] || '3227267';
 const gitExe = (() => {
   for (const g of ['git', path.join(process.env.LOCALAPPDATA || '', 'GitHubDesktop', 'app-3.7.1', 'resources', 'app', 'git', 'cmd', 'git.exe')]) {
     try { execFileSync(g, ['--version'], { stdio: 'ignore' }); return g; } catch (e) {}

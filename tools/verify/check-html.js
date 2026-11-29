@@ -2,11 +2,12 @@
 //   <script src="audio-manager.js|tutorial.js|asset-manager.js|firebase-cloud.js"> → mesmos arquivos com hash em assets/
 //   <link css/fonts.css> + <style>…</style> + <link css/theme.css>          → um <link> para assets/index-<hash>.css
 //   <script>…jogo…</script>                                                 → <script src="./assets/game-<hash>.js">
-// Uso: node tools/verify/check-html.js [ref=main]
+// Uso: node tools/verify/check-html.js [ref=3227267]
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..', '..');
-const REF = process.argv[2] || 'main';
+// referência: último commit antes da modularização (o index.html com o <script> embutido)
+const REF = process.argv[2] || '3227267';
 const gitExe = (() => { for (const g of ['git', path.join(process.env.LOCALAPPDATA || '', 'GitHubDesktop', 'app-3.7.1', 'resources', 'app', 'git', 'cmd', 'git.exe')]) { try { execFileSync(g, ['--version'], { stdio: 'ignore' }); return g; } catch (e) {} } throw new Error('git não encontrado'); })();
 // O index.html da main começa com BOM; o novo não tem. Sem efeito: <meta charset="utf-8"> é a 1ª tag do <head>.
 let exp = execFileSync(gitExe, ['show', `${REF}:index.html`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
