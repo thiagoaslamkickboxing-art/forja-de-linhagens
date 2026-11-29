@@ -1,8 +1,8 @@
 // Cloudflare Workers — site estático (só a pasta dist/ gerada por "npm run build" é publicada).
 // Painel do Cloudflare (Workers & Pages → forja-de-linhagens → Settings → Build):
-//   Build command:  npm run build
-//   Deploy command: npx wrangler deploy
-//   Branches que não são de produção: npx wrangler versions upload (gera URL de preview)
+//   Aba Production:     Build command  npm run build   · Deploy command  npx wrangler deploy
+//   Aba Previews Base:  Build command  npm run build   · Preview command npx wrangler preview
+//   (cada branch ≠ main ganha https://<branch>-forja-de-linhagens.thiagoaslamkickboxing.workers.dev)
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "forja-de-linhagens",
