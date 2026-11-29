@@ -1,0 +1,19 @@
+// Build da Forja de Linhagens (Vite, JS puro, sem framework).
+// npm run dev   → servidor local com recarga
+// npm run build → gera dist/ (a única pasta publicada no Cloudflare)
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  base: './',            // caminhos relativos, como no site atual
+  publicDir: 'public',   // img/, music/, videos/, fonts/ ... copiados sem hash
+  server: { port: 5173, strictPort: false },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    minify: false,       // nada de renomear/reordenar nesta fase
+    cssMinify: false,
+    sourcemap: false,
+    assetsInlineLimit: 0, // fontes e imagens nunca viram data: URL
+    modulePreload: false,
+  },
+});

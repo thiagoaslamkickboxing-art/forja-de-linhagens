@@ -1,6 +1,6 @@
-﻿# Forja de Linhagens — Extrator de animações de inimigos
+# Forja de Linhagens — Extrator de animações de inimigos
 # Uso:
-#   .\tools\anim.ps1              (processa todos os inimigos encontrados em anim/)
+#   .\tools\anim.ps1              (processa todos os inimigos encontrados em tools/anim-fonte/)
 #   .\tools\anim.ps1 -Id e_g      (processa apenas o goblin e_g)
 param(
   [string]$Id = ""

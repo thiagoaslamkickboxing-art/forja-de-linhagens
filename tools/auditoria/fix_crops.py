@@ -62,7 +62,7 @@ def main():
         _, dec = br.decide(sc[:7], it["problems"])
         if dec != "CORRIGIR SÓ O RECORTE":
             continue
-        p = REPO / "img" / it["file"]
+        p = REPO / "public" / "img" / it["file"]
         if not p.exists():
             continue
         bak_p = BAK / it["file"]

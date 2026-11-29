@@ -8,7 +8,7 @@ if (sa !== sb) { bad++; console.log('ETAPAS diferentes\nA:\n' + sa + '\nB:\n' + 
 if (b.steps.some(s => !s.ok)) { bad++; console.log('B tem etapas com falha'); }
 if (b.logs.length) { bad++; console.log('B tem logs de erro/aviso:', b.logs); }
 const keys = new Set([...Object.keys(a.snapshot), ...Object.keys(b.snapshot)]);
-const NOISE = new Set(['IMG']); // cache de imagens: depende de quais arquivos já terminaram de carregar (varia entre duas rodadas do mesmo código)
+const NOISE = new Set(['IMG', 'FXIMG']); // cache de imagens: depende de quais arquivos já terminaram de carregar (varia entre duas rodadas do mesmo código)
 const dif = [...keys].filter(k => !NOISE.has(k) && a.snapshot[k] !== b.snapshot[k]);
 console.log(`snapshot: ${keys.size} globais, ${dif.length} diferentes${dif.length ? ': ' + dif.join(', ') : ''}`);
 if (dif.length) bad++;

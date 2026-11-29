@@ -23,8 +23,8 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ANIM_DIR = REPO_ROOT / "anim"
-OUT_DIR = REPO_ROOT / "img" / "anim"
+ANIM_DIR = REPO_ROOT / "tools" / "anim-fonte"  # vídeos-fonte (não vão para o site)
+OUT_DIR = REPO_ROOT / "public" / "img" / "anim"  # servido como img/anim/ no site
 
 TARGET_CHAR_H = 192  # Altura uniforme do personagem dentro do atlas
 PAD_X = 16

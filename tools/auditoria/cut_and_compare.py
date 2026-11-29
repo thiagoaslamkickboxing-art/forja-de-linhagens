@@ -170,7 +170,7 @@ def main():
         draw.text((400, ry + 10), f"NOVO RECORTADO (300px + margem)", fill=(130, 245, 170, 255))
         draw.text((820, ry + 10), f"NOVO EM 100px (silhueta)", fill=(160, 220, 255, 255))
 
-        old_im = Image.open(REPO / "img" / f"{name}.png").convert("RGBA")
+        old_im = Image.open(REPO / "public" / "img" / f"{name}.png").convert("RGBA")
         new_im = Image.open(cut_paths[name]).convert("RGBA")
         small_im = new_im.copy()
         small_im.thumbnail((100, 100), Image.LANCZOS)

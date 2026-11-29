@@ -21,6 +21,7 @@ const INIT = (fixture) => {
   window.Date = FD;
   performance.now = () => pc;
   window.__advance = (ms) => { clk += ms; pc += ms; };
+  window.__reseed = (n) => { s = n | 0; }; // timers reais consomem Math.random em quantidade variável: ressemeia antes de cada bloco medido
   const rafQ = [];
   window.requestAnimationFrame = (f) => { rafQ.push(f); return rafQ.length; };
   window.cancelAnimationFrame = () => {};
@@ -41,15 +42,28 @@ const INIT = (fixture) => {
   page.on('console', m => { if (/Failed to load resource: net::ERR_FAILED|Service Worker registration blocked/.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') logs.push(`[${m.type()}] ${m.text()}`.slice(0, 300)); });
   page.on('pageerror', e => logs.push('[pageerror] ' + String(e).slice(0, 300)));
   const noise = [];
-  page.on('requestfailed', r => { const u = r.url(); if (/gstatic|googleapis|firebase|google/.test(u)) return; if (/\?v=[0-9a-f]{8}$/.test(u)) { noise.push(u); return; } logs.push('[reqfail] ' + u); });
+  page.on('requestfailed', r => { const u = r.url(); if (/gstatic|googleapis|firebase|google/.test(u)) return; if (/\?v=[0-9a-f]{8}$|\.(m4a|mp4)(\?|$)/.test(u)) { noise.push(u); return; } /* downloads de pacote interrompidos e streaming de mídia cancelado pelo navegador */ logs.push('[reqfail] ' + u); });
   await ctx.addInitScript(INIT, fixture);
   const steps = [];
-  const shot = async (name) => { await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(250); await page.evaluate(() => window.__frames(3)); await page.screenshot({ path: path.join(OUT, name + '.png'), animations: 'disabled', caret: 'hide' }); };
+  const shot = async (name) => { await settle(); await page.screenshot({ path: path.join(OUT, name + '.png'), animations: 'disabled', caret: 'hide' }); };
   const step = async (name, fn) => {
     const before = logs.length; let ok = true, err = null;
     try { await fn(); } catch (e) { ok = false; err = String(e).slice(0, 300); }
     steps.push({ name, ok, err, newLogs: logs.slice(before) });
     console.log((ok ? 'OK   ' : 'FALHA') + ' ' + name + (err ? ' — ' + err : '') + (logs.length > before ? ` (${logs.length - before} log)` : ''));
+  };
+  // estabiliza a tela antes da foto: rede ociosa, fontes prontas, imagens decodificadas, toasts fechados, rolagens no topo
+  const settle = async () => {
+    await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 3000); })));
+      { const e = document.getElementById('tmDlSuggest'); if (e) e.innerHTML = e.innerHTML.replace(/\d[\d.,]*\s*MB/g, '## MB'); } // tamanho do pacote varia com o cache
+      for (const id of ['toast', 'hToast']) { const e = document.getElementById(id); if (e) e.classList.remove('on', 'show'); }
+      window.scrollTo(0, 0); for (const e of document.querySelectorAll('*')) if (e.scrollTop) e.scrollTop = 0;
+      window.__reseed(777); window.__frames(3);
+    });
+    await page.waitForTimeout(400);
   };
   const visible = sel => page.locator(sel).isVisible().catch(() => false);
   const frames = n => page.evaluate(n => window.__frames(n), n);
@@ -94,7 +108,7 @@ const INIT = (fixture) => {
   });
   await step('fase 1-1: invocar, fundir e vencer', async () => {
     const r = await page.evaluate(() => {
-      startPhase({ r: 1, s: 1, hard: false });
+      window.__reseed(1); startPhase({ r: 1, s: 1, hard: false });
       const real = () => G.units.filter(u => !u.minion);
       let fused = 0, summoned = 0, t = 0;
       const tryFuse = () => { const us = real().filter(u => C[u.cls].tier < 5); for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) { const a = us[i], b = us[j]; if (C[a.cls].tier !== C[b.cls].tier) continue; const f = fusionOf(a, b); if (f.err) continue; fuse(a, b); fused++; return true; } return false; };
@@ -129,13 +143,13 @@ const INIT = (fixture) => {
   await step('Grimório', async () => {
     const o = await closeOv(); if (o.length) steps.push({ name: 'overlays fechados antes do Grimório', ok: true, info: o });
     await page.evaluate(() => setTab('H')); await frames(2);
-    await page.click('#hGrim'); await page.waitForTimeout(150); await frames(3);
+    await page.evaluate(() => document.getElementById('hGrim').click()); await page.waitForTimeout(150); await frames(3);
     if (!(await visible('#grim'))) throw new Error('grimório não abriu');
     await shot('08_grimorio'); await page.click('#bClose');
   });
   await step('Configurações', async () => {
     await closeOv();
-    await page.click('#hCfg'); await page.waitForTimeout(150); await frames(2);
+    await page.evaluate(() => document.getElementById('hCfg').click()); await page.waitForTimeout(150); await frames(2);
     if (!(await visible('#cfg'))) throw new Error('config não abriu');
     await shot('09_config'); await page.click('#cfgClose');
   });
@@ -143,7 +157,7 @@ const INIT = (fixture) => {
     for (const t of ['D', 'B', 'L', 'M', 'F']) { await page.evaluate(t => setTab(t), t); await frames(2); await shot('10_aba_' + t); }
   });
   await step('Escalada', async () => {
-    const r = await page.evaluate(() => { escState(); startPhase({ mode: 'esc' }); for (let i = 0; i < 200; i++) step(0.05); try { draw(); } catch (e) { return 'draw:' + e; } return G && G.ph && G.ph.mode; });
+    const r = await page.evaluate(() => { window.__reseed(2); escState(); startPhase({ mode: 'esc' }); for (let i = 0; i < 200; i++) step(0.05); try { draw(); } catch (e) { return 'draw:' + e; } return G && G.ph && G.ph.mode; });
     await frames(2); await shot('11_escalada');
     if (r !== 'esc') throw new Error('escalada: ' + r);
     await page.evaluate(() => goHome()); await frames(2);

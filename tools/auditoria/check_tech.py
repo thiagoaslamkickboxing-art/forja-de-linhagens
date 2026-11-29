@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parent.parent.parent
-IMG_DIR = REPO / "img"
+IMG_DIR = REPO / "public" / "img"
 ANIM_DIR = IMG_DIR / "anim"
 AUD_DIR = REPO / "tools" / "auditoria"
 REF_DIR = AUD_DIR / "ref"
