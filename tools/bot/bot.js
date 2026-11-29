@@ -16,6 +16,7 @@ const PAGE_SIM = () => {
     try { eval('track=function(){}'); } catch (e) {}
   };
   window.__runGame = (cfg) => {
+    if (window.__detSeed) window.__detSeed(cfg.seed == null ? 1 : cfg.seed); // DET=1: Math.random/relógios reprodutíveis
     // ---- perfil do jogador ----
     P.heroes = {}; for (const id of cfg.owned) P.heroes[id] = { lv: cfg.lv, cards: 0 };
     let dk=cfg.deck; if(dk==='auto'){ P.decks=[{name:"A",cards:[]},{name:"B",cards:[]},{name:"C",cards:[]}];P.activeDeck=0;P.deck=[]; try{buildAutoDeck('strong')}catch(e){} syncActiveDeck(); dk=P.decks[0].cards.length?P.decks[0].cards:P.deck; }
@@ -25,7 +26,7 @@ const PAGE_SIM = () => {
     eval('finish=function(w){G.over=true;window.__res={won:w,wave:G.wave,lives:G.lives,max:G.maxLives}}');
     if (cfg.escPts == null) eval('finishChallenge=finish');
     window.__res = null;
-    if (cfg.escPts != null) { escState(); P.esc.pts = cfg.escPts; P.esc.season = escSeason(); startPhase({ mode: 'esc' }); } else startPhase({ r: cfg.r, s: cfg.s || 5, hard: false });
+    if (cfg.escPts != null) { escState(); P.esc.pts = cfg.escPts; P.esc.season = escSeason(); startPhase({ mode: 'esc' }); } else if (cfg.endless) startPhase({ endless: true }); else startPhase({ r: cfg.r, s: cfg.s || 5, hard: false });
     if (cfg.seed != null) G.seed = cfg.seed;
     if (cfg.esc) { // fase da Escalada montada por cima de uma fase de campanha
       const e = cfg.esc, rm = REALM_MULT[cfg.r];
@@ -82,15 +83,28 @@ const PAGE_SIM = () => {
     if(cfg.trace){window.__trOut=window.__tr;window.__tr=[]}
     const r = window.__res || { won: false, wave: G.wave, lives: G.lives, max: G.maxLives, timeout: true };
     r.deck=P.deck.join(' '); if(cfg.trace) r.trace=window.__trOut; r.tier = Math.max(0, ...real().map(u => C[u.cls].tier)); r.god = real().some(u => C[u.cls].tier === 5);
+    r.fp = [Math.round(G.gold), G.summons, Math.round(G.lives * 100), G.units.map(u => u.cls + ':' + u.rar + ':' + u.col + ':' + u.r + ':' + Math.round(u.hp)).join(',')].join('|'); // impressão digital do fim da partida
+
     return r;
   };
 };
 
 (async () => {
   const cfg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-  const browser = await chromium.launch();
+  // PW_CHANNEL=msedge|chrome usa o navegador instalado (sem baixar o Chromium do Playwright)
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   const page = await browser.newPage();
   await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  // DET=1: troca Math.random por mulberry32 e congela Date.now/performance.now (avançam 1 ms por chamada),
+  // ressemeados no início de cada __runGame. Sem DET o comportamento é o de sempre.
+  if (process.env.DET === '1') await page.addInitScript(() => {
+    let s = 1, clk = 1.7e12, pc = 1000;
+    const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    Math.random = rnd;
+    Date.now = () => (clk += 1);
+    performance.now = () => (pc += 1);
+    window.__detSeed = (seed) => { s = seed | 0; clk = 1.7e12; pc = 1000; };
+  });
   await page.route(/gstatic|googleapis|firebase/, r => r.abort());
   const errs = []; page.on('pageerror', e => errs.push(String(e)));
   await page.goto(URL); await page.waitForTimeout(500);
@@ -105,7 +119,7 @@ const PAGE_SIM = () => {
     const ok = rs.filter(r => !r.err), w = ok.filter(r => r.won).length;
     out.push({ id: job.id, n: ok.length, err: rs.length - ok.length, win: ok.length ? w / ok.length : null,
       avgWave: ok.reduce((a, r) => a + r.wave, 0) / (ok.length || 1), wallLeft: ok.filter(r => r.won).reduce((a, r) => a + r.lives / r.max, 0) / (w || 1),
-      god: ok.filter(r => r.god).length, traces: job.trace? ok.map(r=>({won:r.won,wave:r.wave,tr:r.trace})):undefined, deck: (ok[0]||{}).deck, maxTier: ok.reduce((a,r)=>a+r.tier,0)/(ok.length||1), firstErr: (rs.find(r => r.err) || {}).err });
+      god: ok.filter(r => r.god).length, traces: job.trace? ok.map(r=>({won:r.won,wave:r.wave,tr:r.trace})):undefined, deck: (ok[0]||{}).deck, maxTier: ok.reduce((a,r)=>a+r.tier,0)/(ok.length||1), firstErr: (rs.find(r => r.err) || {}).err, runs: process.env.RAW === '1' ? rs : undefined });
   }
   console.log(JSON.stringify({ out, pageErrors: errs.slice(0, 5) }));
   await browser.close();

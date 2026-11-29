@@ -1,0 +1,18 @@
+# Fim de linha LF em todo texto (o build roda em Linux no Cloudflare e o check-split compara bytes)
+*.js    text eol=lf
+*.mjs   text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+*.json  text eol=lf
+*.jsonc text eol=lf
+*.md    text eol=lf
+*.webmanifest text eol=lf
+_headers text eol=lf
+.assetsignore text eol=lf
+*.png  binary
+*.jpg  binary
+*.webp binary
+*.gif  binary
+*.mp4  binary
+*.m4a  binary
+*.woff2 binary
