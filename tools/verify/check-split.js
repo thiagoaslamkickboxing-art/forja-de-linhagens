@@ -1,6 +1,6 @@
 // Prova que a divisão do código não mudou NADA: a concatenação dos arquivos de src/<bundle>.order.json
 // tem de ser byte a byte igual ao código original (o <script> do index.html na branch main, ou o arquivo
-// .js original para o bundle "head").
+// .js original para os bundles do <head>).
 // Uso: node tools/verify/check-split.js [ref-git=main]
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
@@ -16,7 +16,10 @@ const show = p => execFileSync(gitExe, ['show', `${REF}:${p}`], { cwd: root, enc
 const html = show('index.html');
 const ORIG = {
   game: html.slice(html.lastIndexOf('<script>\n') + 9, html.lastIndexOf('</script>')),
-  head: ['audio-manager.js', 'tutorial.js', 'asset-manager.js'].map(show).join(''),
+  audio: show('audio-manager.js'),
+  tutorial: show('tutorial.js'),
+  assets: show('asset-manager.js'),
+  firebase: show('firebase-cloud.js'),
 };
 let bad = 0;
 for (const name of Object.keys(ORIG)) {

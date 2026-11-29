@@ -10,7 +10,13 @@ export default defineConfig({
   server: { port: 5173, strictPort: false },
   plugins: [
     // scripts clássicos concatenados na ordem de src/*.order.json (ver build/forja-classic.mjs)
-    forjaClassic({ bundles: { game: 'src/game.order.json' } }),
+    forjaClassic({ bundles: {
+      audio: 'src/audio.order.json',       // <head>: AudioManager (window.AUDIO)
+      tutorial: 'src/tutorial.order.json', // <head>: tutorial roteirizado (window.TUT)
+      assets: 'src/assets.order.json',     // <head>: pacotes de recursos (window.ASSETS)
+      firebase: 'src/firebase.order.json', // <head>, type="module": login e save na nuvem (window.CLOUD)
+      game: 'src/game.order.json',         // fim do <body>: o jogo
+    } }),
   ],
   build: {
     outDir: 'dist',

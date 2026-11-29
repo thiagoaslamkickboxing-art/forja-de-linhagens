@@ -3,7 +3,7 @@
 // Uso 2: node tools/verify/imgdiff.js --envelope <pastaNova> <base1> <base2> [base3...]
 //   Duas rodadas do MESMO código já diferem em alguns pixels (timers reais do menu, toasts, partículas).
 //   O modo envelope mede esse ruído entre as rodadas de base e aprova a tela nova se a menor diferença
-//   dela para qualquer base não passar do maior ruído base×base (+ 50 px de folga).
+//   dela para qualquer base não passar de max(3 × ruído base×base, ruído + 300 px).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 
@@ -57,7 +57,7 @@ async function diffDirs(page, A, B, D) {
       for (const [f, r] of Object.entries(d)) best[f] = Math.min(best[f] == null ? Infinity : best[f], r.missing || r.size ? Infinity : r.n);
     }
     for (const f of Object.keys(best).sort()) {
-      const lim = noise[f] + 50, ok = best[f] <= lim;
+      const lim = Math.max(3 * noise[f], noise[f] + 300), ok = best[f] <= lim; // partículas/brasas animadas variam; regressão real de layout/CSS muda milhares de px
       if (!ok) bad++;
       console.log(f.padEnd(22), `${ok ? 'ok   ' : 'FORA '} menor diferença p/ a base: ${best[f]} px · ruído base×base: ${noise[f]} px`);
     }

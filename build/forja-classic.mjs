@@ -9,6 +9,7 @@
 //  - dev:   o middleware serve a concatenação com source map embutido (erros apontam src/battle/x.js:linha)
 //           e recarrega a página quando um arquivo da lista muda.
 //  - build: emite dist/assets/<nome>-<hash>.js e troca a tag no HTML.
+// O mesmo vale para o módulo do Firebase (type="module"): só importa URLs do gstatic, então é publicado como está.
 // Também, no dev, /service-worker.js vira um SW que se desinstala (senão o cache do SW serviria código velho).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,7 +40,9 @@ export default function forjaClassic({ bundles }) {
     }
     return code;
   };
-  const tagRe = (name) => new RegExp(`<script src="/@forja/${name}\\.js"></script>`);
+  // aceita <script src=...> (clássico) e <script type="module" src=...> (o módulo do Firebase, publicado sem transformação)
+  const tagRe = (name) => new RegExp(`<script( type="module")? src="/@forja/${name}\\.js"></script>`);
+  const tagType = {};
   const emitted = {};
 
   return {
@@ -98,6 +101,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.a
         if (!isBuild) return html;
         for (const n of Object.keys(bundles)) {
           if (!tagRe(n).test(html)) throw new Error(`[forja-classic] index.html não tem <script src="/@forja/${n}.js"></script>`);
+          tagType[n] = (html.match(tagRe(n)) || [])[1] || '';
           html = html.replace(tagRe(n), `<!--forja-classic:${n}-->`);
         }
         return html;
@@ -110,7 +114,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.a
       let html = String(h.source);
       for (const [n, file] of Object.entries(emitted)) {
         const src = (base === './' ? './' : base) + file;
-        html = html.replace(`<!--forja-classic:${n}-->`, `<script src="${src}"></script>`);
+        html = html.replace(`<!--forja-classic:${n}-->`, `<script${tagType[n] || ''} src="${src}"></script>`);
       }
       h.source = html;
     },
