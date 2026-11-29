@@ -1,0 +1,301 @@
+function applySchoolMark(e,sch,dmg,u){
+  if(!e||e.dead)return;
+  if(sch==="L"){e.lumenT=REACT_CFG.markDur*durMult();tryReact(e,"lumen",dmg,sch,u)}
+  else if(sch==="S"){e.umbraT=REACT_CFG.markDur*durMult();tryReact(e,"umbra",dmg,sch,u)}
+}
+function tryReact(e,kind,dmg,srcSch,u){
+  if(!e||e.dead||e.reactCd>0)return false;
+  const hasGod=id=>!!(G&&G.units.some(x=>!x.minion&&!x.down&&x.cls===id));
+  const rMult=(1+(linTier("ELEMENTAL")>=4?LINEAGE_META.ELEMENTAL.b4:0))*(hasGod("infernoD")&&(kind==="burn"||kind==="slow"||kind==="poison")?(1+(ABIL.infernoD.reactBonus||0.25)):1);
+  const dMul=durMult();
+  // 1. VAPOR: burn + frost/slow
+  if((kind==="burn"&&e.slowT>0)||(kind==="slow"&&e.burnT>0)){
+    e.reactCd=REACT_CFG.cd;
+    e.burnT=0;e.burnD=0;e.slowT=0;e.slowF=0;
+    const vd=Math.max(dmg||10,10)*REACT_CFG.vaporMult*rMult;
+    G.arcs.push({ring:1,x:e.x,y:e.y,r:REACT_CFG.vaporRad,t:0.32,h:32});
+    puff(e.x,e.y,14,"#ffcf86",2.0,0.5,0.06);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"VAPOR!",col:"#ffcf86"});fxReact("vapor",e);
+    for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=REACT_CFG.vaporRad)hurt(o,vd,u);
+    if(u&&!u.minion&&u.cls==="dragonesa"){const ed=vd*0.5;G.arcs.push({ring:1,x:e.x,y:e.y,r:1.0,t:0.22,h:12});for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=1.0)hurt(o,ed,u)}
+    return true;
+  }
+  // 2. PRAGA: poison + burn
+  if((kind==="poison"&&e.burnT>0)||(kind==="burn"&&e.poisT>0)){
+    e.reactCd=REACT_CFG.cd;
+    const stks=Math.max(2,e.poisS||2),pd=Math.max(e.poisD||0,(dmg||10)*0.18*rMult);
+    G.arcs.push({ring:1,x:e.x,y:e.y,r:REACT_CFG.pragaRad,t:0.32,h:105});
+    puff(e.x,e.y,12,"#a6ff5c",1.7,0.5,0.055);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"PRAGA!",col:"#a6ff5c"});fxReact("praga",e);
+    for(const o of[...G.enemies])if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=REACT_CFG.pragaRad){
+      o.poisS=Math.min(5,Math.max(o.poisS,stks));o.poisD=Math.max(o.poisD,pd);o.poisT=Math.max(o.poisT,4*dMul);
+      if(rMult>1)hurt(o,(dmg||10)*0.35*(rMult-1),u);
+    }
+    if(u&&!u.minion&&u.cls==="dragonesa"){const ed=Math.max(dmg||10,10)*0.5;G.arcs.push({ring:1,x:e.x,y:e.y,r:1.0,t:0.22,h:12});for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=1.0)hurt(o,ed,u)}
+    return true;
+  }
+  // 3. ESTILHAÇAR: frost/slow + stun de Raio
+  if(kind==="stun"&&srcSch==="R"&&e.slowT>0){
+    e.reactCd=REACT_CFG.cd;
+    e.shatter=1;
+    G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.28,h:195});
+    puff(e.x,e.y,10,"#9eeeff",1.8,0.45,0.05);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"ESTILHAÇAR!",col:"#9eeeff"});fxReact("estilhacar",e);
+    return true;
+  }
+  // 4. ECLIPSE: lumen (L) + umbra (S)
+  if(e.lumenT>0&&e.umbraT>0){
+    e.reactCd=REACT_CFG.cd;
+    e.lumenT=0;e.umbraT=0;
+    e.eclipseT=REACT_CFG.eclipseDur*dMul;
+    G.arcs.push({ring:1,x:e.x,y:e.y,r:1.0,t:0.32,h:280});
+    puff(e.x,e.y,12,"#e8a8ff",1.7,0.5,0.055);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"ECLIPSE!",col:"#e8a8ff"});fxReact("eclipse",e);
+    if(rMult>1)hurt(e,(dmg||10)*0.4*(rMult-1),u);
+    return true;
+  }
+  // 5. PRISÃO: slow + stun (não-Raio ou slow em alvo atordoado)
+  if((kind==="stun"&&srcSch!=="R"&&e.slowT>0)||(kind==="slow"&&e.stunT>0)){
+    e.reactCd=REACT_CFG.cd;
+    e.stunT=Math.max(e.stunT,(e.boss?REACT_CFG.prisaoBoss:REACT_CFG.prisaoDur)*dMul);
+    G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.3,h:210});
+    puff(e.x,e.y,10,"#b6e3ff",1.4,0.5,0.05);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"PRISÃO!",col:"#b6e3ff"});fxReact("prisao",e);
+    return true;
+  }
+  return false;
+}
+function hurt(e,amt,srcU,noExp){
+  if(e.dead)return;
+  if(e.weakT>0)amt*=1+e.weakA;
+  if(e.markT>0)amt*=1+REACT_CFG.markAmp;
+  if(e.eclipseT>0)amt*=1+REACT_CFG.eclipseArm;
+  if(e.slowT>0&&G&&G.units.some(x=>!x.minion&&!x.down&&x.cls==="invernoD"))amt*=1+(ABIL.invernoD.frostVuln||0.25);
+  const wasMarked=e.markT>0;
+  const dealt=Math.min(e.hp,Math.max(0,amt));
+  if(srcU&&!srcU.minion)srcU.dmgDone=(srcU.dmgDone||0)+dealt;
+  e.hp-=amt;e.hitT=0.1;
+  // SOMBRIO 4 / Deus do Abismo: executa inimigos com pouca vida
+  if(e.hp>0&&!e.boss&&G&&G.units.some(x=>!x.minion&&!x.down&&x.cls==="abismoD")&&e.hp/e.max<(ABIL.abismoD.execTh||0.18)){
+    e.hp=0;G.floats.push({x:e.x,y:e.y-0.45,t:0.85,txt:"ABISMO!",col:"#d79bff"});
+  }else if(e.hp>0&&linTier("SOMBRIO")>=4&&e.hp/e.max<(e.boss?LINEAGE_META.SOMBRIO.b4*0.5:LINEAGE_META.SOMBRIO.b4)){
+    e.hp=0;G.floats.push({x:e.x,y:e.y-0.45,t:0.8,txt:"EXECUTADO!",col:"#d79bff"});
+  }
+  if(e.hp<=0){
+    e.dead=true;sfx("death");puff(e.x,e.y,e.boss?26:10,"#cfc7b0",e.boss?2.6:1.8,0.5,0.07);if(e.boss){G.shake=0.35;track("bossKills");if(window.AUDIO&&!G.over&&G.ph.mode!=="boss"&&!G.enemies.some(o=>o!==e&&!o.dead&&o.boss))window.AUDIO.playMusic(battleMusicId(),1.5)}
+    if(e.boss&&!G.ph.mode){const bth=G.ph.endless?BOSS_ORDER[Math.floor((G.wave-1)/5)%6]:G.ph.th;if(!P.bosses[bth]){P.bosses[bth]=1;P.gems+=15;G.gems=(G.gems||0)+15;persist();G.floats.push({x:e.x,y:e.y-0.55,t:1.2,txt:"+15 gemas",col:"#d79bff"});toast("Chefe derrotado pela 1ª vez!",BOSS[bth][1]+" · +15 gemas")}}
+    const g=e.gold+e.bonus;G.gold+=g;G.floats.push({x:e.x,y:e.y,t:0.8,txt:"+"+g,col:"#ffd24a"});
+    G.mana=Math.min(100,G.mana+(e.boss?30:e.k==="m"?1.5:4));G.kills++;
+    if(e.split)for(const o of[0.15,0.45])spawn("m",e.col,Math.max(-0.5,e.y-o));
+    if(e.poisT>0&&G.units.some(u=>!u.minion&&u.cls==="cogumelos"&&!u.down)){for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<1.3){o.poisS=Math.min(5,o.poisS+2);o.poisD=Math.max(o.poisD,e.poisD);o.poisT=4*durMult()}puff(e.x,e.y,10,"#a6e36a",1.4,0.6,0.06)}
+    // SOMBRIO 2/3/4: inimigo morto explode 5/10/15% HP máx. (teto de chefe para não quebrar Infinito)
+    const somV=linVal("SOMBRIO");
+    if(somV>0&&!noExp){
+      const xd=Math.min(e.max,hpBase(G.wave)*2.5)*somV;
+      G.arcs.push({ring:1,x:e.x,y:e.y,r:1.05,t:0.24,h:285});
+      for(const o of[...G.enemies])if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=1.05)hurt(o,xd,srcU,true);
+    }
+    // Conde Vampiro (sombra) & Imperador das Sombras Elétricas (ninjaR): abater marcado -> ECO 50% + cura
+    if(wasMarked&&srcU&&!srcU.down&&!srcU.minion&&(srcU.cls==="sombra"||srcU.cls==="ninjaR")){
+      const ab=ABIL[srcU.cls];
+      healHero(srcU,srcU.mhp*(ab.healPct||0.12));
+      const nxt=G.enemies.find(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<=2.4);
+      if(nxt){G.arcs.push(srcU.cls==="ninjaR"?{x1:e.x,y1:e.y,x2:nxt.x,y2:nxt.y,t:0.18}:{slash:1,x:nxt.x,y:nxt.y,t:0.18,h:340});hurt(nxt,st(srcU).dmg*(ab.echoPct||0.5),srcU,true)}
+    }
+  }
+}
+function hitHero(u,amt){
+  if(u.down)return;
+  if(G.gritoT>0)amt*=0.5;
+  if(u.auraDr>0)amt*=1-u.auraDr;
+  // GUERREIRO 4: 15% de chance de bloquear golpe
+  if(hasTag(u,"GUERREIRO")&&linTier("GUERREIRO")>=4&&Math.random()<LINEAGE_META.GUERREIRO.b4){
+    G.floats.push({x:u.x,y:u.y-0.35,t:0.7,txt:"BLOQUEIO!",col:"#ffe27a"});
+    return;
+  }
+  u.hp-=amt;u.hpT=2;
+  if(u.hp<=0){
+    // Máx. 1 reviver por herói por onda (Fênix Imperial e CELESTIAL 4 NÃO acumulam: vale o primeiro)
+    if(!u.minion&&!u.revivedWave){
+      if(u.cls==="fenixI"&&!u.rebirth){
+        const ab=ABIL.fenixI,d=st(u).dmg*(ab.blastPct||1.4);
+        u.rebirth=1;u.revivedWave=1;u.hp=u.mhp*(ab.rebirthHp||0.45);u.hpT=2;
+        G.arcs.push({glow:1,x:u.x,y:u.y,r:1.5,t:0.7,max:0.7,h:34});
+        G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad||1.7,t:0.35,h:28});
+        for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=(ab.rad||1.7)){status(e,{burn:3},d,"F",u);applySchoolMark(e,"L",d,u);hurt(e,d,u)}
+        G.floats.push({x:u.x,y:u.y-0.45,t:1.1,txt:"RENASCEU!",col:"#ffcf66"});
+        sfx("fire");return;
+      }
+      if(!G.celRev&&linTier("CELESTIAL")>=4){
+        G.celRev=1;u.revivedWave=1;u.hp=u.mhp*0.5;u.hpT=2;
+        G.arcs.push({glow:1,x:u.x,y:u.y,r:1.2,t:0.65,max:0.65,h:48});
+        puff(u.x,u.y,18,"#ffe27a",2.0,0.6,0.06);
+        G.floats.push({x:u.x,y:u.y-0.4,t:1.1,txt:"REVIVEU!",col:"#ffe27a"});
+        sfx("heal");return;
+      }
+    }
+    if(u.minion){
+      vanishMinion(u);
+      G.units=G.units.filter(x=>x!==u);
+      if(sel===u)sel=null;
+      recalc();return;
+    }
+    u.hp=0;u.down=true;u.atk=0;puff(u.x,u.y,12,"#e0604a",1.6,0.5,0.06);G.floats.push({x:u.x,y:u.y-0.3,t:1,txt:"abatido",col:"#ff9b8a"});G.shake=Math.max(G.shake,0.12);sfx("leak");
+    triggerDeathAbil(u);
+    recalc();
+  }
+}
+function cast(cx,cy){
+  if(G.noMeteor)return;
+  G.mana=0;G.aim=false;G.meteors++;const base=hpBase(G.wave);
+  for(const e of[...G.enemies])if(Math.hypot(e.x-cx,e.y-cy)<=1.4){hurt(e,base*(e.boss?2:1.6));if(!e.dead){e.burnT=3;e.burnD=Math.max(e.burnD,base*0.15);e.burnG=1;e.stunT=Math.max(e.stunT,e.boss?0.4:1)}}
+  if(FXIMG.meteoro){
+    fxSpawn("meteoro",cx+2.2,Math.max(-2.2,cy-3.6),{kind:"meteor",ex:cx,ey:cy,t:0.26,size:1.75,trail:true,onEnd:()=>{fxImpact("F",cx,cy,2.35);fxSpawn("onda",cx,cy,{kind:"wave",t:0.45,s0:0.4,s1:1.9,size:1.5})}});
+  }else{
+    G.arcs.push({ring:1,x:cx,y:cy,r:1.4,t:0.25,h:20});
+  }
+  puff(cx,cy,40,"#ff8a3c",3,0.7,0.09);puff(cx,cy,20,"#ffd24a",2,0.6,0.07);
+  if(G.decals.length<40)G.decals.push({x:cx,y:cy,t:4,el:"fire",r:0.9});G.shake=0.35;sfx("meteor");
+  if(!(G.ph&&G.ph.mode==="tutorial"))track("spells");
+  if(window.TUT&&window.TUT.isActive())window.TUT.onAction("meteor");
+}
+function order(k){
+  if(!G||G.over)return;
+  if(k==="g"){if(G.cdG>0)return;G.cdG=25;G.gritoT=5;G.banner={txt:"Grito de Guerra!",t:1,col:"#9fd3ff"};sfx("roar");track("orders")}
+  if(k==="r"){if(G.cdR>0)return;G.cdR=30;G.rajadaT=4;G.banner={txt:"Rajada!",t:1,col:"#ffe55c"};sfx("bolt");track("orders")}
+  if(k==="h"){if(G.cdH>0)return;G.cdH=40;for(const u of G.units){if(u.down){u.down=false;u.hp=u.mhp*0.3}else u.hp=Math.min(u.mhp,u.hp+u.mhp*0.3);u.hpT=1.5;puff(u.x,u.y,6,"#7bffb0",1,0.5,0.05)}recalc();sfx("discover");track("orders")}
+  tick();
+}
+function status(e,m,dmg,srcSch,srcU){
+  const dm=durMult();
+  if(m.burn){const react=tryReact(e,"burn",dmg,srcSch,srcU);if(!react){e.burnT=3*dm;e.burnD=Math.max(e.burnD,dmg*0.2*m.burn);e.burnG=2}}
+  if(m.slow){const react=tryReact(e,"slow",dmg,srcSch,srcU);if(!react){e.slowT=1.8*dm;e.slowF=Math.max(e.slowF,Math.min(0.7,0.25+0.09*m.slow))}}
+  if(m.stun&&e.stunCd<=0&&Math.random()<Math.min(0.3,0.12+0.05*m.stun)){e.stunT=Math.min(0.9,0.45+0.12*m.stun)*(e.boss?0.4:1)*dm;e.stunCd=e.stunT+1.2;tryReact(e,"stun",dmg,srcSch,srcU)}
+  if(m.poison){e.poisS=Math.min(5,e.poisS+1);e.poisD=Math.max(e.poisD,dmg*0.09*m.poison);e.poisT=4*dm;tryReact(e,"poison",dmg,srcSch,srcU)}
+  if(m.weaken){e.weakT=3*dm;e.weakA=Math.max(e.weakA,0.15+0.07*m.weaken)}
+  if(m.gold)e.bonus=Math.max(e.bonus,m.gold);
+  if(m.knock&&!e.boss&&Math.random()<0.1+0.05*m.knock){e.y=Math.max(-0.5,e.y-0.8);puff(e.x,e.y+0.2,6,"#a39263",1.2,0.4,0.07)}
+}
+function impact(s){
+  const e=s.t,m=s.m,u=s.u,sch=s.sch||(u?C[u.cls].s:"");if(e.dead)return;
+  puff(e.x,e.y,s.el==="plain"?3:7,s.col,1.6,0.35,0.05);
+  if((s.el==="fire"||s.el==="ice"||s.el==="venom")&&G.decals.length<40)G.decals.push({x:e.x,y:e.y+0.2,t:3,el:s.el,r:0.26+Math.random()*0.12});
+  if(sch)fxImpact(sch,e.x,e.y-0.1,s.sup?1.25:1);if(s.form==="slash")G.arcs.push({slash:1,x:e.x,y:e.y,t:0.16,h:s.h});
+  let dmg=s.dmg,didCrit=false;
+  if(e.shield&&s.role==="A")dmg*=(e.eclipseT>0?0.7:0.4);
+  if(e.fly&&s.role==="A")dmg*=2;
+  if(m.exec&&e.hp/e.max<0.35)dmg*=1+0.2*m.exec;
+  if(u&&!u.minion&&u.cls==="cacadora"&&e.markT>0&&e.hp/e.max<0.35)dmg*=1+(ABIL.cacadora.execBonus||0.25);
+  if(u&&!u.minion&&u.cls==="elfa"&&e.markT>0)dmg*=1+(ABIL.elfa.markBonus||0.15);
+  if(m.frost&&e.slowT>0)dmg*=1+0.5*m.frost;
+  if(e.shatter>0){
+    e.shatter=0;
+    const rMult=1+(linTier("ELEMENTAL")>=4?LINEAGE_META.ELEMENTAL.b4:0);
+    dmg*=REACT_CFG.shatterMult*rMult;
+    G.floats.push({x:e.x,y:e.y-0.45,t:0.75,txt:"ESTILHAÇOU!",col:"#9eeeff"});
+  }
+  if(m.crit&&Math.random()<0.15+0.05*m.crit){dmg*=3;didCrit=true;G.floats.push({x:e.x,y:e.y-0.4,t:0.6,txt:"CRÍTICO",col:"#fff"});fxSpawn("re_critico",e.x,e.y-0.2,{t:0.35,s0:0.5,s1:1.15,size:1.15,rot:Math.random()*0.6-0.3})}
+  // Marcas de escola L/S (lumen/umbra -> ECLIPSE) e gatilhos de MARCA/AURA
+  if(sch)applySchoolMark(e,sch,dmg,u);
+  if(u&&!u.minion){
+    const ab=ABIL[u.cls];
+    if(ab){
+      if(u.cls==="elfa"&&((u.atkN||0)%ab.markEvery===0))e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
+      else if((u.cls==="cacadora"||u.cls==="abismo"||u.cls==="abismoD"||u.cls==="inferno"||u.cls==="eclipseL")&&Math.random()<(ab.markChance||0.35)){
+        e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
+        if(u.cls==="inferno")applySchoolMark(e,"S",dmg,u);
+      }
+      else if((u.cls==="sombra"||u.cls==="ninjaR")&&didCrit)e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
+      if(ab.dualMark){applySchoolMark(e,"L",dmg,u);applySchoolMark(e,"S",dmg,u)}
+    }
+    if(u.auraSlow>0&&Math.random()<u.auraSlow){const react=tryReact(e,"slow",dmg,"G",u);if(!react){e.slowT=Math.max(e.slowT,1.5*durMult());e.slowF=Math.max(e.slowF,0.3)}}
+  }
+  // FERA 4: golpes aplicam sangramento
+  if(u&&hasTag(u,"FERA")&&linTier("FERA")>=4){e.bleedT=Math.max(e.bleedT,3*durMult());e.bleedD=Math.max(e.bleedD,dmg*LINEAGE_META.FERA.b4)}
+  if(s.sup){
+    puff(e.x,e.y,10,"#fff2b0",2.1,0.42,0.06);
+    G.arcs.push({ring:1,x:e.x,y:e.y,r:0.95,t:0.22,h:46});
+  }
+  status(e,m,dmg,sch,u);hurt(e,dmg,u);
+  if(s.role==="M")for(const o of G.enemies)if(o!==e&&!o.dead&&Math.abs(o.col-e.col)===1&&Math.abs(o.y-e.y)<0.8){if(sch)applySchoolMark(o,sch,dmg*0.4,u);status(o,m,dmg*0.4,sch,u);hurt(o,dmg*0.4,u)}
+  if(m.splash){const R=0.7+0.2*m.splash;G.arcs.push({ring:1,x:e.x,y:e.y,r:R,t:0.25,h:s.h});for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R){if(sch)applySchoolMark(o,sch,dmg*0.5,u);status(o,m,dmg*0.5,sch,u);hurt(o,dmg*0.5,u)}}
+  const extraChain=(u&&hasTag(u,"ARCANO")&&linTier("ARCANO")>=4)?1:0;
+  const chLeft=(m.chain?(m.chain+1):0)+extraChain;
+  if(chLeft>0){let from=e,left=chLeft;const hit=new Set([e]);while(left-->0){let best=null,bd=1.9;for(const o of G.enemies){if(o.dead||hit.has(o))continue;const d=Math.hypot(o.x-from.x,o.y-from.y);if(d<bd){bd=d;best=o}}if(!best)break;hit.add(best);G.arcs.push({x1:from.x,y1:from.y,x2:best.x,y2:best.y,t:0.18});if(sch)applySchoolMark(best,sch,dmg*0.6,u);status(best,m,dmg*0.6,sch,u);hurt(best,dmg*0.6,u);from=best}}
+  // ECO em ataques (T1 e T4)
+  if(!s.isEcho&&u&&!u.minion){
+    const ab=ABIL[u.cls];
+    if(ab&&ab.echoEvery&&((u.atkN||0)%ab.echoEvery===0)){
+      const ed=dmg*(ab.echoPct||0.5),dm=durMult();
+      if(u.cls==="xama"){
+        const alt=G.enemies.find(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<=2.4)||(!e.dead?e:null);
+        if(alt){G.arcs.push({x1:e.x,y1:e.y,x2:alt.x,y2:alt.y,t:0.2});status(alt,m,ed,"R",u);hurt(alt,ed,u)}
+      }else if(u.cls==="monge"&&!e.dead){
+        G.arcs.push({slash:1,x:e.x,y:e.y,t:0.18,h:50});
+        if(Math.random()<(ab.stunChance||0.25)){e.stunT=Math.max(e.stunT,(ab.stunDur||0.6)*(e.boss?0.4:1)*dm);tryReact(e,"stun",ed,"R",u)}
+        hurt(e,ed,u);
+      }else if(u.cls==="dragao"||u.cls==="supernova"||u.cls==="eclipseL"||u.cls==="infernoD"){
+        const rad=ab.rad||1.2;G.arcs.push({ring:1,x:e.x,y:e.y,r:rad,t:0.24,h:u.cls==="eclipseL"?285:22});
+        for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=rad){
+          if(u.cls!=="eclipseL")status(o,{burn:u.cls==="infernoD"?3:2},ed,sch,u);
+          hurt(o,ed,u);
+        }
+      }else if(u.cls==="trovao"||u.cls==="trovaoD"||u.cls==="leviata"||u.cls==="arcanjoR"||u.cls==="hidra"||u.cls==="avatar"||u.cls==="invernoD"){
+        const tgs=[...G.enemies].filter(o=>!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=(u.cls==="trovaoD"||u.cls==="invernoD"?3.6:2.6)).slice(0,ab.targets||3);
+        for(const o of tgs){
+          G.arcs.push({x1:e.x,y1:e.y,x2:o.x,y2:o.y,t:0.2});
+          if(u.cls==="leviata"){o.slowT=Math.max(o.slowT,(ab.slowDur||2.5)*dm);o.slowF=Math.max(o.slowF,ab.slowF||0.45);o.stunT=Math.max(o.stunT,(ab.stunDur||0.7)*(o.boss?0.4:1)*dm);tryReact(o,"stun",ed,"R",u)}
+          else if(u.cls==="trovao"||u.cls==="trovaoD"){o.stunT=Math.max(o.stunT,(u.cls==="trovaoD"?0.6:(ab.stunDur||0.7))*(o.boss?0.4:1)*dm);tryReact(o,"stun",ed,"R",u)}
+          else if(u.cls==="invernoD"){o.slowT=Math.max(o.slowT,(ab.slowDur||3.5)*dm);o.slowF=Math.max(o.slowF,ab.slowF||0.55);tryReact(o,"slow",ed,"G",u)}
+          else if(u.cls==="hidra"){status(o,{poison:ab.poisStacks||2},ed,"N",u)}
+          else if(u.cls==="arcanjoR"){applySchoolMark(o,"L",ed,u)}
+          else if(u.cls==="avatar"){status(o,{burn:2,slow:2},ed,"R",u)}
+          hurt(o,ed,u);
+        }
+      }
+    }
+  }
+}
+function reachCells(unit,col,row){
+  const c0=col==null?unit.col:col,r0=row==null?unit.r:row,y0=uy(r0);
+  const c=C[unit.cls];
+  const role=unit.minion?(unit.mKind==="torreta"?"A":"V"):(c?c.role:"V");
+  const range=unit.minion?unit.mRange:safeEntry(ROLE,c&&c.role,"ROLE",ROLE.V).rng;
+  const bands=[];
+  if(role==="V"){
+    const t4=!unit.minion&&!!(c&&c.tier>=4);
+    const rng=t4?2.5:range;
+    bands.push({col:c0,yMin:y0-rng,yMax:y0,strictMin:false,strictMax:true,hitsFly:t4,prio:0});
+    if(t4){
+      if(c0>0)bands.push({col:c0-1,yMin:y0-2.2,yMax:y0,strictMin:false,strictMax:true,hitsFly:true,prio:1});
+      if(c0<LANES-1)bands.push({col:c0+1,yMin:y0-2.2,yMax:y0,strictMin:false,strictMax:true,hitsFly:true,prio:1});
+    }
+    return bands;
+  }
+  const rawMin=y0-range,strictMin=rawMin<=-0.35,yMin=strictMin?-0.35:rawMin,yMax=y0+range;
+  bands.push({col:c0,yMin,yMax,strictMin,strictMax:false,hitsFly:true,prio:0});
+  if(c0>0)bands.push({col:c0-1,yMin,yMax,strictMin,strictMax:false,hitsFly:true,prio:1});
+  if(c0<LANES-1)bands.push({col:c0+1,yMin,yMax,strictMin,strictMax:false,hitsFly:true,prio:1});
+  return bands;
+}
+function enemyInReach(band,e){
+  if(e.dead||e.col!==band.col)return false;
+  if(e.fly&&!band.hitsFly)return false;
+  if(band.strictMin?!(e.y>band.yMin):!(e.y>=band.yMin))return false;
+  if(band.strictMax?!(e.y<band.yMax):!(e.y<=band.yMax))return false;
+  return true;
+}
+function findTarget(u){
+  const bands=reachCells(u,u.col,u.r);
+  let best=null;
+  for(const b of bands){
+    if(b.prio!==0)continue;
+    for(const e of G.enemies)if(enemyInReach(b,e)&&(!best||e.y>best.y))best=e;
+  }
+  if(best)return best;
+  for(const b of bands){
+    if(b.prio!==1)continue;
+    for(const e of G.enemies)if(enemyInReach(b,e)&&(!best||e.y>best.y))best=e;
+  }
+  return best;
+}

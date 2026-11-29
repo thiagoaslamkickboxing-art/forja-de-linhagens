@@ -1,0 +1,183 @@
+/* ================= dados ================= */
+const FX={
+  burn:{n:"Queimadura",d:"dano contínuo de fogo que se alastra para inimigos próximos"},
+  slow:{n:"Lentidão",d:"gelo que reduz a velocidade do alvo"},
+  stun:{n:"Paralisia",d:"chance de choque que paralisa por um instante"},
+  poison:{n:"Veneno",d:"dano contínuo que acumula a cada acerto"},
+  splash:{n:"Explosão",d:"dano em área ao redor do alvo"},
+  chain:{n:"Corrente",d:"o ataque salta para outros inimigos"},
+  crit:{n:"Crítico",d:"chance de causar dano triplo"},
+  gold:{n:"Saque",d:"ouro extra ao abater"},
+  weaken:{n:"Maldição",d:"o alvo passa a sofrer mais dano de todos"},
+  knock:{n:"Empurrão",d:"chance de jogar o alvo para trás no caminho"},
+  buff:{n:"Bênção",d:"aliados vizinhos atacam mais rápido"},
+  exec:{n:"Execução",d:"dano extra contra inimigos com pouca vida"},
+  frost:{n:"Caça ao lento",d:"dano extra contra inimigos lentos"}
+};
+const SCH={F:{n:"Fogo",c:"#ff8a3c"},G:{n:"Gelo",c:"#8fd3ff"},L:{n:"Luz",c:"#ffe27a"},N:{n:"Natureza",c:"#86d957"},R:{n:"Raio",c:"#b9a3ff"},S:{n:"Sombra",c:"#c06bd9"}};
+const RAR={C:{n:"Comum",c:"#b8c0b8",m:1,k:1},R:{n:"Raro",c:"#5aa9ff",m:1.12,k:0.55},E:{n:"Épico",c:"#c07bff",m:1.25,k:0.3},L:{n:"Lendário",c:"#ffb83d",m:1.4,k:0.15},S:{n:"Supremo",c:"#fff3b0",m:1.89,k:0.15},D:{n:"Divino",c:"#fff0a6",m:1.20,k:0.1}};
+// [id, nível de fusão, escola, nome, "raça,cabeça,arma,barba", matiz, matiz2, dano, cadência, alcance, efeitos, descrição, raridade (nível 1) ou receitas]
+const ROSTER=[
+ ["piro",1,"F","Piromante","humano,chapeu,cajado,0",14,42,3,2,3,[["burn",2]],"As chamas pulam de um inimigo para o outro.","C"],
+ ["crio",1,"G","Criomante","humano,capuz,orbe,0",205,190,2,3,3,[["slow",2]],"Cada acerto deixa o alvo lento.","C"],
+ ["xama",1,"R","Xamã da Tempestade","goblin,bandana,cajado,0",255,55,2,3,3,[["chain",1],["stun",1]],"O choque salta e às vezes paralisa.","C"],
+ ["druida",1,"N","Druida","humano,folhas,cajado,1",120,90,2,3,3,[["poison",2]],"Espinhos venenosos que acumulam.","C"],
+ ["ladino",1,"S","Ladino Halfling","halfling,capuz,adaga,0",285,45,2,5,1,[["gold",1]],"Ataques rápidos. Abates rendem ouro extra.","C"],
+ ["cleriga",1,"L","Clérigo Real","humano,coroa,maca,0",45,200,1,3,2,[["buff",2]],"Acelera os aliados nas casas vizinhas.","C"],
+ ["elfa",1,"N","Arqueira Élfica","elfo,capuz,arco,0",150,45,3,2,5,[["crit",2]],"Alcance enorme e flechas certeiras.","R"],
+ ["anao",1,"F","Guerreiro Anão","anao,elmo,machado,1",28,45,4,2,1,[["splash",2],["knock",1]],"Golpes curtos que atingem todos em volta.","R"],
+ ["necro",1,"S","Necromante","morto,capuz,foice,0",268,110,2,2,4,[["weaken",2],["poison",1]],"Amaldiçoa o alvo, que sofre mais dano de todos.","R"],
+ ["lanceira",1,"G","Lanceira Glacial","elfo,elmo,lanca,0",195,200,3,3,2,[["slow",2],["knock",1]],"Estocadas geladas que seguram a fila.","R"],
+ ["monge",1,"R","Monge do Trovão","humano,bandana,punhos,0",40,255,2,5,1,[["stun",2]],"Socos em rajada que atordoam.","R"],
+ ["dragonesa",1,"F","Dragonesa Rubra","draconato,coroa,cajado,0",0,35,4,2,3,[["burn",3],["splash",2]],"Sopro de dragão em forma de feitiço.","E"],
+ ["paladino",1,"L","Paladino","humano,elmo,espada,0",50,200,4,2,2,[["splash",2],["buff",2],["crit",1]],"Golpes sagrados em área e aura de combate.","E"],
+ ["rainha",1,"G","Rainha do Inverno","elfo,coroa,orbe,0",212,180,3,3,3,[["slow",3],["splash",2]],"Congela grupos inteiros de uma vez.","E"],
+ ["alquimista",1,"F","Alquimista Goblin","goblin,nenhum,orbe,0",25,40,3,3,3,[["splash",2],["burn",1]],"Arremessa frascos que explodem em chamas.","C"],
+ ["brasa",1,"F","Cavaleira de Brasa","humano,elmo,espada,0",14,40,4,2,1,[["burn",2],["crit",2]],"Espada em brasa que incendeia quem enfrenta a linha.","R"],
+ ["yeti",1,"G","Caçador de Yetis","humano,nenhum,arco,1",200,195,3,2,5,[["frost",2],["knock",1]],"Arpão de gelo: dano dobrado em inimigos lentos.","C"],
+ ["bardo",1,"G","Bardo da Geada","humano,chapeu,livro,0",205,190,1,3,3,[["buff",3],["slow",1]],"Canções geladas que curam e apressam os vizinhos.","R"],
+ ["sentinela",1,"G","Sentinela de Cristal","anao,nenhum,punhos,0",195,190,3,2,1,[["slow",3],["knock",1]],"Golem de gelo que segura a frente e deixa lento quem enfrenta.","E"],
+ ["novica",1,"L","Noviça do Sino","humano,capuz,maca,0",48,50,1,3,2,[["buff",3]],"O sino sagrado cura e apressa os vizinhos.","C"],
+ ["cacadora",1,"L","Caçadora de Bruxas","humano,chapeu,arco,0",30,50,3,2,4,[["crit",2],["exec",1],["weaken",1]],"Virotes de prata que marcam e executam.","R"],
+ ["arcanjo",1,"L","Arcanjo Caído","humano,nenhum,lanca,0",45,55,4,2,2,[["splash",2],["crit",2]],"Uma vez por onda, destrói o primeiro inimigo que alcança a muralha.","E"],
+ ["domadora",1,"N","Domadora de Lobos","humano,capuz,punhos,0",30,95,3,3,1,[["crit",1],["knock",2]],"Seu lobo morde e derruba quem chega perto.","C"],
+ ["cogumelos",1,"N","Xamã dos Cogumelos","goblin,folhas,cajado,0",10,110,2,3,3,[["poison",3]],"Inimigos envenenados soltam esporos nos vizinhos ao morrer.","R"],
+ ["ent",1,"N","Rei Ent Ancestral","elfo,folhas,cajado,0",90,60,2,3,3,[["buff",4],["stun",2],["poison",1]],"Raízes que prendem inimigos e curam muito os vizinhos.","L"],
+ ["gnoma",1,"R","Engenhoqueira Gnoma","halfling,bandana,arco,0",30,200,2,4,4,[["chain",1]],"Torreta elétrica: a cada 4 ataques, dispara duas vezes.","C"],
+ ["grifo",1,"R","Cavaleiro-Grifo","humano,nenhum,lanca,0",30,210,4,2,2,[["stun",2],["splash",1]],"Mergulho com lança de raio que atordoa a fila.","R"],
+ ["tempestade",1,"R","Tempestade Viva","morto,nenhum,orbe,0",220,200,3,3,3,[["chain",3],["stun",1]],"Ao ser invocada, lança um raio em todos os inimigos.","E"],
+ ["mercador",1,"S","Mercador Sombrio","humano,capuz,adaga,0",270,45,2,4,1,[["gold",2],["crit",1]],"Lâminas e lábia: cada abate rende ouro extra.","C"],
+ ["corvos",1,"S","Lorde dos Corvos","morto,capuz,arco,0",260,300,3,2,5,[["weaken",3],["crit",1]],"Seus corvos marcam o inimigo mais forte da tela.","E"],
+ ["runas",1,"R","Mestre das Runas","anao,chapeu,livro,1",240,55,3,3,4,[["chain",3],["crit",2],["stun",1]],"Cada runa lida é um relâmpago em cadeia.","L"],
+ ["sombra",1,"S","Conde Vampiro","morto,capuz,espada,0",300,350,4,4,1,[["crit",3],["exec",2],["gold",1]],"Florete veloz e sede de sangue: termina quem está fraco.","L"],
+ ["lanterna",1,"S","Bruxa da Lanterna","humano,chapeu,orbe,0",275,30,3,3,3,[["weaken",2],["burn",1]],"A chama da lanterna amaldiçoa e queima quem chega perto.","E"],
+
+ ["forja",2,"F","Forjador Rúnico","anao,bandana,martelo,1",24,48,4,2,2,[["splash",3],["burn",2]],"Marteladas que espalham fagulhas em área.","FF"],
+ ["vapor",2,"G","Mago do Vapor","humano,chapeu,orbe,0",190,20,3,3,3,[["splash",2],["slow",3]],"Nuvens escaldantes que atrasam grupos.","FG"],
+ ["solar",2,"L","Cavaleiro Solar","humano,elmo,espada,0",42,15,4,2,2,[["burn",2],["crit",3]],"Lâmina em brasa abençoada pelo sol.","FL"],
+ ["cinzas",2,"N","Druida das Cinzas","humano,folhas,cajado,1",40,20,3,3,3,[["burn",3],["poison",3]],"Queimada controlada: fogo e toxina juntos.","FN"],
+ ["plasma",2,"R","Arauto do Plasma","goblin,chapeu,cajado,0",255,30,3,3,3,[["burn",2],["chain",3]],"Raios incandescentes que saltam e incendeiam.","FR"],
+ ["magma",2,"F","Berserker de Magma","orc,bandana,punhos,0",6,35,5,2,1,[["burn",3],["knock",2]],"Punhos de lava que jogam o inimigo para trás.","FS"],
+ ["nevasca",2,"G","Bruxa da Nevasca","humano,capuz,orbe,0",215,195,2,4,3,[["slow",3],["stun",2]],"Granizo que quase não deixa ninguém andar.","GG"],
+ ["oraculo",2,"L","Oráculo de Cristal","elfo,coroa,livro,0",185,50,2,3,3,[["slow",2],["buff",3]],"Lê o futuro no gelo e apressa os aliados.","GL"],
+ ["boreal",2,"N","Caçadora Boreal","elfo,chifres,arco,0",175,200,3,2,5,[["slow",2],["crit",3]],"Flechas de gelo com mira impecável.","GN"],
+ ["lanceiroT",2,"R","Lanceiro da Tormenta","goblin,capuz,lanca,0",225,55,3,3,2,[["slow",2],["chain",3]],"Granizo e faísca na ponta da lança.","GR"],
+ ["espectro",2,"S","Espectro Gélido","morto,capuz,adaga,0",250,190,3,4,1,[["slow",3],["weaken",2]],"O toque dele gela e fragiliza.","GS"],
+ ["altacleriga",2,"L","Alta Clériga","humano,coroa,maca,0",52,45,2,3,2,[["buff",4],["stun",1]],"A bênção mais forte do nível 2.","LL"],
+ ["bosque",2,"N","Guardiã do Bosque","elfo,coroa,cajado,0",105,50,2,3,3,[["buff",3],["poison",2]],"Abençoa todos os aliados em volta.","LN"],
+ ["juiz",2,"L","Juiz do Trovão","anao,elmo,martelo,1",55,235,4,2,2,[["stun",3],["splash",2]],"A sentença cai como um raio sobre o grupo.","LR"],
+ ["inquisidor",2,"S","Inquisidor Cinzento","humano,capuz,livro,0",265,45,3,2,4,[["weaken",3],["crit",2]],"Marca os condenados de longe.","LS"],
+ ["feras",2,"N","Senhor das Feras","orc,folhas,lanca,0",95,30,4,2,2,[["poison",3],["knock",2]],"Lança envenenada com força de javali.","NN"],
+ ["atirador",2,"R","Atirador Relâmpago","elfo,elmo,arco,0",60,250,3,3,4,[["chain",3],["crit",2]],"Uma flecha, vários alvos.","NR"],
+ ["podre",2,"S","Senhor da Podridão","morto,folhas,foice,0",290,100,2,3,4,[["poison",3],["weaken",3]],"Esporos que apodrecem e fragilizam.","NS"],
+ ["mongeT",2,"R","Monge da Tempestade","humano,bandana,punhos,1",235,55,3,5,1,[["stun",3],["chain",2]],"Cada soco descarrega um trovão.","RR"],
+ ["lamina",2,"S","Lâmina Relâmpago","halfling,bandana,adaga,0",262,55,3,5,1,[["chain",2],["crit",3]],"Cortes tão rápidos que faíscam entre os alvos.","RS"],
+ ["ceifador",2,"S","Ceifador do Crepúsculo","morto,coroa,foice,0",255,350,4,2,3,[["weaken",3],["crit",3],["gold",2]],"Marca, executa e recolhe o espólio.","SS"],
+
+ ["tita",3,"F","Titã de Magma","orc,chifres,martelo,0",8,40,5,2,2,[["splash",4],["burn",4],["knock",3]],"Cada impacto é uma erupção.","FF FS"],
+ ["fenix",3,"F","Invocador da Fênix","draconato,chapeu,cajado,0",20,50,4,3,3,[["burn",4],["crit",3],["splash",3]],"Chamas sagradas que renascem a cada golpe.","FL"],
+ ["arquimago",3,"R","Arquimago da Tempestade","humano,chapeu,cajado,1",225,55,3,3,4,[["chain",4],["stun",3],["burn",2]],"Comanda raio e fogo ao mesmo tempo.","FR RR"],
+ ["rainhaE",3,"G","Rainha do Gelo Eterno","elfo,coroa,orbe,0",200,185,3,3,4,[["slow",4],["splash",3],["stun",2]],"Onde ela olha, o caminho congela.","FG GG"],
+ ["valquiria",3,"G","Valquíria Boreal","humano,elmo,espada,0",198,48,4,3,2,[["crit",4],["slow",3],["splash",2]],"Lâmina de gelo que varre a linha de frente.","GL GN"],
+ ["furacao",3,"R","Senhor dos Furacões","goblin,chifres,lanca,0",245,60,3,4,2,[["chain",4],["slow",3],["crit",3]],"Vento, granizo e faísca num só golpe.","GR NR"],
+ ["anciao",3,"N","Arquidruida Ancião","elfo,folhas,cajado,1",115,60,2,4,3,[["poison",4],["buff",4],["knock",2]],"A floresta inteira luta ao lado dele.","LN NN"],
+ ["colosso",3,"N","Colosso de Espinhos","orc,folhas,punhos,0",80,20,5,2,1,[["poison",4],["burn",3],["splash",3]],"Punhos de sarça ardente.","FN"],
+ ["hierofante",3,"L","Hierofante Dourado","humano,coroa,livro,1",48,200,2,3,3,[["buff",5],["stun",3],["splash",2]],"A maior bênção do jogo.","LL LR"],
+ ["eclipse",3,"L","Arcanista do Eclipse","elfo,capuz,espada,0",280,48,4,3,2,[["weaken",4],["crit",4],["burn",2]],"Luz e sombra na mesma lâmina.","LS"],
+ ["lich",3,"S","Rei Lich","morto,coroa,orbe,0",275,120,3,3,3,[["weaken",4],["poison",3],["gold",3]],"Tudo que ele toca definha e vira tesouro.","NS SS"],
+ ["fantasma",3,"S","Assassino Fantasma","halfling,capuz,adaga,0",255,190,4,5,1,[["crit",5],["exec",3],["slow",2]],"Aparece só para terminar o serviço.","GS RS"],
+
+ ["avatar",4,"R","Avatar dos Elementos","elfo,coroa,orbe,0",48,190,3,3,4,[["burn",2],["chain",2],["slow",2]],"Fogo, gelo e raio numa só entidade.","FG"],
+ ["dragao",4,"F","Imperador Dragão","draconato,coroa,lanca,0",5,45,4,2,3,[["burn",4],["splash",3],["knock",4]],"O campo inteiro vira brasa.","FF"],
+ ["glacial",4,"G","Titã Glacial","humano,chifres,martelo,1",205,185,5,2,2,[["slow",5],["splash",4],["stun",3]],"Cada martelada é uma avalanche.","GG"],
+ ["trovao",4,"R","Senhor do Trovão","anao,coroa,livro,1",235,55,2,3,4,[["chain",2],["stun",2],["crit",3]],"O céu obedece a cada palavra.","RR"],
+ ["vida",4,"N","Mãe da Floresta","elfo,folhas,cajado,0",100,48,4,4,1,[["buff",5],["poison",5],["crit",4]],"Tudo em volta dela cresce e ataca mais rápido.","NN"],
+ ["abismo",4,"S","Soberano do Abismo","morto,chifres,foice,0",300,350,5,3,1,[["weaken",5],["crit",5],["exec",4],["splash",3]],"Onde ele aponta, nada sobrevive.","SS"],
+ ["serafim",4,"L","Serafim da Aurora","humano,coroa,espada,0",46,56,5,4,0,[["buff",4],["splash",5],["crit",4]],"Asas de ouro que curam aliados e purificam a linha.","LL"],
+ ["fenixI",4,"F","Fênix Imperial","draconato,coroa,cajado,0",18,52,3,3,3,[["burn",2],["crit",2],["splash",2]],"Chamas imperiais que renascem das próprias cinzas.","FL"],
+ ["vulcano",4,"F","Colosso Vulcânico","orc,chifres,martelo,0",10,32,3,2,3,[["burn",3],["poison",2],["splash",2]],"Abre fissuras de lava e cinza tóxica sob os inimigos.","FN"],
+ ["supernova",4,"R","Arauto da Supernova","humano,chapeu,orbe,0",28,255,3,3,4,[["burn",3],["chain",2],["stun",2]],"Libera descargas estelares de fogo e relâmpago.","FR"],
+ ["inferno",4,"F","Senhor do Inferno","morto,chifres,espada,0",2,330,5,3,1,[["burn",5],["weaken",4],["exec",4],["splash",3]],"Lâmina maldita que marca e incinera os condenados.","FS"],
+ ["valqC",4,"G","Valquíria Celestial","humano,elmo,lanca,0",196,52,5,4,0,[["slow",5],["crit",5],["buff",5],["splash",3]],"Investida sagrada de gelo que protege os aliados vizinhos.","GL"],
+ ["mamute",4,"G","Mamute Ancestral","orc,chifres,punhos,0",208,180,5,4,0,[["slow",5],["knock",4],["splash",4]],"Colosso da tundra cujos passos congelam e derrubam a fila.","GN"],
+ ["leviata",4,"G","Leviatã da Tormenta","draconato,chifres,orbe,0",214,240,4,3,3,[["slow",4],["chain",3],["stun",3]],"Convoca mares gelados e raios que estilhaçam o campo.","GR"],
+ ["banshee",4,"S","Rainha Banshee","morto,coroa,orbe,0",262,195,3,3,4,[["slow",4],["weaken",4],["crit",3]],"Lamento glacial que marca e fragiliza os mais fortes.","GS"],
+ ["arvoreS",4,"N","Guardião da Árvore Sagrada","elfo,folhas,cajado,1",112,52,3,4,2,[["buff",5],["stun",3],["poison",4],["splash",2]],"Raízes sagradas que fortalecem a linha e despertam brotos.","LN"],
+ ["arcanjoR",4,"L","Arcanjo do Relâmpago","humano,coroa,lanca,0",52,235,4,3,3,[["chain",3],["stun",3],["crit",3]],"Mergulha dos céus num trovão dourado em cadeia.","LR"],
+ ["eclipseL",4,"L","Senhor do Eclipse","elfo,capuz,espada,0",286,48,4,4,1,[["weaken",4],["crit",5],["exec",4],["splash",4]],"Unifica luz e sombra na mesma lâmina, forçando Eclipse.","LS"],
+ ["hidra",4,"N","Hidra da Tempestade","draconato,chifres,arco,0",132,245,2,2,4,[["poison",2],["chain",2],["crit",2]],"Múltiplas cabeças que cospem toxina e relâmpago sem pausa.","NR"],
+ ["praga",4,"S","Matriarca da Praga","morto,folhas,cajado,0",294,108,3,3,4,[["poison",4],["weaken",4],["splash",3]],"Semeia poças pestilentas que se alastram sem cessar.","NS"],
+ ["ninjaR",4,"S","Imperador das Sombras Elétricas","halfling,bandana,adaga,0",258,56,3,4,1,[["chain",3],["crit",4],["exec",3]],"Cortes relâmpago que marcam, executam e encadeiam.","RS"],
+
+ ["solD",5,"L","Deus do Sol","humano,coroa,cajado,0",48,54,5,4,0,[["buff",5],["splash",4],["crit",4]],"O soberano da aurora que ilumina e fortalece todo o campo.","LL FL LR LN"],
+ ["infernoD",5,"F","Deus das Chamas","draconato,coroa,martelo,0",10,36,5,3,1,[["burn",5],["splash",4],["knock",3]],"Senhor primordial do fogo que incinera a linha inteira.","FF FG FR"],
+ ["invernoD",5,"G","Deusa do Inverno","elfo,coroa,orbe,0",198,210,3,3,3,[["slow",4],["splash",3],["frost",3]],"Soberana do gelo eterno que paralisa exércitos inteiros.","GG GL GR"],
+ ["gaiaD",5,"N","Gaia","elfo,folhas,cajado,0",112,52,5,4,0,[["buff",5],["poison",5],["stun",3]],"A mãe viva da natureza que ergue aliados e enraíza invasores.","NN FN GN NS"],
+ ["trovaoD",5,"R","Deus da Tempestade","humano,coroa,orbe,0",238,56,3,3,3,[["chain",3],["stun",3],["crit",3]],"Comanda os céus em relâmpagos incessantes por todo o campo.","RR NR RS"],
+ ["abismoD",5,"S","Deus do Abismo","morto,chifres,foice,0",286,340,4,3,2,[["weaken",4],["crit",4],["exec",4],["splash",3]],"Entidade do vazio que marca, enfraquece e ceifa os fracos.","SS FS GS LS"]
+];
+const C={},RES={2:{},3:{},4:{},5:{}},ORDER=[];
+for(const r of ROSTER){
+  const[id,tier,s,n,lk,h,h2,d0,c0,a0,fx,desc,rec]=r;
+  let d=d0,c=c0,a=a0;const sum=d+c+a;if(sum>9){const k=9/sum;d*=k;c*=k;a*=k}
+  const p=lk.split(",");
+  C[id]={id,tier,s,n,h,h2,fx,desc,rec:tier>1?rec:"",rar:tier===1?rec:(tier===5?"D":""),look:{r:p[0],c:p[1],a:p[2],b:p[3]==="1",t:tier},
+    dmg:10*(0.5+0.25*d)*Math.pow(2.3,tier-1),rate:0.5+0.3*c,range:1.2+0.35*a,fxm:Object.fromEntries(fx)};
+  ORDER.push(id);
+  if(tier>1)for(const k of rec.split(" "))RES[tier][k]=id;
+}
+const BASES=ORDER.filter(id=>C[id].tier===1);
+const FUSED=ORDER.filter(id=>C[id].tier>1&&C[id].tier<5);
+const GODS=ORDER.filter(id=>C[id].tier===5);
+const RAR_ORD=["C","R","E","L","S"],RAR_V={C:1,R:2,E:3,L:4,S:5,D:6};
+// Tabela editável de raridade quando os 2 heróis fundidos têm a MESMA raridade (regra do piso: nunca cai abaixo)
+// Ordem em %: [C, R, E, L, S]
+const FUSION_SAME={
+  C:[70,25,4,1,0],
+  R:[0,60,32,8,0],
+  E:[0,0,72,26,2],
+  L:[0,0,0,85,15],
+  S:[0,0,0,0,100]
+};
+// Tabela editável de raridade quando os 2 heróis fundidos têm raridades DIFERENTES (por soma de pontos C=1..S=5)
+// Ordem em %: [C, R, E, L, S]
+const FUSION_SUM={
+  3:[45,40,12,3,0],
+  4:[25,45,24,6,0],
+  5:[10,40,40,10,0],
+  6:[0,25,55,20,0],
+  7:[0,10,55,35,0],
+  8:[0,0,35,55,10],
+  9:[0,0,0,60,40]
+};
+// Garantia editável: cada fusão sem Lendário/Supremo soma 1 em P.pityL; ao chegar em FUSION_PITY_MAX, a próxima fusão garante Lendário+
+const FUSION_PITY_MAX=40;
+function fusionProbs(ra,rb){
+  const a=RAR[ra]?ra:"C",b=RAR[rb]?rb:"C";
+  if(a===b)return FUSION_SAME[a]||FUSION_SAME.C;
+  const sum=(RAR_V[a]||1)+(RAR_V[b]||1);
+  return FUSION_SUM[Math.max(3,Math.min(9,sum))]||FUSION_SUM[3];
+}
+function rollFusionRar(ra,rb,boost){
+  const w=[...fusionProbs(ra,rb)];
+  if(boost>0){
+    // Catalisador: desloca até `boost`% das faixas mais baixas para cima sem violar o piso
+    const firstNz=w.findIndex(v=>v>0);
+    if(firstNz>=0&&firstNz<4){
+      let shift=boost,moved=0;
+      const hiStart=Math.max(2,firstNz+1);
+      for(let i=firstNz;i<hiStart&&shift>0;i++){
+        const tk=Math.min(w[i],shift);w[i]-=tk;shift-=tk;moved+=tk;
+      }
+      if(moved>0){
+        if(hiStart<=2){w[2]+=moved*0.6;w[3]+=moved*0.4}
+        else if(hiStart===3){w[3]+=moved*0.75;w[4]+=moved*0.25}
+        else w[4]+=moved;
+      }
+    }
+  }
+  const tot=w[0]+w[1]+w[2]+w[3]+w[4];
+  let r=Math.random()*tot;
+  for(let i=0;i<5;i++){r-=w[i];if(r<0)return RAR_ORD[i]}
+  return RAR_ORD[4];
+}

@@ -29,6 +29,14 @@ for (const name of Object.keys(ORIG)) {
   if (cat === o) {
     console.log(`${name}: IDÊNTICO byte a byte ao original de ${REF} (${list.length} arquivos, ${Buffer.byteLength(cat)} bytes)`);
     for (let i = 0; i < list.length; i++) console.log(`   ${String(parts[i].split('\n').length - 1).padStart(5)} linhas  ${list[i]}`);
+    // o arquivo publicado (dist/assets/<nome>-<hash>.js) tem de ser exatamente essa concatenação
+    const dd = path.join(root, 'dist', 'assets');
+    const built = fs.existsSync(dd) ? fs.readdirSync(dd).filter(f => new RegExp(`^${name}-[0-9a-f]{8}\\.js$`).test(f)) : [];
+    if (built.length === 1) {
+      const same = fs.readFileSync(path.join(dd, built[0]), 'utf8') === o;
+      if (!same) bad++;
+      console.log(`   dist/assets/${built[0]}: ${same ? 'IDÊNTICO ao original' : 'DIFERENTE do original!'}`);
+    } else if (built.length > 1) { bad++; console.log('   mais de um', name, 'em dist/assets:', built); }
   } else {
     bad++;
     let i = 0; while (i < o.length && cat[i] === o[i]) i++;

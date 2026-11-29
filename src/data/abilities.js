@@ -1,0 +1,157 @@
+/* ================= habilidades (ABIL), reações e linhagens ================= */
+const TRIG={
+  AO_INVOCAR:{ico:"✦",n:"Ao Invocar",c:"#ffe27a",d:"Dispara ao entrar em campo."},
+  AO_FUNDIR:{ico:"❖",n:"Ao Fundir",c:"#c07bff",d:"Dispara ao ser usado numa fusão."},
+  ULTIMO_SUSPIRO:{ico:"☠",n:"Último Suspiro",c:"#ff7a5c",d:"Dispara ao ser nocauteado."},
+  AURA:{ico:"◎",n:"Aura",c:"#7bffb0",d:"Afeta aliados adjacentes (frente/trás/lados)."},
+  ECO:{ico:"↻",n:"Eco",c:"#8fd3ff",d:"Repete o efeito com 50% de força."},
+  MARCA:{ico:"⌖",n:"Marca",c:"#ff9ee0",d:"Alvo marcado recebe +25% de dano de todas as fontes."}
+};
+const TROLE={
+  SUP:{n:"Suporte",c:"#7bffb0"},
+  SUPP:{n:"Suporte",c:"#7bffb0"},
+  ARM:{n:"Armadilheiro",c:"#ffad5c"},
+  INV:{n:"Invocador",c:"#9fd3ff"},
+  CAT:{n:"Catalisador",c:"#d79bff"},
+  V:{n:"Vanguarda",c:"#ff8a6b"},
+  A:{n:"Atirador",c:"#ffe27a"},
+  M:{n:"Mago",c:"#b9a3ff"}
+};
+// Reações elementais editáveis (cooldown de 1s por inimigo)
+const REACT_CFG={
+  cd:1.0,
+  markDur:3.0,      // duração das marcas ocultas lumen (L) e umbra (S)
+  markAmp:0.25,     // MARCA: +25% dano recebido de todas as fontes
+  vaporMult:1.5,    // VAPOR: 150% do dano do golpe em área, remove burn + frost/slow
+  vaporRad:1.3,
+  pragaRad:1.4,     // PRAGA: espalha poison para adjacentes
+  shatterMult:2.0,  // ESTILHAÇAR: próximo golpe crítico x2
+  eclipseArm:0.30,  // ECLIPSE: -30% armadura (+30% dano e reduz escudo) por 4s
+  eclipseDur:4.0,
+  prisaoDur:1.5,    // PRISÃO: paralisa 1.5s (0.75s em chefe)
+  prisaoBoss:0.75
+};
+// Habilidades editáveis dos 33 heróis-base (role: SUP/ARM/INV/CAT/V/A/M)
+const ABIL={
+  // 6 SUPORTES (SUP)
+  cleriga:   {role:"SUP",trigs:["AURA"],auraSpd:0.14,auraHeal:0.04,desc:"Aura: +14% vel. ataque e cura 4% PV/s nos adjacentes."},
+  novica:    {role:"SUP",trigs:["AURA","ECO"],auraSpd:0.10,auraHeal:0.035,echoCd:6,echoPct:0.5,desc:"Aura: +10% vel. e cura 3,5% PV/s; Eco 50% a cada 6 s na linha."},
+  bardo:     {role:"SUP",trigs:["AURA"],auraSpd:0.12,auraSlow:0.22,desc:"Aura: +12% vel. ataque; aliados têm 22% de aplicar frost/slow."},
+  paladino:  {role:"SUP",trigs:["AURA"],auraDmg:0.12,auraDr:0.10,desc:"Aura: +12% dano e -10% dano sofrido nos adjacentes."},
+  ent:       {role:"SUP",trigs:["AURA","ULTIMO_SUSPIRO"],auraDmg:0.12,auraHeal:0.05,stunDur:1.2,desc:"Aura: cura 5% PV/s e +12% dano; Suspiro prende a coluna (1,2 s)."},
+  lanterna:  {role:"SUP",trigs:["AURA","MARCA"],auraDmg:0.12,pulseCd:6.5,markDur:3.5,rad:1.9,desc:"Aura: +12% dano adjacente; pulso (6,5 s) aplica Marca e queimadura."},
+  // 5 ARMADILHEIROS (ARM — máx. 2 armadilhas por herói)
+  alquimista:{role:"ARM",trigs:["AO_INVOCAR","ECO"],trap:"espinhos",trapCd:8.0,trapMax:2,dmgPct:1.0,burnDur:2.5,echoPct:0.5,rad:1.0,desc:"Planta espinhos flamejantes (máx. 2); explode + Eco 50% em área."},
+  yeti:      {role:"ARM",trigs:["AO_INVOCAR"],trap:"mina_gelo",trapCd:8.0,trapMax:2,dmgPct:0.65,slowF:0.40,slowDur:2.5,rad:1.1,desc:"Planta mina de gelo (máx. 2) que congela inimigos em área."},
+  cogumelos: {role:"ARM",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],trap:"poca",trapCd:7.5,trapMax:2,dmgPct:0.55,poisStacks:2,poisDur:3.5,rad:1.0,desc:"Planta poça tóxica (máx. 2); ao cair, deixa outra poça."},
+  runas:     {role:"ARM",trigs:["AO_INVOCAR","ECO"],trap:"runa",trapCd:7.5,trapMax:2,dmgPct:0.9,stunDur:0.85,echoChance:0.30,echoPct:0.5,rad:0.95,desc:"Grava runa de raio (máx. 2, stun elétrico) com 30% de Eco 50%."},
+  ladino:    {role:"ARM",trigs:["AO_INVOCAR"],trap:"espinhos",trapCd:8.5,trapMax:2,dmgPct:0.95,gold:2,rad:0.8,desc:"Planta espinhos sombrios (máx. 2); abate rende +2 ouro."},
+  // 3 INVOCADORES (INV — 1 lacaio temporário em casa vazia até o fim da onda)
+  domadora:  {role:"INV",trigs:["AO_INVOCAR"],minion:"lobo",mHp:0.55,mDmg:0.50,mRate:1.1,desc:"Invoca 1 Lobo em casa vazia até o fim da onda (55% PV, 50% dano)."},
+  necro:     {role:"INV",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],minion:"esqueleto",mHp:0.60,mDmg:0.45,mRate:0.95,markDur:3.5,rad:1.4,desc:"Invoca 1 Esqueleto até o fim da onda; ao cair, aplica Marca em área."},
+  gnoma:     {role:"INV",trigs:["AO_INVOCAR"],minion:"torreta",mHp:0.45,mDmg:0.42,mRate:1.0,desc:"Instala 1 Torreta elétrica em casa vazia (corrente +1) até o fim da onda."},
+  // 3 CATALISADORES (CAT — bônus ao serem usados em fusões)
+  piro:      {role:"CAT",trigs:["AO_FUNDIR"],catLv:1,burnDur:2.0,desc:"Ao fundir: resultado ganha +1 nível na partida e incendeia a coluna."},
+  crio:      {role:"CAT",trigs:["AO_FUNDIR"],catLv:1,slowDur:2.0,slowF:0.30,desc:"Ao fundir: resultado ganha +1 nível na partida e desacelera a coluna."},
+  mercador:  {role:"CAT",trigs:["AO_FUNDIR"],catRar:10,catGold:12,desc:"Ao fundir: +10% de chance de raridade superior e +12 ouro."},
+  // 16 ATACANTES COM GATILHOS
+  xama:      {role:"M",trigs:["ECO"],echoEvery:3,echoPct:0.5,desc:"A cada 3 ataques, gera Eco (50%) do relâmpago em outro alvo."},
+  druida:    {role:"M",trigs:["AO_INVOCAR"],dmgPct:0.6,poisStacks:2,poisDur:3.5,desc:"Ao invocar: vinhas aplicam veneno (2 acúmulos) na coluna."},
+  elfa:      {role:"A",trigs:["MARCA"],markEvery:3,markDur:3.5,markBonus:0.12,desc:"A cada 3 flechas, aplica Marca (3,5 s); +12% dano em marcados."},
+  anao:      {role:"V",trigs:["ULTIMO_SUSPIRO"],dmgPct:1.4,rad:1.4,knock:0.6,burnDur:2.5,desc:"Suspiro: golpe de machado (140% dano) empurra e queima ao redor."},
+  lanceira:  {role:"V",trigs:["AO_INVOCAR"],dmgPct:0.9,slowF:0.35,slowDur:2.2,knock:0.5,desc:"Ao invocar: estocada glacial empurra e desacelera a coluna."},
+  monge:     {role:"V",trigs:["ECO"],echoEvery:4,echoPct:0.5,stunChance:0.22,stunDur:0.55,desc:"A cada 4 golpes, Eco 50% elétrico com 22% de stun (raio)."},
+  dragonesa: {role:"M",trigs:["AO_INVOCAR","ECO"],dmgPct:1.1,targets:3,burnDur:2.5,echoOnReact:true,echoPct:0.5,desc:"Ao invocar: sopro queima 3 alvos; Eco 50% ao causar Vapor/Praga."},
+  rainha:    {role:"M",trigs:["AO_INVOCAR"],dmgPct:0.9,targets:4,slowF:0.48,slowDur:2.5,desc:"Ao invocar: nevasca congela até 4 inimigos avançados."},
+  brasa:     {role:"V",trigs:["ULTIMO_SUSPIRO"],dmgPct:1.3,rad:1.3,burnDur:2.5,markDur:3.5,desc:"Suspiro: explode em brasas (130% dano) e aplica Marca próxima."},
+  sentinela: {role:"V",trigs:["ULTIMO_SUSPIRO"],dmgPct:1.2,rad:1.4,slowF:0.45,slowDur:2.5,stunDur:0.7,desc:"Suspiro: estilhaça em gelo, desacelerando e atordoando ao redor."},
+  cacadora:  {role:"A",trigs:["MARCA"],markChance:0.30,markDur:3.5,execBonus:0.20,desc:"30% de aplicar Marca (3,5 s); +20% execução em marcados (<35% PV)."},
+  arcanjo:   {role:"V",trigs:["ULTIMO_SUSPIRO"],healPct:0.20,dmgPct:1.2,rad:1.5,desc:"Suspiro: cura 20% PV nos adjacentes e libera onda de Luz (120%)."},
+  grifo:     {role:"V",trigs:["AO_INVOCAR"],dmgPct:1.0,stunDur:0.8,desc:"Ao invocar: mergulho elétrico atordoa o inimigo mais avançado."},
+  tempestade:{role:"M",trigs:["AO_INVOCAR","ECO"],dmgPct:1.25,echoOnFuse:true,echoPct:0.5,desc:"Ao invocar: raio global (125%); ao fundir: Eco global de 50%."},
+  corvos:    {role:"A",trigs:["MARCA"],markCd:3.5,markDur:3.5,desc:"A cada 3,5 s, corvos aplicam Marca (3,5 s) e Umbra no inimigo de maior PV."},
+  sombra:    {role:"V",trigs:["MARCA","ECO"],markDur:3.5,echoPct:0.5,healPct:0.12,desc:"Críticos aplicam Marca; abater marcado gera Eco 50% e cura 12% PV."},
+  // 21 GUERREIROS DE NÍVEL 4 (habilidades únicas fortes, recalibradas)
+  dragao:    {role:"V",trigs:["AO_INVOCAR","ECO"],dmgPct:0.95,targets:4,burnDur:3.0,echoEvery:5,echoPct:0.4,rad:1.2,desc:"Ao surgir: labareda queima 4 alvos (95%); a cada 5 ataques, Eco 40% em área."},
+  glacial:   {role:"V",trigs:["AURA","ULTIMO_SUSPIRO"],auraDr:0.15,dmgPct:1.6,rad:1.8,slowF:0.55,slowDur:3.0,stunDur:1.0,desc:"Aura: -15% dano sofrido nos adjacentes; Suspiro: avalanche (160% + slow + stun)."},
+  vida:      {role:"SUP",trigs:["AURA","ECO"],auraSpd:0.22,auraDmg:0.12,auraHeal:0.05,echoCd:6,echoPct:0.5,desc:"Aura: cura 5% PV/s, +22% vel. e +12% dano adjacentes; Eco 50% de cura na linha (6 s)."},
+  trovao:    {role:"M",trigs:["ECO"],echoEvery:6,echoPct:0.35,stunDur:0.5,targets:2,desc:"A cada 6 ataques, Eco 35% elétrico em cadeia (2 alvos + stun raio 0,5 s)."},
+  abismo:    {role:"V",trigs:["MARCA","ULTIMO_SUSPIRO"],markChance:0.65,markDur:4.5,dmgPct:2.3,rad:2.2,desc:"65% de aplicar Marca (4,5 s) + Umbra; Suspiro: explosão abissal (230%) marca área."},
+  avatar:    {role:"M",trigs:["AO_INVOCAR","ECO"],dmgPct:0.65,targets:3,echoEvery:7,echoPct:0.30,desc:"Ao surgir: fogo+gelo+raio em 3 alvos (65%); a cada 7 ataques, Eco 30% elemental."},
+  serafim:   {role:"SUP",trigs:["AURA","ULTIMO_SUSPIRO"],auraDmg:0.25,auraSpd:0.12,auraHeal:0.05,dmgPct:2.0,healPct:0.30,rad:2.0,desc:"Aura: +25% dano, +12% vel. e cura 5% PV/s adjacentes; Suspiro: pulso solar (200% + cura 30%)."},
+  fenixI:    {role:"M",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],dmgPct:0.60,targets:2,rebirthHp:0.25,blastPct:0.55,rad:1.3,desc:"Ao surgir: chamas solares em 2 alvos (60%); ao cair, renasce 1×/onda (25% PV + 55%)."},
+  vulcano:   {role:"ARM",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],trap:"espinhos",trapCd:10.0,trapMax:2,dmgPct:0.80,burnDur:2.5,poisStacks:1,rad:1.2,blastPct:1.25,desc:"Planta fissuras de lava+veneno (máx. 2, 80%); Suspiro: erupção (125%, raio 1,6)."},
+  supernova: {role:"M",trigs:["AO_INVOCAR","ECO"],dmgPct:0.75,targets:3,echoEvery:6,echoPct:0.35,rad:1.1,desc:"Ao surgir: onda estelar em 3 alvos (75% + burn); a cada 6 ataques, Eco 35% explosivo."},
+  inferno:   {role:"V",trigs:["MARCA","ULTIMO_SUSPIRO"],markChance:0.60,markDur:4.0,dmgPct:2.2,rad:2.2,burnDur:4.0,desc:"60% de aplicar Marca (4 s) + Umbra + burn; Suspiro: fenda infernal (220% + burn)."},
+  valqC:     {role:"SUP",trigs:["AURA","AO_INVOCAR"],auraSpd:0.25,auraDmg:0.20,auraDr:0.20,auraHeal:0.04,dmgPct:2.0,slowF:0.55,slowDur:3.5,desc:"Aura: +25% vel., +20% dano, -20% dano sofrido e cura 4% PV/s; ao surgir: investida glacial+Lumen (200%)."},
+  mamute:    {role:"V",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],auraDr:0.14,dmgPct:1.7,slowF:0.55,slowDur:3.0,knock:0.8,blastPct:1.9,stunDur:1.3,rad:1.9,desc:"Aura: -14% dano sofrido; ao surgir: pisoteio glacial (170% + empurrão); Suspiro: tremor (190% + stun)."},
+  leviata:   {role:"M",trigs:["ECO"],echoEvery:5,echoPct:0.35,slowF:0.42,slowDur:2.2,stunDur:0.6,targets:2,desc:"A cada 5 ataques, maremoto elétrico Eco 35% (slow + stun raio em 2 alvos -> Estilhaçar)."},
+  banshee:   {role:"M",trigs:["AO_INVOCAR","MARCA"],dmgPct:0.8,targets:3,markCd:6.5,markDur:3.5,slowF:0.42,slowDur:2.2,desc:"Ao surgir: lamento congela e marca 3 alvos (80%); a cada 6,5 s, marca o mais forte."},
+  arvoreS:   {role:"INV",trigs:["AURA","AO_INVOCAR"],auraDmg:0.19,auraSpd:0.10,auraHeal:0.05,minion:"broto",mHp:0.75,mDmg:0.68,mRate:1.2,desc:"Aura: cura 5% PV/s, +19% dano e +10% vel. adjacentes; invoca 1 Broto Guardião em casa vazia."},
+  arcanjoR:  {role:"V",trigs:["AO_INVOCAR","ECO"],dmgPct:1.10,targets:3,stunDur:0.7,echoEvery:5,echoPct:0.40,desc:"Ao surgir: trovão dourado em 3 alvos (110% + Lumen + stun); a cada 5 ataques, Eco 40%."},
+  eclipseL:  {role:"V",trigs:["MARCA","ECO"],markChance:0.50,markDur:4.0,echoEvery:3,echoPct:0.55,rad:1.4,dualMark:true,desc:"Golpes aplicam Lumen+Umbra (forçando Eclipse) e 50% Marca; a cada 3 ataques, Eco 55%."},
+  hidra:     {role:"A",trigs:["ECO"],echoEvery:7,echoPct:0.30,targets:1,poisStacks:1,desc:"A cada 7 ataques, cabeça extra dispara Eco 30% com veneno e raio no alvo."},
+  praga:     {role:"ARM",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],trap:"poca",trapCd:9.0,trapMax:2,dmgPct:0.7,poisStacks:2,poisDur:3.5,rad:1.2,blastRad:1.7,desc:"Planta poças pestilentas (máx. 2, 2 poison + Umbra); Suspiro: espalha praga (raio 1,7)."},
+  ninjaR:    {role:"V",trigs:["MARCA","ECO"],markDur:4.0,echoPct:0.40,healPct:0.10,desc:"Críticos aplicam Marca (4 s) + Umbra; abater marcado dispara Eco 40% em cadeia + cura 10%."},
+  // 6 DEUSES DE NÍVEL 5 (habilidade divina AO_INVOCAR global + 1 passiva forte; respeitam teto 8% PV/s e 1 reviver/onda)
+  solD:      {role:"SUP",trigs:["AO_INVOCAR","AURA"],dmgPct:1.35,markDur:5.0,globalDmg:0.12,globalSpd:0.10,globalHeal:0.04,desc:"Ao invocar: Alvorada global (135% + Lumen + Marca 5 s + cura aliados). Passiva: todos aliados +12% dano, +10% vel. e cura 4% PV/s (teto 8%/s)."},
+  infernoD:  {role:"V",trigs:["AO_INVOCAR","ECO"],dmgPct:1.55,burnDur:4.0,knock:0.6,echoEvery:4,echoPct:0.55,rad:2.1,reactBonus:0.25,desc:"Ao invocar: Cataclismo global (155% + burn + empurrão). Passiva: a cada 4 ataques, explosão flamejante (55%, raio 2,1) e +25% dano em VAPOR/PRAGA."},
+  invernoD:  {role:"M",trigs:["AO_INVOCAR","ECO"],dmgPct:1.05,slowF:0.55,slowDur:3.5,stunDur:1.0,frostVuln:0.18,echoEvery:6,echoPct:0.35,targets:2,desc:"Ao invocar: Zero Absoluto global (105% + slow 55% 3,5 s + stun 1,0 s). Passiva: inimigos lentos levam +18% dano de todos; a cada 6 ataques, Eco glacial em 2 alvos."},
+  gaiaD:     {role:"SUP",trigs:["AO_INVOCAR","AURA"],dmgPct:1.15,poisStacks:3,stunDur:1.0,globalDr:0.12,globalHeal:0.04,pulseCd:6.0,desc:"Ao invocar: Despertar global (115% + 3 poison + stun 1 s + ergue abatidos, máx. 1 reviver/onda). Passiva: aliados -12% dano sofrido, cura 4% PV/s e esporos a cada 6 s."},
+  trovaoD:   {role:"M",trigs:["AO_INVOCAR","ECO"],dmgPct:1.15,stunDur:0.7,echoEvery:6,echoPct:0.35,targets:2,desc:"Ao invocar: Juízo dos Céus global (115% + stun elétrico 0,7 s em todos). Passiva: a cada 6 ataques, relâmpagos em 2 alvos (35% + stun elétrico 0,6 s)."},
+  abismoD:   {role:"V",trigs:["AO_INVOCAR","MARCA"],dmgPct:1.25,markDur:4.5,markChance:0.50,execTh:0.15,desc:"Ao invocar: Fenda do Vazio global (125% + Umbra + Marca 4,5 s + fraqueza em todos). Passiva: golpes aplicam Umbra + 50% Marca e executam inimigos comuns <15% PV."}
+};
+// Linhagens editáveis: limiares [2, 3, 4] heróis DIFERENTES em campo
+const LINEAGE_META={
+  ARCANO:   {ico:"✧",n:"Arcano",   c:"#b9a3ff",th:[2,3,4],v:[0.10,0.20,0.35],b4:1,   d:"Dano mágico +10/20/35%; no 4: ataques encadeiam +1 alvo."},
+  GUERREIRO:{ico:"⚔",n:"Guerreiro",c:"#ff8a6b",th:[2,3,4],v:[0.15,0.25,0.40],b4:0.15,d:"HP +15/25/40%; no 4: 15% de chance de bloquear golpe."},
+  FERA:     {ico:"🐾",n:"Fera",    c:"#86d957",th:[2,3,4],v:[0.10,0.20,0.30],b4:0.08,d:"Vel. ataque +10/20/30%; no 4: golpes aplicam sangramento."},
+  CELESTIAL:{ico:"☀",n:"Celestial",c:"#ffe27a",th:[2,3,4],v:[0.02,0.03,0.05],b4:1,   d:"Cura aliados 2/3/5% HP/s; no 4: 1 reviver por onda."},
+  SOMBRIO:  {ico:"☾",n:"Sombrio",  c:"#c06bd9",th:[2,3,4],v:[0.05,0.10,0.15],b4:0.12,d:"Inimigos mortos explodem 5/10/15% HP máx.; no 4: executa <12% HP."},
+  ELEMENTAL:{ico:"◈",n:"Elemental",c:"#6ee7ff",th:[2,3,4],v:[0.20,0.35,0.50],b4:0.50,d:"Status duram +20/35/50%; no 4: reações causam +50% dano."}
+};
+const LINEAGE_ORD=["ARCANO","GUERREIRO","FERA","CELESTIAL","SOMBRIO","ELEMENTAL"];
+// Tabela editável de tags de linhagem por herói (todos os 72 heróis; ELEMENTAL = 20)
+const LINEAGES={
+  // Nível 1 (33)
+  piro:["ARCANO","ELEMENTAL"], crio:["ARCANO","ELEMENTAL"], xama:["ARCANO"], druida:["ARCANO","FERA"],
+  ladino:["SOMBRIO"], cleriga:["CELESTIAL"], elfa:["FERA"], anao:["GUERREIRO"],
+  necro:["ARCANO","SOMBRIO"], lanceira:["GUERREIRO"], monge:["GUERREIRO"], dragonesa:["FERA","ELEMENTAL"],
+  paladino:["GUERREIRO","CELESTIAL"], rainha:["ARCANO","ELEMENTAL"], alquimista:["ARCANO"], brasa:["GUERREIRO"],
+  yeti:["FERA","GUERREIRO"], bardo:["CELESTIAL"], sentinela:["GUERREIRO","ELEMENTAL"], novica:["CELESTIAL"],
+  cacadora:["CELESTIAL","SOMBRIO"], arcanjo:["CELESTIAL","GUERREIRO"], domadora:["FERA"], cogumelos:["FERA","SOMBRIO"],
+  ent:["FERA","CELESTIAL"], gnoma:["ARCANO"], grifo:["GUERREIRO","FERA"], tempestade:["ELEMENTAL","ARCANO"],
+  mercador:["SOMBRIO"], corvos:["SOMBRIO","FERA"], runas:["ARCANO"], sombra:["SOMBRIO","GUERREIRO"],
+  lanterna:["SOMBRIO","ARCANO"],
+  // Nível 2 (21)
+  forja:["GUERREIRO","ELEMENTAL"], vapor:["ARCANO","ELEMENTAL"], solar:["GUERREIRO","CELESTIAL"],
+  cinzas:["ARCANO","FERA"], plasma:["ARCANO","ELEMENTAL"], magma:["GUERREIRO","ELEMENTAL"],
+  nevasca:["ARCANO","ELEMENTAL"], oraculo:["ARCANO","CELESTIAL"], boreal:["FERA","GUERREIRO"],
+  lanceiroT:["GUERREIRO","ARCANO"], espectro:["SOMBRIO"], altacleriga:["CELESTIAL"],
+  bosque:["CELESTIAL","FERA"], juiz:["GUERREIRO","CELESTIAL"], inquisidor:["CELESTIAL","SOMBRIO"],
+  feras:["FERA","GUERREIRO"], atirador:["FERA","ARCANO"], podre:["SOMBRIO","FERA"],
+  mongeT:["GUERREIRO","ARCANO"], lamina:["SOMBRIO","GUERREIRO"], ceifador:["SOMBRIO","ARCANO"],
+  // Nível 3 (12)
+  tita:["GUERREIRO","ELEMENTAL"], fenix:["CELESTIAL","ELEMENTAL"], arquimago:["ARCANO","ELEMENTAL"],
+  rainhaE:["ARCANO","ELEMENTAL"], valquiria:["GUERREIRO","CELESTIAL"], furacao:["FERA","ELEMENTAL"],
+  anciao:["FERA","CELESTIAL"], colosso:["GUERREIRO","FERA"], hierofante:["CELESTIAL","ARCANO"],
+  eclipse:["CELESTIAL","SOMBRIO"], lich:["SOMBRIO","ARCANO"], fantasma:["SOMBRIO","GUERREIRO"],
+  // Nível 4 (21 — 1 por dupla de escolas)
+  avatar:["ARCANO","ELEMENTAL"], dragao:["FERA","ELEMENTAL"], glacial:["GUERREIRO","ELEMENTAL"],
+  trovao:["CELESTIAL","ARCANO"], vida:["CELESTIAL","FERA"], abismo:["SOMBRIO","ARCANO"],
+  serafim:["CELESTIAL","GUERREIRO"], fenixI:["CELESTIAL","FERA"], vulcano:["GUERREIRO","ELEMENTAL"],
+  supernova:["ARCANO","ELEMENTAL"], inferno:["SOMBRIO","GUERREIRO"], valqC:["CELESTIAL","GUERREIRO"],
+  mamute:["FERA","GUERREIRO"], leviata:["FERA","ELEMENTAL"], banshee:["SOMBRIO","ARCANO"],
+  arvoreS:["CELESTIAL","FERA"], arcanjoR:["CELESTIAL","ARCANO"], eclipseL:["CELESTIAL","SOMBRIO"],
+  hidra:["FERA","ARCANO"], praga:["SOMBRIO","FERA"], ninjaR:["SOMBRIO","GUERREIRO"],
+  // Nível 5 — Deuses (6 — 2 tags por Deus)
+  solD:["CELESTIAL","ARCANO"], infernoD:["ELEMENTAL","GUERREIRO"], invernoD:["ELEMENTAL","ARCANO"],
+  gaiaD:["CELESTIAL","FERA"], trovaoD:["ELEMENTAL","CELESTIAL"], abismoD:["SOMBRIO","GUERREIRO"]
+};
+const heroTags=id=>LINEAGES[id]||[];
+const heroTRole=id=>(ABIL[id]&&ABIL[id].role)||(C[id]&&C[id].role)||"V";
+const FUSED_BY_SCH={};for(const s in SCH)FUSED_BY_SCH[s]=FUSED.filter(id=>C[id].s===s);
+function unitName(c,rar){if(c.tier<2||c.tier===5)return c.n;if(rar==="E")return c.n+" Veterano";if(rar==="L")return c.n+" Desperto";if(rar==="S")return c.n+" Supremo";return c.n}
+function unitFx(u){const c=C[u.cls];if(c.tier>=2&&(u.rar==="L"||u.rar==="S"||u.rar==="D")&&c.fx.length){const o=c.fx.map(f=>[f[0],f[1]]);o[0][1]=Math.min(6,o[0][1]+1);return o}return c.fx}
+function unitFxm(u){const c=C[u.cls];if(c.tier>=2&&(u.rar==="L"||u.rar==="S"||u.rar==="D")&&c.fx.length){const m={...c.fxm};m[c.fx[0][0]]=Math.min(6,c.fx[0][1]+1);return m}return c.fxm}
+const FUSE_LV={2:1,3:3,4:6,5:6};
