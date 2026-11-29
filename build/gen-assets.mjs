@@ -1,0 +1,125 @@
+// Gera dist/asset-manifest.json e dist/service-worker.js no fim do build (substitui o generate-assets.ps1).
+// Regras de pacote copiadas do generate-assets.ps1:
+//  - Essencial: index.html, scripts/CSS (assets/*), manifest, fonts/, sfx/, audio/, img/fx, img/icon-*, img/menu_bg,
+//    img/fundos/menu_*, fundos do Reino 1 (forest), m_titulo/m_menu e demais imagens sem sufixo de raridade.
+//  - Completo: artes de raridade (*_C|_R|_E|_L), vídeos, demais músicas, fundos dos Reinos 2–6 (com "realm").
+// Formato idêntico ao antigo: { version, generatedAt, totals{...}, files:[{path,size,hash,pack[,realm]}] }.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const SCAN_DIRS = ['fonts', 'img', 'music', 'videos', 'video', 'sfx', 'audio'];
+const ALLOWED = new Set(['.html', '.css', '.woff2', '.js', '.json', '.webmanifest', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp4', '.webm', '.m4a', '.mp3', '.ogg', '.wav']);
+const shortHash = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
+
+function classify(rel, core) {
+  if (core.has(rel)) return { pack: 'essential' };
+  // Atenção: o -match do PowerShell ignora maiúsculas, então as regras abaixo usam /i para dar o MESMO resultado do script antigo.
+  // Efeito colateral herdado: img/e_l.png e img/e_r.png (inimigos) casam com _[CREL] e vão para o Completo (ver GDD §13).
+  if (/^(fonts|css|sfx|audio)\//i.test(rel)) return { pack: 'essential' };
+  if (/^music\//i.test(rel)) return { pack: /^music\/(m_titulo|m_menu)\.m4a$/i.test(rel) ? 'essential' : 'complete' };
+  if (/^(videos|video)\//i.test(rel)) return { pack: 'complete' };
+  const bg = /^img\/fundos\/(bg|map)_([a-z]+)\.(jpg|jpeg|png|webp)$/i.exec(rel);
+  if (bg) return { pack: bg[2].toLowerCase() === 'forest' ? 'essential' : 'complete', realm: bg[2] };
+  if (/^img\/fundos\/menu_/i.test(rel)) return { pack: 'essential' };
+  if (/^img\/menu_bg\./i.test(rel) || /^img\/icon-/i.test(rel) || /^img\/fx\//i.test(rel)) return { pack: 'essential' };
+  if (/^img\/.+_[CREL]\.(png|jpg|webp)$/i.test(rel)) return { pack: 'complete' };
+  return { pack: 'essential' };
+}
+
+function walk(dir, base, out) {
+  if (!fs.existsSync(dir)) return;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p, base, out);
+    else out.push(path.relative(base, p).split(path.sep).join('/'));
+  }
+}
+
+// dir = pasta servida (dist/ no build, public/ no dev); core = arquivos do núcleo relativos a dir
+export function buildManifest(dir, coreList) {
+  const core = new Set(coreList);
+  const entries = [];
+  const add = (rel) => {
+    const full = path.join(dir, rel);
+    const buf = fs.readFileSync(full);
+    const c = classify(rel, core);
+    const o = { path: rel, size: buf.length, hash: shortHash(buf), pack: c.pack };
+    if (c.realm) o.realm = c.realm;
+    entries.push(o);
+  };
+  for (const rel of coreList) if (fs.existsSync(path.join(dir, rel))) add(rel);
+  for (const d of SCAN_DIRS) {
+    const files = []; walk(path.join(dir, d), dir, files);
+    for (const rel of files.sort()) {
+      if (!ALLOWED.has(path.extname(rel).toLowerCase())) continue;
+      if (/^music\//i.test(rel) && !/^music\/(m_|j_)[a-z]+\.m4a$/i.test(rel)) continue; // ignora faixas extras
+      if (core.has(rel)) continue;
+      add(rel);
+    }
+  }
+  const coll = new Intl.Collator('en', { sensitivity: 'base' });
+  entries.sort((a, b) => coll.compare(a.path, b.path) || (a.path < b.path ? -1 : 1));
+  const ess = entries.filter(f => f.pack === 'essential'), cmp = entries.filter(f => f.pack === 'complete');
+  const sum = a => a.reduce((s, f) => s + f.size, 0);
+  const verHash = crypto.createHash('sha256').update(entries.map(f => `${f.path}:${f.hash}`).join('\n')).digest('hex').slice(0, 6);
+  const now = new Date();
+  const date = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+  return {
+    version: `${date}-${verHash}`,
+    generatedAt: now.toISOString().replace(/\.\d{3}Z$/, 'Z'),
+    totals: { essentialCount: ess.length, essentialBytes: sum(ess), completeCount: cmp.length, completeBytes: sum(cmp), totalCount: entries.length, totalBytes: sum(entries) },
+    files: entries,
+  };
+}
+
+// Núcleo do build: index.html, tudo em assets/ (JS/CSS com hash) e o manifest PWA
+export function coreFilesOf(dist) {
+  const a = fs.existsSync(path.join(dist, 'assets')) ? fs.readdirSync(path.join(dist, 'assets')).filter(f => /\.(js|css)$/.test(f)).sort().map(f => 'assets/' + f) : [];
+  return ['index.html', ...a, 'manifest.webmanifest'];
+}
+
+export function writeServiceWorker(dist, templateFile, manifest) {
+  const assets = coreFilesOf(dist).filter(f => f.startsWith('assets/'));
+  const core = ['./', './index.html', ...assets.map(f => './' + f),
+    './img/ui/ui_canto.png', './img/ui/ui_divisor.png', './img/ui/ui_gema.png', './img/ui/ui_moeda.png', './img/ui/ui_titulo.png',
+    './img/anim/manifest.js', './manifest.webmanifest'];
+  for (const c of core) if (c !== './' && !fs.existsSync(path.join(dist, c))) throw new Error(`[gen-assets] SW: ${c} não existe em dist/`);
+  const ver = 'forja-de-linhagens-' + manifest.version.split('-').pop() + '-' + shortHash(assets.join('|')).slice(0, 6);
+  let sw = fs.readFileSync(templateFile, 'utf8');
+  if (!sw.includes('__CACHE_VERSION__') || !sw.includes('__CORE_ASSETS__')) throw new Error('[gen-assets] template do SW sem marcadores');
+  sw = sw.replace('__CACHE_VERSION__', JSON.stringify(ver)).replace('__CORE_ASSETS__', JSON.stringify(core, null, 2).replace(/\n/g, '\n'));
+  fs.writeFileSync(path.join(dist, 'service-worker.js'), sw);
+  return ver;
+}
+
+// Plugin do Vite
+export default function genAssets({ swTemplate }) {
+  let root = process.cwd(), outDir = 'dist', publicDir = 'public', isBuild = false, devManifest = null;
+  return {
+    name: 'forja-gen-assets',
+    apply: () => true,
+    configResolved(c) { root = c.root; outDir = path.resolve(root, c.build.outDir); publicDir = c.publicDir; isBuild = c.command === 'build'; },
+    configureServer(server) {
+      // dev: asset-manifest calculado a partir de public/ (uma vez por execução do servidor)
+      server.middlewares.use((req, res, next) => {
+        if ((req.url || '').split('?')[0] !== '/asset-manifest.json') return next();
+        if (!devManifest) devManifest = buildManifest(publicDir, ['manifest.webmanifest']);
+        res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify(devManifest));
+      });
+    },
+    closeBundle: {
+      order: 'post',
+      sequential: true,
+      handler() {
+        if (!isBuild) return;
+        const mf = buildManifest(outDir, coreFilesOf(outDir));
+        fs.writeFileSync(path.join(outDir, 'asset-manifest.json'), JSON.stringify(mf));
+        const ver = writeServiceWorker(outDir, path.resolve(root, swTemplate), mf);
+        const mb = b => (b / 1048576).toFixed(2) + ' MB';
+        console.log(`\n[forja] asset-manifest ${mf.version}: essencial ${mf.totals.essentialCount} arquivos (${mb(mf.totals.essentialBytes)}), completo +${mf.totals.completeCount} (+${mb(mf.totals.completeBytes)}) · service-worker ${ver}`);
+      },
+    },
+  };
+}

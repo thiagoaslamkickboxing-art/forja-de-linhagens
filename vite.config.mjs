@@ -3,6 +3,7 @@
 // npm run build → gera dist/ (a única pasta publicada no Cloudflare)
 import { defineConfig } from 'vite';
 import forjaClassic from './build/forja-classic.mjs';
+import genAssets from './build/gen-assets.mjs';
 
 export default defineConfig({
   base: './',            // caminhos relativos, como no site atual
@@ -17,6 +18,8 @@ export default defineConfig({
       firebase: 'src/firebase.order.json', // <head>, type="module": login e save na nuvem (window.CLOUD)
       game: 'src/game.order.json',         // fim do <body>: o jogo
     } }),
+    // dist/asset-manifest.json (pacotes Essencial/Completo) e dist/service-worker.js gerados no fim do build
+    genAssets({ swTemplate: 'build/service-worker.template.js' }),
   ],
   build: {
     outDir: 'dist',

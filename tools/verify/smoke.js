@@ -59,6 +59,10 @@ const INIT = (fixture) => {
       await document.fonts.ready;
       await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 3000); })));
       { const e = document.getElementById('tmDlSuggest'); if (e) e.innerHTML = e.innerHTML.replace(/\d[\d.,]*\s*MB/g, '## MB'); } // tamanho do pacote varia com o cache
+      // "Recursos offline" em Configurações: versão do asset-manifest, MB baixados e % dependem do build e do cache
+      { const e = document.getElementById('cfg'); if (e) { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace(/v?\d{4}\.\d{2}\.\d{2}-[0-9a-f]{6}/g, 'v#').replace(/\d[\d.,]*\s*(MB|GB|KB|%)/g, '## $1'); } }
+      // partículas do fundo do menu (brasas e vaga-lumes) dependem de quantos timers reais rodaram
+      try { (0, eval)('mEmbers.length=0;mFlies.length=0'); } catch (e) {}
       for (const id of ['toast', 'hToast']) { const e = document.getElementById(id); if (e) e.classList.remove('on', 'show'); }
       window.scrollTo(0, 0); for (const e of document.querySelectorAll('*')) if (e.scrollTop) e.scrollTop = 0;
       window.__reseed(777); window.__frames(3);

@@ -18,7 +18,9 @@ const fn = Object.values(a.snapshot).filter(v => /^"?fn:/.test(v)).length;
 console.log(`  (inclui ${fn} globais que guardam funções, comparadas pelo código-fonte)`);
 if (a.save && b.save) {
   const ks = new Set([...Object.keys(a.save), ...Object.keys(b.save)]);
-  const d = [...ks].filter(k => a.save[k] !== b.save[k]);
+  // carimbos de tempo (epoch em ms) dependem de quantos quadros o teste rodou esperando o menu: viram "T"
+  const noTs = s => (s || '').replace(/\b1[67]\d{11}\b/g, 'T');
+  const d = [...ks].filter(k => noTs(a.save[k]) !== noTs(b.save[k]));
   console.log(`save final (localStorage): ${ks.size} chaves, ${d.length} diferentes${d.length ? ': ' + d.join(', ') : ''}`);
   if (d.length) bad++;
 }
