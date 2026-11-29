@@ -173,6 +173,6 @@ function spawnMinion(u){
   G.units.push(m);
   puff(m.x,m.y,12,schCol,1.5,0.45,0.055);
   puff(m.x,m.y,6,"#ffffff",0.95,0.38,0.042);
-  G.floats.push({x:m.x,y:m.y-0.35,t:0.9,txt:kind==="lobo"?"Lobo!":kind==="esqueleto"?"Esqueleto!":kind==="broto"?"Broto!":"Torreta!",col:schCol});
+  G.floats.push({x:m.x,y:m.y-0.35,t:0.9,txt:kind==="lobo"?"Lobo!":kind==="esqueleto"?"Esqueleto!":kind==="broto"?"Broto!":kind==="golem"?"Golem!":"Torreta!",col:schCol});
   recalc();
 }

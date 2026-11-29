@@ -136,7 +136,7 @@ function drawUnit(u,x,y,ghost){
       ctx.fillStyle=col+"cc";ctx.strokeStyle=mcol;ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(0,0,szm*0.34,0,7);ctx.fill();ctx.stroke();
       ctx.fillStyle="#141b18";ctx.font=`700 ${Math.max(12,szm*0.38)}px "Alegreya Sans",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.fillText(u.mKind==="lobo"?"🐺":u.mKind==="esqueleto"?"☠":u.mKind==="broto"?"🌱":"⚡",0,1);
+      ctx.fillText(u.mKind==="lobo"?"🐺":u.mKind==="esqueleto"?"☠":u.mKind==="broto"?"🌱":u.mKind==="golem"?"🧊":"⚡",0,1);
       ctx.restore();
     }
     if(u.hp<u.mhp){const bw=cw*0.48,bx=x-bw/2,by=y-fh*0.58;rr(bx-1,by-1,bw+2,5,2.5);ctx.fillStyle="#000b";ctx.fill();rr(bx,by,bw*Math.max(0,u.hp/u.mhp),3,1.5);ctx.fillStyle=mcol;ctx.fill()}

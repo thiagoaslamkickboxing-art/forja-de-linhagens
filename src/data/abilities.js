@@ -31,7 +31,7 @@ const REACT_CFG={
   prisaoDur:1.5,    // PRISÃO: paralisa 1.5s (0.75s em chefe)
   prisaoBoss:0.75
 };
-// Habilidades editáveis dos 33 heróis-base (role: SUP/ARM/INV/CAT/V/A/M)
+// Habilidades editáveis dos 37 heróis-base (role: SUP/ARM/INV/CAT/V/A/M)
 const ABIL={
   // 6 SUPORTES (SUP)
   cleriga:   {role:"SUP",trigs:["AURA"],auraSpd:0.14,auraHeal:0.04,desc:"Aura: +14% vel. ataque e cura 4% PV/s nos adjacentes."},
@@ -46,10 +46,11 @@ const ABIL={
   cogumelos: {role:"ARM",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],trap:"poca",trapCd:7.5,trapMax:2,dmgPct:0.55,poisStacks:2,poisDur:3.5,rad:1.0,desc:"Planta poça tóxica (máx. 2); ao cair, deixa outra poça."},
   runas:     {role:"ARM",trigs:["AO_INVOCAR","ECO"],trap:"runa",trapCd:7.5,trapMax:2,dmgPct:0.9,stunDur:0.85,echoChance:0.30,echoPct:0.5,rad:0.95,desc:"Grava runa de raio (máx. 2, stun elétrico) com 30% de Eco 50%."},
   ladino:    {role:"ARM",trigs:["AO_INVOCAR"],trap:"espinhos",trapCd:8.5,trapMax:2,dmgPct:0.95,gold:2,rad:0.8,desc:"Planta espinhos sombrios (máx. 2); abate rende +2 ouro."},
-  // 3 INVOCADORES (INV — 1 lacaio temporário em casa vazia até o fim da onda)
+  // 4 INVOCADORES (INV — 1 lacaio temporário em casa vazia até o fim da onda)
   domadora:  {role:"INV",trigs:["AO_INVOCAR"],minion:"lobo",mHp:0.55,mDmg:0.50,mRate:1.1,desc:"Invoca 1 Lobo em casa vazia até o fim da onda (55% PV, 50% dano)."},
   necro:     {role:"INV",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],minion:"esqueleto",mHp:0.60,mDmg:0.45,mRate:0.95,markDur:3.5,rad:1.4,desc:"Invoca 1 Esqueleto até o fim da onda; ao cair, aplica Marca em área."},
   gnoma:     {role:"INV",trigs:["AO_INVOCAR"],minion:"torreta",mHp:0.45,mDmg:0.42,mRate:1.0,desc:"Instala 1 Torreta elétrica em casa vazia (corrente +1) até o fim da onda."},
+  golemante: {role:"INV",trigs:["AO_INVOCAR"],minion:"golem",mHp:0.90,mDmg:0.35,mRate:0.80,desc:"Ergue 1 Golem de Gelo em casa vazia até o fim da onda; o golem segura a coluna."},
   // 3 CATALISADORES (CAT — bônus ao serem usados em fusões)
   piro:      {role:"CAT",trigs:["AO_FUNDIR"],catLv:1,burnDur:2.0,desc:"Ao fundir: resultado ganha +1 nível na partida e incendeia a coluna."},
   crio:      {role:"CAT",trigs:["AO_FUNDIR"],catLv:1,slowDur:2.0,slowF:0.30,desc:"Ao fundir: resultado ganha +1 nível na partida e desacelera a coluna."},
@@ -71,6 +72,9 @@ const ABIL={
   tempestade:{role:"M",trigs:["AO_INVOCAR","ECO"],dmgPct:1.25,echoOnFuse:true,echoPct:0.5,desc:"Ao invocar: raio global (125%); ao fundir: Eco global de 50%."},
   corvos:    {role:"A",trigs:["MARCA"],markCd:3.5,markDur:3.5,desc:"A cada 3,5 s, corvos aplicam Marca (3,5 s) e Umbra no inimigo de maior PV."},
   sombra:    {role:"V",trigs:["MARCA","ECO"],markDur:3.5,echoPct:0.5,healPct:0.12,desc:"Críticos aplicam Marca; abater marcado gera Eco 50% e cura 12% PV."},
+  arqueiraF: {role:"A",trigs:["MARCA"],markChance:0.35,markDur:3.5,desc:"35% de aplicar Marca (3,5 s) junto às flechas incendiárias."},
+  serafina:  {role:"M",trigs:["AO_INVOCAR"],dmgPct:1.0,targets:4,weakDur:3.5,weakA:0.25,desc:"Ao invocar: raio da aurora atinge até 4 alvos (100%), enfraquecendo e aplicando Lumen."},
+  urso:      {role:"V",trigs:["ULTIMO_SUSPIRO"],dmgPct:1.2,rad:1.4,stunDur:1.2,desc:"Suspiro: raízes prendem os inimigos ao redor (120% dano + stun 1,2 s)."},
   // 21 GUERREIROS DE NÍVEL 4 (habilidades únicas fortes, recalibradas)
   dragao:    {role:"V",trigs:["AO_INVOCAR","ECO"],dmgPct:0.95,targets:4,burnDur:3.0,echoEvery:5,echoPct:0.4,rad:1.2,desc:"Ao surgir: labareda queima 4 alvos (95%); a cada 5 ataques, Eco 40% em área."},
   glacial:   {role:"V",trigs:["AURA","ULTIMO_SUSPIRO"],auraDr:0.15,dmgPct:1.6,rad:1.8,slowF:0.55,slowDur:3.0,stunDur:1.0,desc:"Aura: -15% dano sofrido nos adjacentes; Suspiro: avalanche (160% + slow + stun)."},
@@ -113,14 +117,16 @@ const LINEAGE_META={
 const LINEAGE_ORD=["ARCANO","GUERREIRO","FERA","CELESTIAL","SOMBRIO","ELEMENTAL"];
 // Tabela editável de tags de linhagem por herói (todos os 72 heróis; ELEMENTAL = 20)
 const LINEAGES={
-  // Nível 1 (33)
+  // Nível 1 (37)
   piro:["ARCANO","ELEMENTAL"], crio:["ARCANO","ELEMENTAL"], xama:["ARCANO"], druida:["ARCANO","FERA"],
   ladino:["SOMBRIO"], cleriga:["CELESTIAL"], elfa:["FERA"], anao:["GUERREIRO"],
   necro:["ARCANO","SOMBRIO"], lanceira:["GUERREIRO"], monge:["GUERREIRO"], dragonesa:["FERA","ELEMENTAL"],
   paladino:["GUERREIRO","CELESTIAL"], rainha:["ARCANO","ELEMENTAL"], alquimista:["ARCANO"], brasa:["GUERREIRO"],
-  yeti:["FERA","GUERREIRO"], bardo:["CELESTIAL"], sentinela:["GUERREIRO","ELEMENTAL"], novica:["CELESTIAL"],
-  cacadora:["CELESTIAL","SOMBRIO"], arcanjo:["CELESTIAL","GUERREIRO"], domadora:["FERA"], cogumelos:["FERA","SOMBRIO"],
-  ent:["FERA","CELESTIAL"], gnoma:["ARCANO"], grifo:["GUERREIRO","FERA"], tempestade:["ELEMENTAL","ARCANO"],
+  arqueiraF:["ELEMENTAL","FERA"],
+  yeti:["FERA","GUERREIRO"], bardo:["CELESTIAL"], sentinela:["GUERREIRO","ELEMENTAL"], golemante:["ARCANO","GUERREIRO"],
+  novica:["CELESTIAL"], cacadora:["CELESTIAL","SOMBRIO"], arcanjo:["CELESTIAL","GUERREIRO"], serafina:["CELESTIAL","ARCANO"],
+  domadora:["FERA"], cogumelos:["FERA","SOMBRIO"], urso:["FERA","GUERREIRO"], ent:["FERA","CELESTIAL"],
+  gnoma:["ARCANO"], grifo:["GUERREIRO","FERA"], tempestade:["ELEMENTAL","ARCANO"],
   mercador:["SOMBRIO"], corvos:["SOMBRIO","FERA"], runas:["ARCANO"], sombra:["SOMBRIO","GUERREIRO"],
   lanterna:["SOMBRIO","ARCANO"],
   // Nível 2 (21)

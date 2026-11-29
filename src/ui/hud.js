@@ -102,7 +102,7 @@ function placeTip0(){
     if(sel.minion){
       if(MIMG[sel.mKind]){const mEl=document.createElement("img");mEl.src=MIMG[sel.mKind].src;mEl.alt=sel.mKind;mEl.style.width="40px";mEl.style.height="40px";mEl.style.objectFit="contain";$("tIco").replaceChildren(mEl)}
       t.classList.remove("sup","divine");$("tName").classList.remove("supName");
-      $("tName").textContent=sel.mKind==="lobo"?"Lobo Espiritual":sel.mKind==="esqueleto"?"Esqueleto Sombrio":sel.mKind==="broto"?"Broto Guardião":"Torreta Elétrica";
+      $("tName").textContent=sel.mKind==="lobo"?"Lobo Espiritual":sel.mKind==="esqueleto"?"Esqueleto Sombrio":sel.mKind==="broto"?"Broto Guardião":sel.mKind==="golem"?"Golem de Gelo":"Torreta Elétrica";
       $("tName").style.color="#9fd3ff";
       $("tSub").textContent="Lacaio temporário · dura até o fim da onda";
       $("tStat").textContent="Vida "+Math.ceil(sel.hp)+"/"+Math.ceil(sel.mhp)+" · Dano "+s.dmg.toFixed(0)+" · "+s.rate.toFixed(2)+"/s. Não pode ser fundido, movido nem vendido; cede a casa se invocar sem espaço.";

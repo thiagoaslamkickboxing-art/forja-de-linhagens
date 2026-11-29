@@ -44,7 +44,7 @@ const ACH=[
  {id:"a_glin",cat:"fus",n:"Linhagens Reveladas",d:"Descubra linhagens fundidas no grimório",g:[15,35,54],r:[15,30,50],v:()=>FUSED.filter(id=>P.found[id]).length},
  {id:"a_gver",cat:"fus",n:"Enciclopédia da Forja",d:"Descubra versões no grimório",g:[60,140,270],r:[20,35,50],v:()=>foundVerCount()},
  // Coleção (8)
- {id:"a_hown",cat:"col",n:"Recrutador",d:"Desbloqueie heróis de nível 1",g:[10,22,33],r:[15,30,50],v:()=>BASES.filter(id=>P.heroes[id]).length},
+ {id:"a_hown",cat:"col",n:"Recrutador",d:"Desbloqueie heróis de nível 1",g:[10,24,37],r:[15,30,50],v:()=>BASES.filter(id=>P.heroes[id]).length},
  {id:"a_hleg",cat:"col",n:"Companhia Lendária",d:"Desbloqueie heróis Lendários",g:[1,2,3],r:[15,30,50],v:()=>BASES.filter(id=>C[id].rar==="L"&&P.heroes[id]).length},
  {id:"a_upg",cat:"col",n:"Treinamento Contínuo",d:"Evolua heróis com cartas e moedas",g:[10,40,120],r:[10,20,40],v:()=>P.st.upgrades||0},
  {id:"a_maxh",cat:"col",n:"Campeões no Topo",d:"Leve heróis ao nível máximo (10)",g:[1,5,12],r:[20,35,50],v:()=>BASES.filter(id=>P.heroes[id]&&P.heroes[id].lv>=10).length},

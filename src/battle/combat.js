@@ -201,7 +201,7 @@ function impact(s){
     const ab=ABIL[u.cls];
     if(ab){
       if(u.cls==="elfa"&&((u.atkN||0)%ab.markEvery===0))e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
-      else if((u.cls==="cacadora"||u.cls==="abismo"||u.cls==="abismoD"||u.cls==="inferno"||u.cls==="eclipseL")&&Math.random()<(ab.markChance||0.35)){
+      else if((u.cls==="cacadora"||u.cls==="arqueiraF"||u.cls==="abismo"||u.cls==="abismoD"||u.cls==="inferno"||u.cls==="eclipseL")&&Math.random()<(ab.markChance||0.35)){
         e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
         if(u.cls==="inferno")applySchoolMark(e,"S",dmg,u);
       }

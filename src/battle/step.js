@@ -132,7 +132,7 @@ function step(dt){
     if(u.pop>0)u.pop=Math.max(0,u.pop-dt*3);
     if(u.atk>0)u.atk-=dt;if(u.hpT>0)u.hpT-=dt;
     if(u.down)continue;
-    const c=C[u.cls],um=u.minion?(u.mKind==="torreta"?{chain:1}:{}):unitFxm(u),ab=u.minion?null:ABIL[u.cls];
+    const c=C[u.cls],um=u.minion?(u.mKind==="torreta"?{chain:1}:u.mKind==="golem"?{slow:2}:{}):unitFxm(u),ab=u.minion?null:ABIL[u.cls];
     if(ab&&ab.globalHeal){
       u.hk-=dt;
       if(u.hk<=0){

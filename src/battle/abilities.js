@@ -32,6 +32,14 @@ function triggerSummonAbil(u){
       hurt(e,d,u);puff(e.x,e.y,6,u.cls==="banshee"?"#c9a8ff":"#a8e4ff",1.2,0.4,0.05);
     }
     sfx(u.cls==="banshee"?"dark":"ice");
+  }else if(u.cls==="serafina"){
+    const tg=[...G.enemies].filter(e=>!e.dead).sort((a,b)=>b.y-a.y).slice(0,ab.targets||4);
+    for(const e of tg){
+      e.weakT=Math.max(e.weakT,(ab.weakDur||3.5)*dm);e.weakA=Math.max(e.weakA,ab.weakA||0.25);
+      applySchoolMark(e,"L",d,u);G.arcs.push({ring:1,x:e.x,y:e.y,r:0.8,t:0.24,h:48});
+      hurt(e,d,u);puff(e.x,e.y,6,"#ffe27a",1.2,0.4,0.05);
+    }
+    sfx("fire");
   }else if(u.cls==="valqC"||u.cls==="mamute"){
     for(const e of[...G.enemies])if(!e.dead&&e.col===u.col){
       e.slowT=Math.max(e.slowT,(ab.slowDur||2.5)*dm);e.slowF=Math.max(e.slowF,ab.slowF||0.45);tryReact(e,"slow",d,"G",u);
@@ -77,6 +85,10 @@ function triggerDeathAbil(u){
   if(u.cls==="ent"){
     G.arcs.push({ring:1,x:u.x,y:u.y,r:1.6,t:0.35,h:110});
     for(const e of[...G.enemies])if(!e.dead&&e.col===u.col){e.slowT=Math.max(e.slowT,2*dm);e.slowF=Math.max(e.slowF,0.4);e.stunT=Math.max(e.stunT,(ab.stunDur||1.5)*(e.boss?0.5:1)*dm);tryReact(e,"stun",d,"N",u)}
+    G.floats.push({x:u.x,y:u.y-0.5,t:1.0,txt:"RAÍZES!",col:"#86d957"});
+  }else if(u.cls==="urso"){
+    G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad||1.4,t:0.35,h:110});
+    for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=(ab.rad||1.4)){e.slowT=Math.max(e.slowT,2*dm);e.slowF=Math.max(e.slowF,0.4);e.stunT=Math.max(e.stunT,(ab.stunDur||1.2)*(e.boss?0.5:1)*dm);tryReact(e,"stun",d,"N",u);hurt(e,d,u)}
     G.floats.push({x:u.x,y:u.y-0.5,t:1.0,txt:"RAÍZES!",col:"#86d957"});
   }else if(u.cls==="cogumelos"){
     G.traps.push({owner:u,cls:u.cls,sch:"N",kind:"poca",col:u.col,y:Math.max(1.2,EROWS-0.7),rad:ab.rad||1.1,dmg:d,ab,pop:1});
