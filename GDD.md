@@ -152,7 +152,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 ### 6.1 Escalada (ligas)
 
 - **O que é:** partidas de duração fixa em que o jogador ganha e perde **Brasões** e sobe por 15 ligas. Cada liga deixa a horda mais difícil.
-  - É o 1º cartão da aba **Desafios** (o carrossel agora tem 8 cartões). Ele já mostra ondas, modificadores e "+30 / −20"; não há tela de pré-batalha separada.
+  - É o 1º cartão da aba **Desafios** (o carrossel agora tem 8 cartões). Ele já mostra ondas, modificadores e "+30 / −20"; não há tela de pré-batalha separada. O botão **"Ver ligas"** lista as 15 ligas (entrada, ondas e modificadores por faixa) e funciona também com a Escalada bloqueada.
   - É separada do Infinito.
   - Usa o deck ativo **com o NV das cartas**, então é um modo de progressão. A disputa justa, com deck fixo, fica para o futuro Desafio Global.
 - **Liberação:** ao vencer o chefe do Reino 2 (`escUnlocked`).
@@ -181,7 +181,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
   - **Fim da temporada** (`ESC_SEASON_GEMS`): pela faixa da liga **máxima** da temporada, 10 · 20 · 40 · 60 · 100 gemas. Só paga se a pessoa jogou na temporada.
   - O cartão mostra também "Título: <melhor faixa>" das temporadas passadas. **Ainda não há moldura de perfil.**
 - **Temporada:**
-  - 4 semanas (`ESC_SEASON_WEEKS`) em UTC. A Temporada 1 começa em 30/11/2026 (`ESC_SEASON_DAY0`).
+  - 4 semanas (`ESC_SEASON_WEEKS`) em UTC. A Temporada 1 começa em 29/11/2026 (`ESC_SEASON_DAY0=20786`) e termina em 27/12/2026, 00h UTC (26/12, 21h em Brasília).
   - **Na virada:**
     - paga o prêmio;
     - guarda `{temporada, liga máx.}` em `hist` (últimas 12);
