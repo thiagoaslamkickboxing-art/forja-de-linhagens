@@ -1,12 +1,12 @@
 // Prova que a divisão do código não mudou NADA: a concatenação dos arquivos de src/<bundle>.order.json
-// tem de ser byte a byte igual ao código original (o <script> do index.html na branch main, ou o arquivo
-// .js original para os bundles do <head>).
-// Uso: node tools/verify/check-split.js [ref-git=3227267]
+// tem de ser byte a byte igual à de uma versão de referência (src/ da ref, ou, em refs antigas, o <script>
+// do index.html e os .js soltos). Padrão: HEAD (o último commit), ou seja, prova que as mudanças
+// ainda não commitadas são refatoração pura. Com 3227267 compara com o código de antes da modularização.
+// Uso: node tools/verify/check-split.js [ref-git=HEAD]
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 const root = path.join(__dirname, '..', '..');
-// referência: último commit antes da modularização (o index.html com o <script> embutido)
-const REF = process.argv[2] || '3227267';
+const REF = process.argv[2] || 'HEAD';
 const gitExe = (() => {
   for (const g of ['git', path.join(process.env.LOCALAPPDATA || '', 'GitHubDesktop', 'app-3.7.1', 'resources', 'app', 'git', 'cmd', 'git.exe')]) {
     try { execFileSync(g, ['--version'], { stdio: 'ignore' }); return g; } catch (e) {}
@@ -14,14 +14,18 @@ const gitExe = (() => {
   throw new Error('git não encontrado');
 })();
 const show = p => execFileSync(gitExe, ['show', `${REF}:${p}`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
-const html = show('index.html');
-const ORIG = {
-  game: html.slice(html.lastIndexOf('<script>\n') + 9, html.lastIndexOf('</script>')),
-  audio: show('audio-manager.js'),
-  tutorial: show('tutorial.js'),
-  assets: show('asset-manager.js'),
-  firebase: show('firebase-cloud.js'),
-};
+const tryShow = p => { try { return execFileSync(gitExe, ['show', `${REF}:${p}`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } };
+let ORIG;
+if (tryShow('src/game.order.json')) { // ref já modularizada: concatena os arquivos da própria ref
+  const cat = n => JSON.parse(show(`src/${n}.order.json`)).map(show).join('');
+  ORIG = { game: cat('game'), audio: cat('audio'), tutorial: cat('tutorial'), assets: cat('assets'), firebase: cat('firebase') };
+} else { // ref antiga: <script> embutido no index.html + arquivos soltos na raiz
+  const html = show('index.html');
+  ORIG = {
+    game: html.slice(html.lastIndexOf('<script>\n') + 9, html.lastIndexOf('</script>')),
+    audio: show('audio-manager.js'), tutorial: show('tutorial.js'), assets: show('asset-manager.js'), firebase: show('firebase-cloud.js'),
+  };
+}
 let bad = 0;
 for (const name of Object.keys(ORIG)) {
   const of = path.join(root, 'src', `${name}.order.json`);

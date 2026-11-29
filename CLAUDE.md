@@ -20,7 +20,7 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
 - `npm run dev`: abre `http://localhost:5173` e recarrega ao salvar. No dev, o service worker se desinstala sozinho.
 - `npm run build`: gera `dist/` + `asset-manifest.json` + `service-worker.js`.
 - `npm run preview`: serve `dist/` em `http://localhost:8765`, a URL padrão do bot.
-- `npm run check`: só para refatoração pura. Prova que o código publicado é idêntico byte a byte ao do commit `3227267` (antes da modularização).
+- `npm run check`: só para refatoração pura. Prova que o código em `src/` (concatenado) é idêntico byte a byte ao do último commit (`node tools/verify/check-split.js <ref>` compara com outra versão; `3227267` é a de antes da modularização).
 - `npm run verify`: com o preview no ar, compara com a linha de base em `tools/baseline/out/`. Cobre bot `DET=1`, econ-sim, smoke, 231 globais, save e telas.
 - Bot: `DET=1 RAW=1 PW_CHANNEL=msedge GAME_URL=http://127.0.0.1:8765/index.html node tools/bot/bot.js jobs.json`.
   - `DET=1` deixa a partida reproduzível: semeia o `Math.random` e fixa o relógio.
@@ -32,7 +32,7 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
 3. **Uma ferramenta por vez:** pergunte se o Antigravity está com alguma tarefa aberta antes de editar; edições simultâneas se sobrescrevem.
 4. **Arquivo novo de código:** inclua-o em `src/game.order.json` na posição certa (depois de tudo de que ele precisa no carregamento).
 5. **Validar:** `npm run build` (falha se faltar algo) e `node --check` no arquivo editado. Depois, um teste headless: `node tools/verify/smoke.js <url> <pasta>` abre o jogo, joga uma fase, abre baú, Grimório, Configurações, Escalada e tutorial, e confere o console.
-6. **Balanceamento:** qualquer mudança em números de combate, inimigos, raridade ou economia passa pela simulação headless (bot, com `DET=1` para comparar antes/depois com as mesmas sementes) e reporta antes/depois. Metas no GDD (vitória por reino, Infinito ~14 ondas, níveis 4 dentro de ±15% da média). O `tools/econ-sim.js` tem as tabelas copiadas: se `CHESTS` ou as recompensas mudarem, atualize-o também.
+6. **Balanceamento:** qualquer mudança em números de combate, inimigos, raridade ou economia passa pela simulação headless (bot, com `DET=1` para comparar antes/depois com as mesmas sementes) e reporta antes/depois. Metas no GDD (vitória por reino, Infinito ~14 ondas, níveis 4 dentro de ±15% da média). O `tools/econ-sim.js` lê `CHESTS` e `PITY_*` direto de `src/data/economy.js`; as recompensas de fase/calendário/missões ainda são cópia: se mudarem, atualize-o também.
 7. **Saves:** nunca mudar a estrutura de `P` sem migração e incremento de `SAVE_VER` (`src/data/realms.js`). A chave do localStorage é `forja-progresso-v2` (`src/core/state.js`). Não pode haver perda de progresso.
 8. **Robustez:** nenhum erro dentro de `tick`/`draw`/UI pode parar o laço do jogo; use fallback e `console.warn` uma única vez.
 9. **Recursos:** novos arquivos de arte, som ou vídeo exigem fallback se faltarem.
@@ -48,7 +48,7 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
   - `src/data/heroes.js`: `FUSION_SAME`, `FUSION_SUM`, `FUSION_PITY_MAX`, `RAR`.
   - `src/data/economy.js`: `CHESTS`, `PITY_FIRST/PITY_MAX`, `PREP_TIME`, `PREP_GOLD_PER_SEC`.
   - `src/data/realms.js`: `REALM_UNLOCK`.
-  - `src/battle/field.js`: `REALM_MULT`, `BAL`, `HEAL_CAP_PER_SEC`.
+  - `src/data/combat.js`: `REALM_MULT`, `BAL`, `HEAL_CAP_PER_SEC`, `ET` (inimigos), `AFF` (afixos), `PH_HP`.
   - `src/data/abilities.js`: `ABIL`, `LINEAGES`, `TRIG`, `TROLE`.
   - `src/render/fx.js`: `FXART`.
   - `src/render/art.js`: `MART`.

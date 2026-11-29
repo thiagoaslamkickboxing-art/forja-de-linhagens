@@ -17,6 +17,7 @@
   "src/services/audio-sfx.js",
   "src/services/god-video.js",
   "src/ui/settings.js",
+  "src/data/combat.js",
   "src/battle/field.js",
   "src/battle/abilities.js",
   "src/battle/waves.js",

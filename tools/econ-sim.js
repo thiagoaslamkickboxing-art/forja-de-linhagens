@@ -2,13 +2,18 @@
 // Uso: node tools/econ-sim.js [sementes]   (compara o sistema antigo "atual" com o altar "novo")
 // ESC=n vitórias extras de Escalada/dia após o Reino 2 (puxam da mesma bolsa); ESCC=moedas por vitória (100, ESC_COINS).
 // Variáveis para testar variantes: BAG=30,9,1 LEG=200 TP=30 TO=180 MINST=0 (Madeira no altar) TM=15 W=0 (sem peso) SKIP=0 (sem gastar gemas) NPD=0.5 (metade do ritmo de fases) ONLY=1 (só o novo)
-// Atenção: os números de CHESTS e recompensas estão copiados do index.html; se mudarem lá, atualize aqui.
-// Valores do index.html (29/11/2026). Premissas de comportamento marcadas HIP.
+// CHESTS e PITY_* são lidos de src/data/economy.js. As recompensas de fase/calendário/missões e os heróis-base (H)
+// continuam copiados aqui: se mudarem no jogo, atualize.
+// Demais valores copiados do jogo em 29/11/2026. Premissas de comportamento marcadas HIP.
 const SEEDS=+process.argv[2]||300, DAYS=60;
 let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-const CHESTS={m:{slots:5,coins:[25,45],w:{C:75,R:22,E:3,L:0}},p:{slots:6,coins:[60,100],w:{C:54.5,R:34,E:11,L:0.5},min:"R"},
- o:{slots:8,coins:[150,250],w:{C:42,R:38,E:19.5,L:0.5},min:"E"},l:{slots:6,coins:[250,400],w:{C:0,R:0,E:70,L:30},min:"L"}};
-const PITY_FIRST=8,PITY_MAX=20;
+// CHESTS (cartas, moedas, chances, mínimo) e a garantia do Baú de Ouro vêm DIRETO do jogo (src/data/economy.js),
+// sem cópia: mudou lá, a simulação já usa o valor novo.
+const {CHESTS,PITY_FIRST,PITY_MAX}=(()=>{
+  const fs=require("fs"),path=require("path"),vm=require("vm");
+  const src=fs.readFileSync(path.join(__dirname,"..","src","data","economy.js"),"utf8");
+  return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX})",{},{filename:"src/data/economy.js"});
+})();
 // heróis-base por escola e raridade (GDD 3.1)
 const H={F:{C:["piro","alquimista"],R:["anao","brasa"],E:["dragonesa"],L:[]},G:{C:["crio","yeti"],R:["lanceira","bardo"],E:["rainha","sentinela"],L:[]},
  L:{C:["cleriga","novica"],R:["cacadora"],E:["paladino","arcanjo"],L:[]},N:{C:["druida","domadora"],R:["elfa","cogumelos"],E:[],L:["ent"]},

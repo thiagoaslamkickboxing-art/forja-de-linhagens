@@ -222,8 +222,8 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 | `index.html` | só o HTML (telas e overlays) e as tags `<script src="/@forja/...">` |
 | `src/game.order.json` | ordem dos 52 arquivos do jogo (não reordenar sem testar) |
 | `src/core/` | `util` ($, warnOnce), `state` (P, chave do save), `save` (backup, nuvem, carga do save), `loop` (frame), `boot` (start, SW) |
-| `src/data/` | `heroes` (RAR, ROSTER, C/RES, FUSION_SAME/SUM/PITY_MAX), `abilities` (TRIG, TROLE, REACT_CFG, ABIL, LINEAGES), `economy` (PREP_*, CHESTS, CHEST_TIME, CHEST_BAG, PITY_*, DAILY_OFFER_CFG), `realms` (PHASES, REALMS, REALM_UNLOCK, SAVE_VER), `stages`, `challenges`, `escalada` (ESC_*), `quests` (QUESTS, ACH) |
-| `src/battle/` | `field` (BAL, REALM_MULT, ET, AFF, HEAL_CAP_PER_SEC, recalc), `abilities` (gatilhos), `waves`, `combat` (reações, dano), `step`, `finish`, `fusion`, `start` (startPhase) |
+| `src/data/` | `heroes` (RAR, ROSTER, C/RES, FUSION_SAME/SUM/PITY_MAX), `abilities` (TRIG, TROLE, REACT_CFG, ABIL, LINEAGES), `economy` (PREP_*, CHESTS, CHEST_TIME, CHEST_BAG, PITY_*, DAILY_OFFER_CFG), `realms` (PHASES, REALMS, REALM_UNLOCK, SAVE_VER), `combat` (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC), `stages`, `challenges`, `escalada` (ESC_*), `quests` (QUESTS, ACH) |
+| `src/battle/` | `field` (campo, papéis, unidades, recalc), `abilities` (gatilhos), `waves`, `combat` (reações, dano), `step`, `finish`, `fusion`, `start` (startPhase) |
 | `src/render/` | `warriors`, `art` (ART, MART), `fx` (FXART, pool de efeitos), `sprites-bg` (atlas, fundos), `scene`, `reach` (RANGE_STYLE), `draw` |
 | `src/ui/` | `hud`, `missions`, `tabs`, `heroes` (deck/coleção), `shop`, `realm-map`, `challenges`, `home`, `grimoire`, `reveals`, `input`, `settings` (FXQ_CFG), `account` (intro/login), `tutorial-setup`, `title-menu` |
 | `src/meta/` | `stages`, `challenges`, `escalada`, `progress`, `altar` (altar e baús), `codes` |
@@ -249,7 +249,7 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 5. **Publicar:** GitHub Desktop → Commit to main → Push origin. O Cloudflare (Workers Builds) roda `npm run build` e `npx wrangler deploy`, publicando só `dist/`.
 6. **Testar no celular:** fechar e abrir o app; se algo ficar preso, Configurações do site → Limpar e redefinir.
 7. **Checagens de refatoração** (só fazem sentido quando a intenção é NÃO mudar comportamento):
-   - `npm run check`: o código publicado é idêntico byte a byte ao do commit `3227267` (antes da modularização). Depois que o jogo for editado de propósito, ele passa a acusar diferença; é normal.
+   - `npm run check`: o código em `src/` é idêntico byte a byte ao do último commit (prova que uma mudança ainda não commitada é refatoração pura). Para comparar com outra versão: `node tools/verify/check-split.js <commit>`.
    - `npm run verify` (com `npm run preview` no ar): bot determinístico (`DET=1`), econ-sim, smoke, dados, save e telas contra a linha de base em `tools/baseline/out/` (não versionada; regenerar a partir de uma versão de referência, ver `tools/verify/run-all.js`).
 
 **Regras de ouro:**
@@ -267,7 +267,7 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 - [ ] **Animação** dos 8 inimigos e 6 chefes (teste do goblin aprovado em vídeo 3/4); depois o ataque dos heróis.
 - [x] Automatizar o `asset-manifest` (feito: gerado no build do Vite; `generate-assets.ps1` removido).
 - [ ] **Bug herdado do generate-assets.ps1 (mantido de propósito na modularização):** o `-match` do PowerShell ignora maiúsculas, então `img/e_l.png` e `img/e_r.png` (inimigos) caem no pacote **Completo** como se fossem arte de raridade `_L`/`_R`. Correção: tirar o `/i` da regra `_[CREL]` em `build/gen-assets.mjs`.
-- [ ] Mover para `src/data/` as tabelas que ainda estão junto da lógica (BAL, REALM_MULT, ET, AFF, HEAL_CAP_PER_SEC em `src/battle/field.js`; FXART em `src/render/fx.js`; MART em `src/render/art.js`), conferindo dependências de ordem e rodando `npm run verify`.
+- [x] Tabelas de combate (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC) em `src/data/combat.js`; o econ-sim lê CHESTS/PITY de `src/data/economy.js`. FXART e MART (arte) ficam em `src/render/`.
 - [ ] Música com cache `immutable` e nome fixo: ao trocar um `.m4a`, renomear o arquivo (ou tirar o `immutable` do `public/_headers`), senão quem já baixou fica com a versão antiga.
 - [ ] Fundos de batalha, mapas de fases e menus por reino (prompts prontos).
 - [ ] Futuro: um herói-base Lendário para Fogo, Gelo e Luz (equilibra as escolas).
