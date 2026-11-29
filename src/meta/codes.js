@@ -23,6 +23,7 @@ window.testGod=function(id,resetFirst){
   $("codes").classList.remove("on");
   $("grim").classList.remove("on");
   startPhase({r:0,s:1,hard:false,endless:false});
+  G.testGod=true; // teste: a fusão não registra descoberta, missão nem libera Deuses (ver fuse)
   G.units=[];G.traps=[];
   const a=addUnit(pair[0],1,0,"L",1.5);
   const b=addUnit(pair[1],2,0,"L",1.5);

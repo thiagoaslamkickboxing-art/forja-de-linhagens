@@ -6,7 +6,7 @@ function fusionOf(a,b){
   if(A.tier>=5)return{err:"Forma Divina",errKind:"max",why:"Deuses já estão no nível máximo."};
   const key=[A.s,B.s].sort().join("");
   const ra=a.rar||"C",rb=b.rar||"C";
-  const isTut=!!(G&&G.ph&&G.ph.mode==="tutorial");
+  const isTut=!!(G&&G.ph&&G.ph.mode==="tutorial")||!!(G&&G.testGod); // tutorial e teste de Deus não contam como progresso
   if(A.tier===4){
     if(!isTut&&!areGodsUnlocked())return{err:"Panteão bloqueado",errKind:"realm",why:"Deuses liberam no Reino 6."};
     if(G&&G.units.some(u=>!u.minion&&C[u.cls]&&C[u.cls].tier===5))return{err:"Panteão cheio",errKind:"pantheon",why:"No máximo 1 Deus em campo por vez."};
@@ -58,7 +58,7 @@ function fuse(a,b){
   if(hadPiro&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col)status(e,{burn:2},prevDmg,"F",b);
   if(hadCrio&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col)status(e,{slow:2},prevDmg,"G",b);
   if(hadTemp&&G.enemies.length){const ed=prevDmg*1.5*0.5;for(const e of[...G.enemies]){G.arcs.push({x1:b.x,y1:b.y,x2:e.x,y2:e.y,t:0.22});hurt(e,ed,b)}sfx("bolt")}
-  const isTut=!!(G&&G.ph&&G.ph.mode==="tutorial");
+  const isTut=!!(G&&G.ph&&G.ph.mode==="tutorial")||!!(G&&G.testGod); // tutorial e teste de Deus não contam como progresso
   if(!isTut){
     track("fuses");if(c.tier===2)track("t2");if(c.tier>=3)G.madeT3=true;if(c.tier===3)track("t3");if(c.tier===4)track("t4");
     if(rar==="R")track("rareFuse");else if(rar==="E")track("epicFuse");else if(rar==="L"||rar==="S")track("legFuse");

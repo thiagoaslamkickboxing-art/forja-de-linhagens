@@ -40,7 +40,26 @@ const PAGE_SIM = () => {
     // ---- jogador automático ----
     const DT = 0.05, MAXT = 3600; let t = 0, think = 0;
     const real = () => G.units.filter(u => !u.minion);
+    // policy "good" (jogador competente): funde sempre que houver par, do nível mais alto para o mais baixo,
+    // preferindo pares de mesma raridade alta; não funde Deus (nível 5) se os Deuses estiverem bloqueados.
+    const tryFuseGood = () => {
+      // só funde com a grade cheia ou acima de `keep` heróis, e nunca abaixo de 1 herói por coluna
+      for (let guard = 0; guard < 30; guard++) {
+        if (!(freeCells().length === 0 || real().length > (cfg.keep || 8)) || real().length <= LANES + 1) return;
+        const us = real().filter(u => C[u.cls].tier < 5);
+        let best = null, bs = -1;
+        for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) {
+          const a = us[i], b = us[j]; if (C[a.cls].tier !== C[b.cls].tier) continue;
+          const f = fusionOf(a, b); if (f.err) continue;
+          const s = C[a.cls].tier * 100 + (RAR_V[a.rar] || 0) + (RAR_V[b.rar] || 0);
+          if (s > bs) { bs = s; best = [a, b]; }
+        }
+        if (!best) return;
+        fuse(best[0], best[1]);
+      }
+    };
     const tryFuse = () => {
+      if (cfg.policy === 'good') return tryFuseGood();
       let did = true, guard = 0;
       while (did && guard++ < 20 && (freeCells().length === 0 || real().length > (cfg.keep||12))) {
         did = false;
