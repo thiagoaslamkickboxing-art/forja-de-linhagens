@@ -2,11 +2,16 @@
 // npm run dev   → servidor local com recarga
 // npm run build → gera dist/ (a única pasta publicada no Cloudflare)
 import { defineConfig } from 'vite';
+import forjaClassic from './build/forja-classic.mjs';
 
 export default defineConfig({
   base: './',            // caminhos relativos, como no site atual
   publicDir: 'public',   // img/, music/, videos/, fonts/ ... copiados sem hash
   server: { port: 5173, strictPort: false },
+  plugins: [
+    // scripts clássicos concatenados na ordem de src/*.order.json (ver build/forja-classic.mjs)
+    forjaClassic({ bundles: { game: 'src/game.order.json' } }),
+  ],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
