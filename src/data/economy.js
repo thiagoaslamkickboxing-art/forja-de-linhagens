@@ -9,7 +9,11 @@ function prepDurationFor(wNum){
   if(G&&G.next&&G.next.list&&G.next.list.some(e=>e.k==="boss"))return PREP_TIME.boss;
   return PREP_TIME.normal;
 }
-const UPC=[3,8,16,28,44,66,94,128,170],UPG=[25,60,120,210,340,500,720,980,1300];
+// Evolução: cartas (UPC, × RAR.k) e moedas (UPG) para subir do nível i+1 para i+2. Níveis 7–10 ficaram ×1,5/×2/×2,5/×3
+// (30/11/2026) para a moeda continuar valendo no fim do jogo (econ-sim: saldo do intenso no dia 60 caiu de 272 mil para ~2 mil).
+const UPC=[3,8,16,28,44,66,94,128,170],UPG=[25,60,120,210,340,750,1440,2450,3900];
+// Fase repetida que já tem 3 estrelas rende esta fração das moedas (o Infinito e os desafios não mudam)
+const REPLAY_COIN_MULT=0.5;
 const CHESTS={
  m:{n:"Baú de Madeira",slots:5,coins:[25,45],w:{C:75,R:22,E:3,L:0},price:100,cur:"c",col:["#8a5a33","#5b3a22","#c9a66b"]},
  p:{n:"Baú de Prata",slots:6,coins:[60,100],w:{C:54.5,R:34,E:11,L:0.5},min:"R",price:300,cur:"c",col:["#b9c2c9","#7d8790","#eef2f4"]},
@@ -29,6 +33,6 @@ function pityCap(){return BASES.some(id=>C[id].rar==="L"&&P.heroes[id])?PITY_MAX
 // Oferta do dia editável: 1 carta específica de escola liberada (raridade ponderada; troca à meia-noite)
 const DAILY_OFFER_CFG={
   R:{w:62,price:40},
-  E:{w:30,price:120},
-  L:{w:8,price:350}
+  E:{w:30,price:150},
+  L:{w:8,price:500}  // era 350: 7× mais barato que o Lendário pelo Baú de Ouro (~2.500 g por carta)
 };

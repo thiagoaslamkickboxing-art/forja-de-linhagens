@@ -1,7 +1,8 @@
 const QUESTS=[
- {k:"wins",n:3,t:"Vença 3 fases",c:120},{k:"kills",n:150,t:"Derrote 150 inimigos",c:100},{k:"fuses",n:15,t:"Faça 15 fusões",c:100},
- {k:"stars",n:1,t:"Conclua uma fase com 3 estrelas",c:150},{k:"spells",n:3,t:"Lance 3 meteoros",c:90},{k:"chests",n:2,t:"Abra 2 baús",c:80},
- {k:"waves",n:15,t:"Vença 15 ondas",c:100},{k:"t3",n:2,t:"Crie 2 guerreiros de nível 3",c:140}
+ // moedas dobradas em 30/11/2026 (compensa o casual pela evolução mais cara nos níveis 7–10 e pela fase repetida a 50%)
+ {k:"wins",n:3,t:"Vença 3 fases",c:240},{k:"kills",n:150,t:"Derrote 150 inimigos",c:200},{k:"fuses",n:15,t:"Faça 15 fusões",c:200},
+ {k:"stars",n:1,t:"Conclua uma fase com 3 estrelas",c:300},{k:"spells",n:3,t:"Lance 3 meteoros",c:180},{k:"chests",n:2,t:"Abra 2 baús",c:160},
+ {k:"waves",n:15,t:"Vença 15 ondas",c:200},{k:"t3",n:2,t:"Crie 2 guerreiros de nível 3",c:280}
 ];
 const WEEKLY_Q=[
  {k:"wins",n:15,t:"Vença 15 fases",g:20},

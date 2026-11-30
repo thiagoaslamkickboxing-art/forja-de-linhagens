@@ -148,7 +148,8 @@ function finish(won){
   }
   if(endless&&G.wave-1>P.best)P.best=G.wave-1;
   const cleared=G.wave-(won?0:1);
-  let coins=Math.round((10*cleared+(won?30*stars:0))*cMult*hMult),gemsGain=G.gems||0;const ch=[];
+  const replayCut=(!endless&&prev>=3)?REPLAY_COIN_MULT:1; // fase já com 3 estrelas rende menos moedas (src/data/economy.js)
+  let coins=Math.round((10*cleared+(won?30*stars:0))*cMult*hMult*replayCut),gemsGain=G.gems||0;const ch=[];
   if(won&&!endless){
     altarSpeedup(WIN_SPEEDUP_MIN);
     // 1º abate de chefe: Ouro (Reinos 1-5) ou Lendário (Reino 6), no lugar do baú da bolsa
@@ -160,7 +161,7 @@ function finish(won){
   }
   if(endless){const wv=G.wave-1;if(wv>=14)ch.push("p");else if(wv>=10)ch.push("m")}
   P.coins+=coins;const chRes=ch.map(k=>({t:k,...grantChest(k)}));
-  $("oRew").textContent="+"+coins+" moedas"+(gemsGain?" · +"+gemsGain+" gemas":"")+(ch.length?" · "+ch.map(k=>CHESTS[k].n).join(", "):"")+".";
+  $("oRew").textContent="+"+coins+" moedas"+(replayCut<1?" (fase já dominada: "+Math.round(replayCut*100)+"%)":"")+(gemsGain?" · +"+gemsGain+" gemas":"")+(ch.length?" · "+ch.map(k=>CHESTS[k].n).join(", "):"")+".";
   P.xp+=gain;persist(true);
   renderOverChest(chRes,won&&!endless);
   const after=plvl(),unl=[];for(let l=before+1;l<=after;l++)unl.push(...unlocksAt(l));

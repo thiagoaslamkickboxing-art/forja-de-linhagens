@@ -160,7 +160,11 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 | Lendário (a partir do Reino 6) | 900 g | 6 | 0 / 0 / 70 / 30 (mín. L) |
 
 - **Garantia de Lendário no Baú de Ouro:** `PITY_FIRST=8` (até o primeiro Lendário), depois `PITY_MAX=20`.
-- **Oferta do dia:** 1 carta específica de escola liberada (Lendário 350 g · Épico 120 · Raro 40).
+- **Oferta do dia:** 1 carta específica de escola liberada (Lendário 500 g · Épico 150 · Raro 40; até 29/11/2026 eram 350/120).
+- **Evolução de carta** (`UPC`, `UPG` em `src/data/economy.js`): cartas `UPC×RAR.k` e moedas por nível 2→10: 25 · 60 · 120 · 210 · 340 · 750 · 1.440 · 2.450 · 3.900 (níveis 7–10 ficaram ×1,5/×2/×2,5/×3 em 30/11/2026; total 9.295 por herói).
+- **Moedas por partida:** `(10×ondas + 30×estrelas) × tipo × difícil`; **fase que já tinha 3 estrelas rende `REPLAY_COIN_MULT=0,5`**. Missões diárias pagam o dobro desde 30/11/2026 (160–300 moedas cada).
+- **Metas de moeda (econ-sim, que agora modela cartas, loja de cartas e evolução gulosa):** o saldo deve ficar baixo em todos os perfis (a moeda sempre tem uso). Medido em 30/11/2026, 200 sementes, dia 60: casual 0,7 mil (nível médio 6,7) · médio 1,2 mil (7,6) · intenso 2,1 mil (8,5). Antes: 0,6 mil · 74 mil · 272 mil.
+- **Problema aberto (não corrigido):** o nível pesa mais que a raridade (`1,12^(nv−1)` contra `RAR.m`); no dia 60 os Comuns estão no nível ~8 (poder 2,2) e os Lendários no ~2 (1,6). Corrigir exige mexer no combate e passar pelo bot.
 - **Gemas grátis:** calendário de 7 dias (75 g + Baú de Ouro), bônus das diárias (5 g/dia), semanais (5 × 20 g), 3 estrelas (+5 g por fase, uma vez), primeiro abate de cada chefe (+15 g), conquistas.
 - **Metas de ritmo (6 Lendários-base, medido em `node tools/econ-sim.js 300`):** 1º Lendário entre 5 e 16 dias (perfil médio p10/med/p90: 5 / 8 / 9 dias; casual: 7 / 15 / 16; intenso: 3 / 7 / 7); completar todos os 6 Lendários leva ~42 dias no perfil intenso (mediana; p10 23 d) e >60 dias no perfil médio (p10 40 d) e casual.
 

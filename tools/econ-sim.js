@@ -9,16 +9,22 @@ const SEEDS=+process.argv[2]||300, DAYS=60;
 let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 // CHESTS (cartas, moedas, chances, mínimo) e a garantia do Baú de Ouro vêm DIRETO do jogo (src/data/economy.js),
 // sem cópia: mudou lá, a simulação já usa o valor novo.
-const {CHESTS,PITY_FIRST,PITY_MAX}=(()=>{
+const {CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT}=(()=>{
   const fs=require("fs"),path=require("path"),vm=require("vm");
   const src=fs.readFileSync(path.join(__dirname,"..","src","data","economy.js"),"utf8");
-  return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX})",{},{filename:"src/data/economy.js"});
+  return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT})",{},{filename:"src/data/economy.js"});
 })();
+// Cartas e evolução (src/meta/altar.js openChest e src/meta/progress.js cardsNeed). RAR[r].k copiado de src/data/heroes.js.
+const RAR_K={C:1,R:0.55,E:0.3,L:0.15};
+const UPGM=(process.env.UPGM||"1,1,1,1,1,1,1,1,1").split(",").map(Number); // UPGM: multiplicador do custo por nível (9 valores)
+const cardsNeed=(r,lv)=>lv>=10?0:Math.max(1,Math.ceil(UPC[lv-1]*RAR_K[r]));
+const RAR_OF={};
 // heróis-base por escola e raridade (GDD 3.1)
 const H={F:{C:["piro","alquimista"],R:["anao","brasa"],E:["dragonesa"],L:["arqueiraF"]},G:{C:["crio","yeti"],R:["lanceira","bardo"],E:["rainha","sentinela"],L:["golemante"]},
  L:{C:["cleriga","novica"],R:["cacadora"],E:["paladino","arcanjo"],L:["serafina"]},N:{C:["druida","domadora"],R:["elfa","cogumelos"],E:["urso"],L:["ent"]},
  R:{C:["xama","gnoma"],R:["monge","grifo"],E:["tempestade"],L:["runas"]},S:{C:["ladino","mercador"],R:["necro"],E:["corvos","lanterna"],L:["sombra"]}};
 const ALL_L=Object.values(H).flatMap(x=>x.L);
+for(const s in H)for(const r in H[s])for(const id of H[s][r])RAR_OF[id]=r;
 const unlockedSchools=ph=>{const s=["N","L"];if(ph>=10)s.push("S");if(ph>=20)s.push("R");if(ph>=30)s.push("G");if(ph>=40)s.push("F");return s};
 const stageWaves=s=>s===10?10:Math.min(10,5+Math.ceil(s/2));
 const cMult=s=>s===6?3:(s===4||s===8)?2:1;
@@ -28,7 +34,8 @@ const E=process.env,bagS=(E.BAG||"30,9,1").split(",").map(Number);
 const T={m:+(E.TM||15),p:+(E.TP||30),o:+(E.TO||180),l:480},SPEED=10,GEM_PER_MIN=0.2,SLOTS=4,LEG_EVERY=+(E.LEG||200),WEIGHT=E.W!=="0",SKIP=E.SKIP!=="0",BAG=[...Array(bagS[0]).fill("m"),...Array(bagS[1]).fill("p"),...Array(bagS[2]).fill("o")];
 
 function run(prof,mode){
-  const S={coins:0,gems:0,pity:0,owned:{},cleared:0,stars:{},realmCh:{},wins:0,legCtr:0,bag:[],bi:0,
+  const S={coins:0,gems:0,pity:0,owned:{},cards:{},lv:{},earned:0,spentUp:0,spentShop:0,ups:0,coinsD30:0,
+    lvD30:0,cleared:0,stars:{},realmCh:{},wins:0,legCtr:0,bag:[],bi:0,
     altar:[],wait:[],lost:{m:0,p:0,o:0,l:0},opened:{m:0,p:0,o:0,l:0},firstL:null,allL:null,gemSpentSkip:0,gemSpentBuy:0,now:0,day:0};
   const ownL=()=>ALL_L.filter(id=>S.owned[id]).length;
   function open(t){
@@ -45,6 +52,10 @@ function run(prof,mode){
       let id;
       if(mode==="novo"&&WEIGHT){const w=pool.map(x=>S.owned[x]?1:2),tot=w.reduce((a,b)=>a+b,0);let q=rnd()*tot;id=pool[pool.length-1];for(let i=0;i<pool.length;i++){q-=w[i];if(q<0){id=pool[i];break}}}
       else id=pool[Math.floor(rnd()*pool.length)];
+      // cartas como no jogo: C 3-5, R 2-4, E 2-3, L 1; a 1ª cópia libera o herói (n-1 cartas)
+      let n=r==="C"?3+Math.floor(rnd()*3):r==="R"?2+Math.floor(rnd()*3):r==="E"?2+Math.floor(rnd()*2):1;
+      if(!S.owned[id]){S.lv[id]=1;n--}
+      S.cards[id]=(S.cards[id]||0)+n;
       S.owned[id]=1;
     }
     const n=ownL();if(n>=1&&S.firstL===null)S.firstL=S.day;if(n>=ALL_L.length&&S.allL===null)S.allL=S.day;
@@ -97,7 +108,7 @@ function run(prof,mode){
         else{ph=1;for(let i=1;i<=S.cleared;i++)if((S.stars[i]||0)<3){ph=i;break};if(ph===1&&(S.stars[1]||0)>=3)ph=1+Math.floor(rnd()*Math.max(1,S.cleared))}
         const s=((ph-1)%10)+1,r=Math.floor((ph-1)/10)+1;
         const stars=first?(rnd()<1/3?3:2):3,prev=S.stars[ph]||0;S.stars[ph]=Math.max(prev,stars);
-        S.coins+=(10*stageWaves(s)+30*stars)*cMult(s);S.wins++;dayWins++;
+        S.coins+=(10*stageWaves(s)+30*stars)*cMult(s)*(first?1:(E.REPLAYC?+E.REPLAYC:REPLAY_COIN_MULT));S.wins++;dayWins++; // fase repetida (sempre com 3 estrelas aqui): REPLAY_COIN_MULT do jogo (REPLAYC sobrepõe)
         if(first&&s===10)S.gems+=15;
         if(stars===3&&prev<3)S.gems+=5;
         if(mode==="atual"){
@@ -116,13 +127,26 @@ function run(prof,mode){
         if(!S.escG){S.escG=1;S.gems+=0}
       }
       if(si===prof.sess.length-1&&prof.inf){S.now+=15;S.coins+=120;if(mode==="atual"){give("m");give("m")}else give("m",true)} // HIP: Infinito até a onda 12
-      if(si===0)S.coins+=360; // HIP: 3 missões diárias ~120 c
+      if(si===0)S.coins+=720*+(E.MISSC||1); // HIP: 3 missões diárias ~240 c (cópia de QUESTS em src/data/quests.js; MISSC multiplica)
     }
     if(cd===6){S.gems+=100+40;give("o",true);give("o",true)} // semanais + desafio semanal
+    // ----- gasto de moedas (HIP): loja diária de cartas e evolução gulosa -----
+    if(E.SHOP!=="0"){ // 2 ofertas de Comum (18 cartas, 150) e 2 de Raro (5 cartas, 350) de heróis que o jogador tem
+      for(const[r,q,pr]of[["C",18,150],["C",18,150],["R",5,350],["R",5,350]]){
+        const own=Object.keys(S.owned).filter(id=>RAR_OF[id]===r&&S.lv[id]<10);if(!own.length||S.coins<pr)continue;
+        const id=own[Math.floor(rnd()*own.length)];S.coins-=pr;S.spentShop+=pr;S.cards[id]+=q;
+      }
+    }
+    for(let g=0;g<500;g++){ // evolui sempre o herói de menor nível que der (cartas e moedas)
+      let best=null;for(const id in S.owned){const lv=S.lv[id];if(lv>=10)continue;const need=cardsNeed(RAR_OF[id],lv);if(S.cards[id]>=need&&S.coins>=UPG[lv-1]*UPGM[lv-1]&&(!best||lv<S.lv[best]))best=id}
+      if(!best)break;const lv=S.lv[best];S.cards[best]-=cardsNeed(RAR_OF[best],lv);S.coins-=UPG[lv-1]*UPGM[lv-1];S.spentUp+=UPG[lv-1]*UPGM[lv-1];S.lv[best]++;S.ups++;
+    }
+    if(S.day===30){S.coinsD30=S.coins;S.lvD30=avgLv(S)}
     if(mode==="atual")while(S.gems>=180){S.gems-=180;S.gemSpentBuy+=180;give("o")} // HIP: compra Ouro com toda gema
   }
   return S;
 }
+function avgLv(S){const ids=Object.keys(S.owned);return ids.length?ids.reduce((a,id)=>a+S.lv[id],0)/ids.length:0}
 const pct=(a,p)=>{const s=a.filter(x=>x!==null).sort((x,y)=>x-y);if(s.length<a.length*p+0.5)return">60";return s[Math.floor((a.length-1)*p)]};
 for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
   const R=[];for(let i=0;i<SEEDS;i++){seed=i*7919+13;R.push(run(PROFILES[pn],mode))}
@@ -131,4 +155,7 @@ for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
   console.log([pn,mode,"1ºL p10/med/p90",pct(fl,.1),pct(fl,.5),pct(fl,.9),ALL_L.length+"L",pct(al,.1),pct(al,.5),pct(al,.9),
    "abertos m/p/o/l",avg(s=>s.opened.m),avg(s=>s.opened.p),avg(s=>s.opened.o),avg(s=>s.opened.l),
    "perdidos m/p/o",avg(s=>s.lost.m),avg(s=>s.lost.p),avg(s=>s.lost.o),"moedas",avg(s=>s.coins),"gemas sobra",avg(s=>s.gems),"gemas pulo",avg(s=>s.gemSpentSkip),"fases",avg(s=>s.cleared)].join(" | "));
+  if(E.CARDS!=="0"){const a1=f=>(R.reduce((a,s)=>a+f(s),0)/R.length);
+    console.log(["   moedas: ganhas",avg(s=>s.coins+s.spentUp+s.spentShop),"gastas evolução",avg(s=>s.spentUp),"gastas loja",avg(s=>s.spentShop),"saldo d30",avg(s=>s.coinsD30),"saldo d60",avg(s=>s.coins),
+      "| nível médio d30",a1(s=>s.lvD30).toFixed(2),"d60",a1(s=>avgLv(s)).toFixed(2),"| evoluções",avg(s=>s.ups),"| Lend. nv médio",a1(s=>{const l=ALL_L.filter(id=>s.owned[id]);return l.length?l.reduce((a,id)=>a+s.lv[id],0)/l.length:0}).toFixed(2)].join(" "));}
 }
