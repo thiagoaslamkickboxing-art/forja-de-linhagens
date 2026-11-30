@@ -65,7 +65,7 @@ function draw(){
   ctx.globalAlpha=1;
   fxDraw();
   if(!th.light)ctx.globalCompositeOperation="lighter";
-  for(const p of G.parts){
+  if(!window.__gpuParts)for(const p of G.parts){ // com a camada GPU ligada (src/pixi/gpu-fx.js) as partículas vão para o WebGL
     const[x,y]=P2(p.x,p.y),pr=p.r*fh*sc(p.y);
     ctx.globalAlpha=Math.max(0,p.t/p.l);ctx.fillStyle=p.col;
     if(p.star){
@@ -146,5 +146,6 @@ function draw(){
   if(G.aim){ctx.strokeStyle=`rgb(255 138 60 / ${0.5+0.3*Math.sin(now*6)})`;ctx.lineWidth=4;ctx.strokeRect(2,2,W-4,H-4)}
   if(G.banner){const b=G.banner,al=Math.max(0,Math.min(1,b.t*3,((b.max||1.3)-b.t)*6));ctx.globalAlpha=al;const fs=Math.min(W*0.11,fh*0.8);ctx.font=`700 ${fs}px "Grenze Gotisch",serif`;ctx.textAlign="center";ctx.lineWidth=6;ctx.strokeStyle="#000c";const by=eH*0.45;ctx.strokeText(b.txt,W/2,by);ctx.fillStyle=b.col;ctx.fillText(b.txt,W/2,by);ctx.globalAlpha=1}
   if(G.flash>0){ctx.fillStyle=`rgb(208 60 50 / ${G.flash*0.5})`;ctx.fillRect(-10,-10,W+20,H+20)}
+  if(window.GPUFX&&window.GPUFX.on)window.GPUFX.frame(); // camada WebGL (beta, ?pixi=1)
 }
 

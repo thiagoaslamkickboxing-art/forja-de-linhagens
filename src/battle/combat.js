@@ -149,6 +149,7 @@ function cast(cx,cy){
   if(G.noMeteor)return;
   G.mana=0;G.aim=false;G.meteors++;const base=hpBase(G.wave);
   for(const e of[...G.enemies])if(Math.hypot(e.x-cx,e.y-cy)<=1.4){hurt(e,base*(e.boss?2:1.6));if(!e.dead){e.burnT=3;e.burnD=Math.max(e.burnD,base*0.15);e.burnG=1;e.stunT=Math.max(e.stunT,e.boss?0.4:1)}}
+  if(window.GPUFX&&window.GPUFX.on)window.GPUFX.boom(cx,cy); // só visual (beta, ?pixi=1)
   if(FXIMG.meteoro){
     fxSpawn("meteoro",cx+2.2,Math.max(-2.2,cy-3.6),{kind:"meteor",ex:cx,ey:cy,t:0.26,size:1.75,trail:true,onEnd:()=>{fxImpact("F",cx,cy,2.35);fxSpawn("onda",cx,cy,{kind:"wave",t:0.45,s0:0.4,s1:1.9,size:1.5})}});
   }else{

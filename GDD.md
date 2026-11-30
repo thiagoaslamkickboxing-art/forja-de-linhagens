@@ -234,6 +234,8 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 | `src/ui/` | `hud`, `missions`, `tabs`, `heroes` (deck/coleção), `shop`, `realm-map`, `challenges`, `home`, `grimoire`, `reveals`, `juice` (partículas/flash/contador), `chest-reveal` (abertura de baú), `input`, `settings` (FXQ_CFG), `account` (intro/login), `tutorial-setup`, `title-menu` |
 | `src/meta/` | `stages`, `challenges`, `escalada`, `progress`, `altar` (altar e baús), `codes` |
 | `src/services/` | `audio-manager.js`, `tutorial.js`, `asset-manager.js`, `firebase-cloud.js` (módulo), `audio-sfx`, `sfx-files` (sons em arquivo), `god-video`, `packs` |
+| `src/pixi/gpu-fx.js` | **ES module (exceção)**: camada WebGL (PixiJS) da batalha, BETA e desligada por padrão. Liga com `?pixi=1` (salvo no aparelho em `localStorage['forja-gpu']`; desliga com `?pixi=0`; nunca liga com “Efeitos: Baixo”). Desenha `G.parts` com brilho e efeitos extras de fusão (`GPUFX.fuse`) e meteoro (`GPUFX.boom`); o `draw.js` pula o laço de partículas quando `window.__gpuParts`. O PixiJS fica em `public/vendor/pixi.min.mjs`, baixado só quando ligado (fora do pré-cache). Se o WebGL falhar, volta ao Canvas 2D. Próximo passo: mover unidades, inimigos e tiros para o Pixi. |
+| `types/`, `tsconfig.json` | verificação de tipos: `npm run typecheck` (falha só em erro novo; linha de base em `tools/verify/tsc-baseline.json`) |
 | `src/styles/` | `fonts.css` → `base.css` → `theme.css` (nessa ordem) |
 | `public/` | copiado sem hash para o site: `img/` (inclui `img/anim/`), `music/`, `videos/`, `fonts/`, `manifest.webmanifest`, `_headers` |
 | `build/` | `forja-classic.mjs` (concatenação), `gen-assets.mjs` (asset-manifest + SW), `service-worker.template.js` |

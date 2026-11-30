@@ -93,6 +93,7 @@ function fuse(a,b){
   }else if(newVer){G.floats.push({x:b.x,y:b.y-0.55,t:1.45,txt:"NOVA VERSÃO!",col:rar==="S"?"#ffffff":rar==="L"?"#fff2b0":rar==="E"?"#efd4ff":"#ffe9a3"})}
   if(!r.divine){sel=b;selAutoHide=TIP_AUTOHIDE}
   if(isTut&&window.TUT&&window.TUT.isActive())window.TUT.onAction("fuse",{tier:c.tier,divine:!!r.divine,id:r.id});
+  if(window.GPUFX&&window.GPUFX.on)window.GPUFX.fuse(b.x,b.y,rar,c.tier,!!r.divine); // só visual (beta, ?pixi=1)
   if(!r.divine&&rar==="S"){
     sfx("rarity_s");
     G.supDim=0.30;
