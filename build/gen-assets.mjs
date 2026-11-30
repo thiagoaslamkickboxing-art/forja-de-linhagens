@@ -8,8 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const SCAN_DIRS = ['fonts', 'img', 'music', 'videos', 'video', 'sfx', 'audio'];
-const ALLOWED = new Set(['.html', '.css', '.woff2', '.js', '.json', '.webmanifest', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp4', '.webm', '.m4a', '.mp3', '.ogg', '.wav']);
+const SCAN_DIRS = ['fonts', 'img', 'music', 'videos', 'video', 'sfx', 'audio', 'vendor']; // vendor/: PixiJS (camada de efeitos), pacote Essencial
+const ALLOWED = new Set(['.html', '.css', '.woff2', '.js', '.mjs', '.json', '.webmanifest', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp4', '.webm', '.m4a', '.mp3', '.ogg', '.wav']);
 const shortHash = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
 
 function classify(rel, core) {

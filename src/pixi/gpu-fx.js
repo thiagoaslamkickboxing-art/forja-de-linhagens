@@ -5,7 +5,7 @@
 //   assinatura própria, entrada e morte de chefe, clima por reino (partículas + vinheta de cor) e rachaduras na muralha.
 // O resto do campo continua no Canvas 2D (render/draw.js).
 //
-// DESLIGADA por padrão. Ligar: abrir o jogo com ?pixi=1 (fica salvo neste aparelho). Desligar: ?pixi=0.
+// LIGADA por padrão (desde 30/11/2026). Desligar: ?pixi=0 (fica salvo no aparelho); religar: ?pixi=1.
 // Nunca liga com "Efeitos: Baixo". Se o WebGL falhar, avisa uma vez e o jogo segue no Canvas 2D.
 // Modo leve automático: se a batalha rodar abaixo de 45 fps nos primeiros segundos, desliga bloom e clima.
 //
@@ -18,7 +18,7 @@ const KEY = 'forja-gpu';
 try {
   const q = new URLSearchParams(location.search).get('pixi');
   if (q === '1') localStorage.setItem(KEY, '1');
-  if (q === '0') localStorage.removeItem(KEY);
+  if (q === '0') localStorage.setItem(KEY, '0');
 } catch (e) {}
 
 let warned = false;
@@ -27,8 +27,16 @@ const warn = (msg, e) => { if (!warned) { warned = true; console.warn('[gpu-fx] 
 const api = { on: false, lite: false, frame() {}, fuse() {}, boom() {} };
 window.GPUFX = api;
 
+// Ligada por padrão desde 30/11/2026. Desliga com "Efeitos: Baixo" ou ?pixi=0. Em navegador automatizado (bot, smoke)
+// fica desligada salvo ?pixi=1: os efeitos usam Math.random e mudariam as partidas reproduzíveis do bot (DET=1).
 function wanted() {
-  try { return localStorage.getItem(KEY) === '1' && !document.body.classList.contains('fx-low'); } catch (e) { return false; }
+  try {
+    if (document.body.classList.contains('fx-low')) return false;
+    const v = localStorage.getItem(KEY);
+    if (v === '1') return true;
+    if (v === '0') return false;
+    return !navigator.webdriver;
+  } catch (e) { return false; }
 }
 if (wanted()) init().catch(e => { window.__gpuParts = false; warn('não iniciou; usando Canvas 2D', e); });
 
