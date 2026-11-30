@@ -43,6 +43,7 @@ const FXART={
   arm_mina_gelo:{src:"img/fx/fx_arm_mina_gelo.png"},
   arm_poca:{src:"img/fx/fx_arm_poca.png"},
   arm_runa:{src:"img/fx/fx_arm_runa.png"},
+  arm_selo:{src:"img/fx/fx_arm_selo.png"},
   arm_lava:{src:"img/fx/fx_arm_lava.png"},
   arm_praga:{src:"img/fx/fx_arm_praga.png"},
   // divino e meteoro (fx_divino 3×3)

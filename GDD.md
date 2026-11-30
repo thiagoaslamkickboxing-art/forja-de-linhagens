@@ -78,7 +78,7 @@
   - **mosqueteira:** Eco, como o xama.
   - **tamboreiro:** aura.
   - **feiticeira:** rajada ao invocar, como a serafina, mas aplicando Umbra.
-- **Arte:** fornalha, exorcista e relicario já têm PNG (recortados com `python tools/recortar.py <entrada> <saída> [altura]`). **Sem arte, fallback procedural:** os demais aparecem desenhados pelo campo raça/cabeça/arma do `ROSTER`. Quando os PNGs chegarem, incluí-los em `ART` (`src/render/art.js`) e, no caso dos lacaios e do selo, em `MART` e `FXART` (`arm_selo`).
+- **Arte:** os 11, os lacaios `m_salamandra`/`m_querubim` e a armadilha `fx_arm_selo` têm PNG (recortados com `python tools/recortar.py <entrada> <saída> [altura]`) e estão em `ART`, `MART` e `FXART`. Se um PNG faltar, vale o fallback procedural.
 - **Combate vs. função:** o papel de combate (`C[id].role`: alcance e vida) continua vindo da arma (`roleOf`). Por isso relicario, salamandras e contrabandista lutam corpo a corpo.
 
 ### 3.2 Nível 2 (dupla → id)
@@ -300,7 +300,7 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 
 ## 13. Pendências e ideias (atualizar)
 
-- [ ] **Arte dos 11 heróis-base de 30/11/2026** (fornalha, exorcista e relicario prontos; faltam 8 em `img/<id>.png`, 300 px) + lacaios `m_salamandra`/`m_querubim` (220 px) + armadilha `fx/fx_arm_selo.png`; depois registrar em `ART`/`MART`/`FXART`.
+- [x] **Arte dos 11 heróis-base de 30/11/2026**, lacaios `m_salamandra`/`m_querubim` e armadilha `fx_arm_selo` (registrados em `ART`/`MART`/`FXART`).
 - [ ] Gerar e integrar os **efeitos sonoros** (lista de arquivos `atk_*`, `fx_*`, `merge_t2..4`, `rarity_*`, `summon`, `boss_in`, `victory`, etc.).
 - [ ] Gerar as 7 folhas de **efeitos visuais** e integrar (`FXART`).
 - [ ] **Animação** dos 8 inimigos e 6 chefes (teste do goblin aprovado em vídeo 3/4); depois o ataque dos heróis.
