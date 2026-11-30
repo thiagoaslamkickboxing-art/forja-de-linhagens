@@ -28,7 +28,7 @@ function triggerSummonAbil(u){
     const tg=[...G.enemies].filter(e=>!e.dead).sort((a,b)=>b.y-a.y).slice(0,ab.targets||4);
     for(const e of tg){
       e.slowT=Math.max(e.slowT,(ab.slowDur||2.5)*dm);e.slowF=Math.max(e.slowF,ab.slowF||0.48);tryReact(e,"slow",d,c.s,u);
-      if(u.cls==="banshee"){e.markT=Math.max(e.markT,(ab.markDur||4)*dm);applySchoolMark(e,"S",d,u)}
+      if(u.cls==="banshee"){sfx("fx_mark");e.markT=Math.max(e.markT,(ab.markDur||4)*dm);applySchoolMark(e,"S",d,u)}
       hurt(e,d,u);puff(e.x,e.y,6,u.cls==="banshee"?"#c9a8ff":"#a8e4ff",1.2,0.4,0.05);
     }
     sfx(u.cls==="banshee"?"dark":"ice");
@@ -57,7 +57,7 @@ function triggerSummonAbil(u){
     if(tg){G.arcs.push({x1:u.x,y1:u.y,x2:tg.x,y2:tg.y,t:0.2});tg.stunT=Math.max(tg.stunT,(ab.stunDur||0.9)*(tg.boss?0.4:1)*dm);tryReact(tg,"stun",d,"R",u);hurt(tg,d,u);sfx("bolt")}
   }else if(u.cls==="solD"){
     for(const o of G.units)if(!o.down&&!o.minion)healHero(o,o.mhp*0.08);
-    for(const e of[...G.enemies])if(!e.dead){e.markT=Math.max(e.markT,(ab.markDur||5)*dm);applySchoolMark(e,"L",d,u);G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.28,h:48});hurt(e,d,u)}
+    for(const e of[...G.enemies])if(!e.dead){sfx("fx_mark");e.markT=Math.max(e.markT,(ab.markDur||5)*dm);applySchoolMark(e,"L",d,u);G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.28,h:48});hurt(e,d,u)}
     G.flash=0.2;
   }else if(u.cls==="infernoD"){
     for(const e of[...G.enemies])if(!e.dead){G.arcs.push({ring:1,x:e.x,y:e.y,r:0.95,t:0.3,h:18});status(e,{burn:4},d,"F",u);if(ab.knock&&!e.boss)e.y=Math.max(-0.5,e.y-ab.knock);hurt(e,d,u)}
@@ -75,7 +75,7 @@ function triggerSummonAbil(u){
     for(const e of[...G.enemies])if(!e.dead){G.arcs.push({x1:u.x,y1:u.y,x2:e.x,y2:e.y,t:0.3});e.stunT=Math.max(e.stunT,(ab.stunDur||0.9)*(e.boss?0.4:1)*dm);tryReact(e,"stun",d,"R",u);hurt(e,d,u)}
     G.flash=0.18;
   }else if(u.cls==="abismoD"){
-    for(const e of[...G.enemies])if(!e.dead){e.markT=Math.max(e.markT,(ab.markDur||5)*dm);e.weakT=Math.max(e.weakT,4*dm);e.weakA=Math.max(e.weakA,0.35);applySchoolMark(e,"S",d,u);G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.3,h:286});hurt(e,d,u)}
+    for(const e of[...G.enemies])if(!e.dead){sfx("fx_mark");e.markT=Math.max(e.markT,(ab.markDur||5)*dm);e.weakT=Math.max(e.weakT,4*dm);e.weakA=Math.max(e.weakA,0.35);applySchoolMark(e,"S",d,u);G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.3,h:286});hurt(e,d,u)}
   }
 }
 function triggerDeathAbil(u){
@@ -100,7 +100,7 @@ function triggerDeathAbil(u){
     const mn=G.units.find(x=>x.minion&&x.owner===u);
     const ox=mn?mn.x:u.x,oy=mn?mn.y:u.y;
     G.arcs.push({ring:1,x:ox,y:oy,r:ab.rad||1.5,t:0.35,h:280});
-    for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-ox,e.y-oy)<=(ab.rad||1.5)){e.markT=Math.max(e.markT,(ab.markDur||4)*dm);applySchoolMark(e,"S",d,u)}
+    for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-ox,e.y-oy)<=(ab.rad||1.5)){sfx("fx_mark");e.markT=Math.max(e.markT,(ab.markDur||4)*dm);applySchoolMark(e,"S",d,u)}
     if(mn)G.units=G.units.filter(x=>x!==mn);
   }else if(u.cls==="anao"||u.cls==="vulcano"){
     G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad||1.6,t:0.32,h:22});
@@ -109,10 +109,10 @@ function triggerDeathAbil(u){
     G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad||1.6,t:0.32,h:14});
     let near=null,nd=99;
     for(const e of[...G.enemies])if(!e.dead){const dist=Math.hypot(e.x-u.x,e.y-u.y);if(dist<=(ab.rad||1.6)){status(e,{burn:2},d,"F",u);if(u.cls==="inferno")applySchoolMark(e,"S",d,u);hurt(e,d,u)}if(dist<nd){nd=dist;near=e}}
-    if(near&&!near.dead)near.markT=Math.max(near.markT,(ab.markDur||4)*dm);
+    if(near&&!near.dead){sfx("fx_mark");near.markT=Math.max(near.markT,(ab.markDur||4)*dm)}
   }else if(u.cls==="abismo"){
     G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad||1.8,t:0.35,h:285});
-    for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=(ab.rad||1.8)){e.markT=Math.max(e.markT,(ab.markDur||4)*dm);applySchoolMark(e,"S",d,u);hurt(e,d,u)}
+    for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=(ab.rad||1.8)){sfx("fx_mark");e.markT=Math.max(e.markT,(ab.markDur||4)*dm);applySchoolMark(e,"S",d,u);hurt(e,d,u)}
   }else if(u.cls==="sentinela"||u.cls==="glacial"||u.cls==="mamute"){
     G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad||1.7,t:0.35,h:195});
     for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=(ab.rad||1.7)){e.slowT=Math.max(e.slowT,(ab.slowDur||3)*dm);e.slowF=Math.max(e.slowF,ab.slowF||0.5);e.stunT=Math.max(e.stunT,(ab.stunDur||0.9)*(e.boss?0.5:1)*dm);tryReact(e,"stun",d,"G",u);hurt(e,d,u)}

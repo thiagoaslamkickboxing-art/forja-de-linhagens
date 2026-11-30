@@ -123,7 +123,7 @@ function fuse(a,b){
     G.banner={txt:"Fusão Épica!",t:1.5,max:1.5,col:"#d79bff"};
     toast(newVer?"Fusão Épica! · NOVA VERSÃO!":"Fusão Épica!",nm);
   }else if(!r.divine){
-    sfx("fuse");
+    sfx(c.tier>=4?"merge_t4":c.tier===3?"merge_t3":"merge_t2");
     puff(b.x,b.y,16,RAR[rar].c,1.9,0.55,0.06);
     G.arcs.push({ring:1,x:b.x,y:b.y,r:0.9,t:0.3,h:c.h2});
     if(newVer){

@@ -15,7 +15,7 @@ function tryReact(e,kind,dmg,srcSch,u){
     const vd=Math.max(dmg||10,10)*REACT_CFG.vaporMult*rMult;
     G.arcs.push({ring:1,x:e.x,y:e.y,r:REACT_CFG.vaporRad,t:0.32,h:32});
     puff(e.x,e.y,14,"#ffcf86",2.0,0.5,0.06);
-    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"VAPOR!",col:"#ffcf86"});fxReact("vapor",e);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"VAPOR!",col:"#ffcf86"});fxReact("vapor",e);sfx("re_vapor");
     for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=REACT_CFG.vaporRad)hurt(o,vd,u);
     if(u&&!u.minion&&u.cls==="dragonesa"){const ed=vd*0.5;G.arcs.push({ring:1,x:e.x,y:e.y,r:1.0,t:0.22,h:12});for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=1.0)hurt(o,ed,u)}
     return true;
@@ -26,7 +26,7 @@ function tryReact(e,kind,dmg,srcSch,u){
     const stks=Math.max(2,e.poisS||2),pd=Math.max(e.poisD||0,(dmg||10)*0.18*rMult);
     G.arcs.push({ring:1,x:e.x,y:e.y,r:REACT_CFG.pragaRad,t:0.32,h:105});
     puff(e.x,e.y,12,"#a6ff5c",1.7,0.5,0.055);
-    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"PRAGA!",col:"#a6ff5c"});fxReact("praga",e);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"PRAGA!",col:"#a6ff5c"});fxReact("praga",e);sfx("re_praga");
     for(const o of[...G.enemies])if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=REACT_CFG.pragaRad){
       o.poisS=Math.min(5,Math.max(o.poisS,stks));o.poisD=Math.max(o.poisD,pd);o.poisT=Math.max(o.poisT,4*dMul);
       if(rMult>1)hurt(o,(dmg||10)*0.35*(rMult-1),u);
@@ -40,7 +40,7 @@ function tryReact(e,kind,dmg,srcSch,u){
     e.shatter=1;
     G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.28,h:195});
     puff(e.x,e.y,10,"#9eeeff",1.8,0.45,0.05);
-    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"ESTILHAÇAR!",col:"#9eeeff"});fxReact("estilhacar",e);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"ESTILHAÇAR!",col:"#9eeeff"});fxReact("estilhacar",e);sfx("re_estilhacar");
     return true;
   }
   // 4. ECLIPSE: lumen (L) + umbra (S)
@@ -50,7 +50,7 @@ function tryReact(e,kind,dmg,srcSch,u){
     e.eclipseT=REACT_CFG.eclipseDur*dMul;
     G.arcs.push({ring:1,x:e.x,y:e.y,r:1.0,t:0.32,h:280});
     puff(e.x,e.y,12,"#e8a8ff",1.7,0.5,0.055);
-    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"ECLIPSE!",col:"#e8a8ff"});fxReact("eclipse",e);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"ECLIPSE!",col:"#e8a8ff"});fxReact("eclipse",e);sfx("re_eclipse");
     if(rMult>1)hurt(e,(dmg||10)*0.4*(rMult-1),u);
     return true;
   }
@@ -60,7 +60,7 @@ function tryReact(e,kind,dmg,srcSch,u){
     e.stunT=Math.max(e.stunT,(e.boss?REACT_CFG.prisaoBoss:REACT_CFG.prisaoDur)*dMul);
     G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.3,h:210});
     puff(e.x,e.y,10,"#b6e3ff",1.4,0.5,0.05);
-    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"PRISÃO!",col:"#b6e3ff"});fxReact("prisao",e);
+    G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"PRISÃO!",col:"#b6e3ff"});fxReact("prisao",e);sfx("re_prisao");
     return true;
   }
   return false;
@@ -77,9 +77,9 @@ function hurt(e,amt,srcU,noExp){
   e.hp-=amt;e.hitT=0.1;
   // SOMBRIO 4 / Deus do Abismo: executa inimigos com pouca vida
   if(e.hp>0&&!e.boss&&G&&G.units.some(x=>!x.minion&&!x.down&&x.cls==="abismoD")&&e.hp/e.max<(ABIL.abismoD.execTh||0.18)){
-    e.hp=0;G.floats.push({x:e.x,y:e.y-0.45,t:0.85,txt:"ABISMO!",col:"#d79bff"});
+    e.hp=0;G.floats.push({x:e.x,y:e.y-0.45,t:0.85,txt:"ABISMO!",col:"#d79bff"});sfx("fx_exec");
   }else if(e.hp>0&&linTier("SOMBRIO")>=4&&e.hp/e.max<(e.boss?LINEAGE_META.SOMBRIO.b4*0.5:LINEAGE_META.SOMBRIO.b4)){
-    e.hp=0;G.floats.push({x:e.x,y:e.y-0.45,t:0.8,txt:"EXECUTADO!",col:"#d79bff"});
+    e.hp=0;G.floats.push({x:e.x,y:e.y-0.45,t:0.8,txt:"EXECUTADO!",col:"#d79bff"});sfx("fx_exec");
   }
   if(e.hp<=0){
     e.dead=true;sfx("death");puff(e.x,e.y,e.boss?26:10,"#cfc7b0",e.boss?2.6:1.8,0.5,0.07);if(e.boss){G.shake=0.35;track("bossKills");if(window.AUDIO&&!G.over&&G.ph.mode!=="boss"&&!G.enemies.some(o=>o!==e&&!o.dead&&o.boss))window.AUDIO.playMusic(battleMusicId(),1.5)}
@@ -140,7 +140,7 @@ function hitHero(u,amt){
       if(sel===u)sel=null;
       recalc();return;
     }
-    u.hp=0;u.down=true;u.atk=0;puff(u.x,u.y,12,"#e0604a",1.6,0.5,0.06);G.floats.push({x:u.x,y:u.y-0.3,t:1,txt:"abatido",col:"#ff9b8a"});G.shake=Math.max(G.shake,0.12);sfx("leak");
+    u.hp=0;u.down=true;u.atk=0;puff(u.x,u.y,12,"#e0604a",1.6,0.5,0.06);G.floats.push({x:u.x,y:u.y-0.3,t:1,txt:"abatido",col:"#ff9b8a"});G.shake=Math.max(G.shake,0.12);sfx("hero_ko");
     triggerDeathAbil(u);
     recalc();
   }
@@ -168,13 +168,14 @@ function order(k){
 }
 function status(e,m,dmg,srcSch,srcU){
   const dm=durMult();
+  if(m.burn)sfx("fx_burn");if(m.slow)sfx(srcSch==="G"?"fx_frost":"fx_slow");if(m.poison)sfx("fx_poison");if(m.weaken)sfx("fx_weaken");
   if(m.burn){const react=tryReact(e,"burn",dmg,srcSch,srcU);if(!react){e.burnT=3*dm;e.burnD=Math.max(e.burnD,dmg*0.2*m.burn);e.burnG=2}}
   if(m.slow){const react=tryReact(e,"slow",dmg,srcSch,srcU);if(!react){e.slowT=1.8*dm;e.slowF=Math.max(e.slowF,Math.min(0.7,0.25+0.09*m.slow))}}
-  if(m.stun&&e.stunCd<=0&&Math.random()<Math.min(0.3,0.12+0.05*m.stun)){e.stunT=Math.min(0.9,0.45+0.12*m.stun)*(e.boss?0.4:1)*dm;e.stunCd=e.stunT+1.2;tryReact(e,"stun",dmg,srcSch,srcU)}
+  if(m.stun&&e.stunCd<=0&&Math.random()<Math.min(0.3,0.12+0.05*m.stun)){e.stunT=Math.min(0.9,0.45+0.12*m.stun)*(e.boss?0.4:1)*dm;e.stunCd=e.stunT+1.2;sfx("fx_stun");tryReact(e,"stun",dmg,srcSch,srcU)}
   if(m.poison){e.poisS=Math.min(5,e.poisS+1);e.poisD=Math.max(e.poisD,dmg*0.09*m.poison);e.poisT=4*dm;tryReact(e,"poison",dmg,srcSch,srcU)}
   if(m.weaken){e.weakT=3*dm;e.weakA=Math.max(e.weakA,0.15+0.07*m.weaken)}
   if(m.gold)e.bonus=Math.max(e.bonus,m.gold);
-  if(m.knock&&!e.boss&&Math.random()<0.1+0.05*m.knock){e.y=Math.max(-0.5,e.y-0.8);puff(e.x,e.y+0.2,6,"#a39263",1.2,0.4,0.07)}
+  if(m.knock&&!e.boss&&Math.random()<0.1+0.05*m.knock){e.y=Math.max(-0.5,e.y-0.8);sfx("fx_knock");puff(e.x,e.y+0.2,6,"#a39263",1.2,0.4,0.07)}
 }
 function impact(s){
   const e=s.t,m=s.m,u=s.u,sch=s.sch||(u?C[u.cls].s:"");if(e.dead)return;
@@ -194,7 +195,7 @@ function impact(s){
     dmg*=REACT_CFG.shatterMult*rMult;
     G.floats.push({x:e.x,y:e.y-0.45,t:0.75,txt:"ESTILHAÇOU!",col:"#9eeeff"});
   }
-  if(m.crit&&Math.random()<0.15+0.05*m.crit){dmg*=3;didCrit=true;G.floats.push({x:e.x,y:e.y-0.4,t:0.6,txt:"CRÍTICO",col:"#fff"});fxSpawn("re_critico",e.x,e.y-0.2,{t:0.35,s0:0.5,s1:1.15,size:1.15,rot:Math.random()*0.6-0.3})}
+  if(m.crit&&Math.random()<0.15+0.05*m.crit){dmg*=3;didCrit=true;sfx("fx_crit");G.floats.push({x:e.x,y:e.y-0.4,t:0.6,txt:"CRÍTICO",col:"#fff"});fxSpawn("re_critico",e.x,e.y-0.2,{t:0.35,s0:0.5,s1:1.15,size:1.15,rot:Math.random()*0.6-0.3})}
   // Marcas de escola L/S (lumen/umbra -> ECLIPSE) e gatilhos de MARCA/AURA
   if(sch)applySchoolMark(e,sch,dmg,u);
   if(u&&!u.minion){

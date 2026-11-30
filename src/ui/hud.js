@@ -21,6 +21,7 @@ function tick(){
     const bw=$("bWave");bw.disabled=G.inWave;bw.classList.toggle("call",!G.inWave);
     const savedSec=Math.ceil(Math.max(0,G.nextT)),prepBonus=Math.round(savedSec*PREP_GOLD_PER_SEC);
     const isTutM=!!(G.ph&&G.ph.mode==="tutorial");
+    if(!G.inWave&&!G.over&&!isTutM&&savedSec>0&&savedSec<=3&&G.lastTick!==savedSec){G.lastTick=savedSec;sfx("prep_tick")}
     $("vWaveBtn").textContent=G.inWave?"⚔":isTutM?"▶":(savedSec+"s");
     $("vWaveSub").textContent=G.inWave?"Combate":isTutM?"Iniciar":("+"+prepBonus+" ouro");
     const pb=$("prepBar");

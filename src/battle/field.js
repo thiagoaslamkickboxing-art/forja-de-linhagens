@@ -146,7 +146,7 @@ function plantTrap(u){
   let y=EROWS-0.95-mine.length*1.55;
   if(mine.some(t=>Math.abs(t.y-y)<0.8))y=Math.max(1.1,EROWS-2.4);
   G.traps.push({owner:u,cls:u.cls,sch:C[u.cls].s,kind:ab.trap,col:u.col,y,rad:ab.rad||1.0,dmg:st(u).dmg*(ab.dmgPct||1),ab,pop:1});
-  puff(u.col,y,6,ab.trap==="mina_gelo"?"#9eeeff":ab.trap==="poca"?"#86d957":ab.trap==="runa"?"#ffe55c":"#ff9a5c",1.1,0.35,0.045);
+  puff(u.col,y,6,ab.trap==="mina_gelo"?"#9eeeff":ab.trap==="poca"?"#86d957":ab.trap==="runa"?"#ffe55c":"#ff9a5c",1.1,0.35,0.045);sfx("trap_set");
 }
 function vanishMinion(mn){
   if(!G||!mn)return;
@@ -170,7 +170,7 @@ function spawnMinion(u){
     mDmg:s.dmg*(ab.mDmg||0.55),mRate:s.rate*(ab.mRate||1.0),mRange:isRng?5.2:1.4,
     cd:0.25,atk:0,face:1,buff:0,auraSpd:0,auraDmg:0,auraDr:0,auraSlow:0,stun:0,pop:1,down:false,hpT:0,hk:1
   };
-  G.units.push(m);
+  G.units.push(m);sfx("minion_in");
   puff(m.x,m.y,12,schCol,1.5,0.45,0.055);
   puff(m.x,m.y,6,"#ffffff",0.95,0.38,0.042);
   G.floats.push({x:m.x,y:m.y-0.35,t:0.9,txt:kind==="lobo"?"Lobo!":kind==="esqueleto"?"Esqueleto!":kind==="broto"?"Broto!":kind==="golem"?"Golem!":"Torreta!",col:schCol});

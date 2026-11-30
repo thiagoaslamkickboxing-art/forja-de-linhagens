@@ -38,7 +38,7 @@ function step(dt){
     if(tr.pop>0)tr.pop=Math.max(0,tr.pop-dt*3);
     const hitE=G.enemies.find(e=>!e.dead&&!e.fly&&e.col===tr.col&&Math.abs(e.y-tr.y)<0.48);
     if(!hitE)continue;
-    tr.used=true;
+    tr.used=true;sfx("trap_hit");
     const ab=tr.ab,d=tr.dmg,dm=durMult(),u=tr.owner;
     if(tr.kind==="espinhos"){
       G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.25,h:tr.sch==="F"?20:280});
