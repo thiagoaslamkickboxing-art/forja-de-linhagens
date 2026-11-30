@@ -94,6 +94,7 @@ function sfx(k){
     case"chest_shake":noise(0.08,0.12,900);tone("square",90,70,0.06,0.04);break;
     case"chest_open":noise(0.35,0.22,1800);[392,523,659,784].forEach((f,i)=>tone("triangle",f,f*1.01,0.25,0.12,0.05+i*0.05));break;
     case"card_flip":noise(0.05,0.14,4000,"highpass");tone("triangle",1400,1800,0.05,0.04);break;
+    case"gem":[1319,1760,2349].forEach((f,i)=>tone("sine",f,f*1.01,0.16,0.08,i*0.05));break; // reserva de public/sfx/gem.mp3
     case"coin":tone("triangle",1568,2093,0.07,0.07);tone("triangle",2093,2637,0.09,0.06,0.05);break;
     case"star":[784,1175].forEach((f,i)=>tone("triangle",f,f*1.02,0.18,0.12,i*0.06));break;
     case"lvup":[392,523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,0.2,0.13,i*0.06));noise(0.3,0.08,5000,"highpass");break;

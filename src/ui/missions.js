@@ -100,7 +100,7 @@ function renderQuests(){
       const btn=document.createElement("button");btn.className="btn go";
       if(doneAll){btn.textContent="Completa";btn.disabled=true}
       else{btn.append("+",String(rew)," ",curIco("g"));btn.disabled=!can}
-      btn.onclick=()=>{if(btn.disabled)return;P.ach[a.id]=cl+1;P.gems+=rew;persist();sfx("discover");hToast(a.n+" ("+tNames[lv]+"): +"+rew+" gemas!");renderHome()};
+      btn.onclick=()=>{if(btn.disabled)return;P.ach[a.id]=cl+1;P.gems+=rew;persist();sfx("gem");hToast(a.n+" ("+tNames[lv]+"): +"+rew+" gemas!");renderHome()};
       el.append(tx,btn);box.appendChild(el);
     }
   }else if(mSub==="cal"){

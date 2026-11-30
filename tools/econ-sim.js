@@ -5,7 +5,7 @@
 // CHESTS e PITY_* são lidos de src/data/economy.js. As recompensas de fase/calendário/missões e os heróis-base (H)
 // continuam copiados aqui: se mudarem no jogo, atualize.
 // Demais valores copiados do jogo em 29/11/2026. Premissas de comportamento marcadas HIP.
-const SEEDS=+process.argv[2]||300, DAYS=60;
+const SEEDS=+process.argv[2]||300, DAYS=+(process.env.DAYS||60); // DAYS=n simula n dias (o padrão 60 mantém as metas do GDD)
 let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 // CHESTS (cartas, moedas, chances, mínimo) e a garantia do Baú de Ouro vêm DIRETO do jogo (src/data/economy.js),
 // sem cópia: mudou lá, a simulação já usa o valor novo.
@@ -35,7 +35,7 @@ const T={m:+(E.TM||15),p:+(E.TP||30),o:+(E.TO||180),l:480},SPEED=10,GEM_PER_MIN=
 
 function run(prof,mode){
   const S={coins:0,gems:0,pity:0,owned:{},cards:{},lv:{},earned:0,spentUp:0,spentShop:0,ups:0,coinsD30:0,
-    lvD30:0,cleared:0,stars:{},realmCh:{},wins:0,legCtr:0,bag:[],bi:0,
+    lvD30:0,allOwn:null,allMax:null,halfMax:null,cleared:0,stars:{},realmCh:{},wins:0,legCtr:0,bag:[],bi:0,
     altar:[],wait:[],lost:{m:0,p:0,o:0,l:0},opened:{m:0,p:0,o:0,l:0},firstL:null,allL:null,gemSpentSkip:0,gemSpentBuy:0,now:0,day:0};
   const ownL=()=>ALL_L.filter(id=>S.owned[id]).length;
   function open(t){
@@ -142,10 +142,14 @@ function run(prof,mode){
       if(!best)break;const lv=S.lv[best];S.cards[best]-=cardsNeed(RAR_OF[best],lv);S.coins-=UPG[lv-1]*UPGM[lv-1];S.spentUp+=UPG[lv-1]*UPGM[lv-1];S.lv[best]++;S.ups++;
     }
     if(S.day===30){S.coinsD30=S.coins;S.lvD30=avgLv(S)}
+    if(S.day===180||S.day===365){const l=ALL_L.filter(id=>S.owned[id]),c=Object.keys(RAR_OF).filter(id=>RAR_OF[id]==="C"&&S.owned[id]);S["snap"+S.day]={L:l.length?l.reduce((a,id)=>a+S.lv[id],0)/l.length:0,C:c.length?c.reduce((a,id)=>a+S.lv[id],0)/c.length:0,coins:S.coins}}
+    {const ids=Object.keys(RAR_OF),own=ids.filter(id=>S.owned[id]).length,mx=ids.filter(id=>S.owned[id]&&S.lv[id]>=10).length; // marcos da coleção
+     if(S.allOwn===null&&own===ids.length)S.allOwn=S.day;if(S.halfMax===null&&mx>=ids.length/2)S.halfMax=S.day;if(S.allMax===null&&mx===ids.length)S.allMax=S.day}
     if(mode==="atual")while(S.gems>=180){S.gems-=180;S.gemSpentBuy+=180;give("o")} // HIP: compra Ouro com toda gema
   }
   return S;
 }
+function pctD(a){const s=a.filter(x=>x!==null).sort((x,y)=>x-y);if(s.length<a.length*0.5)return">"+DAYS;return s[Math.floor(s.length/2)]+"(med)"}
 function avgLv(S){const ids=Object.keys(S.owned);return ids.length?ids.reduce((a,id)=>a+S.lv[id],0)/ids.length:0}
 const pct=(a,p)=>{const s=a.filter(x=>x!==null).sort((x,y)=>x-y);if(s.length<a.length*p+0.5)return">60";return s[Math.floor((a.length-1)*p)]};
 for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
@@ -157,5 +161,5 @@ for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
    "perdidos m/p/o",avg(s=>s.lost.m),avg(s=>s.lost.p),avg(s=>s.lost.o),"moedas",avg(s=>s.coins),"gemas sobra",avg(s=>s.gems),"gemas pulo",avg(s=>s.gemSpentSkip),"fases",avg(s=>s.cleared)].join(" | "));
   if(E.CARDS!=="0"){const a1=f=>(R.reduce((a,s)=>a+f(s),0)/R.length);
     console.log(["   moedas: ganhas",avg(s=>s.coins+s.spentUp+s.spentShop),"gastas evolução",avg(s=>s.spentUp),"gastas loja",avg(s=>s.spentShop),"saldo d30",avg(s=>s.coinsD30),"saldo d60",avg(s=>s.coins),
-      "| nível médio d30",a1(s=>s.lvD30).toFixed(2),"d60",a1(s=>avgLv(s)).toFixed(2),"| evoluções",avg(s=>s.ups),"| Lend. nv médio",a1(s=>{const l=ALL_L.filter(id=>s.owned[id]);return l.length?l.reduce((a,id)=>a+s.lv[id],0)/l.length:0}).toFixed(2)].join(" "));}
+      "| nível médio d30",a1(s=>s.lvD30).toFixed(2),"d60",a1(s=>avgLv(s)).toFixed(2),"| evoluções",avg(s=>s.ups),"| dias p/ ter os 37",pctD(R.map(s=>s.allOwn)),"| metade no nv10",pctD(R.map(s=>s.halfMax)),"| todos no nv10",pctD(R.map(s=>s.allMax)),"| d180 C/L/moedas",a1(s=>s.snap180?s.snap180.C:0).toFixed(1)+"/"+a1(s=>s.snap180?s.snap180.L:0).toFixed(1)+"/"+avg(s=>s.snap180?s.snap180.coins:0),"| d365 C/L/moedas",a1(s=>s.snap365?s.snap365.C:0).toFixed(1)+"/"+a1(s=>s.snap365?s.snap365.L:0).toFixed(1)+"/"+avg(s=>s.snap365?s.snap365.coins:0),"| Lend. nv médio",a1(s=>{const l=ALL_L.filter(id=>s.owned[id]);return l.length?l.reduce((a,id)=>a+s.lv[id],0)/l.length:0}).toFixed(2)].join(" "));}
 }
