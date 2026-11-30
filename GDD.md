@@ -279,5 +279,6 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 - [ ] Música com cache `immutable` e nome fixo: ao trocar um `.m4a`, renomear o arquivo (ou tirar o `immutable` do `public/_headers`), senão quem já baixou fica com a versão antiga.
 - [ ] Fundos de batalha, mapas de fases e menus por reino (prompts prontos).
 - [x] Um herói-base Lendário para Fogo (`arqueiraF`), Gelo (`golemante`) e Luz (`serafina`), mais Épico para Natureza (`urso`) — equilibra as escolas.
+- [ ] **Produto comercial:** análise e plano em `docs/estrategia-comercial.md` (analytics, Android via Capacitor, monetização justa com validação no servidor, tradução, soft launch com metas). Nada implementado ainda.
 - [ ] Futuro: “Despertar” dos Deuses (estrelas ao formar de novo), sem arte nova.
 - [ ] Revisar se o REALM_MULT do R5 (1,22) menor que o do R4 (1,30) é intencional (compensa a entrada do Fogo?).
