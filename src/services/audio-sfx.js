@@ -55,11 +55,12 @@ function noise(dur,vol,freq,kind,delay){
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   n.connect(f);f.connect(g);g.connect(master);n.start(t);n.stop(t+dur+0.02);
 }
-const GAP={arrow:70,slash:70,fire:90,ice:80,bolt:80,venom:90,dark:90,holy:90,plain:90,death:60};
+const GAP={arrow:70,slash:70,fire:90,ice:80,bolt:80,venom:90,dark:90,holy:90,plain:90,death:60,ui_tap:60,ui_tab:60,card_flip:50,coin:40,chest_shake:70};
 function sfx(k){
   if(!AC||muted||AC.state!=="running")return;
   const now=performance.now();if(now-(lastS[k]||0)<(GAP[k]||0))return;lastS[k]=now;
   if(window.AUDIO&&(k==="divine"||k==="rarity_s"||k==="rarity_l"||k==="roar"))window.AUDIO.duckPulse(k==="divine"?1600:950,0.22);
+  if(sfxFilePlay(k))return; // arquivo em public/sfx/<k>.m4a tem prioridade (sfx-files.js)
   try{switch(k){
     case"arrow":noise(0.09,0.25,2600);tone("triangle",900,500,0.06,0.08);break;
     case"slash":noise(0.07,0.3,1700);break;
@@ -87,6 +88,15 @@ function sfx(k){
     case"roar":tone("sawtooth",110,70,0.5,0.22);tone("square",75,55,0.5,0.1);break;
     case"heal":tone("sine",520,780,0.15,0.05);break;
     case"buy":tone("triangle",880,1320,0.1,0.14);tone("sine",1320,1760,0.16,0.13,0.07);break;
+    // interface (Etapa 2): sons de reserva até existirem os arquivos em public/sfx/
+    case"ui_tap":tone("triangle",1200,900,0.04,0.05);break;
+    case"ui_tab":tone("sine",660,990,0.06,0.06);break;
+    case"chest_shake":noise(0.08,0.12,900);tone("square",90,70,0.06,0.04);break;
+    case"chest_open":noise(0.35,0.22,1800);[392,523,659,784].forEach((f,i)=>tone("triangle",f,f*1.01,0.25,0.12,0.05+i*0.05));break;
+    case"card_flip":noise(0.05,0.14,4000,"highpass");tone("triangle",1400,1800,0.05,0.04);break;
+    case"coin":tone("triangle",1568,2093,0.07,0.07);tone("triangle",2093,2637,0.09,0.06,0.05);break;
+    case"star":[784,1175].forEach((f,i)=>tone("triangle",f,f*1.02,0.18,0.12,i*0.06));break;
+    case"lvup":[392,523,659,784,1047].forEach((f,i)=>tone("triangle",f,f,0.2,0.13,i*0.06));noise(0.3,0.08,5000,"highpass");break;
   }}catch(e){}
 }
 document.addEventListener("pointerup",audioOn);document.addEventListener("click",audioOn);
