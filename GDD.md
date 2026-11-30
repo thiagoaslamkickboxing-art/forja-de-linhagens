@@ -187,7 +187,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
   - Cabeçalhos em `public/_headers` (aplicados pelo Cloudflare): músicas como `audio/mp4` com cache longo; `assets/*` com cache imutável.
 - **Áudio:** `src/services/audio-manager.js` (barramentos master/music/sfx/ui).
   - Trilha em `music/*.m4a`: m_titulo, m_menu, m_floresta, m_pantano, m_deserto, m_neve, m_vulcao, m_abismo, m_chefe, j_vitoria, j_derrota.
-  - **Efeitos sonoros em arquivo** (`src/services/sfx-files.js`): `public/sfx/<chave>.m4a` (ou .mp3/.ogg/.wav). Se o arquivo existir no asset-manifest, `sfx("<chave>")` toca ele; se faltar ou falhar, toca o som sintetizado de `audio-sfx.js`. Basta colocar o arquivo e rodar o build: não há lista manual. Volume em `SFX_FILE_GAIN` (base 0,5) e `SFX_FILE_VOL` (por chave). Pacote Essencial.
+  - **Efeitos sonoros em arquivo** (`src/services/sfx-files.js`): `public/sfx/<chave>.m4a` (ou .mp3/.ogg/.wav). Se o arquivo existir no asset-manifest, `sfx("<chave>")` toca ele; se faltar ou falhar, toca o som sintetizado de `audio-sfx.js`. Basta colocar o arquivo e rodar o build: não há lista manual. Volume em `SFX_FILE_GAIN` (base 0,5) e `SFX_FILE_VOL` (por chave). O silêncio no começo do arquivo é pulado sozinho (`SFX_OFF`). Se a chave não tiver arquivo próprio, `SFX_ALIAS` aponta para outro (ex.: `fire` → `atk_fire`). Pacote Essencial.
   - Chaves usadas pelo jogo:
     - Interface: `ui_tap` (botão), `ui_tab` (aba), `buy` (compra), `no` (ação negada), `coin` (moedas contando), `star` (estrela no fim da fase), `lvup` (evoluir carta).
     - Baú: `chest_shake` (tremida, 3 a 6 vezes), `chest_open` (abre), `card_flip` (carta comum/rara), `rarity_e`, `rarity_l`, `rarity_s` (revelação por raridade), `discover`, `win`.

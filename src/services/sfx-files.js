@@ -8,7 +8,9 @@ const SFX_FILE_VOL={
   atk_fire:0.55,atk_ice:0.55,atk_light:0.55,atk_nature:0.55,atk_storm:0.5,atk_shadow:0.55,atk_melee:0.6,atk_arrow:0.6,
   fx_burn:0.4,fx_frost:0.4,fx_slow:0.4,fx_stun:0.45,fx_poison:0.4,fx_weaken:0.4,fx_knock:0.45,fx_crit:0.7,fx_exec:0.8,fx_mark:0.55,fx_buff:0.7,
   re_vapor:0.8,re_praga:0.8,re_estilhacar:0.8,re_eclipse:0.85,re_prisao:0.8,
-  trap_set:0.5,trap_hit:0.6,minion_in:0.6,minion_out:0.5,prep_tick:0.6,click:0.6,wall_hit:0.8,hero_ko:0.8
+  trap_set:0.5,trap_hit:0.6,minion_in:0.6,minion_out:0.5,prep_tick:0.6,click:0.6,wall_hit:0.8,hero_ko:0.8,
+  // sons de interface do ElevenLabs (lote 2): ui_tab e star vieram baixos; win toca junto do jingle de vitória
+  ui_tap:0.7,ui_tab:3,star:1.8,card_flip:0.7,coin:0.8,chest_shake:0.6,win:0.6
 };
 // Chaves antigas do jogo → arquivo novo (o jogo continua chamando sfx("fire") etc.)
 const SFX_ALIAS={
@@ -21,7 +23,12 @@ const SFX_GAP={fx_burn:220,fx_frost:220,fx_slow:220,fx_stun:200,fx_poison:220,fx
 const SFX_MAX_INST=4;
 // Sons grandes abaixam a música por um instante
 const SFX_DUCK={merge_t3:900,merge_t4:1300,merge_god:1800,boss_in:1100,meteor:1000,rarity_l:1100,rarity_s:1400};
-const SFX_URL={},SFX_BUF={},SFX_LAST={},SFX_LIVE={};let sfxListAsked=false,sfxFileWarned=false;
+const SFX_URL={},SFX_BUF={},SFX_LAST={},SFX_LIVE={},SFX_OFF={};let sfxListAsked=false,sfxFileWarned=false;
+// Silêncio no começo do arquivo (s): o som começa direto no ataque, sem atraso (corte até 10 ms antes)
+function sfxLead(b){
+  try{const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}
+    const th=pk*0.03;let i=0;while(i<d.length&&Math.abs(d[i])<th)i++;return Math.max(0,i/b.sampleRate-0.01)}catch(e){return 0}
+}
 function sfxFilesList(){
   if(sfxListAsked||!window.ASSETS||!window.ASSETS.loadManifest)return;sfxListAsked=true;
   window.ASSETS.loadManifest().then(mf=>{
@@ -37,7 +44,7 @@ function sfxFilesLoad(){
     if(SFX_BUF[k]!==undefined)continue;SFX_BUF[k]=0; // 0 = carregando
     fetch(SFX_URL[k]).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status))
       .then(ab=>new Promise((ok,no)=>{const p=AC.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)}))
-      .then(b=>{SFX_BUF[k]=b})
+      .then(b=>{SFX_OFF[k]=sfxLead(b);SFX_BUF[k]=b})
       .catch(()=>{SFX_BUF[k]=null;if(!sfxFileWarned){sfxFileWarned=true;console.warn("[sfx] arquivo não carregou, usando som sintetizado:",SFX_URL[k])}});
   }
 }
@@ -56,7 +63,7 @@ function sfxFilePlay(k0){
     g.gain.value=SFX_FILE_GAIN*(SFX_FILE_VOL[k]==null?1:SFX_FILE_VOL[k])*(0.9+Math.random()*0.2); // volume ±10%
     s.connect(g);g.connect(master);
     SFX_LIVE[k]=(SFX_LIVE[k]||0)+1;s.onended=()=>{SFX_LIVE[k]=Math.max(0,(SFX_LIVE[k]||1)-1)};
-    s.start();
+    s.start(0,SFX_OFF[k]||0);
     if(SFX_DUCK[k]&&window.AUDIO&&window.AUDIO.duckPulse)window.AUDIO.duckPulse(SFX_DUCK[k],0.3);
     return true;
   }catch(e){return false}
