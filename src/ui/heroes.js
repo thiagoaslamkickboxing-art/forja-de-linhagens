@@ -70,7 +70,8 @@ function buildAutoDeck(mode){
   let pick=[],label="";
   if(mode==="strong"){
     const byPow=[...owned].sort((a,b)=>heroPower(b)-heroPower(a));
-    const add=id=>{if(id&&!pick.includes(id)&&pick.length<6)pick.push(id)};
+    // no máximo 1 catalisador: o poder bruto (heroPower) superestima quem existe para ser fundido
+    const add=id=>{if(id&&!pick.includes(id)&&pick.length<6&&!(normRoleFilter(id)==="CAT"&&pick.some(x=>normRoleFilter(x)==="CAT")))pick.push(id)};
     add(byPow.find(id=>normRoleFilter(id)==="V"));
     add(byPow.find(id=>C[id].role!=="V"));
     add(byPow.find(id=>heroHasAoE(id)));

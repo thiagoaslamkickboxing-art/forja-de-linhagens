@@ -31,7 +31,7 @@ const REACT_CFG={
   prisaoDur:1.5,    // PRISÃO: paralisa 1.5s (0.75s em chefe)
   prisaoBoss:0.75
 };
-// Habilidades editáveis dos 37 heróis-base (role: SUP/ARM/INV/CAT/V/A/M)
+// Habilidades editáveis dos 48 heróis-base (role: SUP/ARM/INV/CAT/V/A/M)
 const ABIL={
   // 6 SUPORTES (SUP)
   cleriga:   {role:"SUP",trigs:["AURA"],auraSpd:0.14,auraHeal:0.04,desc:"Aura: +14% vel. ataque e cura 4% PV/s nos adjacentes."},
@@ -75,6 +75,18 @@ const ABIL={
   arqueiraF: {role:"A",trigs:["MARCA"],markChance:0.35,markDur:3.5,desc:"35% de aplicar Marca (3,5 s) junto às flechas incendiárias."},
   serafina:  {role:"M",trigs:["AO_INVOCAR"],dmgPct:1.0,targets:4,weakDur:3.5,weakA:0.25,desc:"Ao invocar: raio da aurora atinge até 4 alvos (100%), enfraquecendo e aplicando Lumen."},
   urso:      {role:"V",trigs:["ULTIMO_SUSPIRO"],dmgPct:1.2,rad:1.4,stunDur:1.2,desc:"Suspiro: raízes prendem os inimigos ao redor (120% dano + stun 1,2 s)."},
+  // 11 heróis-base que completam os papéis por escola (30/11/2026)
+  fornalha:  {role:"SUP",trigs:["AURA"],auraSpd:0.08,auraBurn:0.18,desc:"Aura: +8% vel. ataque; aliados têm 18% de aplicar queimadura."},
+  salamandras:{role:"INV",trigs:["AO_INVOCAR"],minion:"salamandra",mHp:0.60,mDmg:0.65,mRate:1.1,desc:"Invoca 1 Salamandra em casa vazia até o fim da onda (60% PV, 65% dano); os golpes dela queimam."},
+  besteira:  {role:"A",trigs:["MARCA"],markChance:0.30,markDur:3.5,desc:"30% de aplicar Marca (3,5 s) com os virotes de gelo."},
+  exorcista: {role:"ARM",trigs:["AO_INVOCAR"],trap:"selo",trapCd:8.0,trapMax:2,dmgPct:0.6,weakDur:3.0,weakA:0.15,rad:1.0,desc:"Grava Selo Sagrado (máx. 2): 60% em área, Lumen e Maldição de 15% por 3 s."},
+  querubins: {role:"INV",trigs:["AO_INVOCAR"],minion:"querubim",mHp:0.35,mDmg:0.22,mRate:0.85,desc:"Invoca 1 Querubim atirador em casa vazia até o fim da onda (35% PV, 22% dano); as flechas aplicam Lumen."},
+  relicario: {role:"CAT",trigs:["AO_FUNDIR"],catLv:1,healPct:0.20,desc:"Ao fundir: resultado ganha +1 nível na partida e cura 20% PV dos aliados vizinhos."},
+  esporeira: {role:"CAT",trigs:["AO_FUNDIR"],catLv:1,poisStacks:2,desc:"Ao fundir: resultado ganha +1 nível na partida e envenena a coluna (2 acúmulos)."},
+  mosqueteira:{role:"A",trigs:["ECO"],echoEvery:4,echoPct:0.5,desc:"A cada 4 tiros, Eco (50%) ricocheteia em outro alvo."},
+  tamboreiro:{role:"SUP",trigs:["AURA"],auraSpd:0.18,auraDmg:0.08,desc:"Aura: +18% vel. ataque e +8% dano nos adjacentes."},
+  contrabandista:{role:"CAT",trigs:["AO_FUNDIR"],catLv:1,stunDur:0.6,desc:"Ao fundir: resultado ganha +1 nível na partida e paralisa a coluna (0,6 s)."},
+  feiticeira:{role:"M",trigs:["AO_INVOCAR"],dmgPct:0.8,targets:3,weakDur:3.0,weakA:0.20,desc:"Ao invocar: rajada do vazio atinge até 3 alvos (80%), com Maldição de 20% e Umbra."},
   // 21 GUERREIROS DE NÍVEL 4 (habilidades únicas fortes, recalibradas)
   dragao:    {role:"V",trigs:["AO_INVOCAR","ECO"],dmgPct:0.95,targets:4,burnDur:3.0,echoEvery:5,echoPct:0.4,rad:1.2,desc:"Ao surgir: labareda queima 4 alvos (95%); a cada 5 ataques, Eco 40% em área."},
   glacial:   {role:"V",trigs:["AURA","ULTIMO_SUSPIRO"],auraDr:0.15,dmgPct:1.6,rad:1.8,slowF:0.55,slowDur:3.0,stunDur:1.0,desc:"Aura: -15% dano sofrido nos adjacentes; Suspiro: avalanche (160% + slow + stun)."},
@@ -129,6 +141,10 @@ const LINEAGES={
   gnoma:["ARCANO"], grifo:["GUERREIRO","FERA"], tempestade:["ELEMENTAL","ARCANO"],
   mercador:["SOMBRIO"], corvos:["SOMBRIO","FERA"], runas:["ARCANO"], sombra:["SOMBRIO","GUERREIRO"],
   lanterna:["SOMBRIO","ARCANO"],
+  fornalha:["ELEMENTAL","CELESTIAL"], salamandras:["ELEMENTAL","FERA"], besteira:["ELEMENTAL","SOMBRIO"],
+  exorcista:["CELESTIAL","SOMBRIO"], querubins:["CELESTIAL","FERA"], relicario:["CELESTIAL","GUERREIRO"],
+  esporeira:["FERA","ELEMENTAL"], mosqueteira:["GUERREIRO","SOMBRIO"], tamboreiro:["CELESTIAL","ELEMENTAL"],
+  contrabandista:["ELEMENTAL","SOMBRIO"], feiticeira:["SOMBRIO","ARCANO"],
   // Nível 2 (21)
   forja:["GUERREIRO","ELEMENTAL"], vapor:["ARCANO","ELEMENTAL"], solar:["GUERREIRO","CELESTIAL"],
   cinzas:["ARCANO","FERA"], plasma:["ARCANO","ELEMENTAL"], magma:["GUERREIRO","ELEMENTAL"],

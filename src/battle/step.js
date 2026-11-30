@@ -66,8 +66,14 @@ function step(dt){
         const alt=G.enemies.find(o=>!o.dead&&o!==hitE&&Math.hypot(o.x-hitE.x,o.y-hitE.y)<=1.8);
         if(alt){G.arcs.push({x1:hitE.x,y1:hitE.y,x2:alt.x,y2:alt.y,t:0.2});hurt(alt,d*(ab.echoPct||0.5),u)}
       }
+    }else if(tr.kind==="selo"){
+      G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.3,h:48});
+      for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-tr.col,o.y-tr.y)<=tr.rad){
+        o.weakT=Math.max(o.weakT,(ab.weakDur||3)*dm);o.weakA=Math.max(o.weakA,ab.weakA||0.2);
+        applySchoolMark(o,"L",d,u);hurt(o,d,u);
+      }
     }
-    fxImpact(tr.sch||"F",tr.col,tr.y,1.3);puff(tr.col,tr.y,10,tr.kind==="mina_gelo"?"#9eeeff":tr.kind==="poca"?"#86d957":tr.kind==="runa"?"#ffe55c":"#ff9a5c",1.6,0.45,0.055);
+    fxImpact(tr.sch||"F",tr.col,tr.y,1.3);puff(tr.col,tr.y,10,tr.kind==="mina_gelo"?"#9eeeff":tr.kind==="poca"?"#86d957":tr.kind==="runa"?"#ffe55c":tr.kind==="selo"?"#ffe27a":"#ff9a5c",1.6,0.45,0.055);
   }
   G.traps=G.traps.filter(t=>!t.used);
   // quem bloqueia cada coluna
@@ -132,7 +138,7 @@ function step(dt){
     if(u.pop>0)u.pop=Math.max(0,u.pop-dt*3);
     if(u.atk>0)u.atk-=dt;if(u.hpT>0)u.hpT-=dt;
     if(u.down)continue;
-    const c=C[u.cls],um=u.minion?(u.mKind==="torreta"?{chain:1}:u.mKind==="golem"?{slow:2}:{}):unitFxm(u),ab=u.minion?null:ABIL[u.cls];
+    const c=C[u.cls],um=u.minion?(u.mKind==="torreta"?{chain:1}:u.mKind==="golem"?{slow:2}:u.mKind==="salamandra"?{burn:1}:{}):unitFxm(u),ab=u.minion?null:ABIL[u.cls];
     if(ab&&ab.globalHeal){
       u.hk-=dt;
       if(u.hk<=0){
@@ -177,8 +183,8 @@ function step(dt){
     if(!u.minion&&c.id==="lanterna"){if(!G.inWave)u.lp=6;else{u.lp=(u.lp==null?6:u.lp)-dt;if(u.lp<=0){u.lp=(ab&&ab.pulseCd)||6;const d=st(u).dmg;G.arcs.push({ring:1,x:u.x,y:u.y,r:2,t:0.45,h:280});puff(u.x,u.y,8,"#c06bd9",1.4,0.45,0.05);sfx("dark");for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=2){e.markT=Math.max(e.markT,((ab&&ab.markDur)||4)*durMult());applySchoolMark(e,"S",d,u);status(e,{weaken:um.weaken||2,burn:1},d,"S",u);G.floats.push({x:e.x,y:e.y-0.5,t:0.8,txt:"MARCA!",col:"#ff9ee0"})}}}}
     if(u.stun>0){u.stun-=dt;continue}
     u.cd-=dt;if(u.cd>0)continue;
-    const s=st(u),uRole=u.minion?(u.mKind==="torreta"?"A":"V"):c.role,tg=findTarget(u);
-    if(tg){u.cd=1/s.rate;u.atk=0.3;u.atkN=(u.atkN||0)+1;u.face=tg.col>u.col?1:tg.col<u.col?-1:u.face;const ss=u.minion?(u.mKind==="torreta"?{form:"magic",el:"bolt"}:{form:"slash",el:u.mKind==="esqueleto"?"dark":"plain"}):(c.shot||(c.shot=shotStyle(c)));
+    const s=st(u),uRole=u.minion?((u.mKind==="torreta"||u.mKind==="querubim")?"A":"V"):c.role,tg=findTarget(u);
+    if(tg){u.cd=1/s.rate;u.atk=0.3;u.atkN=(u.atkN||0)+1;u.face=tg.col>u.col?1:tg.col<u.col?-1:u.face;const ss=u.minion?(u.mKind==="torreta"?{form:"magic",el:"bolt"}:u.mKind==="querubim"?{form:"arrow",el:"holy"}:{form:"slash",el:u.mKind==="esqueleto"?"dark":"plain"}):(c.shot||(c.shot=shotStyle(c)));
       sfx(ss.form==="arrow"?"arrow":ss.form==="slash"?"slash":ss.el);
       const isSup=!u.minion&&u.rar==="S";
       const shot={x:u.x,y:u.y-0.35,t:tg,u,sch:c.s,dmg:s.dmg,m:um,h:c.h2,form:uRole==="V"?"slash":ss.form==="slash"?"magic":ss.form,el:ss.el,big:(u.minion?1:c.tier)+(isSup?0.35:0),role:uRole,col:isSup?"#ffe27a":(ELC[ss.el]||`hsl(${c.h2} 85% 68%)`),v:ss.form==="arrow"?16:11,sup:isSup};

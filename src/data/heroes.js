@@ -59,6 +59,18 @@ const ROSTER=[
  ["runas",1,"R","Mestre das Runas","anao,chapeu,livro,1",240,55,3,3,4,[["chain",3],["crit",2],["stun",1]],"Cada runa lida é um relâmpago em cadeia.","L"],
  ["sombra",1,"S","Conde Vampiro","morto,capuz,espada,0",300,350,4,4,1,[["crit",3],["exec",2],["gold",1]],"Florete veloz e sede de sangue: termina quem está fraco.","L"],
  ["lanterna",1,"S","Bruxa da Lanterna","humano,chapeu,orbe,0",275,30,3,3,3,[["weaken",2],["burn",1]],"A chama da lanterna amaldiçoa e queima quem chega perto.","E"],
+ // 11 heróis-base que completam os papéis por escola (30/11/2026)
+ ["fornalha",1,"F","Sacerdotisa da Fornalha","humano,capuz,cajado,0",16,45,1,3,2,[["buff",2],["burn",1]],"Brasas sagradas: os vizinhos atacam mais rápido e às vezes incendeiam.","R"],
+ ["salamandras",1,"F","Domadora de Salamandras","humano,bandana,punhos,0",22,30,2,3,3,[["burn",2]],"Solta uma salamandra de lava que segura a coluna e queima.","E"],
+ ["besteira",1,"G","Besteira do Granizo","elfo,capuz,arco,0",200,210,3,2,4,[["slow",1],["crit",2]],"Virotes de gelo que marcam o alvo para todos.","R"],
+ ["exorcista",1,"L","Exorcista dos Selos","humano,coroa,livro,0",48,40,3,2,3,[["weaken",1]],"Grava selos sagrados que amaldiçoam quem pisa.","R"],
+ ["querubins",1,"L","Pastora de Querubins","humano,nenhum,cajado,0",52,48,2,3,3,[["crit",1]],"Um querubim atira flechas de luz ao lado dela.","R"],
+ ["relicario",1,"L","Guardião do Relicário","anao,capuz,maca,1",46,40,2,3,2,[["knock",1]],"Catalisador: a relíquia fortalece a fusão e cura os vizinhos.","C"],
+ ["esporeira",1,"N","Semeadora de Esporos","halfling,folhas,cajado,0",100,280,2,3,3,[["poison",2]],"Catalisador: a fusão sobe de nível e espalha esporos na coluna.","E"],
+ ["mosqueteira",1,"R","Mosqueteira da Tormenta","humano,chapeu,arco,0",250,45,3,2,4,[["chain",1],["crit",1]],"Tiros carregados que ricocheteiam em outro alvo.","R"],
+ ["tamboreiro",1,"R","Tamboreiro do Trovão","orc,bandana,martelo,0",245,50,1,4,2,[["buff",3],["stun",1]],"O tambor de guerra acelera e fortalece os vizinhos.","E"],
+ ["contrabandista",1,"R","Contrabandista de Faíscas","goblin,capuz,adaga,0",255,280,2,3,3,[["chain",1]],"Catalisador: a fusão sobe de nível e paralisa a coluna.","C"],
+ ["feiticeira",1,"S","Feiticeira do Vazio","humano,capuz,orbe,0",280,300,3,3,3,[["weaken",2],["poison",1]],"Ao chegar, rajada do vazio amaldiçoa os inimigos à frente.","R"],
 
  ["forja",2,"F","Forjador Rúnico","anao,bandana,martelo,1",24,48,4,2,2,[["splash",3],["burn",2]],"Marteladas que espalham fagulhas em área.","FF"],
  ["vapor",2,"G","Mago do Vapor","humano,chapeu,orbe,0",190,20,3,3,3,[["splash",2],["slow",3]],"Nuvens escaldantes que atrasam grupos.","FG"],

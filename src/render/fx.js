@@ -150,7 +150,7 @@ function fxMelee(u,tg){
   const a=C[u.cls].look.a,k=a==="adaga"?"adaga":a==="lanca"?"lanca":a==="martelo"?"pedra":null;
   if(k&&FXIMG[k])fxSpawn(k,u.x,u.y-0.3,{kind:"fly",ex:tg.x,ey:tg.y,t:0.12,size:0.62,trail:true});
 }
-function trapFxKey(tr){return tr.kind==="mina_gelo"?"arm_mina_gelo":tr.kind==="runa"?"arm_runa":tr.kind==="poca"?(tr.sch==="S"?"arm_praga":"arm_poca"):(tr.cls==="vulcano"?"arm_lava":"arm_espinhos")}
+function trapFxKey(tr){return tr.kind==="selo"?"arm_selo":tr.kind==="mina_gelo"?"arm_mina_gelo":tr.kind==="runa"?"arm_runa":tr.kind==="poca"?(tr.sch==="S"?"arm_praga":"arm_poca"):(tr.cls==="vulcano"?"arm_lava":"arm_espinhos")}
 function drawTrapSprite(tr,im,x,y,s,now){
   const L=cw*0.8*s*(1+tr.pop*0.25),k=L/Math.max(im.width,im.height),w=im.width*k,h=im.height*k;
   ctx.drawImage(im,x-w/2,y-h/2,w,h);

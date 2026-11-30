@@ -203,13 +203,14 @@ function impact(s){
     const ab=ABIL[u.cls];
     if(ab){
       if(u.cls==="elfa"&&((u.atkN||0)%ab.markEvery===0))e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
-      else if((u.cls==="cacadora"||u.cls==="arqueiraF"||u.cls==="abismo"||u.cls==="abismoD"||u.cls==="inferno"||u.cls==="eclipseL")&&Math.random()<(ab.markChance||0.35)){
+      else if((u.cls==="cacadora"||u.cls==="arqueiraF"||u.cls==="besteira"||u.cls==="abismo"||u.cls==="abismoD"||u.cls==="inferno"||u.cls==="eclipseL")&&Math.random()<(ab.markChance||0.35)){
         e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
         if(u.cls==="inferno")applySchoolMark(e,"S",dmg,u);
       }
       else if((u.cls==="sombra"||u.cls==="ninjaR")&&didCrit)e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
       if(ab.dualMark){applySchoolMark(e,"L",dmg,u);applySchoolMark(e,"S",dmg,u)}
     }
+    if(u.auraBurn>0&&Math.random()<u.auraBurn)status(e,{burn:1},dmg,"F",u);
     if(u.auraSlow>0&&Math.random()<u.auraSlow){const react=tryReact(e,"slow",dmg,"G",u);if(!react){e.slowT=Math.max(e.slowT,1.5*durMult());e.slowF=Math.max(e.slowF,0.3)}}
   }
   // FERA 4: golpes aplicam sangramento
@@ -229,7 +230,7 @@ function impact(s){
     const ab=ABIL[u.cls];
     if(ab&&ab.echoEvery&&((u.atkN||0)%ab.echoEvery===0)){
       const ed=dmg*(ab.echoPct||0.5),dm=durMult();
-      if(u.cls==="xama"){
+      if(u.cls==="xama"||u.cls==="mosqueteira"){
         const alt=G.enemies.find(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<=2.4)||(!e.dead?e:null);
         if(alt){G.arcs.push({x1:e.x,y1:e.y,x2:alt.x,y2:alt.y,t:0.2});status(alt,m,ed,"R",u);hurt(alt,ed,u)}
       }else if(u.cls==="monge"&&!e.dead){
@@ -261,7 +262,7 @@ function impact(s){
 function reachCells(unit,col,row){
   const c0=col==null?unit.col:col,r0=row==null?unit.r:row,y0=uy(r0);
   const c=C[unit.cls];
-  const role=unit.minion?(unit.mKind==="torreta"?"A":"V"):(c?c.role:"V");
+  const role=unit.minion?((unit.mKind==="torreta"||unit.mKind==="querubim")?"A":"V"):(c?c.role:"V");
   const range=unit.minion?unit.mRange:safeEntry(ROLE,c&&c.role,"ROLE",ROLE.V).rng;
   const bands=[];
   if(role==="V"){

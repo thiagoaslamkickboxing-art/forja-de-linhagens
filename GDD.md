@@ -38,7 +38,7 @@
 
 | Nível | Quantidade | Origem |
 |---|---|---|
-| 1 | 37 heróis-base | baús / coleção |
+| 1 | 48 heróis-base | baús / coleção |
 | 2 | 21 (uma por dupla de escolas) | fusão de dois nível 1 |
 | 3 | 12 | fusão de dois nível 2 |
 | 4 | 21 (uma por dupla de escolas) | fusão de dois nível 3 |
@@ -50,12 +50,36 @@
 ### 3.1 Heróis-base (nível 1) por escola e raridade fixa
 | Escola | Comum | Raro | Épico | Lendário |
 |---|---|---|---|---|
-| F | piro, alquimista | anao, brasa | dragonesa | arqueiraF |
-| G | crio, yeti | lanceira, bardo | rainha, sentinela | golemante |
-| L | cleriga, novica | cacadora | paladino, arcanjo | serafina |
-| N | druida, domadora | elfa, cogumelos | urso | ent |
-| R | xama, gnoma | monge, grifo | tempestade | runas |
-| S | ladino, mercador | necro | corvos, lanterna | sombra |
+| F | piro, alquimista | anao, brasa, fornalha | dragonesa, salamandras | arqueiraF |
+| G | crio, yeti | lanceira, bardo, besteira | rainha, sentinela | golemante |
+| L | cleriga, novica, relicario | cacadora, exorcista, querubins | paladino, arcanjo | serafina |
+| N | druida, domadora | elfa, cogumelos | urso, esporeira | ent |
+| R | xama, gnoma, contrabandista | monge, grifo, mosqueteira | tempestade, tamboreiro | runas |
+| S | ladino, mercador | necro, feiticeira | corvos, lanterna | sombra |
+
+**Papéis por escola** (`ABIL[id].role`; completos desde 30/11/2026, com no máximo 1 Lendário por escola):
+
+| Escola | V | A | M | SUP | ARM | INV | CAT |
+|---|---|---|---|---|---|---|---|
+| F | anao, brasa | arqueiraF | dragonesa | fornalha | alquimista | salamandras | piro |
+| G | lanceira, sentinela | besteira | rainha | bardo | yeti | golemante | crio |
+| L | arcanjo | cacadora | serafina | cleriga, novica, paladino | exorcista | querubins | relicario |
+| N | urso | elfa | druida | ent | cogumelos | domadora | esporeira |
+| R | monge, grifo | mosqueteira | xama, tempestade | tamboreiro | runas | gnoma | contrabandista |
+| S | sombra | corvos | feiticeira | lanterna | ladino | necro | mercador |
+
+- **Os 11 de 30/11/2026:**
+  - **fornalha:** aura `auraBurn`, que dá aos adjacentes 18% de chance de queimar.
+  - **salamandras:** lacaio salamandra.
+  - **besteira:** Marca, como a cacadora.
+  - **exorcista:** armadilha `selo`: área, Lumen e Maldição.
+  - **querubins:** lacaio querubim.
+  - **relicario, esporeira e contrabandista:** catalisadores; +1 nível na partida, mais cura dos vizinhos, veneno na coluna ou paralisia na coluna, respectivamente.
+  - **mosqueteira:** Eco, como o xama.
+  - **tamboreiro:** aura.
+  - **feiticeira:** rajada ao invocar, como a serafina, mas aplicando Umbra.
+- **Sem arte, fallback procedural:** os heróis aparecem desenhados pelo campo raça/cabeça/arma do `ROSTER`. Quando os PNGs chegarem, incluí-los em `ART` (`src/render/art.js`) e, no caso dos lacaios e do selo, em `MART` e `FXART` (`arm_selo`).
+- **Combate vs. função:** o papel de combate (`C[id].role`: alcance e vida) continua vindo da arma (`roleOf`). Por isso relicario, salamandras e contrabandista lutam corpo a corpo.
 
 ### 3.2 Nível 2 (dupla → id)
 FF forja · FG vapor · FL solar · FN cinzas · FR plasma · FS magma · GG nevasca · GL oraculo · GN boreal · GR lanceiroT · GS espectro · LL altacleriga · LN bosque · LR juiz · LS inquisidor · NN feras · NR atirador · NS podre · RR mongeT · RS lamina · SS ceifador
@@ -120,7 +144,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Limites globais:**
   - Cura total máxima de 8% PV/s por herói (`HEAL_CAP_PER_SEC=0.08`).
   - Máximo de 1 reviver por herói por onda (Fênix Imperial e CELESTIAL 4 não acumulam).
-- **Lacaios (INV):** lobo, esqueleto, torreta, broto, golem (`img/m_*.png`, mapa `MART`).
+- **Lacaios (INV):** lobo, esqueleto, torreta, broto, golem, salamandra (queima), querubim (atirador; flechas de Luz aplicam Lumen) (`img/m_*.png`, mapa `MART`; sem arte, círculo colorido com símbolo).
   - Só ocupam casa vazia e cedem a casa se o jogador invocar sem espaço.
   - Não podem ser fundidos, movidos nem vendidos.
 
@@ -166,7 +190,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Metas de moeda (econ-sim, que agora modela cartas, loja de cartas e evolução gulosa):** o saldo deve ficar baixo em todos os perfis (a moeda sempre tem uso). Medido em 30/11/2026, 200 sementes, dia 60: casual 0,7 mil (nível médio 6,7) · médio 1,2 mil (7,6) · intenso 2,1 mil (8,5). Antes: 0,6 mil · 74 mil · 272 mil.
 - **Nível efetivo por raridade** (`RAR_LV_OFF={C:0,R:1,E:2,L:3}` em `src/data/heroes.js`, desde 30/11/2026): o poder da carta-base usa `RAR.m × 1,12^(nv−1+offset)`; o nível mostrado não muda e as fusões herdam. Um Lendário nv 2 vale como nv 5 (poder 2,20 ≈ Comum nv 8, 2,21). Antes, o Comum superava o Lendário por mais de um ano (econ-sim). Bot com o deck real de um save (16 partidas): R4s9 12→25%, R5s2 19→38%, R5s5 6→25%, chefes inalterados (0%).
 - **Forja Lendária** (`FORGE_L={price:5000,mult:1.5}` em `src/data/economy.js`, aba Loja → Câmbio, aparece após o 1º Lendário): 1 carta de um Lendário-base que o jogador já tem, à escolha, paga em moedas; o preço sobe ×1,5 a cada compra no dia (contador `P.shop.bought.forge`, zera à meia-noite; renovar a loja não zera). Ralo de moedas do fim do jogo e caminho previsível para evoluir Lendários (descobrir novos continua nos baús).
-- **Ritmo de longo prazo (econ-sim `DAYS=400`, mediana):** saldo de moedas fica em 5–6 mil no ano todo; nível médio dos Lendários no dia 365: casual 4,9 · médio 7,5 · intenso 9,2 (sem a Forja: 3,8 / 4,9 / 6,3). Ter os 37 heróis: casual ~4,5 meses, médio ~2,5, intenso ~1. Todos no nível 10: mais de 1 ano em qualquer perfil.
+- **Ritmo de longo prazo (econ-sim `DAYS=400`, mediana):** saldo de moedas fica em 5–6 mil no ano todo; nível médio dos Lendários no dia 365: casual 4,9 · médio 7,5 · intenso 9,2 (sem a Forja: 3,8 / 4,9 / 6,3). Ter os 37 heróis (antes dos 11 novos; os 48 levam o mesmo tempo, porque o gargalo são os 6 Lendários): casual ~4,5 meses, médio ~2,5, intenso ~1. Todos no nível 10: mais de 1 ano em qualquer perfil.
 - **Gemas grátis:** calendário de 7 dias (75 g + Baú de Ouro), bônus das diárias (5 g/dia), semanais (5 × 20 g), 3 estrelas (+5 g por fase, uma vez), primeiro abate de cada chefe (+15 g), conquistas.
 - **Metas de ritmo (6 Lendários-base, medido em `node tools/econ-sim.js 300`):** 1º Lendário entre 5 e 16 dias (perfil médio p10/med/p90: 5 / 8 / 9 dias; casual: 7 / 15 / 16; intenso: 3 / 7 / 7); completar todos os 6 Lendários leva ~42 dias no perfil intenso (mediana; p10 23 d) e >60 dias no perfil médio (p10 40 d) e casual.
 
@@ -276,6 +300,7 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 
 ## 13. Pendências e ideias (atualizar)
 
+- [ ] **Arte dos 11 heróis-base de 30/11/2026** (`img/<id>.png`, 300 px) + lacaios `m_salamandra`/`m_querubim` (220 px) + armadilha `fx/fx_arm_selo.png`; depois registrar em `ART`/`MART`/`FXART`.
 - [ ] Gerar e integrar os **efeitos sonoros** (lista de arquivos `atk_*`, `fx_*`, `merge_t2..4`, `rarity_*`, `summon`, `boss_in`, `victory`, etc.).
 - [ ] Gerar as 7 folhas de **efeitos visuais** e integrar (`FXART`).
 - [ ] **Animação** dos 8 inimigos e 6 chefes (teste do goblin aprovado em vídeo 3/4); depois o ataque dos heróis.

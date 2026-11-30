@@ -89,7 +89,7 @@ function recalc(){
     if(tier>(G.linPrev[tg]||0))G.linFlash[tg]=1.1;
     G.linPrev[tg]=tier;
   }
-  for(const u of G.units){u.buff=0;u.auraSpd=0;u.auraDmg=0;u.auraDr=0;u.auraSlow=0}
+  for(const u of G.units){u.buff=0;u.auraSpd=0;u.auraDmg=0;u.auraDr=0;u.auraSlow=0;u.auraBurn=0}
   for(const s of G.units){
     if(s.down||s.minion)continue;
     const ab=ABIL[s.cls];
@@ -100,7 +100,7 @@ function recalc(){
         if(ab.globalDmg)u.auraDmg=Math.min(0.55,u.auraDmg+ab.globalDmg);
         if(ab.globalDr)u.auraDr=Math.min(0.40,u.auraDr+ab.globalDr);
       }
-    }else if(ab&&(ab.auraSpd||ab.auraDmg||ab.auraDr||ab.auraSlow)){
+    }else if(ab&&(ab.auraSpd||ab.auraDmg||ab.auraDr||ab.auraSlow||ab.auraBurn)){
       for(const u of G.units){
         if(u===s||u.down)continue;
         if(Math.abs(u.col-s.col)+Math.abs(u.r-s.r)===1){
@@ -108,6 +108,7 @@ function recalc(){
           if(ab.auraDmg)u.auraDmg=Math.min(0.55,u.auraDmg+ab.auraDmg);
           if(ab.auraDr)u.auraDr=Math.min(0.40,u.auraDr+ab.auraDr);
           if(ab.auraSlow)u.auraSlow=Math.max(u.auraSlow,ab.auraSlow);
+          if(ab.auraBurn)u.auraBurn=Math.max(u.auraBurn||0,ab.auraBurn);
         }
       }
     }else{
@@ -146,7 +147,7 @@ function plantTrap(u){
   let y=EROWS-0.95-mine.length*1.55;
   if(mine.some(t=>Math.abs(t.y-y)<0.8))y=Math.max(1.1,EROWS-2.4);
   G.traps.push({owner:u,cls:u.cls,sch:C[u.cls].s,kind:ab.trap,col:u.col,y,rad:ab.rad||1.0,dmg:st(u).dmg*(ab.dmgPct||1),ab,pop:1});
-  puff(u.col,y,6,ab.trap==="mina_gelo"?"#9eeeff":ab.trap==="poca"?"#86d957":ab.trap==="runa"?"#ffe55c":"#ff9a5c",1.1,0.35,0.045);sfx("trap_set");
+  puff(u.col,y,6,ab.trap==="mina_gelo"?"#9eeeff":ab.trap==="poca"?"#86d957":ab.trap==="runa"?"#ffe55c":ab.trap==="selo"?"#ffe27a":"#ff9a5c",1.1,0.35,0.045);sfx("trap_set");
 }
 function vanishMinion(mn){
   if(!G||!mn)return;
@@ -162,7 +163,7 @@ function spawnMinion(u){
   const cells=freeCells();if(!cells.length)return;
   cells.sort((a,b)=>(Math.abs(a[0]-u.col)+Math.abs(a[1]-u.r))-(Math.abs(b[0]-u.col)+Math.abs(b[1]-u.r)));
   const[col,r]=cells[0];
-  const s=st(u),kind=ab.minion,isRng=kind==="torreta",schCol=SCH[C[u.cls].s].c;
+  const s=st(u),kind=ab.minion,isRng=kind==="torreta"||kind==="querubim",schCol=SCH[C[u.cls].s].c;
   const m={
     cls:u.cls,col,r,x:col,y:uy(r),rar:u.rar,lvf:u.lvf,pw:u.pw,
     minion:true,mKind:kind,owner:u,
@@ -173,6 +174,6 @@ function spawnMinion(u){
   G.units.push(m);sfx("minion_in");
   puff(m.x,m.y,12,schCol,1.5,0.45,0.055);
   puff(m.x,m.y,6,"#ffffff",0.95,0.38,0.042);
-  G.floats.push({x:m.x,y:m.y-0.35,t:0.9,txt:kind==="lobo"?"Lobo!":kind==="esqueleto"?"Esqueleto!":kind==="broto"?"Broto!":kind==="golem"?"Golem!":"Torreta!",col:schCol});
+  G.floats.push({x:m.x,y:m.y-0.35,t:0.9,txt:kind==="lobo"?"Lobo!":kind==="esqueleto"?"Esqueleto!":kind==="broto"?"Broto!":kind==="golem"?"Golem!":kind==="salamandra"?"Salamandra!":kind==="querubim"?"Querubim!":"Torreta!",col:schCol});
   recalc();
 }

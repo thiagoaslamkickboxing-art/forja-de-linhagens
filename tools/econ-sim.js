@@ -3,7 +3,7 @@
 // ESC=n vitórias extras de Escalada/dia após o Reino 2 (puxam da mesma bolsa); ESCC=moedas por vitória (100, ESC_COINS).
 // Variáveis para testar variantes: BAG=30,9,1 LEG=200 TP=30 TO=180 MINST=0 (Madeira no altar) TM=15 W=0 (sem peso) SKIP=0 (sem gastar gemas) NPD=0.5 (metade do ritmo de fases) ONLY=1 (só o novo)
 // CHESTS e PITY_* são lidos de src/data/economy.js. As recompensas de fase/calendário/missões e os heróis-base (H)
-// continuam copiados aqui: se mudarem no jogo, atualize.
+// continuam copiados aqui (os heróis-base agora vêm do ROSTER): se mudarem no jogo, atualize.
 // Demais valores copiados do jogo em 29/11/2026. Premissas de comportamento marcadas HIP.
 const SEEDS=+process.argv[2]||300, DAYS=+(process.env.DAYS||60); // DAYS=n simula n dias (o padrão 60 mantém as metas do GDD)
 let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
@@ -19,10 +19,19 @@ const RAR_K={C:1,R:0.55,E:0.3,L:0.15};
 const UPGM=(process.env.UPGM||"1,1,1,1,1,1,1,1,1").split(",").map(Number); // UPGM: multiplicador do custo por nível (9 valores)
 const cardsNeed=(r,lv)=>lv>=10?0:Math.max(1,Math.ceil(UPC[lv-1]*RAR_K[r]));
 const RAR_OF={};
-// heróis-base por escola e raridade (GDD 3.1)
-const H={F:{C:["piro","alquimista"],R:["anao","brasa"],E:["dragonesa"],L:["arqueiraF"]},G:{C:["crio","yeti"],R:["lanceira","bardo"],E:["rainha","sentinela"],L:["golemante"]},
+// heróis-base por escola e raridade (GDD 3.1): lidos DIRETO do ROSTER (src/data/heroes.js).
+// OLD37=1 usa a lista antiga de 37 (antes dos 11 heróis de 30/11/2026), para comparar antes/depois.
+const H_GAME=(()=>{
+  const fs=require("fs"),path=require("path"),vm=require("vm");
+  const src=fs.readFileSync(path.join(__dirname,"..","src","data","heroes.js"),"utf8");
+  const ros=vm.runInNewContext(src+"\n;ROSTER",{},{filename:"src/data/heroes.js"});
+  const h={};for(const r of ros)if(r[1]===1){const s=r[2],rr=r[12];((h[s]=h[s]||{C:[],R:[],E:[],L:[]})[rr]).push(r[0])}
+  return h;
+})();
+const H_OLD={F:{C:["piro","alquimista"],R:["anao","brasa"],E:["dragonesa"],L:["arqueiraF"]},G:{C:["crio","yeti"],R:["lanceira","bardo"],E:["rainha","sentinela"],L:["golemante"]},
  L:{C:["cleriga","novica"],R:["cacadora"],E:["paladino","arcanjo"],L:["serafina"]},N:{C:["druida","domadora"],R:["elfa","cogumelos"],E:["urso"],L:["ent"]},
  R:{C:["xama","gnoma"],R:["monge","grifo"],E:["tempestade"],L:["runas"]},S:{C:["ladino","mercador"],R:["necro"],E:["corvos","lanterna"],L:["sombra"]}};
+const H=process.env.OLD37==="1"?H_OLD:H_GAME;
 const ALL_L=Object.values(H).flatMap(x=>x.L);
 for(const s in H)for(const r in H[s])for(const id of H[s][r])RAR_OF[id]=r;
 const unlockedSchools=ph=>{const s=["N","L"];if(ph>=10)s.push("S");if(ph>=20)s.push("R");if(ph>=30)s.push("G");if(ph>=40)s.push("F");return s};
@@ -167,5 +176,5 @@ for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
    "perdidos m/p/o",avg(s=>s.lost.m),avg(s=>s.lost.p),avg(s=>s.lost.o),"moedas",avg(s=>s.coins),"gemas sobra",avg(s=>s.gems),"gemas pulo",avg(s=>s.gemSpentSkip),"fases",avg(s=>s.cleared)].join(" | "));
   if(E.CARDS!=="0"){const a1=f=>(R.reduce((a,s)=>a+f(s),0)/R.length);
     console.log(["   moedas: ganhas",avg(s=>s.coins+s.spentUp+s.spentShop),"gastas evolução",avg(s=>s.spentUp),"gastas loja",avg(s=>s.spentShop),"saldo d30",avg(s=>s.coinsD30),"saldo d60",avg(s=>s.coins),
-      "| nível médio d30",a1(s=>s.lvD30).toFixed(2),"d60",a1(s=>avgLv(s)).toFixed(2),"| evoluções",avg(s=>s.ups),"| dias p/ ter os 37",pctD(R.map(s=>s.allOwn)),"| metade no nv10",pctD(R.map(s=>s.halfMax)),"| todos no nv10",pctD(R.map(s=>s.allMax)),"| d180 C/L/moedas",a1(s=>s.snap180?s.snap180.C:0).toFixed(1)+"/"+a1(s=>s.snap180?s.snap180.L:0).toFixed(1)+"/"+avg(s=>s.snap180?s.snap180.coins:0),"| d365 C/L/moedas",a1(s=>s.snap365?s.snap365.C:0).toFixed(1)+"/"+a1(s=>s.snap365?s.snap365.L:0).toFixed(1)+"/"+avg(s=>s.snap365?s.snap365.coins:0),"| forjadas",avg(s=>s.forged||0),"| Lend. nv médio",a1(s=>{const l=ALL_L.filter(id=>s.owned[id]);return l.length?l.reduce((a,id)=>a+s.lv[id],0)/l.length:0}).toFixed(2)].join(" "));}
+      "| nível médio d30",a1(s=>s.lvD30).toFixed(2),"d60",a1(s=>avgLv(s)).toFixed(2),"| evoluções",avg(s=>s.ups),"| dias p/ ter todos",pctD(R.map(s=>s.allOwn)),"| metade no nv10",pctD(R.map(s=>s.halfMax)),"| todos no nv10",pctD(R.map(s=>s.allMax)),"| d180 C/L/moedas",a1(s=>s.snap180?s.snap180.C:0).toFixed(1)+"/"+a1(s=>s.snap180?s.snap180.L:0).toFixed(1)+"/"+avg(s=>s.snap180?s.snap180.coins:0),"| d365 C/L/moedas",a1(s=>s.snap365?s.snap365.C:0).toFixed(1)+"/"+a1(s=>s.snap365?s.snap365.L:0).toFixed(1)+"/"+avg(s=>s.snap365?s.snap365.coins:0),"| forjadas",avg(s=>s.forged||0),"| Lend. nv médio",a1(s=>{const l=ALL_L.filter(id=>s.owned[id]);return l.length?l.reduce((a,id)=>a+s.lv[id],0)/l.length:0}).toFixed(2)].join(" "));}
 }

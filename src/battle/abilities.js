@@ -32,14 +32,14 @@ function triggerSummonAbil(u){
       hurt(e,d,u);puff(e.x,e.y,6,u.cls==="banshee"?"#c9a8ff":"#a8e4ff",1.2,0.4,0.05);
     }
     sfx(u.cls==="banshee"?"dark":"ice");
-  }else if(u.cls==="serafina"){
+  }else if(u.cls==="serafina"||u.cls==="feiticeira"){
     const tg=[...G.enemies].filter(e=>!e.dead).sort((a,b)=>b.y-a.y).slice(0,ab.targets||4);
     for(const e of tg){
       e.weakT=Math.max(e.weakT,(ab.weakDur||3.5)*dm);e.weakA=Math.max(e.weakA,ab.weakA||0.25);
-      applySchoolMark(e,"L",d,u);G.arcs.push({ring:1,x:e.x,y:e.y,r:0.8,t:0.24,h:48});
-      hurt(e,d,u);puff(e.x,e.y,6,"#ffe27a",1.2,0.4,0.05);
+      applySchoolMark(e,c.s,d,u);G.arcs.push({ring:1,x:e.x,y:e.y,r:0.8,t:0.24,h:c.s==="S"?285:48});
+      hurt(e,d,u);puff(e.x,e.y,6,c.s==="S"?"#c06bd9":"#ffe27a",1.2,0.4,0.05);
     }
-    sfx("fire");
+    sfx(c.s==="S"?"dark":"fire");
   }else if(u.cls==="valqC"||u.cls==="mamute"){
     for(const e of[...G.enemies])if(!e.dead&&e.col===u.col){
       e.slowT=Math.max(e.slowT,(ab.slowDur||2.5)*dm);e.slowF=Math.max(e.slowF,ab.slowF||0.45);tryReact(e,"slow",d,"G",u);

@@ -31,6 +31,7 @@ function fuse(a,b){
   const catRar=((abA&&abA.catRar)||0)+((abB&&abB.catRar)||0);
   const catGold=((abA&&abA.catGold)||0)+((abB&&abB.catGold)||0);
   const hadPiro=a.cls==="piro"||b.cls==="piro",hadCrio=a.cls==="crio"||b.cls==="crio",hadTemp=a.cls==="tempestade"||b.cls==="tempestade";
+  const hadRel=a.cls==="relicario"||b.cls==="relicario",hadEsp=a.cls==="esporeira"||b.cls==="esporeira",hadCon=a.cls==="contrabandista"||b.cls==="contrabandista";
   const prevDmg=Math.max(st(a).dmg,st(b).dmg);
   let rar;
   if(r.divine){
@@ -57,6 +58,9 @@ function fuse(a,b){
   else if(catRar>0)G.floats.push({x:b.x,y:b.y-0.8,t:1.1,txt:"CATALISADOR +"+catRar+"% RAR!",col:"#d79bff"});
   if(hadPiro&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col)status(e,{burn:2},prevDmg,"F",b);
   if(hadCrio&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col)status(e,{slow:2},prevDmg,"G",b);
+  if(hadEsp&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col)status(e,{poison:ABIL.esporeira.poisStacks||2},prevDmg,"N",b);
+  if(hadCon&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col){e.stunT=Math.max(e.stunT,(ABIL.contrabandista.stunDur||0.6)*(e.boss?0.4:1)*durMult());tryReact(e,"stun",prevDmg,"R",b)}
+  if(hadRel)for(const o of G.units)if(o!==b&&!o.down&&!o.minion&&Math.abs(o.col-b.col)+Math.abs(o.r-b.r)===1)healHero(o,o.mhp*(ABIL.relicario.healPct||0.2));
   if(hadTemp&&G.enemies.length){const ed=prevDmg*1.5*0.5;for(const e of[...G.enemies]){G.arcs.push({x1:b.x,y1:b.y,x2:e.x,y2:e.y,t:0.22});hurt(e,ed,b)}sfx("bolt")}
   const isTut=!!(G&&G.ph&&G.ph.mode==="tutorial")||!!(G&&G.testGod); // tutorial e teste de Deus não contam como progresso
   if(!isTut){

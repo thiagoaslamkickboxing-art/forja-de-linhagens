@@ -152,7 +152,7 @@ function drawReachOverlay(pv,now){
       const[tx,ty]=P2(ts.col,ts.y),r=Math.max(10,cw*0.2*sc(ts.y));
       ctx.setLineDash([]);ctx.globalAlpha=0.85;ctx.fillStyle=RANGE_STYLE.trapColor;
       ctx.font=`700 ${r}px "Alegreya Sans",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.fillText(ts.kind==="mina_gelo"?"❄":ts.kind==="poca"?"☣":ts.kind==="runa"?"⚡":"▲",tx,ty);
+      ctx.fillText(ts.kind==="mina_gelo"?"❄":ts.kind==="poca"?"☣":ts.kind==="runa"?"⚡":ts.kind==="selo"?"✠":"▲",tx,ty);
     }
     ctx.textBaseline="alphabetic";
   }

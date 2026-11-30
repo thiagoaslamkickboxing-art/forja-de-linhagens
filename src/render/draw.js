@@ -15,11 +15,11 @@ function draw(){
     const tim=FXIMG[trapFxKey(tr)];
     if(tim){drawTrapSprite(tr,tim,x,y,s,now);continue}
     const r=cw*0.28*s*(1+tr.pop*0.25);
-    const col=tr.kind==="mina_gelo"?"#9eeeff":tr.kind==="poca"?"#86d957":tr.kind==="runa"?"#ffe55c":(tr.sch==="F"?"#ff8a3c":"#c06bd9");
+    const col=tr.kind==="mina_gelo"?"#9eeeff":tr.kind==="poca"?"#86d957":tr.kind==="runa"?"#ffe55c":tr.kind==="selo"?"#ffe27a":(tr.sch==="F"?"#ff8a3c":"#c06bd9");
     ctx.fillStyle=col+"44";ctx.strokeStyle=col;ctx.lineWidth=2;
     ctx.beginPath();ctx.ellipse(x,y,r,r*0.48,0,0,7);ctx.fill();ctx.stroke();
     ctx.fillStyle=col;ctx.font=`700 ${Math.max(10,r*0.9)}px "Alegreya Sans",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.fillText(tr.kind==="mina_gelo"?"❄":tr.kind==="poca"?"☣":tr.kind==="runa"?"⚡":"▲",x,y);
+    ctx.fillText(tr.kind==="mina_gelo"?"❄":tr.kind==="poca"?"☣":tr.kind==="runa"?"⚡":tr.kind==="selo"?"✠":"▲",x,y);
     ctx.textBaseline="alphabetic";
   }
   // prévia da próxima onda
