@@ -9,10 +9,10 @@ const SEEDS=+process.argv[2]||300, DAYS=+(process.env.DAYS||60); // DAYS=n simul
 let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 // CHESTS (cartas, moedas, chances, mínimo) e a garantia do Baú de Ouro vêm DIRETO do jogo (src/data/economy.js),
 // sem cópia: mudou lá, a simulação já usa o valor novo.
-const {CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT}=(()=>{
+const {CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L}=(()=>{
   const fs=require("fs"),path=require("path"),vm=require("vm");
   const src=fs.readFileSync(path.join(__dirname,"..","src","data","economy.js"),"utf8");
-  return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT})",{},{filename:"src/data/economy.js"});
+  return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L})",{},{filename:"src/data/economy.js"});
 })();
 // Cartas e evolução (src/meta/altar.js openChest e src/meta/progress.js cardsNeed). RAR[r].k copiado de src/data/heroes.js.
 const RAR_K={C:1,R:0.55,E:0.3,L:0.15};
@@ -141,6 +141,12 @@ function run(prof,mode){
       let best=null;for(const id in S.owned){const lv=S.lv[id];if(lv>=10)continue;const need=cardsNeed(RAR_OF[id],lv);if(S.cards[id]>=need&&S.coins>=UPG[lv-1]*UPGM[lv-1]&&(!best||lv<S.lv[best]))best=id}
       if(!best)break;const lv=S.lv[best];S.cards[best]-=cardsNeed(RAR_OF[best],lv);S.coins-=UPG[lv-1]*UPGM[lv-1];S.spentUp+=UPG[lv-1]*UPGM[lv-1];S.lv[best]++;S.ups++;
     }
+    // Forja Lendária (HIP): depois de evoluir, gasta o que passar de uma reserva de 3.000 moedas em cartas do Lendário de menor nível
+    if(E.FORGE!=="0"&&FORGE_L){const fp=E.FP?+E.FP:FORGE_L.price;
+      for(let n=0;n<30;n++){const ls=ALL_L.filter(id=>S.owned[id]&&S.lv[id]<10).sort((a,b)=>S.lv[a]-S.lv[b]);if(!ls.length)break;
+        const pr=Math.round(fp*Math.pow(FORGE_L.mult,n));if(S.coins-pr<3000)break;S.coins-=pr;S.spentForge=(S.spentForge||0)+pr;S.cards[ls[0]]++;S.forged=(S.forged||0)+1}
+      for(let g=0;g<200;g++){let best=null;for(const id in S.owned){const lv=S.lv[id];if(lv>=10)continue;const need=cardsNeed(RAR_OF[id],lv);if(S.cards[id]>=need&&S.coins>=UPG[lv-1]*UPGM[lv-1]&&(!best||lv<S.lv[best]))best=id}
+        if(!best)break;const lv=S.lv[best];S.cards[best]-=cardsNeed(RAR_OF[best],lv);S.coins-=UPG[lv-1]*UPGM[lv-1];S.spentUp+=UPG[lv-1]*UPGM[lv-1];S.lv[best]++;S.ups++}}
     if(S.day===30){S.coinsD30=S.coins;S.lvD30=avgLv(S)}
     if(S.day===180||S.day===365){const l=ALL_L.filter(id=>S.owned[id]),c=Object.keys(RAR_OF).filter(id=>RAR_OF[id]==="C"&&S.owned[id]);S["snap"+S.day]={L:l.length?l.reduce((a,id)=>a+S.lv[id],0)/l.length:0,C:c.length?c.reduce((a,id)=>a+S.lv[id],0)/c.length:0,coins:S.coins}}
     {const ids=Object.keys(RAR_OF),own=ids.filter(id=>S.owned[id]).length,mx=ids.filter(id=>S.owned[id]&&S.lv[id]>=10).length; // marcos da coleção
@@ -161,5 +167,5 @@ for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
    "perdidos m/p/o",avg(s=>s.lost.m),avg(s=>s.lost.p),avg(s=>s.lost.o),"moedas",avg(s=>s.coins),"gemas sobra",avg(s=>s.gems),"gemas pulo",avg(s=>s.gemSpentSkip),"fases",avg(s=>s.cleared)].join(" | "));
   if(E.CARDS!=="0"){const a1=f=>(R.reduce((a,s)=>a+f(s),0)/R.length);
     console.log(["   moedas: ganhas",avg(s=>s.coins+s.spentUp+s.spentShop),"gastas evolução",avg(s=>s.spentUp),"gastas loja",avg(s=>s.spentShop),"saldo d30",avg(s=>s.coinsD30),"saldo d60",avg(s=>s.coins),
-      "| nível médio d30",a1(s=>s.lvD30).toFixed(2),"d60",a1(s=>avgLv(s)).toFixed(2),"| evoluções",avg(s=>s.ups),"| dias p/ ter os 37",pctD(R.map(s=>s.allOwn)),"| metade no nv10",pctD(R.map(s=>s.halfMax)),"| todos no nv10",pctD(R.map(s=>s.allMax)),"| d180 C/L/moedas",a1(s=>s.snap180?s.snap180.C:0).toFixed(1)+"/"+a1(s=>s.snap180?s.snap180.L:0).toFixed(1)+"/"+avg(s=>s.snap180?s.snap180.coins:0),"| d365 C/L/moedas",a1(s=>s.snap365?s.snap365.C:0).toFixed(1)+"/"+a1(s=>s.snap365?s.snap365.L:0).toFixed(1)+"/"+avg(s=>s.snap365?s.snap365.coins:0),"| Lend. nv médio",a1(s=>{const l=ALL_L.filter(id=>s.owned[id]);return l.length?l.reduce((a,id)=>a+s.lv[id],0)/l.length:0}).toFixed(2)].join(" "));}
+      "| nível médio d30",a1(s=>s.lvD30).toFixed(2),"d60",a1(s=>avgLv(s)).toFixed(2),"| evoluções",avg(s=>s.ups),"| dias p/ ter os 37",pctD(R.map(s=>s.allOwn)),"| metade no nv10",pctD(R.map(s=>s.halfMax)),"| todos no nv10",pctD(R.map(s=>s.allMax)),"| d180 C/L/moedas",a1(s=>s.snap180?s.snap180.C:0).toFixed(1)+"/"+a1(s=>s.snap180?s.snap180.L:0).toFixed(1)+"/"+avg(s=>s.snap180?s.snap180.coins:0),"| d365 C/L/moedas",a1(s=>s.snap365?s.snap365.C:0).toFixed(1)+"/"+a1(s=>s.snap365?s.snap365.L:0).toFixed(1)+"/"+avg(s=>s.snap365?s.snap365.coins:0),"| forjadas",avg(s=>s.forged||0),"| Lend. nv médio",a1(s=>{const l=ALL_L.filter(id=>s.owned[id]);return l.length?l.reduce((a,id)=>a+s.lv[id],0)/l.length:0}).toFixed(2)].join(" "));}
 }

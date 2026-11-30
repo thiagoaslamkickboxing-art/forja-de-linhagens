@@ -54,7 +54,7 @@ function renderShop(){
   rb.textContent="";
   if(left>0){rb.append("Renovar (",left,"/3) · 20 ",curIco("g"));rb.disabled=P.gems<20}
   else{rb.textContent="Renovado (3/3)";rb.disabled=true}
-  rb.onclick=()=>{if(rb.disabled)return;P.gems-=20;st2.ref++;const spB=st2.bought.sp;st2.bought=spB?{sp:1}:{};shopPop="ref";persist();sfx("buy");hToast("Ofertas renovadas!");renderHome()};
+  rb.onclick=()=>{if(rb.disabled)return;P.gems-=20;st2.ref++;const keep={};if(st2.bought.sp)keep.sp=1;if(st2.bought.forge)keep.forge=st2.bought.forge;st2.bought=keep;/* renovar não zera o preço da Forja */shopPop="ref";persist();sfx("buy");hToast("Ofertas renovadas!");renderHome()};
   const spBox=$("shopSpecial");
   if(spBox){
     spBox.textContent="";
@@ -133,6 +133,7 @@ function renderShop(){
     card.append(nm,qt,btn);grid.appendChild(card);
   });
   const fix=$("shopFixed");fix.textContent="";
+  renderForge(fix,st2);
   const ex=document.createElement("div");ex.className="shRow"+(shopPop==="ex"?" popBuy":"");
   const exIco=document.createElement("div");exIco.style.cssText="width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--gold);background:var(--moss2);border:1px solid var(--gold);border-radius:6px;flex:none";exIco.appendChild(curIco("c"));
   const exTx=document.createElement("div");exTx.className="tx";
@@ -143,4 +144,35 @@ function renderShop(){
   exBtn.onclick=()=>{if(exBtn.disabled)return;P.gems-=10;P.coins+=500;shopPop="ex";track("shopBuys");persist(true);sfx("buy");hToast("+500 moedas!");renderHome()};
   ex.append(exIco,exTx,exBtn);fix.appendChild(ex);
   shopPop=null;
+}
+// Forja Lendária (FORGE_L em src/data/economy.js): 1 carta de um Lendário que o jogador já tem, paga em moedas;
+// o preço sobe a cada compra no dia (contador em P.shop.bought.forge, que zera à meia-noite).
+let forgePick=null;
+function forgePrice(st2){return Math.round(FORGE_L.price*Math.pow(FORGE_L.mult,st2.bought.forge||0))}
+function renderForge(box,st2){
+  if(!BASES.some(id=>C[id].rar==="L"&&P.heroes[id]))return; // aparece depois do 1º Lendário
+  const legs=BASES.filter(id=>C[id].rar==="L"&&P.heroes[id]&&P.heroes[id].lv<10).sort((a,b)=>P.heroes[a].lv-P.heroes[b].lv);
+  if(!legs.includes(forgePick))forgePick=legs[0]||null;
+  const price=forgePrice(st2),row=document.createElement("div");row.className="shRow forgeRow"+(shopPop==="fg"?" popBuy":"");
+  let ico;if(forgePick)ico=icon(C[forgePick],48);else{ico=document.createElement("div");ico.className="fgIco";ico.textContent="⚒"}
+  const tx=document.createElement("div");tx.className="tx";
+  const nm=document.createElement("div");nm.className="nm";nm.textContent="Forja Lendária";nm.style.color="#ffb83d";
+  const mt=document.createElement("div");mt.className="mt";
+  if(!forgePick)mt.textContent="Todos os seus Lendários estão no nível máximo.";
+  else{
+    mt.textContent="1 carta do Lendário escolhido. O preço sobe a cada compra no dia"+((st2.bought.forge||0)?" (já forjou "+st2.bought.forge+" hoje).":".");
+    if(legs.length>1){
+      const sel=document.createElement("select");sel.className="fgSel";sel.setAttribute("aria-label","Lendário da Forja");
+      for(const id of legs){const o=document.createElement("option");o.value=String(id);o.textContent=String(C[id].n)+" · nv "+P.heroes[id].lv+" · "+P.heroes[id].cards+"/"+cardsNeed(id)+" cartas";if(id===forgePick)o.selected=true;sel.appendChild(o)}
+      sel.onchange=()=>{forgePick=sel.value;renderShop()};tx.append(nm,mt,sel);
+    }else mt.textContent=C[forgePick].n+" · nv "+P.heroes[forgePick].lv+" · "+P.heroes[forgePick].cards+"/"+cardsNeed(forgePick)+" cartas. "+mt.textContent;
+  }
+  if(!tx.children.length)tx.append(nm,mt);
+  const btn=document.createElement("button");btn.className="btn go";btn.append(curIco("c"),String(price));btn.disabled=!forgePick||P.coins<price;
+  btn.onclick=()=>{
+    if(btn.disabled||!forgePick)return;const id=forgePick;
+    P.coins-=price;grantHeroCards(id,1);st2.bought.forge=(st2.bought.forge||0)+1;shopPop="fg";track("shopBuys");persist(true);sfx("buy");
+    hToast("+1 carta de "+C[id].n+"!");renderHome();
+  };
+  row.append(ico,tx,btn);box.appendChild(row);
 }

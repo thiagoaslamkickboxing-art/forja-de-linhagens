@@ -1237,3 +1237,7 @@ body.fx-low .tm-sparks { display: none !important; }
 #shopSpecial>*{box-shadow:0 0 18px -6px rgba(90,169,255,.8)}
 @media (prefers-reduced-motion: reduce){#home .qs .btn.go,#home .ach .btn.go{animation:none !important}}
 body.fx-low #home .qs .btn.go,body.fx-low #home .ach .btn.go{animation:none !important}
+/* Forja Lendária (loja) */
+.forgeRow{border-color:#ffb83d !important;box-shadow:0 0 16px -6px rgba(255,184,61,.8)}
+.forgeRow .fgIco{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#ffb83d;border:1px solid #ffb83d;border-radius:6px;flex:none}
+.forgeRow .fgSel{margin-top:5px;width:100%;max-width:260px;font-size:12px;padding:4px 6px;border-radius:6px;background:#0a120f;color:var(--parch);border:1px solid var(--line)}

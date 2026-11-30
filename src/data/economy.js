@@ -12,6 +12,10 @@ function prepDurationFor(wNum){
 // Evolução: cartas (UPC, × RAR.k) e moedas (UPG) para subir do nível i+1 para i+2. Níveis 7–10 ficaram ×1,5/×2/×2,5/×3
 // (30/11/2026) para a moeda continuar valendo no fim do jogo (econ-sim: saldo do intenso no dia 60 caiu de 272 mil para ~2 mil).
 const UPC=[3,8,16,28,44,66,94,128,170],UPG=[25,60,120,210,340,750,1440,2450,3900];
+// Forja Lendária (loja): 1 carta de um Lendário-base que o jogador JÁ TEM (escolhe qual), paga em moedas.
+// O preço sobe ×mult a cada compra no mesmo dia (zera à meia-noite; contador em P.shop.bought.forge, sem campo novo no save).
+// É o ralo de moedas do fim do jogo e o caminho previsível para o Lendário (o baú continua sendo a forma de DESCOBRIR).
+const FORGE_L={price:5000,mult:1.5};
 // Fase repetida que já tem 3 estrelas rende esta fração das moedas (o Infinito e os desafios não mudam)
 const REPLAY_COIN_MULT=0.5;
 const CHESTS={
