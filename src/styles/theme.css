@@ -1155,3 +1155,41 @@ body.fx-low #tabM {
   animation: none !important;
 }
 body.fx-low .tm-sparks { display: none !important; }
+
+/* ==========================================================================
+   12. ETAPA 2 — abertura de baú, partículas da interface, estrelas, evolução
+   (ui/juice.js e ui/chest-reveal.js; com body.fx-low o JS usa o modo simples)
+   ========================================================================== */
+#juiceFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.jFlash{position:fixed;inset:0;pointer-events:none;z-index:59;animation:jFlash .45s ease-out forwards}
+@keyframes jFlash{from{opacity:.85}to{opacity:0}}
+#lootOk[hidden]{display:none !important}
+.lootStage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:250px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lootStage[hidden]{display:none}
+.lootStage::before{content:"";position:absolute;left:50%;top:44%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:radial-gradient(circle,var(--rc) 0%,transparent 66%);opacity:.32;animation:lsGlow 1.2s ease-in-out infinite alternate;pointer-events:none}
+.lootStage.rE::before{opacity:.5}
+.lootStage.rL::before{opacity:.75;animation-duration:.55s}
+.lsChest{position:relative;filter:drop-shadow(0 0 14px var(--rc));animation:lsShake .26s ease-in-out infinite}
+.lootStage.rC .lsChest{animation-name:lsShakeS}
+.lootStage.rL .lsChest{animation-name:lsShakeL;animation-duration:.18s}
+.lsChest.open{animation:lsOpen .45s cubic-bezier(.2,1.6,.4,1) forwards}
+.lsHint{position:relative;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);animation:lsHint 1.1s ease-in-out infinite alternate}
+@keyframes lsShakeS{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+@keyframes lsShake{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-4deg) translateY(-2px)}75%{transform:rotate(4deg) translateY(-2px)}}
+@keyframes lsShakeL{0%,100%{transform:rotate(0) scale(1.02)}25%{transform:rotate(-6deg) translate(-2px,-3px) scale(1.06)}75%{transform:rotate(6deg) translate(2px,-3px) scale(1.06)}}
+@keyframes lsOpen{0%{transform:scale(1)}40%{transform:scale(1.28);filter:brightness(2.4) drop-shadow(0 0 34px var(--rc))}100%{transform:scale(.25);opacity:0}}
+@keyframes lsGlow{from{transform:scale(.88)}to{transform:scale(1.12)}}
+@keyframes lsHint{from{opacity:.45}to{opacity:1}}
+.lt.flip{animation:none;transform-origin:left center}
+.lt.flip.go{animation:ltFlip .42s cubic-bezier(.2,1.3,.4,1) both}
+.lt.rE.go{box-shadow:0 0 14px -3px var(--rc)}
+.lt.rL.go{box-shadow:0 0 22px -2px var(--rc);background:linear-gradient(100deg,var(--moss2) 30%,rgba(255,184,61,.28) 50%,var(--moss2) 70%) 0 0/250% 100%;animation:ltFlip .5s cubic-bezier(.2,1.3,.4,1) both,ltShine 1.6s .5s ease-in-out 2}
+.lt.go .new{animation:ltNew .5s .2s both}
+@keyframes ltFlip{from{opacity:0;transform:perspective(600px) rotateY(-80deg) scale(.9)}to{opacity:1;transform:none}}
+@keyframes ltShine{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes ltNew{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
+#oStars .stPop{display:inline-block;animation:stPop .45s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes stPop{from{opacity:0;transform:scale(0) rotate(-40deg)}to{opacity:1;transform:none}}
+#heroIco.lvPop{animation:lvPop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lvPop{0%{transform:scale(1)}35%{transform:scale(1.22);filter:brightness(1.8) drop-shadow(0 0 16px #ffd66b)}100%{transform:none}}
+@media (prefers-reduced-motion: reduce){.lsChest,.lootStage::before,.lsHint,.lt.flip.go,.lt.go .new,#oStars .stPop,#heroIco.lvPop{animation:none !important}}

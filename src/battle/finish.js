@@ -194,7 +194,7 @@ function finish(won){
     }
     startPhase(target);
   };
-  $("tipc").classList.remove("on");$("over").classList.add("on");
+  $("tipc").classList.remove("on");$("over").classList.add("on");animOverStars();
   if(unlockedRealmEntry)showRealmUnlock(unlockedRealmEntry,unlockedFreeCards);
 }
 

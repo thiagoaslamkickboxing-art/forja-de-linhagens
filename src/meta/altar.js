@@ -180,12 +180,7 @@ function openChest(t){
   const rows=[];
   for(const id in got){let n=got[id],isNew=false;if(!P.heroes[id]){P.heroes[id]={lv:1,cards:0};updateBestRar(id,C[id].rar);isNew=true;n--;if(P.deck.length<6)P.deck.push(id)}P.heroes[id].cards+=n;rows.push({id,n,isNew})}
   rows.sort((a,b)=>"CREL".indexOf(C[b.id].rar)-"CREL".indexOf(C[a.id].rar));
-  P.coins+=coins;persist(true);sfx(rows.some(r=>r.isNew)?"win":"discover");
-  $("lootName").textContent=ch.n;const list=$("lootList");list.textContent="";
-  rows.forEach((r,i)=>{const c=C[r.id],el=document.createElement("div");el.className="lt";el.style.borderLeftColor=RAR[c.rar].c;el.style.animationDelay=(i*0.18)+"s";
-    const tx=document.createElement("div"),n=document.createElement("div");n.className="n";n.textContent=c.n;const d=document.createElement("div");d.className="d";d.style.color=RAR[c.rar].c;d.textContent=RAR[c.rar].n+(r.n>0?" · +"+r.n+" cartas":"");tx.append(n,d);el.append(icon(c,48),tx);
-    if(r.isNew){const nw=document.createElement("div");nw.className="new";nw.textContent="NOVO";el.appendChild(nw)}list.appendChild(el)});
-  const cr=document.createElement("div");cr.className="lt";cr.style.borderLeftColor="#e4b548";cr.style.animationDelay=(rows.length*0.18)+"s";const cn=document.createElement("div");cn.className="n";cn.textContent="+"+coins+" moedas";cr.appendChild(cn);list.appendChild(cr);
-  $("loot").classList.add("on");renderHome();
+  P.coins+=coins;persist(true);
+  showLoot(t,ch,rows,coins); // ui/chest-reveal.js: abertura em etapas (ou a lista simples com "Efeitos: Baixo")
 }
-$("lootOk").onclick=()=>$("loot").classList.remove("on");
+$("lootOk").onclick=()=>{lootClear();$("loot").classList.remove("on")};

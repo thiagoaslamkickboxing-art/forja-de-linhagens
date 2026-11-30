@@ -463,7 +463,7 @@ function openHero(id){
       const need=cardsNeed(id),price=h.lv<10?UPG[h.lv-1]:0,inDeck=P.deck.includes(id);
       $("heroProg").textContent=need?"Cartas: "+h.cards+"/"+need+". Cada nível soma +12% de dano e de vida, e as fusões herdam a média dos dois pais.":"Nível máximo alcançado.";
       up.textContent=need?"Evoluir · "+price+" moedas":"Nível máximo";up.disabled=!need||h.cards<need||P.coins<price;
-      up.onclick=()=>{if(up.disabled)return;h.cards-=need;P.coins-=price;h.lv++;track("upgrades");persist();sfx("discover");renderHome();openHero(id)};
+      up.onclick=()=>{if(up.disabled)return;h.cards-=need;P.coins-=price;h.lv++;track("upgrades");persist();renderHome();openHero(id);lvUpFx()};
       dk.textContent=inDeck?"Tirar do deck":P.deck.length>=6?"Deck cheio (6)":"Pôr no deck";dk.disabled=(!inDeck&&P.deck.length>=6);
       dk.onclick=()=>{if(dk.disabled)return;if(inDeck)P.decks[P.activeDeck].cards=P.deck.filter(x=>x!==id);else P.decks[P.activeDeck].cards.push(id);syncActiveDeck();persist();sfx("summon");renderHome();openHero(id)};
     }else $("heroProg").textContent="";

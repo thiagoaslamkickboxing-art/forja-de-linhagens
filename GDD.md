@@ -187,7 +187,13 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
   - Cabeçalhos em `public/_headers` (aplicados pelo Cloudflare): músicas como `audio/mp4` com cache longo; `assets/*` com cache imutável.
 - **Áudio:** `src/services/audio-manager.js` (barramentos master/music/sfx/ui).
   - Trilha em `music/*.m4a`: m_titulo, m_menu, m_floresta, m_pantano, m_deserto, m_neve, m_vulcao, m_abismo, m_chefe, j_vitoria, j_derrota.
-  - Efeitos sonoros em arquivo: **ainda não gerados** (o jogo usa síntese).
+  - **Efeitos sonoros em arquivo** (`src/services/sfx-files.js`): `public/sfx/<chave>.m4a` (ou .mp3/.ogg/.wav). Se o arquivo existir no asset-manifest, `sfx("<chave>")` toca ele; se faltar ou falhar, toca o som sintetizado de `audio-sfx.js`. Basta colocar o arquivo e rodar o build: não há lista manual. Volume em `SFX_FILE_GAIN` (base 0,5) e `SFX_FILE_VOL` (por chave). Pacote Essencial.
+  - Chaves usadas pelo jogo:
+    - Interface: `ui_tap` (botão), `ui_tab` (aba), `buy` (compra), `no` (ação negada), `coin` (moedas contando), `star` (estrela no fim da fase), `lvup` (evoluir carta).
+    - Baú: `chest_shake` (tremida, 3 a 6 vezes), `chest_open` (abre), `card_flip` (carta comum/rara), `rarity_e`, `rarity_l`, `rarity_s` (revelação por raridade), `discover`, `win`.
+    - Batalha: `arrow`, `slash`, `fire`, `ice`, `bolt`, `venom`, `dark`, `holy`, `plain`, `death`, `summon`, `fuse`, `wave`, `clear`, `leak`, `over`, `meteor`, `roar`, `heal`, `legend`, `divine`.
+  - Recomendação: curtos (0,1–1,5 s; `chest_open` e `rarity_l` até 2,5 s), sem silêncio no início, mono, m4a/AAC 96–128 kbps.
+- **Efeitos de interface** (`src/ui/juice.js`, `src/ui/chest-reveal.js`): partículas (`burst`/`burstAt`), clarão (`flash`), contador (`countUp`), vibração (`haptic`), abertura de baú em etapas, estrelas do fim de fase e faíscas ao evoluir. Com “Efeitos: Baixo” ou `prefers-reduced-motion`, volta ao comportamento simples. Só visual: não mexe em P nem no combate.
 
 ---
 
@@ -220,14 +226,14 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 | Caminho | Função |
 |---|---|
 | `index.html` | só o HTML (telas e overlays) e as tags `<script src="/@forja/...">` |
-| `src/game.order.json` | ordem dos 52 arquivos do jogo (não reordenar sem testar) |
+| `src/game.order.json` | ordem dos 55 arquivos do jogo (não reordenar sem testar) |
 | `src/core/` | `util` ($, warnOnce), `state` (P, chave do save), `save` (backup, nuvem, carga do save), `loop` (frame), `boot` (start, SW) |
 | `src/data/` | `heroes` (RAR, ROSTER, C/RES, FUSION_SAME/SUM/PITY_MAX), `abilities` (TRIG, TROLE, REACT_CFG, ABIL, LINEAGES), `economy` (PREP_*, CHESTS, CHEST_TIME, CHEST_BAG, PITY_*, DAILY_OFFER_CFG), `realms` (PHASES, REALMS, REALM_UNLOCK, SAVE_VER), `combat` (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC), `stages`, `challenges`, `escalada` (ESC_*), `quests` (QUESTS, ACH) |
 | `src/battle/` | `field` (campo, papéis, unidades, recalc), `abilities` (gatilhos), `waves`, `combat` (reações, dano), `step`, `finish`, `fusion`, `start` (startPhase) |
 | `src/render/` | `warriors`, `art` (ART, MART), `fx` (FXART, pool de efeitos), `sprites-bg` (atlas, fundos), `scene`, `reach` (RANGE_STYLE), `draw` |
-| `src/ui/` | `hud`, `missions`, `tabs`, `heroes` (deck/coleção), `shop`, `realm-map`, `challenges`, `home`, `grimoire`, `reveals`, `input`, `settings` (FXQ_CFG), `account` (intro/login), `tutorial-setup`, `title-menu` |
+| `src/ui/` | `hud`, `missions`, `tabs`, `heroes` (deck/coleção), `shop`, `realm-map`, `challenges`, `home`, `grimoire`, `reveals`, `juice` (partículas/flash/contador), `chest-reveal` (abertura de baú), `input`, `settings` (FXQ_CFG), `account` (intro/login), `tutorial-setup`, `title-menu` |
 | `src/meta/` | `stages`, `challenges`, `escalada`, `progress`, `altar` (altar e baús), `codes` |
-| `src/services/` | `audio-manager.js`, `tutorial.js`, `asset-manager.js`, `firebase-cloud.js` (módulo), `audio-sfx`, `god-video`, `packs` |
+| `src/services/` | `audio-manager.js`, `tutorial.js`, `asset-manager.js`, `firebase-cloud.js` (módulo), `audio-sfx`, `sfx-files` (sons em arquivo), `god-video`, `packs` |
 | `src/styles/` | `fonts.css` → `base.css` → `theme.css` (nessa ordem) |
 | `public/` | copiado sem hash para o site: `img/` (inclui `img/anim/`), `music/`, `videos/`, `fonts/`, `manifest.webmanifest`, `_headers` |
 | `build/` | `forja-classic.mjs` (concatenação), `gen-assets.mjs` (asset-manifest + SW), `service-worker.template.js` |
