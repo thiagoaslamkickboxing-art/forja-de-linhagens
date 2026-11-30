@@ -10,7 +10,7 @@ const SFX_FILE_VOL={
   re_vapor:0.8,re_praga:0.8,re_estilhacar:0.8,re_eclipse:0.85,re_prisao:0.8,
   trap_set:0.5,trap_hit:0.6,minion_in:0.6,minion_out:0.5,prep_tick:0.6,click:0.6,wall_hit:0.8,hero_ko:0.8,
   // sons de interface do ElevenLabs (lote 2): ui_tab e star vieram baixos; win toca junto do jingle de vitória
-  ui_tap:0.7,ui_tab:3,star:1.8,card_flip:0.7,coin:0.8,chest_shake:0.6,win:0.6
+  ui_tap:0.7,ui_tab:3,gem:1.8,star:1.8,card_flip:0.7,coin:0.8,chest_shake:0.6,win:0.6
 };
 // Chaves antigas do jogo → arquivo novo (o jogo continua chamando sfx("fire") etc.)
 const SFX_ALIAS={
