@@ -48,6 +48,7 @@
   "src/ui/reveals.js",
   "src/ui/juice.js",
   "src/ui/chest-reveal.js",
+  "src/ui/retrofit.js",
   "src/ui/input.js",
   "src/core/loop.js",
   "src/ui/account.js",

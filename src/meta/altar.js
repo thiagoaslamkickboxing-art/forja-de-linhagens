@@ -88,7 +88,8 @@ function renderChestPanel(){
   const now=Date.now(),A=altarList();
   const hd=document.createElement("div");hd.className="aHead";
   const nO=bagUntil("o");
-  hd.textContent="Cada vitória na campanha dá um baú. Madeira abre na hora; Prata ("+fmtDurMin(CHEST_TIME.p)+"), Ouro ("+fmtDurMin(CHEST_TIME.o)+") e Lendário ("+fmtDurMin(CHEST_TIME.l)+") vão para o altar de "+ALTAR_SLOTS+" espaços e abrem um por vez, mesmo com o jogo fechado. Cada vitória tira "+WIN_SPEEDUP_MIN+" min do baú que está abrindo."+(nO?" Próximo Baú de Ouro da campanha em "+nO+(nO===1?" vitória.":" vitórias."):"");
+  // retrofit 30/11/2026: texto curto aqui; tempos e regras completas ficam no bloco "Chances e tempos" (recolhível)
+  hd.textContent="Vitórias dão baús. Eles abrem no altar, um por vez, mesmo com o jogo fechado."+(nO?" Próximo Baú de Ouro em "+nO+(nO===1?" vitória.":" vitórias."):"");
   box.appendChild(hd);
   const secT=(a,b2)=>{const d=document.createElement("div");d.className="secT";const x=document.createElement("span");x.textContent=a;const y=document.createElement("span");y.textContent=b2||"";d.append(x,y);box.appendChild(d)};
   const row=(t,title,meta,btns)=>{const r=document.createElement("div");r.className="ch";const tx=document.createElement("div");tx.className="tx";const nm=document.createElement("div");nm.className="nm";nm.textContent=title;if(t==="l")nm.style.color="#ffb83d";const mt=document.createElement("div");mt.className="mt";if(meta instanceof Node)mt.appendChild(meta);else mt.textContent=meta;tx.append(nm,mt);const bt=document.createElement("div");bt.className="bt";for(const b2 of btns)bt.appendChild(b2);r.append(drawChest(t,56),tx,bt);box.appendChild(r)};
@@ -104,13 +105,21 @@ function renderChestPanel(){
   if(P.altarWait)row(P.altarWait,CHESTS[P.altarWait].n,"Vaga de espera: entra no altar quando abrir espaço.",[]);
   const stock=CHEST_ORD.filter(t=>(P.chests[t]||0)>0);
   if(stock.length){secT("Prontos para abrir","abrem na hora");for(const t of stock)row(t,CHESTS[t].n+" ×"+P.chests[t],"Abre na hora.",[mkBtn("Abrir",true,()=>openChest(t))])}
-  secT("O que vem em cada baú","");
+  const infoMark=box.children.length; // o que vier daqui em diante vai para o bloco recolhível
+  const rule=document.createElement("div");rule.className="aHead";
+  rule.textContent="Madeira abre na hora; Prata ("+fmtDurMin(CHEST_TIME.p)+"), Ouro ("+fmtDurMin(CHEST_TIME.o)+") e Lendário ("+fmtDurMin(CHEST_TIME.l)+") esperam no altar de "+ALTAR_SLOTS+" espaços. Cada vitória tira "+WIN_SPEEDUP_MIN+" min do baú que está abrindo.";
+  box.appendChild(rule);
   for(const t of CHEST_ORD){
     const ch=CHESTS[t],tw=ch.w.C+ch.w.R+ch.w.E+ch.w.L,pc=k=>{const v=ch.w[k]/tw*100;return(v%1?v.toFixed(1).replace(".",","):v)+"%"};
     const probs=t==="l"?"Épico "+pc("E")+", lendário "+pc("L"):"Comum "+pc("C")+", raro "+pc("R")+", épico "+pc("E")+", lendário "+pc("L");
     const pLeft=Math.max(1,pityCap()-P.pity);
     row(t,ch.n,ch.slots+" sorteios e "+ch.coins[0]+" a "+ch.coins[1]+" moedas. "+probs+(ch.min?". Garante pelo menos 1 "+RAR[ch.min].n.toLowerCase():"")+(t==="o"?". Lendário garantido em "+pLeft+(pLeft===1?" baú":" baús")+" ("+P.pity+"/"+pityCap()+")":"")+". "+(CHEST_TIME[t]?"Abre em "+fmtDurMin(CHEST_TIME[t])+".":"Abre na hora."),[]);
   }
+  const det=document.createElement("details");det.className="chInfo";det.open=!!window.__chInfoOpen; // o painel é redesenhado pelo timer: mantém aberto
+  det.addEventListener("toggle",()=>{window.__chInfoOpen=det.open});
+  const sm=document.createElement("summary");sm.textContent="ⓘ Chances e tempos de cada baú";det.appendChild(sm);
+  while(box.children.length>infoMark)det.appendChild(box.children[infoMark]);
+  box.appendChild(det);
 }
 function renderChests(){altarSig="";renderAltar();renderChestPanel()}
 // Tela de fim de partida: mostra o baú ganho

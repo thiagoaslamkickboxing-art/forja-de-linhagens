@@ -59,7 +59,10 @@ function renderChallenges(){
   const ch=ensureChalState(),car=$("dCar");car.textContent="";
   const dots=$("dDots");dots.textContent="";
   const names=["Escalada","Diário","Semanal","Quebra-cabeça","Caça ao Chefe","Deck Emprestado","Sem Margem","Contra o Tempo"];
-  names.forEach((nm,i)=>{const b=document.createElement("button");b.className=i===curChal?"on":"";b.setAttribute("aria-label",nm);b.onclick=()=>goChalCard(i);dots.appendChild(b)});
+  // retrofit 30/11/2026: os pontos viraram uma grade com o nome de cada modo (visão geral do que existe)
+  const icos=["⚒","☀","📅","🧩","👑","🎴","❤","⏱"];
+  dots.classList.add("dGrid");
+  names.forEach((nm,i)=>{const b=document.createElement("button");b.className=i===curChal?"on":"";b.setAttribute("aria-label",nm);b.onclick=()=>goChalCard(i);const ic=document.createElement("span");ic.textContent=icos[i]||"•";const tx=document.createElement("b");tx.textContent=nm;b.append(ic,tx);dots.appendChild(b)});
 
   const makeCard=(mode,ico,title,sub,grad,border)=>{
     const card=document.createElement("div");card.className="dCard";card.style.borderColor=border;

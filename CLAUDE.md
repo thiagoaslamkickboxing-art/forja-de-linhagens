@@ -4,7 +4,7 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
 
 ## Sobre o projeto
 - Jogo PWA em HTML/CSS/JS **sem framework**, organizado em `src/` e empacotado pelo **Vite**. O `index.html` só tem o HTML.
-- O código do jogo **não usa ES modules**. São 55 arquivos `.js` comuns que compartilham ~450 globais (`P`, `G`, tabelas, funções). O plugin `build/forja-classic.mjs` concatena esses arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido. Uma tabela ou função usada no carregamento precisa vir num arquivo **anterior** da lista. Não converter para `import/export` sem um plano aprovado: o bot (`tools/bot/bot.js`) troca funções globais via `eval`.
+- O código do jogo **não usa ES modules**. São 56 arquivos `.js` comuns que compartilham ~450 globais (`P`, `G`, tabelas, funções). O plugin `build/forja-classic.mjs` concatena esses arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido. Uma tabela ou função usada no carregamento precisa vir num arquivo **anterior** da lista. Não converter para `import/export` sem um plano aprovado: o bot (`tools/bot/bot.js`) troca funções globais via `eval`.
 - Mapa dos sistemas: GDD §11. Resumo:
   - `src/core/`: estado, save, laço e boot.
   - `src/data/`: tabelas editáveis.

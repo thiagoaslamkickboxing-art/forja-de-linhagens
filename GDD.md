@@ -230,12 +230,12 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 | Caminho | Função |
 |---|---|
 | `index.html` | só o HTML (telas e overlays) e as tags `<script src="/@forja/...">` |
-| `src/game.order.json` | ordem dos 55 arquivos do jogo (não reordenar sem testar) |
+| `src/game.order.json` | ordem dos 56 arquivos do jogo (não reordenar sem testar) |
 | `src/core/` | `util` ($, warnOnce), `state` (P, chave do save), `save` (backup, nuvem, carga do save), `loop` (frame), `boot` (start, SW) |
 | `src/data/` | `heroes` (RAR, ROSTER, C/RES, FUSION_SAME/SUM/PITY_MAX), `abilities` (TRIG, TROLE, REACT_CFG, ABIL, LINEAGES), `economy` (PREP_*, CHESTS, CHEST_TIME, CHEST_BAG, PITY_*, DAILY_OFFER_CFG), `realms` (PHASES, REALMS, REALM_UNLOCK, SAVE_VER), `combat` (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC), `stages`, `challenges`, `escalada` (ESC_*), `quests` (QUESTS, ACH) |
 | `src/battle/` | `field` (campo, papéis, unidades, recalc), `abilities` (gatilhos), `waves`, `combat` (reações, dano), `step`, `finish`, `fusion`, `start` (startPhase) |
 | `src/render/` | `warriors`, `art` (ART, MART), `fx` (FXART, pool de efeitos), `sprites-bg` (atlas, fundos), `scene`, `reach` (RANGE_STYLE), `draw` |
-| `src/ui/` | `hud`, `missions`, `tabs`, `heroes` (deck/coleção), `shop`, `realm-map`, `challenges`, `home`, `grimoire`, `reveals`, `juice` (partículas/flash/contador), `chest-reveal` (abertura de baú), `input`, `settings` (FXQ_CFG), `account` (intro/login), `tutorial-setup`, `title-menu` |
+| `src/ui/` | `hud`, `missions`, `tabs`, `heroes` (deck/coleção), `shop`, `realm-map`, `challenges`, `home`, `grimoire`, `reveals`, `juice` (partículas/flash/contador), `chest-reveal` (abertura de baú), `retrofit` (filtros e análise recolhíveis; preferência em `localStorage["forja-ui-*"]`, fora do save), `input`, `settings` (FXQ_CFG), `account` (intro/login), `tutorial-setup`, `title-menu` |
 | `src/meta/` | `stages`, `challenges`, `escalada`, `progress`, `altar` (altar e baús), `codes` |
 | `src/services/` | `audio-manager.js`, `tutorial.js`, `asset-manager.js`, `firebase-cloud.js` (módulo), `audio-sfx`, `sfx-files` (sons em arquivo), `god-video`, `packs` |
 | `src/pixi/gpu-fx.js` | **ES module (exceção)**: camada WebGL (PixiJS) da batalha, BETA e desligada por padrão. Liga com `?pixi=1` (salvo no aparelho em `localStorage['forja-gpu']`; desliga com `?pixi=0`; nunca liga com “Efeitos: Baixo”). Desenha `G.parts` com brilho e efeitos extras de fusão (`GPUFX.fuse`) e meteoro (`GPUFX.boom`); o `draw.js` pula o laço de partículas quando `window.__gpuParts`. O PixiJS fica em `public/vendor/pixi.min.mjs`, baixado só quando ligado (fora do pré-cache). Se o WebGL falhar, volta ao Canvas 2D. Próximo passo: mover unidades, inimigos e tiros para o Pixi. |
