@@ -11,11 +11,13 @@
     "preview": "vite preview --port 8765 --strictPort",
     "check": "node tools/verify/check-split.js && node tools/verify/check-css.js && node tools/verify/check-html.js",
     "verify": "node tools/verify/run-all.js http://127.0.0.1:8765/index.html atual",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "typecheck": "node tools/verify/typecheck.js"
   },
   "devDependencies": {
     "magic-string": "^1.4.5",
     "playwright": "^1.65.1",
+    "typescript": "^5.9.3",
     "vite": "^8.4.0",
     "wrangler": "^4.169.1"
   }
