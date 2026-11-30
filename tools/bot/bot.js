@@ -17,6 +17,7 @@ const PAGE_SIM = () => {
   };
   window.__runGame = (cfg) => {
     if (window.__detSeed) window.__detSeed(cfg.seed == null ? 1 : cfg.seed); // DET=1: Math.random/relógios reprodutíveis
+    if (cfg.pre) eval(cfg.pre); // ajuste de tabela só neste job (ex.: "RAR_LV_OFF.L=0"), para comparar variantes no mesmo build
     // ---- perfil do jogador ----
     P.heroes = {}; for (const id of cfg.owned) P.heroes[id] = { lv: cfg.lv, cards: 0 };
     if (cfg.heroes) for (const id in cfg.heroes) P.heroes[id] = { lv: cfg.heroes[id], cards: 0 }; // níveis reais de um save

@@ -15,6 +15,10 @@ const FX={
   frost:{n:"Caça ao lento",d:"dano extra contra inimigos lentos"}
 };
 const SCH={F:{n:"Fogo",c:"#ff8a3c"},G:{n:"Gelo",c:"#8fd3ff"},L:{n:"Luz",c:"#ffe27a"},N:{n:"Natureza",c:"#86d957"},R:{n:"Raio",c:"#b9a3ff"},S:{n:"Sombra",c:"#c06bd9"}};
+// Nível efetivo por raridade (30/11/2026): no cálculo de poder, a carta-base conta como nível + RAR_LV_OFF.
+// Sem isso um Comum nv 8 (1,12^7 = 2,21) superava um Lendário nv 2 (1,4 × 1,12 = 1,57) por meses (econ-sim).
+// O nível mostrado na carta não muda; vale para heroLvf (src/meta/progress.js) e é herdado nas fusões.
+const RAR_LV_OFF={C:0,R:1,E:2,L:3};
 const RAR={C:{n:"Comum",c:"#b8c0b8",m:1,k:1},R:{n:"Raro",c:"#5aa9ff",m:1.12,k:0.55},E:{n:"Épico",c:"#c07bff",m:1.25,k:0.3},L:{n:"Lendário",c:"#ffb83d",m:1.4,k:0.15},S:{n:"Supremo",c:"#fff3b0",m:1.89,k:0.15},D:{n:"Divino",c:"#fff0a6",m:1.20,k:0.1}};
 // [id, nível de fusão, escola, nome, "raça,cabeça,arma,barba", matiz, matiz2, dano, cadência, alcance, efeitos, descrição, raridade (nível 1) ou receitas]
 const ROSTER=[

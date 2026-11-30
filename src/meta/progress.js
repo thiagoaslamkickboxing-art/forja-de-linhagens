@@ -74,7 +74,7 @@ function ensureStart(){
   syncBestRar();
 }
 const cardsNeed=id=>{const h=P.heroes[id];return h.lv>=10?0:Math.max(1,Math.ceil(UPC[h.lv-1]*RAR[C[id].rar].k))};
-const heroLvf=id=>Math.pow(1.12,((P.heroes[id]||{}).lv||1)-1);
+const heroLvf=id=>Math.pow(1.12,((P.heroes[id]||{}).lv||1)-1+((C[id]&&RAR_LV_OFF[C[id].rar])||0)); // nível efetivo (RAR_LV_OFF)
 const heroPw=id=>RAR[C[id].rar].m*heroLvf(id);
 function foundVerCount(){let n=0;for(const id of FUSED){const f=P.foundR[id];if(f)for(const r of RAR_ORD)if(f[r])n++}return n}
 function schLegDone(s){const list=FUSED_BY_SCH[s];return list&&list.length>0&&list.every(id=>P.foundR[id]&&(P.foundR[id].L||P.foundR[id].S))}

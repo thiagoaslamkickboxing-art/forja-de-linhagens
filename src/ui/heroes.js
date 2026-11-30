@@ -461,7 +461,8 @@ function openHero(id){
     const up=$("heroUp"),dk=$("heroDeck");up.hidden=dk.hidden=!h;
     if(h){
       const need=cardsNeed(id),price=h.lv<10?UPG[h.lv-1]:0,inDeck=P.deck.includes(id);
-      $("heroProg").textContent=need?"Cartas: "+h.cards+"/"+need+". Cada nível soma +12% de dano e de vida, e as fusões herdam a média dos dois pais.":"Nível máximo alcançado.";
+      const off=RAR_LV_OFF[c.rar]||0,offTx=off?" "+RAR[c.rar].n+": conta como nível "+(h.lv+off)+" no poder.":"";
+      $("heroProg").textContent=(need?"Cartas: "+h.cards+"/"+need+". Cada nível soma +12% de dano e de vida, e as fusões herdam a média dos dois pais.":"Nível máximo alcançado.")+offTx;
       up.textContent=need?"Evoluir · "+price+" moedas":"Nível máximo";up.disabled=!need||h.cards<need||P.coins<price;
       up.onclick=()=>{if(up.disabled)return;h.cards-=need;P.coins-=price;h.lv++;track("upgrades");persist();renderHome();openHero(id);lvUpFx()};
       dk.textContent=inDeck?"Tirar do deck":P.deck.length>=6?"Deck cheio (6)":"Pôr no deck";dk.disabled=(!inDeck&&P.deck.length>=6);
