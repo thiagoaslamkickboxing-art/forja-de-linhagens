@@ -29,12 +29,12 @@ const REALMS=PHASES.slice(0,6);
 const REALM_UNLOCK=[
   {realm:1,schools:["N","L"],gods:false,legChest:false}, // Reino 1 Floresta
   {realm:2,schools:["S"],gods:false,legChest:false},     // Reino 2 Pântano
-  {realm:3,schools:["R"],gods:false,legChest:false},     // Reino 3 Deserto
-  {realm:4,schools:["G"],gods:false,legChest:false},     // Reino 4 Neve
+  {realm:3,schools:["R","W"],gods:false,legChest:false}, // Reino 3 Deserto (Fase B: + Ar)
+  {realm:4,schools:["G","T"],gods:false,legChest:false}, // Reino 4 Neve (Fase B: + Terra)
   {realm:5,schools:["F"],gods:false,legChest:false},     // Reino 5 Vulcão
   {realm:6,schools:[],gods:true,legChest:true}           // Reino 6 Abismo (Deuses nível 5 + Baú Lendário)
 ];
-const SAVE_VER=5; // v5: Escalada (P.esc). v3+: arenas (REALM_UNLOCK); v4: altar de baús (P.altar, P.bag, P.legCtr). Baús guardados em P.chests seguem abrindo na hora
+const SAVE_VER=6; // v6 (Fase B): escolas Ar (W) e Terra (T). Sem campo novo em P: a liberação sai de REALM_UNLOCK, então quem já venceu o chefe do Reino 2 tem W e quem venceu o do Reino 3 tem T ao carregar; nada é apagado. v5: Escalada (P.esc). v3+: arenas (REALM_UNLOCK); v4: altar de baús (P.altar, P.bag, P.legCtr). Baús guardados em P.chests seguem abrindo na hora
 function schoolRealm(sch){
   for(const u of REALM_UNLOCK)if(u.schools&&u.schools.includes(sch))return u.realm;
   return 1;

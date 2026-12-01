@@ -1,3 +1,4 @@
+// ventosD/terraD (Fase B) ainda sem vídeo: sem entrada aqui, a fusão divina cai direto na revelação animada (sem 404)
 const GOD_VID={solD:"videos/v_solD.mp4",infernoD:"videos/v_infernoD.mp4",invernoD:"videos/v_invernoD.mp4",gaiaD:"videos/v_gaiaD.mp4",trovaoD:"videos/v_trovaoD.mp4",abismoD:"videos/v_abismoD.mp4"};
 const GOD_VID_CACHE="forja-de-linhagens-videos-v1";
 const vidPreloaded=new Set();

@@ -42,8 +42,8 @@ const ACH=[
  {id:"a_rfus",cat:"fus",n:"Forja Rara",d:"Crie guerreiros fundidos Raros",g:[10,50,200],r:[10,20,35],v:()=>P.st.rareFuse||0},
  {id:"a_efus",cat:"fus",n:"Forja Épica",d:"Crie guerreiros fundidos Épicos",g:[5,25,100],r:[15,25,45],v:()=>P.st.epicFuse||0},
  {id:"a_lfus",cat:"fus",n:"Forja Lendária",d:"Crie guerreiros fundidos Lendários",g:[1,10,35],r:[20,35,50],v:()=>P.st.legFuse||0},
- {id:"a_glin",cat:"fus",n:"Linhagens Reveladas",d:"Descubra linhagens fundidas no grimório",g:[15,35,54],r:[15,30,50],v:()=>FUSED.filter(id=>P.found[id]).length},
- {id:"a_gver",cat:"fus",n:"Enciclopédia da Forja",d:"Descubra versões no grimório",g:[60,140,270],r:[20,35,50],v:()=>foundVerCount()},
+ {id:"a_glin",cat:"fus",n:"Linhagens Reveladas",d:"Descubra linhagens fundidas no grimório",g:[24,57,88],r:[15,30,50],v:()=>FUSED.filter(id=>P.found[id]).length}, // Fase B: 54→88 fundidos (antes 15/35/54)
+ {id:"a_gver",cat:"fus",n:"Enciclopédia da Forja",d:"Descubra versões no grimório",g:[98,228,440],r:[20,35,50],v:()=>foundVerCount()}, // Fase B: 270→440 versões (antes 60/140/270)
  // Coleção (8)
  {id:"a_hown",cat:"col",n:"Recrutador",d:"Desbloqueie heróis de nível 1",g:[10,24,37],r:[15,30,50],v:()=>BASES.filter(id=>P.heroes[id]).length},
  {id:"a_hleg",cat:"col",n:"Companhia Lendária",d:"Desbloqueie heróis Lendários",g:[1,2,3],r:[15,30,50],v:()=>BASES.filter(id=>C[id].rar==="L"&&P.heroes[id]).length},
@@ -51,7 +51,7 @@ const ACH=[
  {id:"a_maxh",cat:"col",n:"Campeões no Topo",d:"Leve heróis ao nível máximo (10)",g:[1,5,12],r:[20,35,50],v:()=>BASES.filter(id=>P.heroes[id]&&P.heroes[id].lv>=10).length},
  {id:"a_ch",cat:"col",n:"Caçador de Tesouros",d:"Abra baús de qualquer tipo",g:[10,50,200],r:[10,25,45],v:()=>P.st.chests||0},
  {id:"a_shop",cat:"col",n:"Cliente Fiel",d:"Faça compras na Loja",g:[5,25,100],r:[10,20,35],v:()=>P.st.shopBuys||0},
- {id:"a_schl",cat:"col",n:"Mestre das Escolas",d:"Complete fusões Lendárias de escolas inteiras",g:[1,3,6],r:[20,35,50],v:()=>Object.keys(SCH).filter(s=>schLegDone(s)).length},
+ {id:"a_schl",cat:"col",n:"Mestre das Escolas",d:"Complete fusões Lendárias de escolas inteiras",g:[1,4,8],r:[20,35,50],v:()=>Object.keys(SCH).filter(s=>schLegDone(s)).length}, // Fase B: 8 escolas (antes 1/3/6)
  {id:"a_log",cat:"col",n:"Guardião Dedicado",d:"Resgate dias no Calendário de Entrada",g:[7,21,50],r:[15,30,50],v:()=>P.st.logins||0},
  // Reinos (8)
  {id:"a_rdon",cat:"rei",n:"Conquistador de Reinos",d:"Conclua reinos no modo Normal",g:[1,3,6],r:[15,30,50],v:()=>REALMS.filter((_,r)=>realmDone(r)).length},

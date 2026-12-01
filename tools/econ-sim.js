@@ -34,7 +34,8 @@ const H_OLD={F:{C:["piro","alquimista"],R:["anao","brasa"],E:["dragonesa"],L:["a
 const H=process.env.OLD37==="1"?H_OLD:H_GAME;
 const ALL_L=Object.values(H).flatMap(x=>x.L);
 for(const s in H)for(const r in H[s])for(const id of H[s][r])RAR_OF[id]=r;
-const unlockedSchools=ph=>{const s=["N","L"];if(ph>=10)s.push("S");if(ph>=20)s.push("R");if(ph>=30)s.push("G");if(ph>=40)s.push("F");return s};
+// cópia de REALM_UNLOCK (src/data/realms.js). Fase B: Reino 3 libera R+W e Reino 4 libera G+T. OLD37=1 usa a lista antiga.
+const unlockedSchools=ph=>{const s=["N","L"];if(ph>=10)s.push("S");if(ph>=20){s.push("R");if(H.W)s.push("W")}if(ph>=30){s.push("G");if(H.T)s.push("T")}if(ph>=40)s.push("F");return s};
 const stageWaves=s=>s===10?10:Math.min(10,5+Math.ceil(s/2));
 const cMult=s=>s===6?3:(s===4||s===8)?2:1;
 const PROFILES={casual:{wpd:4,sess:[20*60],newPerDay:1,inf:0},medio:{wpd:10,sess:[12.5*60,20*60],newPerDay:2.5,inf:1},intenso:{wpd:20,sess:[8.5*60,13*60,20*60],newPerDay:4,inf:1}};
