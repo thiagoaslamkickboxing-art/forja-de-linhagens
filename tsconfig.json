@@ -30,6 +30,7 @@
     "src/battle/abilities.js",
     "src/battle/waves.js",
     "src/battle/combat.js",
+    "src/battle/abilities-b.js",
     "src/battle/step.js",
     "src/battle/finish.js",
     "src/battle/fusion.js",

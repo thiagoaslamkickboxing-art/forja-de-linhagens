@@ -1,7 +1,7 @@
 # Forja de Linhagens — Documento de Design (GDD)
 
 > Fonte da verdade do projeto. Atualizar este arquivo sempre que um sistema, número ou fluxo mudar.
-> Última revisão: 29/11/2026 (modularização: §1, §9, §10, §11, §12, §13). Os números abaixo foram lidos do código (hoje em `src/`); se divergirem, **o código vale** e este documento deve ser corrigido.
+> Última revisão: 01/12/2026 (Fase B: escolas Ar e Terra — §3, §4, §5, §6, §7, §11, §13). Antes: 29/11/2026 (modularização). Os números abaixo foram lidos do código (hoje em `src/`); se divergirem, **o código vale** e este documento deve ser corrigido.
 
 ---
 
@@ -32,17 +32,18 @@
 
 ## 3. Escolas, fusão e níveis
 
-- **6 escolas:** F Fogo · G Gelo · L Luz · N Natureza · R Raio · S Sombra.
+- **8 escolas:** F Fogo · G Gelo · L Luz · N Natureza · R Raio · S Sombra · **T Terra** · **W Ar** (Fase B, 01/12/2026). Ar é **W**, não "A" (código do papel Atirador).
+- **Chave de receita:** as letras do par em ordem alfabética (F<G<L<N<R<S<T<W): Fogo+Terra = "FT", Ar+Terra = "TW", Ar+Ar = "WW". São 36 duplas.
 - **Regra de fusão:** dois heróis do **mesmo nível**; o resultado é definido pela **dupla de escolas** (`RES[nível][dupla]`), não pelo herói específico.
 - **Níveis:**
 
 | Nível | Quantidade | Origem |
 |---|---|---|
-| 1 | 48 heróis-base | baús / coleção |
-| 2 | 21 (uma por dupla de escolas) | fusão de dois nível 1 |
-| 3 | 12 | fusão de dois nível 2 |
-| 4 | 21 (uma por dupla de escolas) | fusão de dois nível 3 |
-| 5 — **Deuses** | 6 (um por escola) | fusão de dois nível 4 **ambos Lendário ou Supremo** |
+| 1 | 62 heróis-base | baús / coleção |
+| 2 | 36 (uma por dupla de escolas) | fusão de dois nível 1 |
+| 3 | 16 | fusão de dois nível 2 |
+| 4 | 36 (uma por dupla de escolas) | fusão de dois nível 3 |
+| 5 — **Deuses** | 8 (um por escola) | fusão de dois nível 4 **ambos Lendário ou Supremo** |
 
 - **Invocações necessárias numa partida:** nível 4 = 8 · nível 5 = 16.
 - **Fusão bloqueada pelo nível da conta:** mostra cadeado na prévia e o aviso “Fusão de Nível X libera no nível Y da conta”.
@@ -56,6 +57,8 @@
 | N | druida, domadora | elfa, cogumelos | urso, esporeira | ent |
 | R | xama, gnoma, contrabandista | monge, grifo, mosqueteira | tempestade, tamboreiro | runas |
 | S | ladino, mercador | necro, feiticeira | corvos, lanterna | sombra |
+| T | guardiaoP, aprendizT | fundeiro, sapadora | geomante, xamaP | montanha |
+| W | mongeV, aprendizV | arqueiraC, aeronauta | sacerdV, falcoeira | djinn |
 
 **Papéis por escola** (`ABIL[id].role`; completos desde 30/11/2026, com no máximo 1 Lendário por escola):
 
@@ -67,6 +70,12 @@
 | N | urso | elfa | druida | ent | cogumelos | domadora | esporeira |
 | R | monge, grifo | mosqueteira | xama, tempestade | tamboreiro | runas | gnoma | contrabandista |
 | S | sombra | corvos | feiticeira | lanterna | ladino | necro | mercador |
+| T | guardiaoP | fundeiro | geomante | montanha | sapadora | xamaP | aprendizT |
+| W | mongeV | arqueiraC | djinn | sacerdV | aeronauta | falcoeira | aprendizV |
+
+- **Os 14 de Ar e Terra (Fase B, 01/12/2026)** — stats pela média dos nível 1 do mesmo papel e raridade (V Comum: média dos V); arte ainda não existe (fallback procedural):
+  - **mongeV:** 15% de esquiva. **aprendizV:** catalisador, +15% de vel. de ataque no resultado (herda e acumula até 30%). **arqueiraC:** flecha atravessa até 2 inimigos atrás do alvo (45%). **aeronauta:** armadilha `mina_vento` (empurra 0,8 + Levitar). **sacerdV:** aura +15% vel. e 10% de esquiva. **falcoeira:** lacaio `falcao` (voador, não bloqueia nem é atingido, ataca o inimigo mais avançado de qualquer coluna, 22% de dano, cadência 0,7, Levitar por chance). **djinn:** ao invocar e a cada 6 ataques, tornado na coluna (100% + Levitar).
+  - **guardiaoP:** +30% de vida, provoca a coluna por 3 s ao surgir. **aprendizT:** catalisador, escudo de 25% da vida no resultado. **fundeiro:** Fratura nos golpes (luta corpo a corpo: a arma `punhos` define o papel de combate). **sapadora:** armadilha `areia_movedica` (lentidão 50% + Fratura). **geomante:** a cada 4 ataques, terremoto raio 1,3 (110% + stun 0,6 s). **xamaP:** lacaio `totem` (parado, não ataca, provoca a coluna, Barreira de pedra na coluna a cada 10 s). **montanha:** aura de escudo 3% PV/s (no teto de cura) e, ao invocar com inimigos em campo, Barreira em todas as colunas.
 
 - **Os 11 de 30/11/2026:**
   - **fornalha:** aura `auraBurn`, que dá aos adjacentes 18% de chance de queimar.
@@ -84,21 +93,29 @@
 ### 3.2 Nível 2 (dupla → id)
 FF forja · FG vapor · FL solar · FN cinzas · FR plasma · FS magma · GG nevasca · GL oraculo · GN boreal · GR lanceiroT · GS espectro · LL altacleriga · LN bosque · LR juiz · LS inquisidor · NN feras · NR atirador · NS podre · RR mongeT · RS lamina · SS ceifador
 
-### 3.3 Nível 3 (12)
-tita (FF, FS) · fenix (FL) · arquimago (FR, RR) · rainhaE (FG, GG) · valquiria (GL, GN) · furacao (GR, NR) · anciao (LN, NN) · colosso (FN) · hierofante (LL, LR) · eclipse (LS) · lich (NS, SS) · fantasma (GS, RS)
+**Fase B (15):** WW ventania (W) · TT rochedo (T) · TW areia (W) · FW siroco (F) · GW gelido (W) · LW alado (L) · NW druidaV (N) · RW cacadorT (R) · SW sussurro (W) · FT obsidiana (T) · GT permafrost (G) · LT templario (L) · NT raizes (T) · RT sismico (T) · ST cripta (S). W e T têm 4 resultados cada. Diferente dos nível 2 antigos, vários têm habilidade em `ABIL` (ventania giro com Levitar a cada 3 ataques; rochedo +35% vida; alado +30% contra voadores; cacadorT corrente que ergue o último alvo; sussurro 20% esquiva e crítico que ergue; permafrost +25% vida; templario aura −8% dano; raizes lentidão 55% ao acertar; sismico tremor a cada 4 ataques; cripta Fratura em área ao cair). Os "Favorece X" (areia, siroco, gelido, druidaV, obsidiana) ficam só nos efeitos.
 
-### 3.4 Nível 4 (21, um por dupla)
+### 3.3 Nível 3 (16)
+tita (FF, FS) · fenix (FL) · arquimago (FR, RR) · rainhaE (FG, GG) · valquiria (GL, GN) · furacao (GR, NR) · anciao (LN, NN) · colosso (FN) · hierofante (LL, LR) · eclipse (LS) · lich (NS, SS) · fantasma (GS, RS)
+**Fase B:** tufao W (WW, RW, SW, NW; tufão na coluna a cada 4 ataques) · arcanjoV L (LW, GW, FW; aura +10% dano, +30% contra voadores) · guardiaoM T (TT, NT, ST, RT; +40% vida, Barreira na coluna a cada 12 s) · sultao T (TW, FT, GT, LT; só efeitos).
+
+### 3.4 Nível 4 (36, um por dupla)
 FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS abismo · FG avatar · LL serafim · FL fenixI · FN vulcano · FR supernova · FS inferno · GL valqC · GN mamute · GR leviata · GS banshee · LN arvoreS · LR arcanjoR · LS eclipseL · NR hidra · NS praga · RS ninjaR
+**Fase B:** WW roc · TT behemoth · TW farao · FW ifrit · GW wyrm · LW pegaso · NW silfide · RW passaroT · SW ventoNegro · FT senhorObs · GT gigantG · LT colossoOuro · NT tartaruga · RT golemT · ST cripta4 (habilidades em `ABIL`; ganchos em `src/battle/abilities-b.js`).
 
 ### 3.5 Nível 5 — Deuses
 | id | Nome | Escola | Duplas de nível 4 que o formam |
 |---|---|---|---|
-| solD | Deus do Sol | L | LL, FL, LR, LN |
-| infernoD | Deus das Chamas | F | FF, FG, FR |
-| invernoD | Deusa do Inverno | G | GG, GL, GR |
-| gaiaD | Gaia | N | NN, FN, GN, NS |
-| trovaoD | Deus da Tempestade | R | RR, NR, RS |
-| abismoD | Deus do Abismo | S | SS, FS, GS, LS |
+| solD | Deus do Sol | L | LL, FL, LR, LN, LT |
+| infernoD | Deus das Chamas | F | FF, FG, FR, FW |
+| invernoD | Deusa do Inverno | G | GG, GL, GR, GT |
+| gaiaD | Gaia | N | NN, FN, GN, NS, NW |
+| trovaoD | Deus da Tempestade | R | RR, NR, RS, RT |
+| abismoD | Deus do Abismo | S | SS, FS, GS, LS, ST |
+| ventosD | Deusa dos Ventos | W | WW, GW, LW, RW, SW |
+| terraD | Deus da Montanha | T | TT, FT, NT, TW |
+
+- 36 duplas: as 21 antigas iguais; as 15 da Fase B acrescentadas. **ventosD:** ao invocar, vendaval global (115% + empurra 1,0 + Levitar); aliados com 15% de esquiva. **terraD:** ao invocar, Barreira em todas as colunas por 5 s + terremoto global (115% + stun 1 s); aliados com −15% de dano sofrido. Sem vídeo ainda (cai na revelação animada). Teste: `?god=ventosD` e `?god=terraD`.
 
 - Arte única e sem variantes de raridade (exibidos como “Divino”). Máximo de 1 Deus em campo.
 - **Surpresa:** no Grimório (seção Panteão), Deuses não descobertos aparecem como silhueta “???”. A prévia de fusão mostra apenas “✦ Fusão Divina ✦”.
@@ -120,13 +137,25 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Catalisador `mercador`:** +10% de chance de raridade (respeitando o piso).
 - **Multiplicador de poder (`RAR[r].m`):** C 1 · R 1,12 · E 1,25 · L 1,4 · S 1,89.
 - **Supremo:** sem arte própria. Usa a arte Lendária + aura branco-dourada pulsante, moldura prismática, partículas e o texto “FUSÃO SUPREMA!”.
-- **Grimório:** 54 heróis de fusão × 5 raridades = **270 versões** (todas alcançáveis). `P.bestRar[id]` guarda a melhor raridade obtida.
+- **Grimório:** 88 heróis de fusão × 5 raridades = **440 versões** (todas alcançáveis; eram 54 × 5 = 270 antes da Fase B). `P.bestRar[id]` guarda a melhor raridade obtida.
 
 ---
 
 ## 5. Habilidades, reações e linhagens
 
-- **Gatilhos (`TRIG`):** AO_INVOCAR · AO_FUNDIR · ULTIMO_SUSPIRO · AURA (adjacentes) · ECO (repete a 50%) · MARCA (+25% dano recebido).
+- **Gatilhos (`TRIG`):** AO_INVOCAR · AO_FUNDIR · ULTIMO_SUSPIRO · AURA (adjacentes) · ECO (repete a 50%) · MARCA (+25% dano recebido) · PASSIVA (Fase B: efeito permanente).
+- **Status da Fase B (`STATUS_CFG` em `src/data/abilities.js`; lógica `applyLift`/`applyFract` em `src/battle/combat.js`):**
+  - **Levitar (`lift`):** chance igual à do stun (0,12 + 0,05 × nível, máx. 0,3) ou forçado por habilidade; o inimigo fica parado 1,0 s (chefe ×0,4, respeita `durMult`) e recebe +25% de dano de Atiradores; recarga de 3,5 s por inimigo (plano: 2,5; ajustado pela simulação); não reaplica em quem levita.
+  - **Fratura (`fract`):** sempre aplicada; +20% de dano recebido por 4 s (não acumula, renova); ícone ◆ ocre.
+  - **Ar contra voadores:** todo golpe de herói da escola W causa +30% em voadores.
+- **Reações da Fase B (`REACT_CFG2`)**, verificadas depois das 5 antigas, com o mesmo cooldown e multiplicador:
+  - lift + burn → **TORNADO DE FOGO** (coluna do alvo até 2,5 fileiras: 120% + burn 2; remove o lift)
+  - lift + slow → **NEVASCA** (raio 1,4: lentidão 60% por 2,5 s + 60%)
+  - fract + burn → **MAGMA** (poça de lava por 3 s: 25% do dano por segundo a quem pisar; remove a fract)
+  - lift + fract → **TEMPESTADE DE AREIA** (raio 1,5: cego por 3 s, 35% de errar em herói e muralha (plano: 50%) + 80%)
+  - Som e efeito provisórios: os de VAPOR, ESTILHAÇAR, PRAGA e ECLIPSE.
+- **Barreira de pedra (`BARRIER_CFG`, `addBarrier`):** muro na coluna, 1 fileira à frente da formação, por 3 s; inimigos de chão param nela e não a atacam; voadores passam; no máximo 1 por coluna (a nova renova a duração). Criada por montanha, totem, guardiaoM, behemoth, terraD e (ossos, 2 s) cripta4.
+- **Esquiva, escudo e provocação (Fase B):** esquiva própria + aura/global, teto de 50%; escudo de pedra absorve dano, consome o orçamento do teto de cura e tem teto de 30% da vida; quem provoca (tauntT, totem, tartaruga) recebe os golpes da coluna, mas quem bloqueia a passagem continua sendo o herói da frente.
 - **Habilidades:** objeto `ABIL` (uma por herói-base; únicas e mais fortes nos níveis 4 e 5).
 - **Reações elementais** (cooldown 1 s por inimigo):
   - burn + frost → **VAPOR** (explosão em área)
@@ -144,7 +173,8 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Limites globais:**
   - Cura total máxima de 8% PV/s por herói (`HEAL_CAP_PER_SEC=0.08`).
   - Máximo de 1 reviver por herói por onda (Fênix Imperial e CELESTIAL 4 não acumulam).
-- **Lacaios (INV):** lobo, esqueleto, torreta, broto, golem, salamandra (queima), querubim (atirador; flechas de Luz aplicam Lumen) (`img/m_*.png`, mapa `MART`; sem arte, círculo colorido com símbolo).
+- **Linhagens dos heróis novos:** nenhuma linhagem passa de 22% das tags (maior: GUERREIRO, ~19%). As tags dos fundidos e Deuses da Fase B foram escolhidas na implementação (o plano só trazia as dos heróis-base).
+- **Lacaios (INV):** lobo, esqueleto, torreta, broto, golem, salamandra (queima), querubim (atirador; flechas de Luz aplicam Lumen), **falcao** e **totem** (Fase B, sem arte: `MART` com `null` → emoji 🦅/🗿) (`img/m_*.png`, mapa `MART`; sem arte, círculo colorido com símbolo).
   - Só ocupam casa vazia e cedem a casa se o jogador invocar sem espaço.
   - Não podem ser fundidos, movidos nem vendidos.
 
@@ -158,12 +188,14 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 |---|---|---|
 | 1 | Floresta | N + L (inicial) |
 | 2 | Pântano | S |
-| 3 | Deserto | R |
-| 4 | Neve | G |
+| 3 | Deserto | R + W (Ar) |
+| 4 | Neve | G + T (Terra) |
 | 5 | Vulcão | F |
 | 6 | Abismo | Deuses + Baú Lendário na loja |
 
 - Baús, ofertas e recompensas só sorteiam cartas de escolas liberadas. Saves antigos (`SAVE_VER<3`) migram liberando as escolas das cartas já possuídas.
+- **`SAVE_VER=6` (Fase B):** sem campo novo em `P`. Como a liberação sai de `REALM_UNLOCK`, quem já venceu o chefe do Reino 2 carrega com W e quem venceu o do Reino 3 carrega com T. A carta Comum grátis da escola nova só sai para quem vence o chefe depois da atualização.
+- **Bônus de escola completa (+5%, `schLegDone`):** com os fundidos novos de F, G, L, N e R/S, quem já tinha completado uma escola perde o bônus até achar também os novos dela em Lendário+.
 - **Dificuldade:** `BAL={hp:128,g:1.165,d:20.5,dg:1.09,eg:1.35}` + multiplicador por reino `REALM_MULT` (HP e dano: R1 0,45 · R2 0,64 · R3 0,83 · R4 1,30 · R5 1,22 · R6 2,35).
   - Meta de vitória do bot por reino: ~70 / 58 / 47 / 38 / 30 / 24%. A dificuldade sobe dentro do reino, e o chefe é a fase mais difícil.
 - **Modos:** campanha (60 fases), Infinito procedural (meta ~14 ondas para o bot), Desafios (diário, semanal, chefe, quebra-cabeças etc.).
@@ -192,6 +224,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Forja Lendária** (`FORGE_L={price:5000,mult:1.5}` em `src/data/economy.js`, aba Loja → Câmbio, aparece após o 1º Lendário): 1 carta de um Lendário-base que o jogador já tem, à escolha, paga em moedas; o preço sobe ×1,5 a cada compra no dia (contador `P.shop.bought.forge`, zera à meia-noite; renovar a loja não zera). Ralo de moedas do fim do jogo e caminho previsível para evoluir Lendários (descobrir novos continua nos baús).
 - **Ritmo de longo prazo (econ-sim `DAYS=400`, mediana):** saldo de moedas fica em 5–6 mil no ano todo; nível médio dos Lendários no dia 365: casual 4,9 · médio 7,5 · intenso 9,2 (sem a Forja: 3,8 / 4,9 / 6,3). Ter os 37 heróis (antes dos 11 novos; os 48 levam o mesmo tempo, porque o gargalo são os 6 Lendários): casual ~4,5 meses, médio ~2,5, intenso ~1. Todos no nível 10: mais de 1 ano em qualquer perfil.
 - **Gemas grátis:** calendário de 7 dias (75 g + Baú de Ouro), bônus das diárias (5 g/dia), semanais (5 × 20 g), 3 estrelas (+5 g por fase, uma vez), primeiro abate de cada chefe (+15 g), conquistas.
+- **Fase B (8 Lendários-base, `node tools/econ-sim.js 300`, 01/12/2026):** 1º Lendário igual (médio 6/8/9 dias); 3 Lendários iguais (médio 21/24/29; intenso 15/15/21); todos os 8 no perfil intenso levam 51 dias (mediana; p10 32), contra 42 para os 6 de antes. `NOWT=1` simula sem Ar/Terra.
 - **Metas de ritmo (6 Lendários-base, medido em `node tools/econ-sim.js 300`):** 1º Lendário entre 5 e 16 dias (perfil médio p10/med/p90: 5 / 8 / 9 dias; casual: 7 / 15 / 16; intenso: 3 / 7 / 7); completar todos os 6 Lendários leva ~42 dias no perfil intenso (mediana; p10 23 d) e >60 dias no perfil médio (p10 40 d) e casual.
 
 ---
@@ -256,10 +289,10 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 | Caminho | Função |
 |---|---|
 | `index.html` | só o HTML (telas e overlays) e as tags `<script src="/@forja/...">` |
-| `src/game.order.json` | ordem dos 56 arquivos do jogo (não reordenar sem testar) |
+| `src/game.order.json` | ordem dos 57 arquivos do jogo (não reordenar sem testar) |
 | `src/core/` | `util` ($, warnOnce), `state` (P, chave do save), `save` (backup, nuvem, carga do save), `loop` (frame), `boot` (start, SW) |
-| `src/data/` | `heroes` (RAR, ROSTER, C/RES, FUSION_SAME/SUM/PITY_MAX), `abilities` (TRIG, TROLE, REACT_CFG, ABIL, LINEAGES), `economy` (PREP_*, CHESTS, CHEST_TIME, CHEST_BAG, PITY_*, DAILY_OFFER_CFG), `realms` (PHASES, REALMS, REALM_UNLOCK, SAVE_VER), `combat` (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC), `stages`, `challenges`, `escalada` (ESC_*), `quests` (QUESTS, ACH) |
-| `src/battle/` | `field` (campo, papéis, unidades, recalc), `abilities` (gatilhos), `waves`, `combat` (reações, dano), `step`, `finish`, `fusion`, `start` (startPhase) |
+| `src/data/` | `heroes` (RAR, ROSTER, C/RES, FUSION_SAME/SUM/PITY_MAX), `abilities` (TRIG, TROLE, REACT_CFG, STATUS_CFG, REACT_CFG2, BARRIER_CFG, ABIL, LINEAGES), `economy` (PREP_*, CHESTS, CHEST_TIME, CHEST_BAG, PITY_*, DAILY_OFFER_CFG), `realms` (PHASES, REALMS, REALM_UNLOCK, SAVE_VER), `combat` (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC), `stages`, `challenges`, `escalada` (ESC_*), `quests` (QUESTS, ACH) |
+| `src/battle/` | `field` (campo, papéis, unidades, recalc), `abilities` (gatilhos), `waves`, `combat` (reações, dano, Levitar/Fratura, reações da Fase B, poças de lava, Barreira de pedra), `abilities-b` (habilidades de Ar e Terra: esquiva, escudo, provocação, a cada N ataques, ao invocar, último suspiro, morte de inimigo, timers), `step`, `finish`, `fusion`, `start` (startPhase) |
 | `src/render/` | `warriors`, `art` (ART, MART), `fx` (FXART, pool de efeitos), `sprites-bg` (atlas, fundos), `scene`, `reach` (RANGE_STYLE), `draw` |
 | `src/ui/` | `hud`, `missions`, `tabs`, `heroes` (deck/coleção), `shop`, `realm-map`, `challenges`, `home`, `grimoire`, `reveals`, `juice` (partículas/flash/contador), `chest-reveal` (abertura de baú), `retrofit` (filtros e análise recolhíveis; preferência em `localStorage["forja-ui-*"]`, fora do save), `input`, `settings` (FXQ_CFG), `account` (intro/login), `tutorial-setup`, `title-menu` |
 | `src/meta/` | `stages`, `challenges`, `escalada`, `progress`, `altar` (altar e baús), `codes` |
@@ -313,3 +346,8 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 - [ ] **Produto comercial:** análise e plano em `docs/estrategia-comercial.md` (analytics, Android via Capacitor, monetização justa com validação no servidor, tradução, soft launch com metas). Nada implementado ainda.
 - [ ] Futuro: “Despertar” dos Deuses (estrelas ao formar de novo), sem arte nova.
 - [ ] Revisar se o REALM_MULT do R5 (1,22) menor que o do R4 (1,30) é intencional (compensa a entrada do Fogo?).
+- [ ] **Fase B — arte:** 14 heróis-base, 34 fundidos (folha 2×2 C/R/E/L), 2 Deuses, lacaios `m_falcao`/`m_totem` (trocar o `null` em `MART`), sprites `arm_mina_vento`/`arm_areia_movedica`, ícones `st_lift`/`st_fract`, almas `alma_W`/`alma_T`, vídeos `v_ventosD`/`v_terraD` (entrada em `GOD_VID`). Descrições no `docs/PLANO_FASE_B.md` §12.
+- [ ] **Fase B — sons próprios:** `fx_lift`, `fx_fract` e as 4 reações (hoje usam `fx_knock`, `fx_weaken`, `re_vapor`, `re_estilhacar`, `re_praga`, `re_eclipse`).
+- [ ] **Fase B — fracos no benchmark (sem ajuste, o critério só limita os fortes):** montanha −23% dos Lendários (a Barreira ao invocar só vale com inimigos em campo), fundeiro −17% e sapadora −14% dos Raros, behemoth −19% dos nível 4. O fundibulário luta corpo a corpo porque a arma do plano é `punhos`.
+- [ ] Antigo, visto no benchmark de nível 4: leviata fica ~20% acima da média dos 36.
+- [ ] Benchmarks: `tools/baseline/make-jobs-herois.js` (heróis-base e Lendários, zera o Grimório por job) e `tools/baseline/make-jobs-t4.js` (níveis 2/3/4 com `TIER`).

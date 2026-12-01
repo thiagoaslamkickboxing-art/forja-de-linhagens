@@ -4,7 +4,7 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
 
 ## Sobre o projeto
 - Jogo PWA em HTML/CSS/JS **sem framework**, organizado em `src/` e empacotado pelo **Vite**. O `index.html` só tem o HTML.
-- O código do jogo **não usa ES modules**. São 56 arquivos `.js` comuns que compartilham ~450 globais (`P`, `G`, tabelas, funções). O plugin `build/forja-classic.mjs` concatena esses arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido. Uma tabela ou função usada no carregamento precisa vir num arquivo **anterior** da lista. Não converter para `import/export` sem um plano aprovado: o bot (`tools/bot/bot.js`) troca funções globais via `eval`.
+- O código do jogo **não usa ES modules**. São 57 arquivos `.js` comuns que compartilham ~450 globais (`P`, `G`, tabelas, funções). O plugin `build/forja-classic.mjs` concatena esses arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido. Uma tabela ou função usada no carregamento precisa vir num arquivo **anterior** da lista. Não converter para `import/export` sem um plano aprovado: o bot (`tools/bot/bot.js`) troca funções globais via `eval`.
 - Mapa dos sistemas: GDD §11. Resumo:
   - `src/core/`: estado, save, laço e boot.
   - `src/data/`: tabelas editáveis.
@@ -49,10 +49,13 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
   - `src/data/economy.js`: `CHESTS`, `PITY_FIRST/PITY_MAX`, `PREP_TIME`, `PREP_GOLD_PER_SEC`.
   - `src/data/realms.js`: `REALM_UNLOCK`.
   - `src/data/combat.js`: `REALM_MULT`, `BAL`, `HEAL_CAP_PER_SEC`, `ET` (inimigos), `AFF` (afixos), `PH_HP`.
-  - `src/data/abilities.js`: `ABIL`, `LINEAGES`, `TRIG`, `TROLE`.
+  - `src/data/abilities.js`: `ABIL`, `LINEAGES`, `TRIG`, `TROLE`, `REACT_CFG`; Fase B: `STATUS_CFG` (Levitar/Fratura), `REACT_CFG2` (4 reações novas), `BARRIER_CFG` (Barreira de pedra).
+  - `src/battle/abilities-b.js`: habilidades de Ar (W) e Terra (T), ligadas por campos em `ABIL` (`dodge`, `hpMul`, `everyN`/`nKind`, `barrierAll`, `gust`, `auraShield`...).
   - `src/render/fx.js`: `FXART`.
   - `src/render/art.js`: `MART`.
 - Papéis: `V`, `A`, `M`, `SUPP` (suporte antigo), `SUP`, `ARM`, `INV`, `CAT`. A raridade `S` é Supremo; não confundir com papel.
+- Escolas: `F G L N R S T W` (Terra = `T`, Ar = `W`; nunca `A`, que é Atirador). Chave de receita = letras do par em ordem alfabética.
+- Benchmarks de balanceamento (com o preview no ar e `DET=1`): `node tools/baseline/make-jobs-herois.js` (heróis-base e Lendários) e `node tools/baseline/make-jobs-t4.js <saida.json>` (níveis 2/3/4 com `TIER`); o bot aceita `pre` (antes de montar a fase) e `post` (depois).
 
 ## Ao terminar uma tarefa
 Responder com: o que mudou (arquivos e funções), como testar, resultado dos testes/simulação e qualquer atualização necessária no `GDD.md` (já aplicada ou sugerida).

@@ -1,4 +1,5 @@
 {
+ "src/battle/abilities-b.js|TS2349|This expression is not callable.": 1,
  "src/battle/abilities.js|TS2349|This expression is not callable.": 11,
  "src/battle/combat.js|TS2300|Duplicate identifier 'status'.": 1,
  "src/battle/combat.js|TS2349|This expression is not callable.": 10,
