@@ -3,6 +3,7 @@ const ART={arqueiraF:1,fornalha:1,exorcista:1,relicario:1,salamandras:1,besteira
 const IMG={},MIMG={},RIMG_TRY={};let artLeft=0;
 for(const k in ART){const im=new Image();artLeft++;im.onload=()=>{IMG[k]=im;ART_CACHE.clear();if(--artLeft===0&&document.body.classList.contains("home"))renderHome()};im.onerror=()=>{artLeft--};im.src="img/"+k+".png"}
 // Mapa editável de arte dos lacaios temporários (INV)
-const MART={lobo:"img/m_lobo.png",esqueleto:"img/m_esqueleto.png",torreta:"img/m_torreta.png",broto:"img/m_broto.png",golem:"img/m_golem.png",salamandra:"img/m_salamandra.png",querubim:"img/m_querubim.png"};
-for(const k in MART){const im=new Image();im.onload=()=>{MIMG[k]=im;ART_CACHE.clear()};im.onerror=()=>{};im.src=MART[k]}
+const MART={lobo:"img/m_lobo.png",esqueleto:"img/m_esqueleto.png",torreta:"img/m_torreta.png",broto:"img/m_broto.png",golem:"img/m_golem.png",salamandra:"img/m_salamandra.png",querubim:"img/m_querubim.png",
+  falcao:null,totem:null}; // Fase B: sem arte ainda (null = desenho de fallback; ao chegar, "img/m_falcao.png" / "img/m_totem.png")
+for(const k in MART){if(!MART[k])continue;const im=new Image();im.onload=()=>{MIMG[k]=im;ART_CACHE.clear()};im.onerror=()=>{};im.src=MART[k]}
 const ART_CACHE=new Map();

@@ -44,7 +44,8 @@ const durMult=()=>1+linVal("ELEMENTAL");
 function heroMaxHp(u){
   if(u.minion)return u.mhpBase||60;
   const c=C[u.cls],R=safeEntry(ROLE,c&&c.role,"ROLE",ROLE.V),gMul=hasTag(u,"GUERREIRO")?(1+linVal("GUERREIRO")):1;
-  return 70*Math.pow(2,(c?c.tier:1)-1)*R.hp*u.pw*(1+dmgBonus())*gMul;
+  const hpM=(ABIL[u.cls]&&ABIL[u.cls].hpMul)?1+ABIL[u.cls].hpMul:1; // Fase B: +X% de vida (guardiaoP, rochedo, behemoth...)
+  return 70*Math.pow(2,(c?c.tier:1)-1)*R.hp*u.pw*(1+dmgBonus())*gMul*hpM;
 }
 function healHero(u,amt){
   if(!u||u.down||amt<=0)return 0;
@@ -89,18 +90,19 @@ function recalc(){
     if(tier>(G.linPrev[tg]||0))G.linFlash[tg]=1.1;
     G.linPrev[tg]=tier;
   }
-  for(const u of G.units){u.buff=0;u.auraSpd=0;u.auraDmg=0;u.auraDr=0;u.auraSlow=0;u.auraBurn=0}
+  for(const u of G.units){u.buff=0;u.auraSpd=0;u.auraDmg=0;u.auraDr=0;u.auraSlow=0;u.auraBurn=0;u.auraDodge=0}
   for(const s of G.units){
     if(s.down||s.minion)continue;
     const ab=ABIL[s.cls];
-    if(ab&&(ab.globalDmg||ab.globalSpd||ab.globalDr)){
+    if(ab&&(ab.globalDmg||ab.globalSpd||ab.globalDr||ab.globalDodge)){
       for(const u of G.units){
         if(u.down)continue;
         if(ab.globalSpd)u.auraSpd=Math.min(0.65,u.auraSpd+ab.globalSpd);
         if(ab.globalDmg)u.auraDmg=Math.min(0.55,u.auraDmg+ab.globalDmg);
         if(ab.globalDr)u.auraDr=Math.min(0.40,u.auraDr+ab.globalDr);
+        if(ab.globalDodge)u.auraDodge=Math.min(0.30,u.auraDodge+ab.globalDodge);
       }
-    }else if(ab&&(ab.auraSpd||ab.auraDmg||ab.auraDr||ab.auraSlow||ab.auraBurn)){
+    }else if(ab&&(ab.auraSpd||ab.auraDmg||ab.auraDr||ab.auraSlow||ab.auraBurn||ab.auraDodge||ab.auraShield)){
       for(const u of G.units){
         if(u===s||u.down)continue;
         if(Math.abs(u.col-s.col)+Math.abs(u.r-s.r)===1){
@@ -109,6 +111,7 @@ function recalc(){
           if(ab.auraDr)u.auraDr=Math.min(0.40,u.auraDr+ab.auraDr);
           if(ab.auraSlow)u.auraSlow=Math.max(u.auraSlow,ab.auraSlow);
           if(ab.auraBurn)u.auraBurn=Math.max(u.auraBurn||0,ab.auraBurn);
+          if(ab.auraDodge)u.auraDodge=Math.min(0.30,u.auraDodge+ab.auraDodge);
         }
       }
     }else{
@@ -135,7 +138,7 @@ function st(u){
   const feraMul=hasTag(u,"FERA")?(1+linVal("FERA")):1;
   return{
     dmg:c.dmg*R.dmg*u.pw*(1+dmgBonus())*(1+(G.syn[c.s]||0))*(schLegDone(c.s)?1.05:1)*arcMul*(1+(u.auraDmg||0)),
-    rate:c.rate*(1+u.buff+(u.auraSpd||0))*feraMul*(G.rajadaT>0&&c.role!=="V"?2:1),
+    rate:c.rate*(1+u.buff+(u.auraSpd||0))*feraMul*(G.rajadaT>0&&c.role!=="V"?2:1)*(1+(u.spdBonus||0)),
     range:R.rng
   };
 }
@@ -147,8 +150,10 @@ function plantTrap(u){
   let y=EROWS-0.95-mine.length*1.55;
   if(mine.some(t=>Math.abs(t.y-y)<0.8))y=Math.max(1.1,EROWS-2.4);
   G.traps.push({owner:u,cls:u.cls,sch:C[u.cls].s,kind:ab.trap,col:u.col,y,rad:ab.rad||1.0,dmg:st(u).dmg*(ab.dmgPct||1),ab,pop:1});
-  puff(u.col,y,6,ab.trap==="mina_gelo"?"#9eeeff":ab.trap==="poca"?"#86d957":ab.trap==="runa"?"#ffe55c":ab.trap==="selo"?"#ffe27a":"#ff9a5c",1.1,0.35,0.045);sfx("trap_set");
+  puff(u.col,y,6,trapColor(ab.trap,C[u.cls].s),1.1,0.35,0.045);sfx("trap_set");
 }
+// Cor de cada armadilha (puff ao plantar/disparar e desenho de fallback)
+function trapColor(kind,sch){return kind==="mina_gelo"?"#9eeeff":kind==="poca"?"#86d957":kind==="runa"?"#ffe55c":kind==="selo"?"#ffe27a":kind==="mina_vento"?"#bff6ea":kind==="areia_movedica"?"#c48a4a":"#ff9a5c"}
 function vanishMinion(mn){
   if(!G||!mn)return;
   const col=SCH[C[mn.cls].s]?SCH[C[mn.cls].s].c:"#9fd3ff";
@@ -163,7 +168,7 @@ function spawnMinion(u){
   const cells=freeCells();if(!cells.length)return;
   cells.sort((a,b)=>(Math.abs(a[0]-u.col)+Math.abs(a[1]-u.r))-(Math.abs(b[0]-u.col)+Math.abs(b[1]-u.r)));
   const[col,r]=cells[0];
-  const s=st(u),kind=ab.minion,isRng=kind==="torreta"||kind==="querubim",schCol=SCH[C[u.cls].s].c;
+  const s=st(u),kind=ab.minion,isRng=kind==="torreta"||kind==="querubim"||kind==="falcao",schCol=SCH[C[u.cls].s].c;
   const m={
     cls:u.cls,col,r,x:col,y:uy(r),rar:u.rar,lvf:u.lvf,pw:u.pw,
     minion:true,mKind:kind,owner:u,
@@ -174,6 +179,6 @@ function spawnMinion(u){
   G.units.push(m);sfx("minion_in");
   puff(m.x,m.y,12,schCol,1.5,0.45,0.055);
   puff(m.x,m.y,6,"#ffffff",0.95,0.38,0.042);
-  G.floats.push({x:m.x,y:m.y-0.35,t:0.9,txt:kind==="lobo"?"Lobo!":kind==="esqueleto"?"Esqueleto!":kind==="broto"?"Broto!":kind==="golem"?"Golem!":kind==="salamandra"?"Salamandra!":kind==="querubim"?"Querubim!":"Torreta!",col:schCol});
+  G.floats.push({x:m.x,y:m.y-0.35,t:0.9,txt:kind==="lobo"?"Lobo!":kind==="esqueleto"?"Esqueleto!":kind==="broto"?"Broto!":kind==="golem"?"Golem!":kind==="salamandra"?"Salamandra!":kind==="querubim"?"Querubim!":kind==="falcao"?"Falcão!":kind==="totem"?"Totem!":"Torreta!",col:schCol});
   recalc();
 }

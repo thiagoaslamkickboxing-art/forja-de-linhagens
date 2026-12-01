@@ -131,12 +131,12 @@ function drawUnit(u,x,y,ghost){
       ctx.drawImage(art,-aw/2,-ah+pd,aw,ah);
       ctx.restore();
     }else{
-      const szm=fh*0.72*(1+u.pop*0.2),col=(u.mKind==="lobo"||u.mKind==="broto")?"#86d957":u.mKind==="esqueleto"?"#c06bd9":u.mKind==="salamandra"?"#ff8a3c":u.mKind==="querubim"?"#ffe27a":"#8fd3ff";
-      ctx.save();ctx.globalAlpha=0.85;ctx.translate(x,base-fh*0.3+bob);
+      const szm=fh*0.72*(1+u.pop*0.2),col=(u.mKind==="lobo"||u.mKind==="broto")?"#86d957":u.mKind==="esqueleto"?"#c06bd9":u.mKind==="salamandra"?"#ff8a3c":u.mKind==="querubim"?"#ffe27a":u.mKind==="falcao"?"#bff6ea":u.mKind==="totem"?"#c48a4a":"#8fd3ff";
+      ctx.save();ctx.globalAlpha=0.85;ctx.translate(x,base-fh*0.3+bob-(u.mKind==="falcao"?fh*0.25:0));
       ctx.fillStyle=col+"cc";ctx.strokeStyle=mcol;ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(0,0,szm*0.34,0,7);ctx.fill();ctx.stroke();
       ctx.fillStyle="#141b18";ctx.font=`700 ${Math.max(12,szm*0.38)}px "Alegreya Sans",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.fillText(u.mKind==="lobo"?"🐺":u.mKind==="esqueleto"?"☠":u.mKind==="broto"?"🌱":u.mKind==="golem"?"🧊":u.mKind==="salamandra"?"🦎":u.mKind==="querubim"?"👼":"⚡",0,1);
+      ctx.fillText(u.mKind==="lobo"?"🐺":u.mKind==="esqueleto"?"☠":u.mKind==="broto"?"🌱":u.mKind==="golem"?"🧊":u.mKind==="salamandra"?"🦎":u.mKind==="querubim"?"👼":u.mKind==="falcao"?"🦅":u.mKind==="totem"?"🗿":"⚡",0,1);
       ctx.restore();
     }
     if(u.hp<u.mhp){const bw=cw*0.48,bx=x-bw/2,by=y-fh*0.58;rr(bx-1,by-1,bw+2,5,2.5);ctx.fillStyle="#000b";ctx.fill();rr(bx,by,bw*Math.max(0,u.hp/u.mhp),3,1.5);ctx.fillStyle=mcol;ctx.fill()}
@@ -199,6 +199,9 @@ function drawUnit(u,x,y,ghost){
   const n=c.tier,gs=Math.max(3.5,fh*0.07);
   for(let i=0;i<n;i++){const gx=x+(i-(n-1)/2)*gs*2.3,gy=base+fh*0.06;ctx.beginPath();ctx.moveTo(gx,gy-gs);ctx.lineTo(gx+gs,gy);ctx.lineTo(gx,gy+gs);ctx.lineTo(gx-gs,gy);ctx.closePath();ctx.fillStyle=rarc;ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle="#141b18";ctx.stroke()}
   if(u.hp<u.mhp&&!ghost){const bw=cw*0.6,bx=x-bw/2,by=y-fh*0.78;rr(bx-1,by-1,bw+2,6,3);ctx.fillStyle="#000b";ctx.fill();rr(bx,by,bw*Math.max(0,u.hp/u.mhp),4,2);ctx.fillStyle=u.hp/u.mhp>0.5?"#7bd957":u.hp/u.mhp>0.25?"#f2c14e":"#e0604a";ctx.fill()}
+  // Fase B: escudo de pedra (barra ocre acima da vida), provocação e invisibilidade
+  if(u.shield>0&&!ghost){const bw=cw*0.6,bx=x-bw/2,by=y-fh*0.86;rr(bx-1,by-1,bw+2,5,2.5);ctx.fillStyle="#000b";ctx.fill();rr(bx,by,bw*Math.min(1,u.shield/(u.mhp*0.3)),3,1.5);ctx.fillStyle="#e0b27a";ctx.fill()}
+  if(u.tauntT>0&&!ghost){ctx.strokeStyle="#c48a4acc";ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.ellipse(x,base-2,cw*0.4,fh*0.13,0,0,7);ctx.stroke();ctx.setLineDash([])}
   ctx.globalAlpha=1;
 }
 function drawEnemy(e,now,reachCol){

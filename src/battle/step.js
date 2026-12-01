@@ -73,8 +73,21 @@ function step(dt){
         o.weakT=Math.max(o.weakT,(ab.weakDur||3)*dm);o.weakA=Math.max(o.weakA,ab.weakA||0.2);
         applySchoolMark(o,"L",d,u);hurt(o,d,u);
       }
+    }else if(tr.kind==="mina_vento"){ // Fase B: empurra e faz levitar em área
+      G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.3,h:170});
+      for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-tr.col,o.y-tr.y)<=tr.rad){
+        if(!o.boss&&ab.knock)o.y=Math.max(-0.5,o.y-ab.knock);
+        applyLift(o,1,d,"W",u,true);hurt(o,d,u);
+      }
+    }else if(tr.kind==="areia_movedica"){ // Fase B: lentidão e Fratura em área
+      G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.3,h:32});
+      for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-tr.col,o.y-tr.y)<=tr.rad){
+        const react=tryReact(o,"slow",d,"T",u);
+        if(!react){o.slowT=Math.max(o.slowT,(ab.slowDur||2.5)*dm);o.slowF=Math.max(o.slowF,ab.slowF||0.5)}
+        applyFract(o,d,"T",u);hurt(o,d,u);
+      }
     }
-    fxImpact(tr.sch||"F",tr.col,tr.y,1.3);puff(tr.col,tr.y,10,tr.kind==="mina_gelo"?"#9eeeff":tr.kind==="poca"?"#86d957":tr.kind==="runa"?"#ffe55c":tr.kind==="selo"?"#ffe27a":"#ff9a5c",1.6,0.45,0.055);
+    fxImpact(tr.sch||"F",tr.col,tr.y,1.3);puff(tr.col,tr.y,10,trapColor(tr.kind,tr.sch),1.6,0.45,0.055);
   }
   G.traps=G.traps.filter(t=>!t.used);
   // Fase B: poças de lava (MAGMA) e Barreiras de pedra
@@ -91,7 +104,8 @@ function step(dt){
     G.barriers=G.barriers.filter(b=>b.t>0);
   }
   // quem bloqueia cada coluna
-  const front=[];for(let c=0;c<LANES;c++){let b=null;for(const u of G.units)if(!u.down&&u.col===c&&(!b||u.r<b.r))b=u;front[c]=b}
+  // Fase B: o falcão (voador) não bloqueia; quem provoca (tauntT, totem, ABIL.taunt) recebe os golpes da coluna
+  const front=[],taunt=[];for(let c=0;c<LANES;c++){let b=null,tn=null;for(const u of G.units){if(u.down||u.col!==c)continue;if(u.minion&&u.mKind==="falcao")continue;if(!b||u.r<b.r)b=u;if(!tn&&(u.tauntT>0||(u.minion&&u.mKind==="totem")||(!u.minion&&ABIL[u.cls]&&ABIL[u.cls].taunt)))tn=u}front[c]=b;taunt[c]=tn}
   const byCol=[[],[],[],[],[]];for(const e of G.enemies)if(!e.dead){if(e.fly)e.lim=WALLY-0.35;else byCol[e.col].push(e)}
   for(const L of byCol){L.sort((a,b)=>b.y-a.y);let prev=null;for(const e of L){const f=front[e.col];e.lim=f?EROWS+f.r-0.28:WALLY-0.35;{const bb=barrierAt(e.col);if(bb&&e.y<bb.y-0.2)e.lim=Math.min(e.lim,bb.y-0.45)}if(prev)e.lim=Math.min(e.lim,prev.y-(prev.boss?0.9:(e.k==="m"||prev.k==="m")?0.32:0.5));prev=e}}
   for(const e of G.enemies){
@@ -139,7 +153,7 @@ function step(dt){
           if(!e.atkImpDone&&curF>=(atkAn.meta.impactFrame||2)){
             e.atkImpDone=true;
             if((canHitHero||canHitWall)&&blindMiss(e)){}
-            else if(canHitHero){e.fight=0.25;hitHero(f,e.dps)}
+            else if(canHitHero){e.fight=0.25;hitHero(taunt[e.col]||f,e.dps)}
             else if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return}}
           }
           if(e.animT>=atkDur){e.animSt="walk";e.animT=0;e.atkImpDone=false}
@@ -148,7 +162,7 @@ function step(dt){
         }
       }else{
         if((canHitHero||canHitWall)&&e.acd<=0&&blindMiss(e)){e.acd=1;e.fight=0.25}
-        else if(canHitHero){if(e.acd<=0){e.acd=1;e.fight=0.25;hitHero(f,e.dps)}}
+        else if(canHitHero){if(e.acd<=0){e.acd=1;e.fight=0.25;hitHero(taunt[e.col]||f,e.dps)}}
         else if(canHitWall){if(e.acd<=0){e.acd=1;e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return}}}
       }
     }
@@ -201,10 +215,12 @@ function step(dt){
     if(!u.minion&&c.tier>=2&&u.rar==="E"&&Math.random()<dt*2.4)mote(u.x+(Math.random()-.5)*0.5,u.y+0.15,(Math.random()-.5)*0.18,-0.7,0.58,Math.random()<0.5?"#c07bff":"#efd4ff",0.036);
     if(!u.minion&&(c.id==="corvos"||c.id==="banshee")&&G.enemies.length){u.mk=(u.mk||0)-dt;if(u.mk<=0){u.mk=(ab&&ab.markCd)||3.5;let big=null;for(const e of G.enemies)if(!e.dead&&e.y>-0.3&&(!big||e.hp>big.hp))big=e;if(big){big.weakT=3*durMult();big.weakA=Math.max(big.weakA,0.3);big.markT=Math.max(big.markT,((ab&&ab.markDur)||4)*durMult());applySchoolMark(big,"S",st(u).dmg,u);G.floats.push({x:big.x,y:big.y-0.5,t:0.8,txt:"MARCADO!",col:"#ff9ee0"})}}}
     if(!u.minion&&c.id==="lanterna"){if(!G.inWave)u.lp=6;else{u.lp=(u.lp==null?6:u.lp)-dt;if(u.lp<=0){u.lp=(ab&&ab.pulseCd)||6;const d=st(u).dmg;G.arcs.push({ring:1,x:u.x,y:u.y,r:2,t:0.45,h:280});puff(u.x,u.y,8,"#c06bd9",1.4,0.45,0.05);sfx("dark");for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=2){e.markT=Math.max(e.markT,((ab&&ab.markDur)||4)*durMult());applySchoolMark(e,"S",d,u);status(e,{weaken:um.weaken||2,burn:1},d,"S",u);G.floats.push({x:e.x,y:e.y-0.5,t:0.8,txt:"MARCA!",col:"#ff9ee0"})}}}}
+    if(stepUnitB(u,dt))continue; // Fase B: provocação, escudo, barreiras, mergulho; o totem não ataca
     if(u.stun>0){u.stun-=dt;continue}
     u.cd-=dt;if(u.cd>0)continue;
-    const s=st(u),uRole=u.minion?((u.mKind==="torreta"||u.mKind==="querubim")?"A":"V"):c.role,tg=findTarget(u);
-    if(tg){u.cd=1/s.rate;u.atk=0.3;u.atkN=(u.atkN||0)+1;u.face=tg.col>u.col?1:tg.col<u.col?-1:u.face;const ss=u.minion?(u.mKind==="torreta"?{form:"magic",el:"bolt"}:u.mKind==="querubim"?{form:"arrow",el:"holy"}:{form:"slash",el:u.mKind==="esqueleto"?"dark":"plain"}):(c.shot||(c.shot=shotStyle(c)));
+    const isFalc=u.minion&&u.mKind==="falcao";
+    const s=st(u),uRole=u.minion?((u.mKind==="torreta"||u.mKind==="querubim"||isFalc)?"A":"V"):c.role,tg=isFalc?leadEnemyAny():findTarget(u);
+    if(tg){u.cd=1/s.rate;u.atk=0.3;u.atkN=(u.atkN||0)+1;u.face=tg.col>u.col?1:tg.col<u.col?-1:u.face;const ss=u.minion?(u.mKind==="torreta"?{form:"magic",el:"bolt"}:u.mKind==="querubim"?{form:"arrow",el:"holy"}:isFalc?{form:"arrow",el:"plain"}:{form:"slash",el:u.mKind==="esqueleto"?"dark":"plain"}):(c.shot||(c.shot=shotStyle(c)));
       sfx(ss.form==="arrow"?"arrow":ss.form==="slash"?"slash":ss.el);
       const isSup=!u.minion&&u.rar==="S";
       const shot={x:u.x,y:u.y-0.35,t:tg,u,sch:c.s,dmg:s.dmg,m:um,h:c.h2,form:uRole==="V"?"slash":ss.form==="slash"?"magic":ss.form,el:ss.el,big:(u.minion?1:c.tier)+(isSup?0.35:0),role:uRole,col:isSup?"#ffe27a":(ELC[ss.el]||`hsl(${c.h2} 85% 68%)`),v:ss.form==="arrow"?16:11,sup:isSup};

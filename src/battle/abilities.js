@@ -76,7 +76,7 @@ function triggerSummonAbil(u){
     G.flash=0.18;
   }else if(u.cls==="abismoD"){
     for(const e of[...G.enemies])if(!e.dead){sfx("fx_mark");e.markT=Math.max(e.markT,(ab.markDur||5)*dm);e.weakT=Math.max(e.weakT,4*dm);e.weakA=Math.max(e.weakA,0.35);applySchoolMark(e,"S",d,u);G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.3,h:286});hurt(e,d,u)}
-  }
+  }else summonB(u,ab,d,dm); // Fase B (src/battle/abilities-b.js)
 }
 function triggerDeathAbil(u){
   if(!G||!u||u.minion)return;
@@ -120,7 +120,7 @@ function triggerDeathAbil(u){
     G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad||1.7,t:0.35,h:48});
     for(const o of G.units)if(o!==u&&!o.down&&Math.abs(o.col-u.col)+Math.abs(o.r-u.r)===1)healHero(o,o.mhp*(ab.healPct||0.25));
     for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=(ab.rad||1.7)){applySchoolMark(e,"L",d,u);hurt(e,d,u)}
-  }
+  }else deathB(u,ab,d,dm); // Fase B (src/battle/abilities-b.js)
 }
 
 /* ondas */

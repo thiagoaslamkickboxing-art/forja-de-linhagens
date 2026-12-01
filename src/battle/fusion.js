@@ -30,6 +30,9 @@ function fuse(a,b){
   const catLv=((abA&&abA.catLv)||0)+((abB&&abB.catLv)||0);
   const catRar=((abA&&abA.catRar)||0)+((abB&&abB.catRar)||0);
   const catGold=((abA&&abA.catGold)||0)+((abB&&abB.catGold)||0);
+  // Fase B: Aprendiz do Vento (+vel. de ataque, herdada e acumulada até 30%) e Aprendiz Geomante (escudo inicial)
+  const catSpd=((abA&&abA.catSpd)||0)+((abB&&abB.catSpd)||0),catShield=((abA&&abA.catShield)||0)+((abB&&abB.catShield)||0);
+  const spdInh=Math.max(a.spdBonus||0,b.spdBonus||0);
   const hadPiro=a.cls==="piro"||b.cls==="piro",hadCrio=a.cls==="crio"||b.cls==="crio",hadTemp=a.cls==="tempestade"||b.cls==="tempestade";
   const hadRel=a.cls==="relicario"||b.cls==="relicario",hadEsp=a.cls==="esporeira"||b.cls==="esporeira",hadCon=a.cls==="contrabandista"||b.cls==="contrabandista";
   const prevDmg=Math.max(st(a).dmg,st(b).dmg);
@@ -53,6 +56,10 @@ function fuse(a,b){
   G.traps=G.traps.filter(t=>t.owner!==a&&t.owner!==b);
   const newAb=ABIL[r.id];
   b.cls=r.id;b.rar=rar;b.lvf=(((a.lvf||1)+(b.lvf||1))/2)*Math.pow(1.12,catLv);b.pw=RAR[b.rar].m*b.lvf;b.pop=1;b.cd=0.2;b.down=false;b.rebirth=0;b.revivedWave=0;b.atkN=0;b.trapT=newAb&&newAb.trapCd?newAb.trapCd:0;b.echoT=newAb&&newAb.echoCd?newAb.echoCd:0;b.mhp=heroMaxHp(b);b.hp=b.mhp;b.healBudget=b.mhp*HEAL_CAP_PER_SEC;const c=C[r.id],nm=unitName(c,rar);
+  b.tauntT=0;b.invisT=0;b.bt=b.dv=b.sd=b.sk=undefined;
+  if(catSpd||spdInh)b.spdBonus=Math.min(0.30,spdInh+catSpd);
+  if(catShield){b.shield=b.mhp*catShield;G.floats.push({x:b.x,y:b.y-0.6,t:1.1,txt:"ESCUDO DE PEDRA!",col:"#e0b27a"})}else if(b.shield)b.shield=0;
+  if(catSpd)G.floats.push({x:b.x,y:b.y-0.95,t:1.1,txt:"VENTO +"+Math.round(catSpd*100)+"% VEL.!",col:"#bff6ea"});
   if(catGold>0){G.gold+=catGold;G.floats.push({x:b.x,y:b.y-0.3,t:1,txt:"+"+catGold+" ouro",col:"#ffd24a"})}
   if(catLv>0)G.floats.push({x:b.x,y:b.y-0.8,t:1.1,txt:"CATALISADOR +"+catLv+" NV!",col:"#d79bff"});
   else if(catRar>0)G.floats.push({x:b.x,y:b.y-0.8,t:1.1,txt:"CATALISADOR +"+catRar+"% RAR!",col:"#d79bff"});

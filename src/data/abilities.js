@@ -5,7 +5,8 @@ const TRIG={
   ULTIMO_SUSPIRO:{ico:"☠",n:"Último Suspiro",c:"#ff7a5c",d:"Dispara ao ser nocauteado."},
   AURA:{ico:"◎",n:"Aura",c:"#7bffb0",d:"Afeta aliados adjacentes (frente/trás/lados)."},
   ECO:{ico:"↻",n:"Eco",c:"#8fd3ff",d:"Repete o efeito com 50% de força."},
-  MARCA:{ico:"⌖",n:"Marca",c:"#ff9ee0",d:"Alvo marcado recebe +25% de dano de todas as fontes."}
+  MARCA:{ico:"⌖",n:"Marca",c:"#ff9ee0",d:"Alvo marcado recebe +25% de dano de todas as fontes."},
+  PASSIVA:{ico:"◇",n:"Passiva",c:"#cfe8df",d:"Efeito permanente enquanto está em campo."}
 };
 const TROLE={
   SUP:{n:"Suporte",c:"#7bffb0"},
@@ -107,6 +108,21 @@ const ABIL={
   tamboreiro:{role:"SUP",trigs:["AURA"],auraSpd:0.18,auraDmg:0.08,desc:"Aura: +18% vel. ataque e +8% dano nos adjacentes."},
   contrabandista:{role:"CAT",trigs:["AO_FUNDIR"],catLv:1,stunDur:0.6,desc:"Ao fundir: resultado ganha +1 nível na partida e paralisa a coluna (0,6 s)."},
   feiticeira:{role:"M",trigs:["AO_INVOCAR"],dmgPct:0.8,targets:3,weakDur:3.0,weakA:0.20,desc:"Ao invocar: rajada do vazio atinge até 3 alvos (80%), com Maldição de 20% e Umbra."},
+  // Fase B: 14 heróis-base de Ar (W) e Terra (T)
+  mongeV:    {role:"V",trigs:["PASSIVA"],dodge:0.15,desc:"15% de esquiva: ignora um golpe recebido."},
+  aprendizV: {role:"CAT",trigs:["AO_FUNDIR"],catSpd:0.15,desc:"Ao fundir: o resultado ganha +15% de velocidade de ataque nesta partida."},
+  arqueiraC: {role:"A",trigs:["PASSIVA"],pierce:2,piercePct:0.7,desc:"A flecha atravessa até 2 inimigos atrás do alvo na coluna (70%); +30% contra voadores (escola Ar)."},
+  aeronauta: {role:"ARM",trigs:["AO_INVOCAR"],trap:"mina_vento",trapCd:8.0,trapMax:2,dmgPct:0.7,knock:0.8,rad:1.0,desc:"Planta mina de vento (máx. 2): empurra 0,8 e faz levitar em área."},
+  sacerdV:   {role:"SUP",trigs:["AURA"],auraSpd:0.15,auraDodge:0.10,desc:"Aura: +15% vel. ataque e 10% de esquiva nos adjacentes."},
+  falcoeira: {role:"INV",trigs:["AO_INVOCAR"],minion:"falcao",mHp:0.40,mDmg:0.55,mRate:1.0,desc:"Invoca 1 Falcão voador até o fim da onda: ataca qualquer coluna (55% dano) e faz levitar."},
+  djinn:     {role:"M",trigs:["AO_INVOCAR","PASSIVA"],dmgPct:1.0,everyN:5,desc:"Ao invocar e a cada 5 ataques: tornado percorre a coluna (100% + Levitar em todos)."},
+  guardiaoP: {role:"V",trigs:["AO_INVOCAR","PASSIVA"],hpMul:0.30,tauntDur:3.0,desc:"+30% de vida; ao surgir, provoca os inimigos da coluna por 3 s."},
+  aprendizT: {role:"CAT",trigs:["AO_FUNDIR"],catShield:0.25,desc:"Ao fundir: o resultado começa com escudo de 25% da vida nesta partida."},
+  fundeiro:  {role:"A",trigs:["PASSIVA"],desc:"Pedras de funda com pequena área; os golpes aplicam Fratura."},
+  sapadora:  {role:"ARM",trigs:["AO_INVOCAR"],trap:"areia_movedica",trapCd:8.0,trapMax:2,dmgPct:0.55,slowF:0.50,slowDur:2.5,rad:1.0,desc:"Planta areia movediça (máx. 2): lentidão 50% e Fratura em área."},
+  geomante:  {role:"M",trigs:["PASSIVA"],everyN:4,nKind:"quake",dmgPct:1.1,rad:1.3,stunDur:0.6,desc:"A cada 4 ataques: terremoto em raio 1,3 (110% + stun 0,6 s)."},
+  xamaP:     {role:"INV",trigs:["AO_INVOCAR"],minion:"totem",mHp:0.9,mDmg:0,mRate:0,barrierCd:10,desc:"Invoca 1 Totem parado até o fim da onda: provoca a coluna e ergue Barreira de pedra nela a cada 10 s."},
+  montanha:  {role:"SUP",trigs:["AURA","AO_INVOCAR"],auraShield:0.03,barrierAll:BARRIER_CFG.dur,desc:"Aura: escudo de 3% PV/s nos adjacentes (conta no teto de cura); ao invocar, Barreira de pedra em todas as colunas."},
   // 21 GUERREIROS DE NÍVEL 4 (habilidades únicas fortes, recalibradas)
   dragao:    {role:"V",trigs:["AO_INVOCAR","ECO"],dmgPct:0.95,targets:4,burnDur:3.0,echoEvery:5,echoPct:0.4,rad:1.2,desc:"Ao surgir: labareda queima 4 alvos (95%); a cada 5 ataques, Eco 40% em área."},
   glacial:   {role:"V",trigs:["AURA","ULTIMO_SUSPIRO"],auraDr:0.15,dmgPct:1.6,rad:1.8,slowF:0.55,slowDur:3.0,stunDur:1.0,desc:"Aura: -15% dano sofrido nos adjacentes; Suspiro: avalanche (160% + slow + stun)."},
@@ -165,6 +181,11 @@ const LINEAGES={
   exorcista:["CELESTIAL","SOMBRIO"], querubins:["CELESTIAL","FERA"], relicario:["CELESTIAL","GUERREIRO"],
   esporeira:["FERA","ELEMENTAL"], mosqueteira:["GUERREIRO","SOMBRIO"], tamboreiro:["CELESTIAL","ELEMENTAL"],
   contrabandista:["ELEMENTAL","SOMBRIO"], feiticeira:["SOMBRIO","ARCANO"],
+  // Fase B — nível 1 (14)
+  mongeV:["GUERREIRO","ELEMENTAL"], aprendizV:["ARCANO","CELESTIAL"], arqueiraC:["GUERREIRO","FERA"], aeronauta:["ARCANO","GUERREIRO"],
+  sacerdV:["CELESTIAL","ARCANO"], falcoeira:["FERA","GUERREIRO"], djinn:["ELEMENTAL","ARCANO"],
+  guardiaoP:["GUERREIRO","ELEMENTAL"], aprendizT:["ARCANO","ELEMENTAL"], fundeiro:["GUERREIRO","SOMBRIO"], sapadora:["GUERREIRO","SOMBRIO"],
+  geomante:["ARCANO","ELEMENTAL"], xamaP:["SOMBRIO","ELEMENTAL"], montanha:["CELESTIAL","ELEMENTAL"],
   // Nível 2 (21)
   forja:["GUERREIRO","ELEMENTAL"], vapor:["ARCANO","ELEMENTAL"], solar:["GUERREIRO","CELESTIAL"],
   cinzas:["ARCANO","FERA"], plasma:["ARCANO","ELEMENTAL"], magma:["GUERREIRO","ELEMENTAL"],

@@ -165,6 +165,7 @@ function hurt(e,amt,srcU,noExp){
     const g=e.gold+e.bonus;G.gold+=g;G.floats.push({x:e.x,y:e.y,t:0.8,txt:"+"+g,col:"#ffd24a"});
     G.mana=Math.min(100,G.mana+(e.boss?30:e.k==="m"?1.5:4));G.kills++;
     if(e.split)for(const o of[0.15,0.45])spawn("m",e.col,Math.max(-0.5,e.y-o));
+    onEnemyDeathB(e); // Fase B: Rainha Sílfide e Senhor da Cripta
     if(e.poisT>0&&G.units.some(u=>!u.minion&&u.cls==="cogumelos"&&!u.down)){for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<1.3){o.poisS=Math.min(5,o.poisS+2);o.poisD=Math.max(o.poisD,e.poisD);o.poisT=4*durMult()}puff(e.x,e.y,10,"#a6e36a",1.4,0.6,0.06)}
     // SOMBRIO 2/3/4: inimigo morto explode 5/10/15% HP máx. (teto de chefe para não quebrar Infinito)
     const somV=linVal("SOMBRIO");
@@ -186,6 +187,13 @@ function hitHero(u,amt){
   if(u.down)return;
   if(G.gritoT>0)amt*=0.5;
   if(u.auraDr>0)amt*=1-u.auraDr;
+  // Fase B: invisível (Ceifador do Vento Negro), esquiva (própria + aura/global, teto 50%) e escudo de pedra
+  if(u.invisT>0)return;
+  if(!u.minion){
+    const dg=Math.min(0.5,((ABIL[u.cls]&&ABIL[u.cls].dodge)||0)+(u.auraDodge||0));
+    if(dg>0&&Math.random()<dg){G.floats.push({x:u.x,y:u.y-0.35,t:0.6,txt:"ESQUIVA!",col:"#bff6ea"});return}
+  }
+  if(u.shield>0){const ab2=Math.min(u.shield,amt);u.shield-=ab2;amt-=ab2;if(amt<=0)return}
   // GUERREIRO 4: 15% de chance de bloquear golpe
   if(hasTag(u,"GUERREIRO")&&linTier("GUERREIRO")>=4&&Math.random()<LINEAGE_META.GUERREIRO.b4){
     G.floats.push({x:u.x,y:u.y-0.35,t:0.7,txt:"BLOQUEIO!",col:"#ffe27a"});
@@ -284,6 +292,7 @@ function impact(s){
   if(e.fly&&s.role==="A")dmg*=2;
   if(e.liftT>0&&s.role==="A")dmg*=1+STATUS_CFG.liftAmpA;
   if(e.fly&&sch==="W")dmg*=1+STATUS_CFG.windFly;
+  if(e.fly&&u&&!u.minion&&ABIL[u.cls]&&ABIL[u.cls].flyBonus)dmg*=1+ABIL[u.cls].flyBonus; // Fase B: bônus próprio contra voadores
   if(m.exec&&e.hp/e.max<0.35)dmg*=1+0.2*m.exec;
   if(u&&!u.minion&&u.cls==="cacadora"&&e.markT>0&&e.hp/e.max<0.35)dmg*=1+(ABIL.cacadora.execBonus||0.25);
   if(u&&!u.minion&&u.cls==="elfa"&&e.markT>0)dmg*=1+(ABIL.elfa.markBonus||0.15);
@@ -317,7 +326,11 @@ function impact(s){
     puff(e.x,e.y,10,"#fff2b0",2.1,0.42,0.06);
     G.arcs.push({ring:1,x:e.x,y:e.y,r:0.95,t:0.22,h:46});
   }
+  // Fase B: efeitos antes do golpe (Levitar forçado do falcão etc.)
+  if(u&&u.minion&&u.mKind==="falcao")applyLift(e,1,dmg,"W",u,true);
+  else if(u&&!u.minion&&ABIL[u.cls])preHitB(u,e,dmg,didCrit,ABIL[u.cls]);
   status(e,m,dmg,sch,u);hurt(e,dmg,u);
+  if(u&&!u.minion&&ABIL[u.cls]){s.didCrit=didCrit;postHitB(s,u,e,dmg,m,sch,ABIL[u.cls])}
   if(s.role==="M")for(const o of G.enemies)if(o!==e&&!o.dead&&Math.abs(o.col-e.col)===1&&Math.abs(o.y-e.y)<0.8){if(sch)applySchoolMark(o,sch,dmg*0.4,u);status(o,m,dmg*0.4,sch,u);hurt(o,dmg*0.4,u)}
   if(m.splash){const R=0.7+0.2*m.splash;G.arcs.push({ring:1,x:e.x,y:e.y,r:R,t:0.25,h:s.h});for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R){if(sch)applySchoolMark(o,sch,dmg*0.5,u);status(o,m,dmg*0.5,sch,u);hurt(o,dmg*0.5,u)}}
   const extraChain=(u&&hasTag(u,"ARCANO")&&linTier("ARCANO")>=4)?1:0;
@@ -360,7 +373,7 @@ function impact(s){
 function reachCells(unit,col,row){
   const c0=col==null?unit.col:col,r0=row==null?unit.r:row,y0=uy(r0);
   const c=C[unit.cls];
-  const role=unit.minion?((unit.mKind==="torreta"||unit.mKind==="querubim")?"A":"V"):(c?c.role:"V");
+  const role=unit.minion?((unit.mKind==="torreta"||unit.mKind==="querubim"||unit.mKind==="falcao")?"A":"V"):(c?c.role:"V");
   const range=unit.minion?unit.mRange:safeEntry(ROLE,c&&c.role,"ROLE",ROLE.V).rng;
   const bands=[];
   if(role==="V"){
