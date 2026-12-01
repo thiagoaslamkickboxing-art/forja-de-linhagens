@@ -15,6 +15,7 @@ function step(dt){
       if(!(G.ph&&G.ph.mode==="tutorial")){G.xp+=5+2*Math.min(G.idx,5);track("waves")}
       for(const u of G.units)if(u.minion)vanishMinion(u);
       G.units=G.units.filter(u=>!u.minion);
+      G.pools=[];G.barriers=[];
       if(sel&&sel.minion)sel=null;
       for(const u of G.units){u.down=false;u.hp=u.mhp}recalc();
       if(G.ph&&G.ph.mode==="tutorial"){
@@ -76,10 +77,23 @@ function step(dt){
     fxImpact(tr.sch||"F",tr.col,tr.y,1.3);puff(tr.col,tr.y,10,tr.kind==="mina_gelo"?"#9eeeff":tr.kind==="poca"?"#86d957":tr.kind==="runa"?"#ffe55c":tr.kind==="selo"?"#ffe27a":"#ff9a5c",1.6,0.45,0.055);
   }
   G.traps=G.traps.filter(t=>!t.used);
+  // Fase B: poças de lava (MAGMA) e Barreiras de pedra
+  if(G.pools&&G.pools.length){
+    for(const p of G.pools){
+      p.t-=dt;if(p.pop>0)p.pop=Math.max(0,p.pop-dt*3);
+      for(const o of G.enemies)if(!o.dead&&!o.fly&&o.col===p.col&&Math.abs(o.y-p.y)<=p.r)hurt(o,p.dps*dt,p.u);
+      if(Math.random()<dt*6)mote(p.col+(Math.random()-.5)*0.4,p.y,0,-0.6,0.4,Math.random()<0.5?"#ff7a2a":"#ffcf6b",0.04);
+    }
+    G.pools=G.pools.filter(p=>p.t>0);
+  }
+  if(G.barriers&&G.barriers.length){
+    for(const b of G.barriers){b.t-=dt;if(b.pop>0)b.pop=Math.max(0,b.pop-dt*3);if(b.t<=0)puff(b.col,b.y,12,b.kind==="ossos"?"#e8e0cc":"#c9a06a",1.3,0.5,0.065)}
+    G.barriers=G.barriers.filter(b=>b.t>0);
+  }
   // quem bloqueia cada coluna
   const front=[];for(let c=0;c<LANES;c++){let b=null;for(const u of G.units)if(!u.down&&u.col===c&&(!b||u.r<b.r))b=u;front[c]=b}
   const byCol=[[],[],[],[],[]];for(const e of G.enemies)if(!e.dead){if(e.fly)e.lim=WALLY-0.35;else byCol[e.col].push(e)}
-  for(const L of byCol){L.sort((a,b)=>b.y-a.y);let prev=null;for(const e of L){const f=front[e.col];e.lim=f?EROWS+f.r-0.28:WALLY-0.35;if(prev)e.lim=Math.min(e.lim,prev.y-(prev.boss?0.9:(e.k==="m"||prev.k==="m")?0.32:0.5));prev=e}}
+  for(const L of byCol){L.sort((a,b)=>b.y-a.y);let prev=null;for(const e of L){const f=front[e.col];e.lim=f?EROWS+f.r-0.28:WALLY-0.35;{const bb=barrierAt(e.col);if(bb&&e.y<bb.y-0.2)e.lim=Math.min(e.lim,bb.y-0.45)}if(prev)e.lim=Math.min(e.lim,prev.y-(prev.boss?0.9:(e.k==="m"||prev.k==="m")?0.32:0.5));prev=e}}
   for(const e of G.enemies){
     if(e.burnT>0){e.burnT-=dt;hurt(e,e.burnD*dt);e.burnK-=dt;if(e.burnK<=0){e.burnK=0.5;if(e.burnG>0)for(const o of G.enemies)if(o!==e&&!o.dead&&o.burnT<=0&&Math.hypot(o.x-e.x,o.y-e.y)<0.95){o.burnT=2.5*durMult();o.burnD=e.burnD*0.7;o.burnG=e.burnG-1;o.burnK=0.5}}if(e.burnT<=0)e.burnD=0}
     if(e.poisT>0){e.poisT-=dt;hurt(e,e.poisD*e.poisS*dt);if(e.poisT<=0){e.poisS=0;e.poisD=0}}
@@ -92,6 +106,7 @@ function step(dt){
     if(e.reactCd>0)e.reactCd-=dt;
     if(e.liftCd>0)e.liftCd-=dt;
     if(e.fractT>0)e.fractT-=dt;
+    if(e.blindT>0)e.blindT-=dt;
     if(e.dead)continue;
     if(e.hitT>0)e.hitT-=dt;if(e.stunCd>0)e.stunCd-=dt;if(e.fight>0)e.fight-=dt;
     if(e.healK){e.healK-=dt;if(e.healK<=0){e.healK=1;let any=false;for(const o of G.enemies)if(o!==e&&!o.dead&&o.hp<o.max&&Math.hypot(o.x-e.x,o.y-e.y)<1.5){o.hp=Math.min(o.max,o.hp+o.max*0.05);any=true;mote(o.x,o.y-0.2,0,-0.7,0.5,"#7bffb0",0.05)}if(any){G.arcs.push({ring:1,x:e.x,y:e.y,r:1.5,t:0.25,h:140});sfx("heal")}}}
@@ -123,7 +138,8 @@ function step(dt){
           const curF=Math.floor(e.animT*atkAn.meta.fps);
           if(!e.atkImpDone&&curF>=(atkAn.meta.impactFrame||2)){
             e.atkImpDone=true;
-            if(canHitHero){e.fight=0.25;hitHero(f,e.dps)}
+            if((canHitHero||canHitWall)&&blindMiss(e)){}
+            else if(canHitHero){e.fight=0.25;hitHero(f,e.dps)}
             else if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return}}
           }
           if(e.animT>=atkDur){e.animSt="walk";e.animT=0;e.atkImpDone=false}
@@ -131,7 +147,8 @@ function step(dt){
           e.acd=1;e.animSt="atk";e.animT=0;e.atkImpDone=false;
         }
       }else{
-        if(canHitHero){if(e.acd<=0){e.acd=1;e.fight=0.25;hitHero(f,e.dps)}}
+        if((canHitHero||canHitWall)&&e.acd<=0&&blindMiss(e)){e.acd=1;e.fight=0.25}
+        else if(canHitHero){if(e.acd<=0){e.acd=1;e.fight=0.25;hitHero(f,e.dps)}}
         else if(canHitWall){if(e.acd<=0){e.acd=1;e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return}}}
       }
     }

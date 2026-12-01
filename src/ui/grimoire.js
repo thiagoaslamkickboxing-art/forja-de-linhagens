@@ -105,7 +105,7 @@ function openGrim(){
   lg.appendChild(document.createElement("br"));
   const bt=document.createElement("b");bt.textContent="Gatilhos: ";lg.append(bt,Object.values(TRIG).map(x=>x.ico+" "+x.n+" ("+x.d+")").join(" · "));
   lg.appendChild(document.createElement("br"));
-  const br2=document.createElement("b");br2.textContent="Reações (cd 1s): ";lg.append(br2,"VAPOR (fogo+gelo: 150% área) · PRAGA (veneno+fogo: espalha) · ESTILHAÇAR (gelo+stun raio: crítico ×2) · ECLIPSE (Lumen+Umbra: -30% armadura 4s) · PRISÃO (gelo+stun: 1,5s).");
+  const br2=document.createElement("b");br2.textContent="Reações (cd 1s): ";lg.append(br2,"VAPOR (fogo+gelo: 150% área) · PRAGA (veneno+fogo: espalha) · ESTILHAÇAR (gelo+stun raio: crítico ×2) · ECLIPSE (Lumen+Umbra: -30% armadura 4s) · PRISÃO (gelo+stun: 1,5s) · TORNADO DE FOGO (Levitar+fogo: coluna 120% + queimadura) · NEVASCA (Levitar+gelo: lentidão 60% em área) · MAGMA (Fratura+fogo: poça de lava 3s) · TEMPESTADE DE AREIA (Levitar+Fratura: cega 3s, 50% de errar).");
   lg.appendChild(document.createElement("br"));
   const bl=document.createElement("b");bl.textContent="Linhagens (2/3/4 diferentes): ";lg.append(bl,LINEAGE_ORD.map(k=>LINEAGE_META[k].ico+" "+LINEAGE_META[k].n+": "+LINEAGE_META[k].d).join(" · "));
   list.appendChild(lg);$("grim").classList.add("on");

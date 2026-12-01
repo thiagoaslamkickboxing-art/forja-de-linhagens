@@ -63,7 +63,84 @@ function tryReact(e,kind,dmg,srcSch,u){
     G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"PRISÃO!",col:"#b6e3ff"});fxReact("prisao",e);sfx("re_prisao");
     return true;
   }
+  // Fase B (REACT_CFG2), depois das 5 atuais
+  // 6. TORNADO DE FOGO: lift + burn
+  if((kind==="lift"&&e.burnT>0)||(kind==="burn"&&e.liftT>0)){e.reactCd=REACT_CFG.cd;reactTornado(e,dmg,u,rMult);return true}
+  // 7. NEVASCA: lift + slow
+  if((kind==="lift"&&e.slowT>0)||(kind==="slow"&&e.liftT>0)){e.reactCd=REACT_CFG.cd;reactNevasca(e,dmg,u,rMult);return true}
+  // 8. MAGMA: fract + burn
+  if((kind==="fract"&&e.burnT>0)||(kind==="burn"&&e.fractT>0)){e.reactCd=REACT_CFG.cd;reactMagma(e,dmg,u,rMult);return true}
+  // 9. TEMPESTADE DE AREIA: lift + fract
+  if((kind==="lift"&&e.fractT>0)||(kind==="fract"&&e.liftT>0)){e.reactCd=REACT_CFG.cd;reactSandstorm(e,dmg,u,rMult);return true}
   return false;
+}
+function reactMul(){return 1+(linTier("ELEMENTAL")>=4?LINEAGE_META.ELEMENTAL.b4:0)}
+function reactTornado(e,dmg,u,rMult){
+  const R2=REACT_CFG2,dm=durMult(),base=Math.max(dmg||10,10),td=base*R2.tornadoMult*(rMult||1);
+  e.liftT=0;
+  for(let k=0;k<3;k++)G.arcs.push({ring:1,x:e.x,y:Math.max(-0.3,e.y-k*R2.tornadoRows/3),r:0.55,t:0.3+k*0.06,h:18});
+  puff(e.x,e.y,14,"#ff9a5c",2.0,0.5,0.06);
+  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"TORNADO DE FOGO!",col:"#ff9a5c"});fxReact("vapor",e);sfx("re_vapor");
+  for(const o of[...G.enemies])if(!o.dead&&o.col===e.col&&Math.abs(o.y-e.y)<=R2.tornadoRows){
+    o.burnT=Math.max(o.burnT,3*dm);o.burnD=Math.max(o.burnD,base*0.2*R2.tornadoBurn);o.burnG=Math.max(o.burnG||0,2);
+    hurt(o,td,u);
+  }
+}
+function reactNevasca(e,dmg,u,rMult){
+  const R2=REACT_CFG2,dm=durMult(),nd=Math.max(dmg||10,10)*R2.nevascaMult*(rMult||1);
+  G.arcs.push({ring:1,x:e.x,y:e.y,r:R2.nevascaRad,t:0.34,h:195});
+  puff(e.x,e.y,14,"#e6f7ff",1.8,0.5,0.055);
+  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"NEVASCA!",col:"#cfefff"});fxReact("estilhacar",e);sfx("re_estilhacar");
+  for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R2.nevascaRad){
+    o.slowT=Math.max(o.slowT,R2.nevascaSlowDur*dm);o.slowF=Math.max(o.slowF,R2.nevascaSlowF);
+    hurt(o,nd,u);
+  }
+}
+function reactMagma(e,dmg,u,rMult){
+  const R2=REACT_CFG2;
+  e.fractT=0;
+  addMagmaPool(e.col,e.y,Math.max(dmg||10,10)*R2.magmaDps*(rMult||1),R2.magmaDur,u,null);
+  puff(e.x,e.y,12,"#ff7a2a",1.6,0.5,0.06);
+  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"MAGMA!",col:"#ff7a2a"});fxReact("praga",e);sfx("re_praga");
+}
+function reactSandstorm(e,dmg,u,rMult){
+  const R2=REACT_CFG2,dm=durMult(),ad=Math.max(dmg||10,10)*R2.areiaMult*(rMult||1);
+  G.arcs.push({ring:1,x:e.x,y:e.y,r:R2.areiaRad,t:0.36,h:38});
+  puff(e.x,e.y,16,"#e6c98f",2.0,0.55,0.06);
+  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"TEMPESTADE DE AREIA!",col:"#e6c98f"});fxReact("eclipse",e);sfx("re_eclipse");
+  for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R2.areiaRad){
+    o.blindT=Math.max(o.blindT||0,R2.areiaBlindDur*dm);
+    hurt(o,ad,u);
+  }
+}
+// Poça de lava (MAGMA e Senhor de Obsidiana): dano por segundo a quem pisar na coluna
+function addMagmaPool(col,y,dps,dur,u,owner){
+  if(!G)return null;
+  const PL=G.pools||(G.pools=[]);
+  if(PL.length>=REACT_CFG2.magmaMax)PL.shift();
+  const p={col,y,r:REACT_CFG2.magmaRad,dps,t:dur,max:dur,u,owner:owner||null,pop:1};
+  PL.push(p);
+  if(G.decals.length<40)G.decals.push({x:col,y:y+0.1,t:dur,el:"fire",r:0.34});
+  return p;
+}
+// Barreira de pedra: no máx. 1 por coluna (a nova renova a duração da existente)
+function addBarrier(col,dur,y,kind){
+  if(!G||col<0||col>=LANES||(G.blocked&&G.blocked.has(col)))return null;
+  const B=G.barriers||(G.barriers=[]);
+  const ex=B.find(b=>b.col===col);
+  if(ex){ex.t=Math.max(ex.t,dur);ex.max=Math.max(ex.max,ex.t);return ex}
+  const b={col,y:y!=null?y:EROWS-BARRIER_CFG.ahead,t:dur,max:dur,kind:kind||"pedra",pop:1};
+  B.push(b);
+  puff(col,b.y,10,kind==="ossos"?"#e8e0cc":"#c48a4a",1.4,0.45,0.06);sfx("trap_set");
+  return b;
+}
+function addBarrierAll(dur){for(let c=0;c<LANES;c++)addBarrier(c,dur)}
+function barrierAt(col){const B=G&&G.barriers;if(!B||!B.length)return null;for(const b of B)if(b.col===col&&b.t>0)return b;return null}
+// Cegueira (TEMPESTADE DE AREIA): chance de errar o ataque em herói e muralha
+function blindMiss(e){
+  if(!(e.blindT>0)||!(Math.random()<REACT_CFG2.areiaMiss))return false;
+  if(Math.random()<0.35)G.floats.push({x:e.x,y:e.y-0.4,t:0.6,txt:"errou",col:"#e6c98f"});
+  return true;
 }
 function hurt(e,amt,srcU,noExp){
   if(e.dead)return;

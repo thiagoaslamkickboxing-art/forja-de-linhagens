@@ -22,6 +22,25 @@ function draw(){
     ctx.fillText(tr.kind==="mina_gelo"?"❄":tr.kind==="poca"?"☣":tr.kind==="runa"?"⚡":tr.kind==="selo"?"✠":"▲",x,y);
     ctx.textBaseline="alphabetic";
   }
+  // Fase B: poças de lava e Barreiras de pedra (desenho simples, sem sprite)
+  if(G.pools)for(const p of G.pools){
+    const[x,y]=P2(p.col,p.y),s=sc(p.y),al=Math.min(1,p.t/0.4),r=cw*0.34*s*(1+p.pop*0.2);
+    ctx.save();ctx.globalAlpha=0.75*al;
+    const gr=ctx.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,"#ffd27a");gr.addColorStop(0.45,"#ff6a1a");gr.addColorStop(1,"#5a1a0800");
+    ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(x,y,r,r*0.42,0,0,7);ctx.fill();ctx.restore();
+  }
+  if(G.barriers)for(const b of G.barriers){
+    const[x,y]=P2(b.col,b.y),s=sc(b.y),al=Math.min(1,b.t/0.45),w=cw*0.82*s*(1+b.pop*0.15),h=fh*0.42*s,bone=b.kind==="ossos";
+    ctx.save();ctx.globalAlpha=al;
+    ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(x,y+h*0.12,w*0.55,h*0.22,0,0,7);ctx.fill();
+    ctx.fillStyle=bone?"#d9cfb4":"#a8743c";ctx.strokeStyle=bone?"#5a5040":"#3a2410";ctx.lineWidth=2;
+    rr(x-w/2,y-h,w,h,Math.min(6,h*0.25));ctx.fill();ctx.stroke();
+    ctx.fillStyle=bone?"#efe8d4":"#c48a4a";for(let i=0;i<3;i++){rr(x-w/2+3+i*(w-6)/3,y-h+3,(w-6)/3-3,h*0.38,3);ctx.fill()}
+    ctx.strokeStyle=bone?"#6a604c":"#4a2c12";ctx.lineWidth=1.3;ctx.beginPath();
+    ctx.moveTo(x-w*0.18,y-h*0.95);ctx.lineTo(x-w*0.08,y-h*0.55);ctx.lineTo(x-w*0.2,y-h*0.2);
+    ctx.moveTo(x+w*0.22,y-h*0.8);ctx.lineTo(x+w*0.12,y-h*0.45);ctx.lineTo(x+w*0.25,y-h*0.1);ctx.stroke();
+    ctx.restore();
+  }
   // prévia da próxima onda
   if(!G.inWave&&G.next){const pv=preview(G.next);ctx.font=`700 ${Math.max(12,fh*0.2)}px "Alegreya Sans",sans-serif`;ctx.textAlign="left";ctx.textBaseline="middle";
     for(let c=0;c<LANES;c++){const o=pv[c];if(!o.n)continue;const y=SY(0.5),x=SX(c,0.5),hot=o.n>=Math.max(4,G.next.list.length*0.3);

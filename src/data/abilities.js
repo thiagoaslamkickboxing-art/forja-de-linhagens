@@ -42,6 +42,15 @@ const STATUS_CFG={
   fractArm:0.20,    // −20% de armadura = +20% de dano recebido
   windFly:0.30      // escola W: +30% de dano em voadores
 };
+// Fase B: reações novas, verificadas DEPOIS das 5 atuais (mesmo REACT_CFG.cd e mesmo multiplicador rMult)
+const REACT_CFG2={
+  tornadoMult:1.2,tornadoRows:2.5,tornadoBurn:2, // TORNADO DE FOGO (lift+burn): coluna do alvo até 2,5 fileiras, 120% + burn 2; remove o lift
+  nevascaRad:1.4,nevascaSlowF:0.60,nevascaSlowDur:2.5,nevascaMult:0.6, // NEVASCA (lift+slow): raio 1,4, lentidão 60% 2,5 s + 60%
+  magmaDur:3.0,magmaDps:0.25,magmaRad:0.5,magmaMax:8, // MAGMA (fract+burn): poça 3 s, 25% do dano/s a quem pisar; remove a fract
+  areiaRad:1.5,areiaBlindDur:3.0,areiaMiss:0.5,areiaMult:0.8 // TEMPESTADE DE AREIA (lift+fract): raio 1,5, cego 3 s (50% de errar) + 80%
+};
+// Fase B: Barreira de pedra (bloqueia a passagem na coluna; voadores passam por cima; máx. 1 por coluna)
+const BARRIER_CFG={dur:3.0,ahead:1.0}; // ahead: fileiras à frente da formação onde a barreira surge (y = EROWS − ahead)
 // Habilidades editáveis dos 48 heróis-base (role: SUP/ARM/INV/CAT/V/A/M)
 const ABIL={
   // 6 SUPORTES (SUP)
