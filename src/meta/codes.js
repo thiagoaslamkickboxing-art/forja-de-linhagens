@@ -13,7 +13,9 @@ const TEST_GOD_PAIRS={
   invernoD:["glacial","valqC"],
   gaiaD:["vida","arvoreS"],
   trovaoD:["trovao","hidra"],
-  abismoD:["abismo","inferno"]
+  abismoD:["abismo","inferno"],
+  ventosD:["roc","wyrm"],       // Fase B: WW/GW → ventosD (?god=ventosD)
+  terraD:["behemoth","senhorObs"] // Fase B: TT → terraD (?god=terraD)
 };
 window.testGod=function(id,resetFirst){
   const isDrag=id==="drag";

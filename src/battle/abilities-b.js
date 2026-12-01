@@ -95,7 +95,7 @@ function summonB(u,ab,d,dm){
   }
   if(ab.quakeAll){ // terremoto global
     G.shake=Math.max(G.shake,0.3);
-    for(const e of[...G.enemies])if(!e.dead){e.stunT=Math.max(e.stunT,ab.quakeAll*(e.boss?0.4:1)*dm);tryReact(e,"stun",d,"T",u);applyFract(e,d,"T",u);hurt(e,d,u)}
+    for(const e of[...G.enemies])if(!e.dead){e.stunT=Math.max(e.stunT,ab.quakeAll*(e.boss?0.4:1)*dm);tryReact(e,"stun",d,"T",u);hurt(e,d,u)}
   }
   if(ab.purify){ // purifica os aliados (tira atordoamento)
     for(const o of G.units)if(!o.down&&o.stun>0){o.stun=0;puff(o.x,o.y,6,"#ffe27a",1,0.4,0.05)}

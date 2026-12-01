@@ -182,7 +182,10 @@ const ABIL={
   invernoD:  {role:"M",trigs:["AO_INVOCAR","ECO"],dmgPct:1.05,slowF:0.55,slowDur:3.5,stunDur:1.0,frostVuln:0.18,echoEvery:6,echoPct:0.35,targets:2,desc:"Ao invocar: Zero Absoluto global (105% + slow 55% 3,5 s + stun 1,0 s). Passiva: inimigos lentos levam +18% dano de todos; a cada 6 ataques, Eco glacial em 2 alvos."},
   gaiaD:     {role:"SUP",trigs:["AO_INVOCAR","AURA"],dmgPct:1.15,poisStacks:3,stunDur:1.0,globalDr:0.12,globalHeal:0.04,pulseCd:6.0,desc:"Ao invocar: Despertar global (115% + 3 poison + stun 1 s + ergue abatidos, máx. 1 reviver/onda). Passiva: aliados -12% dano sofrido, cura 4% PV/s e esporos a cada 6 s."},
   trovaoD:   {role:"M",trigs:["AO_INVOCAR","ECO"],dmgPct:1.15,stunDur:0.7,echoEvery:6,echoPct:0.35,targets:2,desc:"Ao invocar: Juízo dos Céus global (115% + stun elétrico 0,7 s em todos). Passiva: a cada 6 ataques, relâmpagos em 2 alvos (35% + stun elétrico 0,6 s)."},
-  abismoD:   {role:"V",trigs:["AO_INVOCAR","MARCA"],dmgPct:1.25,markDur:4.5,markChance:0.50,execTh:0.15,desc:"Ao invocar: Fenda do Vazio global (125% + Umbra + Marca 4,5 s + fraqueza em todos). Passiva: golpes aplicam Umbra + 50% Marca e executam inimigos comuns <15% PV."}
+  abismoD:   {role:"V",trigs:["AO_INVOCAR","MARCA"],dmgPct:1.25,markDur:4.5,markChance:0.50,execTh:0.15,desc:"Ao invocar: Fenda do Vazio global (125% + Umbra + Marca 4,5 s + fraqueza em todos). Passiva: golpes aplicam Umbra + 50% Marca e executam inimigos comuns <15% PV."},
+  // Fase B — Deuses de Ar e Terra
+  ventosD:   {role:"M",trigs:["AO_INVOCAR","AURA"],dmgPct:1.15,gust:1.0,globalDodge:0.15,desc:"Ao invocar: vendaval global (115% + empurra 1,0 + Levitar em todos). Passiva: todos os aliados têm 15% de esquiva."},
+  terraD:    {role:"V",trigs:["AO_INVOCAR","AURA"],dmgPct:1.15,barrierAll:5.0,quakeAll:1.0,globalDr:0.15,desc:"Ao invocar: Barreira de pedra em todas as colunas por 5 s + terremoto global (115% + stun 1 s). Passiva: todos os aliados sofrem −15% de dano."}
 };
 // Linhagens editáveis: limiares [2, 3, 4] heróis DIFERENTES em campo
 const LINEAGE_META={
@@ -250,7 +253,8 @@ const LINEAGES={
   tartaruga:["FERA","CELESTIAL"], golemT:["GUERREIRO","ARCANO"], cripta4:["SOMBRIO","ARCANO"],
   // Nível 5 — Deuses (6 — 2 tags por Deus)
   solD:["CELESTIAL","ARCANO"], infernoD:["ELEMENTAL","GUERREIRO"], invernoD:["ELEMENTAL","ARCANO"],
-  gaiaD:["CELESTIAL","FERA"], trovaoD:["ELEMENTAL","CELESTIAL"], abismoD:["SOMBRIO","GUERREIRO"]
+  gaiaD:["CELESTIAL","FERA"], trovaoD:["ELEMENTAL","CELESTIAL"], abismoD:["SOMBRIO","GUERREIRO"],
+  ventosD:["CELESTIAL","FERA"], terraD:["GUERREIRO","ELEMENTAL"]
 };
 const heroTags=id=>LINEAGES[id]||[];
 const heroTRole=id=>(ABIL[id]&&ABIL[id].role)||(C[id]&&C[id].role)||"V";

@@ -185,12 +185,16 @@ const ROSTER=[
  ["golemT",4,"R","Golem do Trovão","anao,elmo,punhos,0",238,32,4.2,3,1.7,[["stun",3],["chain",3],["fract",2]],"Pisadas elétricas que racham o chão.","RT"],
  ["cripta4",4,"S","Senhor da Cripta","morto,coroa,foice,0",285,32,4.2,3,1.7,[["weaken",3],["exec",3],["fract",2]],"Os mortos viram muralhas de ossos.","ST"],
 
- ["solD",5,"L","Deus do Sol","humano,coroa,cajado,0",48,54,5,4,0,[["buff",5],["splash",4],["crit",4]],"O soberano da aurora que ilumina e fortalece todo o campo.","LL FL LR LN"],
- ["infernoD",5,"F","Deus das Chamas","draconato,coroa,martelo,0",10,36,5,3,1,[["burn",5],["splash",4],["knock",3]],"Senhor primordial do fogo que incinera a linha inteira.","FF FG FR"],
- ["invernoD",5,"G","Deusa do Inverno","elfo,coroa,orbe,0",198,210,3,3,3,[["slow",4],["splash",3],["frost",3]],"Soberana do gelo eterno que paralisa exércitos inteiros.","GG GL GR"],
- ["gaiaD",5,"N","Gaia","elfo,folhas,cajado,0",112,52,5,4,0,[["buff",5],["poison",5],["stun",3]],"A mãe viva da natureza que ergue aliados e enraíza invasores.","NN FN GN NS"],
- ["trovaoD",5,"R","Deus da Tempestade","humano,coroa,orbe,0",238,56,3,3,3,[["chain",3],["stun",3],["crit",3]],"Comanda os céus em relâmpagos incessantes por todo o campo.","RR NR RS"],
- ["abismoD",5,"S","Deus do Abismo","morto,chifres,foice,0",286,340,4,3,2,[["weaken",4],["crit",4],["exec",4],["splash",3]],"Entidade do vazio que marca, enfraquece e ceifa os fracos.","SS FS GS LS"]
+ // Deuses: as duplas da Fase B (8 escolas, 36 no total) foram acrescentadas no fim de cada receita; as 21 antigas não mudam
+ ["solD",5,"L","Deus do Sol","humano,coroa,cajado,0",48,54,5,4,0,[["buff",5],["splash",4],["crit",4]],"O soberano da aurora que ilumina e fortalece todo o campo.","LL FL LR LN LT"],
+ ["infernoD",5,"F","Deus das Chamas","draconato,coroa,martelo,0",10,36,5,3,1,[["burn",5],["splash",4],["knock",3]],"Senhor primordial do fogo que incinera a linha inteira.","FF FG FR FW"],
+ ["invernoD",5,"G","Deusa do Inverno","elfo,coroa,orbe,0",198,210,3,3,3,[["slow",4],["splash",3],["frost",3]],"Soberana do gelo eterno que paralisa exércitos inteiros.","GG GL GR GT"],
+ ["gaiaD",5,"N","Gaia","elfo,folhas,cajado,0",112,52,5,4,0,[["buff",5],["poison",5],["stun",3]],"A mãe viva da natureza que ergue aliados e enraíza invasores.","NN FN GN NS NW"],
+ ["trovaoD",5,"R","Deus da Tempestade","humano,coroa,orbe,0",238,56,3,3,3,[["chain",3],["stun",3],["crit",3]],"Comanda os céus em relâmpagos incessantes por todo o campo.","RR NR RS RT"],
+ ["abismoD",5,"S","Deus do Abismo","morto,chifres,foice,0",286,340,4,3,2,[["weaken",4],["crit",4],["exec",4],["splash",3]],"Entidade do vazio que marca, enfraquece e ceifa os fracos.","SS FS GS LS ST"],
+ // Fase B: Deuses de Ar e Terra (stats = média dos Deuses do mesmo papel: Mago sem bênção 3/3/3; Vanguarda 4,5/3/1,5)
+ ["ventosD",5,"W","Deusa dos Ventos","elfo,coroa,orbe,0",172,190,3,3,3,[["lift",5],["splash",4],["crit",3]],"Seus cabelos viram rajadas; o céu inteiro obedece.","GW LW RW SW WW"],
+ ["terraD",5,"T","Deus da Montanha","anao,coroa,martelo,1",30,42,4.5,3,1.5,[["fract",5],["stun",4],["knock",3]],"Titã de granito que ergue montanhas no campo.","FT NT TT TW"]
 ];
 const C={},RES={2:{},3:{},4:{},5:{}},ORDER=[];
 for(const r of ROSTER){
