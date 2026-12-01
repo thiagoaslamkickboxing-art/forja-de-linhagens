@@ -12,7 +12,7 @@ function openGrim(){
   const gpb=document.createElement("div");gpb.className="pb";const gpi=document.createElement("i");gpi.style.width=Math.min(100,pityUsed/FUSION_PITY_MAX*100)+"%";gpb.appendChild(gpi);
   gpt.append(gpl,gpr);gp.append(gpt,gpb);sub.appendChild(gp);
   const sb=document.createElement("div");sb.className="sbon";
-  for(const s in SCH){const arr=FUSED_BY_SCH[s],got=arr.filter(id=>P.foundR[id]&&(P.foundR[id].L||P.foundR[id].S)).length,done=got===arr.length;const ch=document.createElement("span");ch.className="chip"+(done?" on":"");ch.style.borderColor=done?"#ffb83d":SCH[s].c;ch.textContent=SCH[s].n+" ★ "+got+"/"+arr.length+(done?" (+5%)":"");sb.appendChild(ch)}
+  for(const s in SCH){const arr=FUSED_BY_SCH[s];if(!arr||!arr.length)continue;const got=arr.filter(id=>P.foundR[id]&&(P.foundR[id].L||P.foundR[id].S)).length,done=got===arr.length;const ch=document.createElement("span");ch.className="chip"+(done?" on":"");ch.style.borderColor=done?"#ffb83d":SCH[s].c;ch.textContent=SCH[s].n+" ★ "+got+"/"+arr.length+(done?" (+5%)":"");sb.appendChild(ch)}
   sub.appendChild(sb);
   for(let t=1;t<=4;t++){
     const h=document.createElement("h3");h.textContent=t===1?"Nível 1 · heróis dos baús, invocados com ouro":"Nível "+t+" · fusão de dois guerreiros de nível "+(t-1)+(plvl()<FUSE_LV[t]?" (abre no nível "+FUSE_LV[t]+" de jogador)":"");list.appendChild(h);

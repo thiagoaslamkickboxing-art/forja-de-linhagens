@@ -48,6 +48,8 @@ const SCHOOL = {
   N: { col: ['#9be36a', '#d9ff9e', '#5fbf3a'], n: 5, spd: 1.2, grav: 1.2, life: 0.8, size: 0.055, tex: 'glow' },   // folhas/esporos
   S: { col: ['#b46bff', '#6a2fb3', '#e0b8ff'], n: 5, spd: 0.9, grav: -0.6, life: 0.7, size: 0.09, tex: 'glow' },   // fumaça roxa
   L: { col: ['#ffe9a3', '#ffffff', '#ffd166'], n: 5, spd: 1.4, grav: -1.6, life: 0.6, size: 0.06, tex: 'star' },   // luz sobe
+  W: { col: ['#bff6ea', '#ffffff', '#8fe3cf'], n: 6, spd: 2.2, grav: -0.8, life: 0.5, size: 0.06, tex: 'soft', flat: 0.5 }, // rajada de vento
+  T: { col: ['#c48a4a', '#8a5a2a', '#e0b27a'], n: 6, spd: 2.0, grav: 6, life: 0.5, size: 0.07, tex: 'glow' },     // lascas de pedra caem
 };
 // clima por tema do reino (pixels/s na tela; n = quantidade simultânea)
 const CLIMA = {

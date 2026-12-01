@@ -185,7 +185,7 @@ function renderDeckAnalysis(){
     const sp=document.createElement("span");sp.className="daChip dim";sp.textContent="Nenhuma";rSch.appendChild(sp);
   }
   const fBtn=document.createElement("button");fBtn.className="daChip daBtn";
-  fBtn.textContent="Fusões possíveis: "+fuseIds.length+"/21 "+(showFuses?"▾":"▸");
+  fBtn.textContent="Fusões possíveis: "+fuseIds.length+"/"+Object.keys(RES[2]).length+" "+(showFuses?"▾":"▸");
   fBtn.onclick=()=>{showFuses=!showFuses;renderDeckAnalysis()};
   rSch.appendChild(fBtn);
   box.appendChild(rSch);

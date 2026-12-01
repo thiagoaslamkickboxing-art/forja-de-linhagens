@@ -73,6 +73,8 @@
   --sch-N: rgba(74, 188, 96, 0.50);
   --sch-R: rgba(236, 198, 42, 0.48);
   --sch-S: rgba(54, 196, 178, 0.46);
+  --sch-T: rgba(196, 138, 74, 0.52);
+  --sch-W: rgba(191, 246, 234, 0.46);
 
   /* ---- Raios de borda ---- */
   --rad-sm: 6px;
@@ -501,6 +503,8 @@
 .card-heroi[data-sch="N"] { --hc-sch-col: var(--sch-N); }
 .card-heroi[data-sch="R"] { --hc-sch-col: var(--sch-R); }
 .card-heroi[data-sch="S"] { --hc-sch-col: var(--sch-S); }
+.card-heroi[data-sch="T"] { --hc-sch-col: var(--sch-T); }
+.card-heroi[data-sch="W"] { --hc-sch-col: var(--sch-W); }
 .card-heroi.schLock .hc-art {
   background: radial-gradient(circle at 50% 62%, rgba(90, 108, 100, 0.22) 0%, rgba(9, 14, 12, 0.95) 78%);
 }

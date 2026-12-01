@@ -14,7 +14,9 @@ const FX={
   exec:{n:"Execução",d:"dano extra contra inimigos com pouca vida"},
   frost:{n:"Caça ao lento",d:"dano extra contra inimigos lentos"}
 };
-const SCH={F:{n:"Fogo",c:"#ff8a3c"},G:{n:"Gelo",c:"#8fd3ff"},L:{n:"Luz",c:"#ffe27a"},N:{n:"Natureza",c:"#86d957"},R:{n:"Raio",c:"#b9a3ff"},S:{n:"Sombra",c:"#c06bd9"}};
+const SCH={F:{n:"Fogo",c:"#ff8a3c"},G:{n:"Gelo",c:"#8fd3ff"},L:{n:"Luz",c:"#ffe27a"},N:{n:"Natureza",c:"#86d957"},R:{n:"Raio",c:"#b9a3ff"},S:{n:"Sombra",c:"#c06bd9"},
+  // Fase B: Ar (W) e Terra (T). Não usar "A" (código do papel Atirador). Chave de receita: letras em ordem alfabética (F<G<L<N<R<S<T<W)
+  T:{n:"Terra",c:"#c48a4a"},W:{n:"Ar",c:"#bff6ea"}};
 // Nível efetivo por raridade (30/11/2026): no cálculo de poder, a carta-base conta como nível + RAR_LV_OFF.
 // Sem isso um Comum nv 8 (1,12^7 = 2,21) superava um Lendário nv 2 (1,4 × 1,12 = 1,57) por meses (econ-sim).
 // O nível mostrado na carta não muda; vale para heroLvf (src/meta/progress.js) e é herdado nas fusões.
