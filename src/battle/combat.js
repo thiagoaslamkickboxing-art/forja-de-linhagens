@@ -70,6 +70,7 @@ function hurt(e,amt,srcU,noExp){
   if(e.weakT>0)amt*=1+e.weakA;
   if(e.markT>0)amt*=1+REACT_CFG.markAmp;
   if(e.eclipseT>0)amt*=1+REACT_CFG.eclipseArm;
+  if(e.fractT>0)amt*=1+STATUS_CFG.fractArm;
   if(e.slowT>0&&G&&G.units.some(x=>!x.minion&&!x.down&&x.cls==="invernoD"))amt*=1+(ABIL.invernoD.frostVuln||0.25);
   const wasMarked=e.markT>0;
   const dealt=Math.min(e.hp,Math.max(0,amt));
@@ -177,6 +178,24 @@ function status(e,m,dmg,srcSch,srcU){
   if(m.weaken){e.weakT=3*dm;e.weakA=Math.max(e.weakA,0.15+0.07*m.weaken)}
   if(m.gold)e.bonus=Math.max(e.bonus,m.gold);
   if(m.knock&&!e.boss&&Math.random()<0.1+0.05*m.knock){e.y=Math.max(-0.5,e.y-0.8);sfx("fx_knock");puff(e.x,e.y+0.2,6,"#a39263",1.2,0.4,0.07)}
+  if(m.lift)applyLift(e,m.lift,dmg,srcSch,srcU,false);
+  if(m.fract)applyFract(e,dmg,srcSch,srcU);
+}
+// Fase B — Levitar: chance igual à do stun (ou forçado), parado por liftDur, recarga por inimigo; não reaplica em quem levita
+function applyLift(e,lv,dmg,srcSch,srcU,force){
+  if(!e||e.dead||e.liftT>0||e.liftCd>0)return false;
+  const S=STATUS_CFG;
+  if(!force&&!(Math.random()<Math.min(S.liftChanceMax,S.liftChance0+S.liftChanceLv*(lv||1))))return false;
+  e.liftCd=S.liftCd;sfx("fx_knock");
+  if(!tryReact(e,"lift",dmg,srcSch,srcU))e.liftT=S.liftDur*(e.boss?S.liftBoss:1)*durMult();
+  return true;
+}
+// Fase B — Fratura: sempre aplicada, não acumula (renova)
+function applyFract(e,dmg,srcSch,srcU){
+  if(!e||e.dead)return false;
+  sfx("fx_weaken");
+  if(!tryReact(e,"fract",dmg,srcSch,srcU))e.fractT=STATUS_CFG.fractDur*durMult();
+  return true;
 }
 function impact(s){
   const e=s.t,m=s.m,u=s.u,sch=s.sch||(u?C[u.cls].s:"");if(e.dead)return;
@@ -186,6 +205,8 @@ function impact(s){
   let dmg=s.dmg,didCrit=false;
   if(e.shield&&s.role==="A")dmg*=(e.eclipseT>0?0.7:0.4);
   if(e.fly&&s.role==="A")dmg*=2;
+  if(e.liftT>0&&s.role==="A")dmg*=1+STATUS_CFG.liftAmpA;
+  if(e.fly&&sch==="W")dmg*=1+STATUS_CFG.windFly;
   if(m.exec&&e.hp/e.max<0.35)dmg*=1+0.2*m.exec;
   if(u&&!u.minion&&u.cls==="cacadora"&&e.markT>0&&e.hp/e.max<0.35)dmg*=1+(ABIL.cacadora.execBonus||0.25);
   if(u&&!u.minion&&u.cls==="elfa"&&e.markT>0)dmg*=1+(ABIL.elfa.markBonus||0.15);

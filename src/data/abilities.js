@@ -31,6 +31,17 @@ const REACT_CFG={
   prisaoDur:1.5,    // PRISÃO: paralisa 1.5s (0.75s em chefe)
   prisaoBoss:0.75
 };
+// Fase B: status novos (Ar/Terra), editáveis. Lógica em src/battle/combat.js (applyLift/applyFract).
+const STATUS_CFG={
+  liftChance0:0.12,liftChanceLv:0.05,liftChanceMax:0.30, // mesma chance do stun: 0.12+0.05×nível, limite 0,3
+  liftDur:1.0,      // Levitar: parado 1,0 s (respeita durMult)
+  liftBoss:0.4,     // chefe ×0,4
+  liftCd:2.5,       // recarga por inimigo
+  liftAmpA:0.25,    // +25% de dano de Atiradores (papel A) em quem levita
+  fractDur:4.0,     // Fratura: 4 s, não acumula (renova)
+  fractArm:0.20,    // −20% de armadura = +20% de dano recebido
+  windFly:0.30      // escola W: +30% de dano em voadores
+};
 // Habilidades editáveis dos 48 heróis-base (role: SUP/ARM/INV/CAT/V/A/M)
 const ABIL={
   // 6 SUPORTES (SUP)

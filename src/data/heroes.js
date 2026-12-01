@@ -12,7 +12,9 @@ const FX={
   knock:{n:"Empurrão",d:"chance de jogar o alvo para trás no caminho"},
   buff:{n:"Bênção",d:"aliados vizinhos atacam mais rápido"},
   exec:{n:"Execução",d:"dano extra contra inimigos com pouca vida"},
-  frost:{n:"Caça ao lento",d:"dano extra contra inimigos lentos"}
+  frost:{n:"Caça ao lento",d:"dano extra contra inimigos lentos"},
+  lift:{n:"Levitar",d:"ergue o inimigo: fica parado 1 s e recebe +25% de dano de Atiradores"},
+  fract:{n:"Fratura",d:"racha a armadura: o alvo recebe +20% de dano por 4 s"}
 };
 const SCH={F:{n:"Fogo",c:"#ff8a3c"},G:{n:"Gelo",c:"#8fd3ff"},L:{n:"Luz",c:"#ffe27a"},N:{n:"Natureza",c:"#86d957"},R:{n:"Raio",c:"#b9a3ff"},S:{n:"Sombra",c:"#c06bd9"},
   // Fase B: Ar (W) e Terra (T). Não usar "A" (código do papel Atirador). Chave de receita: letras em ordem alfabética (F<G<L<N<R<S<T<W)

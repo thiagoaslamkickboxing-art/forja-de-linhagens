@@ -202,6 +202,17 @@ function drawUnit(u,x,y,ghost){
   ctx.globalAlpha=1;
 }
 function drawEnemy(e,now,reachCol){
+  // Fase B: Levitar desenha o inimigo erguido, com um redemoinho de vento no chão
+  if(e.liftT>0){
+    const s0=sc(e.y),x0=SX(e.x,e.y),y0=SY(e.y)+fh*0.32*s0;
+    ctx.save();ctx.strokeStyle="#bff6eacc";ctx.lineWidth=2;
+    for(let i=0;i<2;i++){ctx.beginPath();ctx.ellipse(x0,y0-i*fh*0.08*s0,fh*(0.3-i*0.08)*s0,fh*(0.09-i*0.02)*s0,0,now*5+i,now*5+i+4.2);ctx.stroke()}
+    ctx.translate(0,-fh*0.3*s0+Math.sin(now*7+e.x)*2);
+    drawEnemy0(e,now,reachCol);ctx.restore();return;
+  }
+  drawEnemy0(e,now,reachCol);
+}
+function drawEnemy0(e,now,reachCol){
   const s=sc(e.y),x=SX(e.x,e.y),y=SY(e.y),p=e.lk.split(","),sz=fh*1.18*e.sz*s;
   const feet=y+fh*0.32*s,moving=e.y<e.lim-0.01&&e.stunT<=0,bob=moving?Math.abs(Math.sin(e.walk))*sz*0.05:0,tilt=moving?Math.sin(e.walk)*0.08:0,lunge=e.fight>0?Math.sin(e.fight/0.25*Math.PI)*fh*0.15*s:0,k=e.hitT>0?1.1:1;
   ctx.beginPath();ctx.ellipse(x,feet+(e.fly?fh*0.25*s:0),sz*0.26,sz*0.07,0,0,7);ctx.fillStyle="#0007";ctx.fill();
@@ -285,6 +296,14 @@ function drawEnemy(e,now,reachCol){
       });
       ctx.textBaseline="alphabetic";
     }
+  }
+  // Fase B: ícones pequenos de Fratura (◆ ocre) e Cegueira (≈ areia), sem sprite próprio
+  if(e.fractT>0||e.blindT>0){
+    const ic=[];if(e.fractT>0)ic.push(["◆","#c48a4a"]);if(e.blindT>0)ic.push(["≈","#e6c98f"]);
+    const fs=Math.max(9,sz*0.16),my=feet-sz*(e.boss?0.88:0.84)-(e.fly?fh*0.25*s:0);
+    ctx.font=`700 ${fs}px "Alegreya Sans",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+    ic.forEach((it,idx)=>{const mx=x+sz*0.3+idx*fs*1.1;ctx.beginPath();ctx.arc(mx,my,fs*0.58,0,7);ctx.fillStyle="#0b120fcc";ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=it[1];ctx.stroke();ctx.fillStyle=it[1];ctx.fillText(it[0],mx,my+0.5)});
+    ctx.textBaseline="alphabetic";
   }
 }
 function drawShot(s){

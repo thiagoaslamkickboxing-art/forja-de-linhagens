@@ -90,6 +90,8 @@ function step(dt){
     if(e.umbraT>0)e.umbraT-=dt;
     if(e.eclipseT>0)e.eclipseT-=dt;
     if(e.reactCd>0)e.reactCd-=dt;
+    if(e.liftCd>0)e.liftCd-=dt;
+    if(e.fractT>0)e.fractT-=dt;
     if(e.dead)continue;
     if(e.hitT>0)e.hitT-=dt;if(e.stunCd>0)e.stunCd-=dt;if(e.fight>0)e.fight-=dt;
     if(e.healK){e.healK-=dt;if(e.healK<=0){e.healK=1;let any=false;for(const o of G.enemies)if(o!==e&&!o.dead&&o.hp<o.max&&Math.hypot(o.x-e.x,o.y-e.y)<1.5){o.hp=Math.min(o.max,o.hp+o.max*0.05);any=true;mote(o.x,o.y-0.2,0,-0.7,0.5,"#7bffb0",0.05)}if(any){G.arcs.push({ring:1,x:e.x,y:e.y,r:1.5,t:0.25,h:140});sfx("heal")}}}
@@ -98,6 +100,7 @@ function step(dt){
     if(e.poisT>0&&Math.random()<dt*6)mote(e.x+(Math.random()-.5)*0.35,e.y,0,-0.5,0.6,"#86d957",0.045);
     if(e.slowT>0&&Math.random()<dt*5)mote(e.x+(Math.random()-.5)*0.4,e.y-0.3,0,0.45,0.6,"#e6f7ff",0.035);
     if(e.stunT>0){e.stunT-=dt;continue}
+    if(e.liftT>0){e.liftT-=dt;continue} // Levitar: parado no ar
     const ekA=e.k==="boss"?bossFor(G.wave)[0]:EART[e.k];
     const anPack=ENEMY_ANIM[ekA];
     const atkAn=anPack&&anPack.atk&&anPack.atk.ready?anPack.atk:null;
