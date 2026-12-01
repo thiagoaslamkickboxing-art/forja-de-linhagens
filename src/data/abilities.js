@@ -37,7 +37,7 @@ const STATUS_CFG={
   liftChance0:0.12,liftChanceLv:0.05,liftChanceMax:0.30, // mesma chance do stun: 0.12+0.05×nível, limite 0,3
   liftDur:1.0,      // Levitar: parado 1,0 s (respeita durMult)
   liftBoss:0.4,     // chefe ×0,4
-  liftCd:2.5,       // recarga por inimigo
+  liftCd:3.5,       // recarga por inimigo (plano: 2,5; ajustado pela simulação)
   liftAmpA:0.25,    // +25% de dano de Atiradores (papel A) em quem levita
   fractDur:4.0,     // Fratura: 4 s, não acumula (renova)
   fractArm:0.20,    // −20% de armadura = +20% de dano recebido
@@ -48,7 +48,7 @@ const REACT_CFG2={
   tornadoMult:1.2,tornadoRows:2.5,tornadoBurn:2, // TORNADO DE FOGO (lift+burn): coluna do alvo até 2,5 fileiras, 120% + burn 2; remove o lift
   nevascaRad:1.4,nevascaSlowF:0.60,nevascaSlowDur:2.5,nevascaMult:0.6, // NEVASCA (lift+slow): raio 1,4, lentidão 60% 2,5 s + 60%
   magmaDur:3.0,magmaDps:0.25,magmaRad:0.5,magmaMax:8, // MAGMA (fract+burn): poça 3 s, 25% do dano/s a quem pisar; remove a fract
-  areiaRad:1.5,areiaBlindDur:3.0,areiaMiss:0.5,areiaMult:0.8 // TEMPESTADE DE AREIA (lift+fract): raio 1,5, cego 3 s (50% de errar) + 80%
+  areiaRad:1.5,areiaBlindDur:3.0,areiaMiss:0.35,areiaMult:0.8 // TEMPESTADE DE AREIA (lift+fract): raio 1,5, cego 3 s (35% de errar; plano: 50%, ajustado pela simulação) + 80%
 };
 // Fase B: Barreira de pedra (bloqueia a passagem na coluna; voadores passam por cima; máx. 1 por coluna)
 const BARRIER_CFG={dur:3.0,ahead:1.0}; // ahead: fileiras à frente da formação onde a barreira surge (y = EROWS − ahead)
@@ -111,11 +111,11 @@ const ABIL={
   // Fase B: 14 heróis-base de Ar (W) e Terra (T)
   mongeV:    {role:"V",trigs:["PASSIVA"],dodge:0.15,desc:"15% de esquiva: ignora um golpe recebido."},
   aprendizV: {role:"CAT",trigs:["AO_FUNDIR"],catSpd:0.15,desc:"Ao fundir: o resultado ganha +15% de velocidade de ataque nesta partida."},
-  arqueiraC: {role:"A",trigs:["PASSIVA"],pierce:2,piercePct:0.7,desc:"A flecha atravessa até 2 inimigos atrás do alvo na coluna (70%); +30% contra voadores (escola Ar)."},
+  arqueiraC: {role:"A",trigs:["PASSIVA"],pierce:2,piercePct:0.45,desc:"A flecha atravessa até 2 inimigos atrás do alvo na coluna (45%); +30% contra voadores (escola Ar)."},
   aeronauta: {role:"ARM",trigs:["AO_INVOCAR"],trap:"mina_vento",trapCd:8.0,trapMax:2,dmgPct:0.7,knock:0.8,rad:1.0,desc:"Planta mina de vento (máx. 2): empurra 0,8 e faz levitar em área."},
   sacerdV:   {role:"SUP",trigs:["AURA"],auraSpd:0.15,auraDodge:0.10,desc:"Aura: +15% vel. ataque e 10% de esquiva nos adjacentes."},
-  falcoeira: {role:"INV",trigs:["AO_INVOCAR"],minion:"falcao",mHp:0.40,mDmg:0.55,mRate:1.0,desc:"Invoca 1 Falcão voador até o fim da onda: ataca qualquer coluna (55% dano) e faz levitar."},
-  djinn:     {role:"M",trigs:["AO_INVOCAR","PASSIVA"],dmgPct:1.0,everyN:5,desc:"Ao invocar e a cada 5 ataques: tornado percorre a coluna (100% + Levitar em todos)."},
+  falcoeira: {role:"INV",trigs:["AO_INVOCAR"],minion:"falcao",mHp:0.40,mDmg:0.22,mRate:0.7,mLift:1,desc:"Invoca 1 Falcão voador até o fim da onda: ataca o inimigo mais avançado de qualquer coluna (22% dano) e pode fazer levitar."},
+  djinn:     {role:"M",trigs:["AO_INVOCAR","PASSIVA"],dmgPct:1.0,everyN:6,desc:"Ao invocar e a cada 6 ataques: tornado percorre a coluna (100% + Levitar em todos)."}, // plano: a cada 5; 6 pela simulação
   guardiaoP: {role:"V",trigs:["AO_INVOCAR","PASSIVA"],hpMul:0.30,tauntDur:3.0,desc:"+30% de vida; ao surgir, provoca os inimigos da coluna por 3 s."},
   aprendizT: {role:"CAT",trigs:["AO_FUNDIR"],catShield:0.25,desc:"Ao fundir: o resultado começa com escudo de 25% da vida nesta partida."},
   fundeiro:  {role:"A",trigs:["PASSIVA"],desc:"Pedras de funda com pequena área; os golpes aplicam Fratura."},

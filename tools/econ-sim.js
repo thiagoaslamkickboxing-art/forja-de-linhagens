@@ -31,6 +31,7 @@ const H_GAME=(()=>{
 const H_OLD={F:{C:["piro","alquimista"],R:["anao","brasa"],E:["dragonesa"],L:["arqueiraF"]},G:{C:["crio","yeti"],R:["lanceira","bardo"],E:["rainha","sentinela"],L:["golemante"]},
  L:{C:["cleriga","novica"],R:["cacadora"],E:["paladino","arcanjo"],L:["serafina"]},N:{C:["druida","domadora"],R:["elfa","cogumelos"],E:["urso"],L:["ent"]},
  R:{C:["xama","gnoma"],R:["monge","grifo"],E:["tempestade"],L:["runas"]},S:{C:["ladino","mercador"],R:["necro"],E:["corvos","lanterna"],L:["sombra"]}};
+if(process.env.NOWT==="1"){delete H_GAME.W;delete H_GAME.T} // NOWT=1: sem Ar/Terra (compara com antes da Fase B)
 const H=process.env.OLD37==="1"?H_OLD:H_GAME;
 const ALL_L=Object.values(H).flatMap(x=>x.L);
 for(const s in H)for(const r in H[s])for(const id of H[s][r])RAR_OF[id]=r;
@@ -68,7 +69,7 @@ function run(prof,mode){
       S.cards[id]=(S.cards[id]||0)+n;
       S.owned[id]=1;
     }
-    const n=ownL();if(n>=1&&S.firstL===null)S.firstL=S.day;if(n>=ALL_L.length&&S.allL===null)S.allL=S.day;
+    const n=ownL();if(n>=1&&S.firstL===null)S.firstL=S.day;if(n>=3&&S.l3==null)S.l3=S.day;if(n>=ALL_L.length&&S.allL===null)S.allL=S.day;
   }
   // ----- altar (novo) -----
   function tickAltar(){ // avança: o mais antigo trancado começa quando nada está abrindo
@@ -171,8 +172,8 @@ const pct=(a,p)=>{const s=a.filter(x=>x!==null).sort((x,y)=>x-y);if(s.length<a.l
 for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
   const R=[];for(let i=0;i<SEEDS;i++){seed=i*7919+13;R.push(run(PROFILES[pn],mode))}
   const avg=f=>Math.round(R.reduce((a,s)=>a+f(s),0)/R.length);
-  const fl=R.map(s=>s.firstL),al=R.map(s=>s.allL);
-  console.log([pn,mode,"1ºL p10/med/p90",pct(fl,.1),pct(fl,.5),pct(fl,.9),ALL_L.length+"L",pct(al,.1),pct(al,.5),pct(al,.9),
+  const fl=R.map(s=>s.firstL),al=R.map(s=>s.allL),l3=R.map(s=>s.l3==null?null:s.l3);
+  console.log([pn,mode,"1ºL p10/med/p90",pct(fl,.1),pct(fl,.5),pct(fl,.9),"3L",pct(l3,.1),pct(l3,.5),pct(l3,.9),ALL_L.length+"L",pct(al,.1),pct(al,.5),pct(al,.9),
    "abertos m/p/o/l",avg(s=>s.opened.m),avg(s=>s.opened.p),avg(s=>s.opened.o),avg(s=>s.opened.l),
    "perdidos m/p/o",avg(s=>s.lost.m),avg(s=>s.lost.p),avg(s=>s.lost.o),"moedas",avg(s=>s.coins),"gemas sobra",avg(s=>s.gems),"gemas pulo",avg(s=>s.gemSpentSkip),"fases",avg(s=>s.cleared)].join(" | "));
   if(E.CARDS!=="0"){const a1=f=>(R.reduce((a,s)=>a+f(s),0)/R.length);

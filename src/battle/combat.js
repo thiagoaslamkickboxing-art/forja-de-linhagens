@@ -327,7 +327,7 @@ function impact(s){
     G.arcs.push({ring:1,x:e.x,y:e.y,r:0.95,t:0.22,h:46});
   }
   // Fase B: efeitos antes do golpe (Levitar forçado do falcão etc.)
-  if(u&&u.minion&&u.mKind==="falcao")applyLift(e,1,dmg,"W",u,true);
+  if(u&&u.minion&&u.mKind==="falcao"){const fa=ABIL[u.cls];applyLift(e,(fa&&fa.mLift)||1,dmg,"W",u,!(fa&&fa.mLift))} // mLift: nível da chance (sem ele, Levitar forçado)
   else if(u&&!u.minion&&ABIL[u.cls])preHitB(u,e,dmg,didCrit,ABIL[u.cls]);
   status(e,m,dmg,sch,u);hurt(e,dmg,u);
   if(u&&!u.minion&&ABIL[u.cls]){s.didCrit=didCrit;postHitB(s,u,e,dmg,m,sch,ABIL[u.cls])}
