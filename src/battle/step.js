@@ -100,7 +100,7 @@ function step(dt){
     G.pools=G.pools.filter(p=>p.t>0);
   }
   if(G.barriers&&G.barriers.length){
-    for(const b of G.barriers){b.t-=dt;if(b.pop>0)b.pop=Math.max(0,b.pop-dt*3);if(b.t<=0)puff(b.col,b.y,12,b.kind==="ossos"?"#e8e0cc":"#c9a06a",1.3,0.5,0.065)}
+    for(const b of G.barriers){b.t-=dt;if(b.pop>0)b.pop=Math.max(0,b.pop-dt*3);if(b.t<=0){puff(b.col,b.y,12,b.kind==="ossos"?"#e8e0cc":"#c9a06a",1.3,0.5,0.065);sfx("barrier_down")}}
     G.barriers=G.barriers.filter(b=>b.t>0);
   }
   // quem bloqueia cada coluna

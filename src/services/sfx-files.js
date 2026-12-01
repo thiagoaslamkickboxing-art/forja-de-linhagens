@@ -10,6 +10,7 @@ const SFX_FILE_VOL={
   re_vapor:0.8,re_praga:0.8,re_estilhacar:0.8,re_eclipse:0.85,re_prisao:0.8,
   trap_set:0.5,trap_hit:0.6,minion_in:0.6,minion_out:0.5,prep_tick:0.6,click:0.6,wall_hit:0.8,hero_ko:0.8,
   // sons de interface do ElevenLabs (lote 2): ui_tab e star vieram baixos; win toca junto do jingle de vitória
+  re_tornado:0.8,re_nevasca:0.8,re_magma:0.8,re_areia:0.8,fx_lift:0.45,fx_fract:0.45,barrier_up:0.75,barrier_down:0.6,
   ui_tap:0.7,ui_tab:3,gem:1.8,star:1.8,card_flip:0.7,coin:0.8,chest_shake:0.6,win:0.6
 };
 // Chaves antigas do jogo → arquivo novo (o jogo continua chamando sfx("fire") etc.)
@@ -19,7 +20,7 @@ const SFX_ALIAS={
   ui_tap:"click",ui_tab:"click",card_flip:"rarity_c",buy:"coin",lvup:"levelup"
 };
 // Intervalo mínimo entre disparos iguais (ms) e limite de cópias simultâneas
-const SFX_GAP={fx_burn:220,fx_frost:220,fx_slow:220,fx_stun:200,fx_poison:220,fx_weaken:250,fx_knock:200,fx_crit:90,fx_mark:250,trap_set:150,trap_hit:90,prep_tick:300,click:50,wall_hit:120,hero_ko:150};
+const SFX_GAP={fx_burn:220,fx_frost:220,fx_slow:220,fx_stun:200,fx_poison:220,fx_weaken:250,fx_knock:200,fx_crit:90,fx_mark:250,fx_lift:220,fx_fract:220,barrier_up:120,barrier_down:150,trap_set:150,trap_hit:90,prep_tick:300,click:50,wall_hit:120,hero_ko:150};
 const SFX_MAX_INST=4;
 // Sons grandes abaixam a música por um instante
 const SFX_DUCK={merge_t3:900,merge_t4:1300,merge_god:1800,boss_in:1100,meteor:1000,rarity_l:1100,rarity_s:1400};

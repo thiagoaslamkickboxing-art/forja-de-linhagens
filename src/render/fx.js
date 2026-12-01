@@ -31,6 +31,8 @@ const FXART={
   st_mark:{src:"img/fx/fx_st_mark.png",add:1},
   st_lumen:{src:"img/fx/fx_st_lumen.png",add:1},
   st_umbra:{src:"img/fx/fx_st_umbra.png",add:1},
+  st_lift:{src:"img/fx/fx_st_lift.png",add:1},
+  st_fract:{src:"img/fx/fx_st_fract.png",add:1},
   // reações elementais (fx_reacoes 3×2 — 220 px)
   re_vapor:{src:"img/fx/fx_re_vapor.png",add:1},
   re_praga:{src:"img/fx/fx_re_praga.png",add:1},
@@ -38,6 +40,10 @@ const FXART={
   re_eclipse:{src:"img/fx/fx_re_eclipse.png",add:1},
   re_prisao:{src:"img/fx/fx_re_prisao.png",add:1},
   re_critico:{src:"img/fx/fx_re_critico.png",add:1},
+  // reações da Fase B (Ar/Terra)
+  re_tornado:{src:"img/fx/fx_re_tornado.png",add:1},
+  re_nevasca:{src:"img/fx/fx_re_nevasca.png",add:1},
+  re_areia:{src:"img/fx/fx_re_areia.png",add:1},
   // armadilhas no chão (fx_armadilhas 3×2 — 120 px, PNG transparente)
   arm_espinhos:{src:"img/fx/fx_arm_espinhos.png"},
   arm_mina_gelo:{src:"img/fx/fx_arm_mina_gelo.png"},
@@ -46,6 +52,11 @@ const FXART={
   arm_selo:{src:"img/fx/fx_arm_selo.png"},
   arm_lava:{src:"img/fx/fx_arm_lava.png"},
   arm_praga:{src:"img/fx/fx_arm_praga.png"},
+  arm_mina_vento:{src:"img/fx/fx_arm_mina_vento.png"},
+  arm_areia_movedica:{src:"img/fx/fx_arm_areia_movedica.png"},
+  // Fase B: objetos no chão (PNG transparente)
+  barreira:{src:"img/fx/fx_barreira.png"},
+  poca_lava:{src:"img/fx/fx_poca_lava.png"},
   // divino e meteoro (fx_divino 3×3)
   alma_L:{src:"img/fx/fx_alma_sol.png",add:1},
   alma_F:{src:"img/fx/fx_alma_chama.png",add:1},

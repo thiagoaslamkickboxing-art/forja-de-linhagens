@@ -25,12 +25,14 @@ function draw(){
   // Fase B: poças de lava e Barreiras de pedra (desenho simples, sem sprite)
   if(G.pools)for(const p of G.pools){
     const[x,y]=P2(p.col,p.y),s=sc(p.y),al=Math.min(1,p.t/0.4),r=cw*0.34*s*(1+p.pop*0.2);
+    if(FXIMG.poca_lava){const im=FXIMG.poca_lava,L=cw*0.95*s*(1+p.pop*0.2),k=L/im.width;ctx.save();ctx.globalAlpha=0.9*al;ctx.drawImage(im,x-im.width*k/2,y-im.height*k/2,im.width*k,im.height*k);ctx.restore();continue}
     ctx.save();ctx.globalAlpha=0.75*al;
     const gr=ctx.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,"#ffd27a");gr.addColorStop(0.45,"#ff6a1a");gr.addColorStop(1,"#5a1a0800");
     ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(x,y,r,r*0.42,0,0,7);ctx.fill();ctx.restore();
   }
   if(G.barriers)for(const b of G.barriers){
     const[x,y]=P2(b.col,b.y),s=sc(b.y),al=Math.min(1,b.t/0.45),w=cw*0.82*s*(1+b.pop*0.15),h=fh*0.42*s,bone=b.kind==="ossos";
+    if(!bone&&FXIMG.barreira){const im=FXIMG.barreira,k=(w*1.1)/im.width,iw=im.width*k,ih=im.height*k;ctx.save();ctx.globalAlpha=al;ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(x,y+h*0.1,w*0.55,h*0.22,0,0,7);ctx.fill();ctx.drawImage(im,x-iw/2,y-ih*0.85,iw,ih);ctx.restore();continue}
     ctx.save();ctx.globalAlpha=al;
     ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(x,y+h*0.12,w*0.55,h*0.22,0,0,7);ctx.fill();
     ctx.fillStyle=bone?"#d9cfb4":"#a8743c";ctx.strokeStyle=bone?"#5a5040":"#3a2410";ctx.lineWidth=2;

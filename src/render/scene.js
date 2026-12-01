@@ -265,10 +265,12 @@ function drawEnemy0(e,now,reachCol){
   const stKeys=[];
   if(e.markT>0)stKeys.push("st_mark");
   if(e.stunT>0)stKeys.push("st_stun");
+  if(e.liftT>0)stKeys.push("st_lift");
   if(e.burnT>0)stKeys.push("st_burn");
   if(e.slowT>0)stKeys.push(e.slowF>=0.45?"st_frost":"st_slow");
   if(e.poisT>0)stKeys.push("st_poison");
   if(e.weakT>0)stKeys.push("st_weaken");
+  if(e.fractT>0)stKeys.push("st_fract");
   if(e.lumenT>0)stKeys.push("st_lumen");
   if(e.umbraT>0)stKeys.push("st_umbra");
   const stSpr=stKeys.filter(k=>FXIMG[k]).slice(0,3);

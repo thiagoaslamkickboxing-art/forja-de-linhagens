@@ -80,7 +80,7 @@ function reactTornado(e,dmg,u,rMult){
   e.liftT=0;
   for(let k=0;k<3;k++)G.arcs.push({ring:1,x:e.x,y:Math.max(-0.3,e.y-k*R2.tornadoRows/3),r:0.55,t:0.3+k*0.06,h:18});
   puff(e.x,e.y,14,"#ff9a5c",2.0,0.5,0.06);
-  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"TORNADO DE FOGO!",col:"#ff9a5c"});fxReact("vapor",e);sfx("re_vapor");
+  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"TORNADO DE FOGO!",col:"#ff9a5c"});fxReact("tornado",e);sfx("re_tornado");
   for(const o of[...G.enemies])if(!o.dead&&o.col===e.col&&Math.abs(o.y-e.y)<=R2.tornadoRows){
     o.burnT=Math.max(o.burnT,3*dm);o.burnD=Math.max(o.burnD,base*0.2*R2.tornadoBurn);o.burnG=Math.max(o.burnG||0,2);
     hurt(o,td,u);
@@ -90,7 +90,7 @@ function reactNevasca(e,dmg,u,rMult){
   const R2=REACT_CFG2,dm=durMult(),nd=Math.max(dmg||10,10)*R2.nevascaMult*(rMult||1);
   G.arcs.push({ring:1,x:e.x,y:e.y,r:R2.nevascaRad,t:0.34,h:195});
   puff(e.x,e.y,14,"#e6f7ff",1.8,0.5,0.055);
-  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"NEVASCA!",col:"#cfefff"});fxReact("estilhacar",e);sfx("re_estilhacar");
+  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"NEVASCA!",col:"#cfefff"});fxReact("nevasca",e);sfx("re_nevasca");
   for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R2.nevascaRad){
     o.slowT=Math.max(o.slowT,R2.nevascaSlowDur*dm);o.slowF=Math.max(o.slowF,R2.nevascaSlowF);
     hurt(o,nd,u);
@@ -101,13 +101,13 @@ function reactMagma(e,dmg,u,rMult){
   e.fractT=0;
   addMagmaPool(e.col,e.y,Math.max(dmg||10,10)*R2.magmaDps*(rMult||1),R2.magmaDur,u,null);
   puff(e.x,e.y,12,"#ff7a2a",1.6,0.5,0.06);
-  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"MAGMA!",col:"#ff7a2a"});fxReact("praga",e);sfx("re_praga");
+  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"MAGMA!",col:"#ff7a2a"});fxReact("tornado",e);sfx("re_magma");
 }
 function reactSandstorm(e,dmg,u,rMult){
   const R2=REACT_CFG2,dm=durMult(),ad=Math.max(dmg||10,10)*R2.areiaMult*(rMult||1);
   G.arcs.push({ring:1,x:e.x,y:e.y,r:R2.areiaRad,t:0.36,h:38});
   puff(e.x,e.y,16,"#e6c98f",2.0,0.55,0.06);
-  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"TEMPESTADE DE AREIA!",col:"#e6c98f"});fxReact("eclipse",e);sfx("re_eclipse");
+  G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"TEMPESTADE DE AREIA!",col:"#e6c98f"});fxReact("areia",e);sfx("re_areia");
   for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R2.areiaRad){
     o.blindT=Math.max(o.blindT||0,R2.areiaBlindDur*dm);
     hurt(o,ad,u);
@@ -131,7 +131,7 @@ function addBarrier(col,dur,y,kind){
   if(ex){ex.t=Math.max(ex.t,dur);ex.max=Math.max(ex.max,ex.t);return ex}
   const b={col,y:y!=null?y:EROWS-BARRIER_CFG.ahead,t:dur,max:dur,kind:kind||"pedra",pop:1};
   B.push(b);
-  puff(col,b.y,10,kind==="ossos"?"#e8e0cc":"#c48a4a",1.4,0.45,0.06);sfx("trap_set");
+  puff(col,b.y,10,kind==="ossos"?"#e8e0cc":"#c48a4a",1.4,0.45,0.06);sfx("barrier_up");
   return b;
 }
 function addBarrierAll(dur){for(let c=0;c<LANES;c++)addBarrier(c,dur)}
@@ -271,14 +271,14 @@ function applyLift(e,lv,dmg,srcSch,srcU,force){
   if(!e||e.dead||e.liftT>0||e.liftCd>0)return false;
   const S=STATUS_CFG;
   if(!force&&!(Math.random()<Math.min(S.liftChanceMax,S.liftChance0+S.liftChanceLv*(lv||1))))return false;
-  e.liftCd=S.liftCd;sfx("fx_knock");
+  e.liftCd=S.liftCd;sfx("fx_lift");
   if(!tryReact(e,"lift",dmg,srcSch,srcU))e.liftT=S.liftDur*(e.boss?S.liftBoss:1)*durMult();
   return true;
 }
 // Fase B — Fratura: sempre aplicada, não acumula (renova)
 function applyFract(e,dmg,srcSch,srcU){
   if(!e||e.dead)return false;
-  sfx("fx_weaken");
+  sfx("fx_fract");
   if(!tryReact(e,"fract",dmg,srcSch,srcU))e.fractT=STATUS_CFG.fractDur*durMult();
   return true;
 }
