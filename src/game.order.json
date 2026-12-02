@@ -45,6 +45,7 @@
   "src/ui/challenges.js",
   "src/ui/home.js",
   "src/battle/start.js",
+  "src/ui/cards.js",
   "src/ui/grimoire.js",
   "src/ui/reveals.js",
   "src/ui/juice.js",

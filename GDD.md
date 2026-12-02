@@ -138,6 +138,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Multiplicador de poder (`RAR[r].m`):** C 1 · R 1,12 · E 1,25 · L 1,4 · S 1,89.
 - **Supremo:** sem arte própria. Usa a arte Lendária + aura branco-dourada pulsante, moldura prismática, partículas e o texto “FUSÃO SUPREMA!”.
 - **Grimório:** 88 heróis de fusão × 5 raridades = **440 versões** (todas alcançáveis; eram 54 × 5 = 270 antes da Fase B). `P.bestRar[id]` guarda a melhor raridade obtida.
+- **Cartas do Grimório** (`src/ui/cards.js`, CSS no fim de `theme.css`): modo padrão “🃏 Cartas” (alterna com “☰ Lista”, salvo em `localStorage.grimMode`). Cada herói é uma carta TCG com moldura por raridade (`public/img/cards/card_<C|R|E|L|S>.webp`, verso `card_back.webp`; Deuses usam a Lendária até existir `card_D.webp`). Zonas de texto em `CARD_Z` (% da carta), refazer ao trocar uma moldura. Fundidos mostram a melhor raridade e 5 pontos das versões obtidas; tocar abre a carta ampliada com inclinação 3D e abas de raridade (só versões descobertas). Efeitos: R brilho, E pulso violeta, L reflexo dourado, S holográfico + faíscas, Divino raios girando. Não descobertos = verso (“?” ou “🔒 Reino N”).
 
 ---
 

@@ -1245,3 +1245,124 @@ body.fx-low #home .qs .btn.go,body.fx-low #home .ach .btn.go{animation:none !imp
 .forgeRow{border-color:#ffb83d !important;box-shadow:0 0 16px -6px rgba(255,184,61,.8)}
 .forgeRow .fgIco{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#ffb83d;border:1px solid #ffb83d;border-radius:6px;flex:none}
 .forgeRow .fgSel{margin-top:5px;width:100%;max-width:260px;font-size:12px;padding:4px 6px;border-radius:6px;background:#0a120f;color:var(--parch);border:1px solid var(--line)}
+/* ================= Cartas TCG do Grimório (src/ui/cards.js) ================= */
+.gMode { display: flex; gap: 8px; margin: 4px 0 10px; }
+.gMode .btn { flex: 1; padding: 8px 6px; }
+.gMode .btn.on { border-color: var(--gold-bright); color: var(--gold-bright); box-shadow: 0 0 10px var(--gold-glow); }
+.tcgGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 12px 8px; margin: 6px 0 14px; }
+.tcgCell { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tcgCell:active .tcg { transform: scale(0.96); }
+.tcgCell.lock { cursor: default; opacity: 0.75; filter: saturate(0.55); }
+.tcgDots { display: flex; justify-content: center; gap: 4px; margin-top: 4px; }
+.tcgDots i { width: 7px; height: 7px; border-radius: 50%; background: #1d2a25; border: 1px solid #3a4c43; }
+
+.tcg { position: relative; width: 100%; aspect-ratio: 2 / 3; container-type: inline-size; user-select: none;
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; transition: transform 0.25s ease; color: #f3ead2;
+  --nameC: #f3ead2; --ribC: #f3ead2; --txtC: #efe4c8; --statC: #fff; --sockC: #fff; }
+.tcg > * { position: absolute; }
+.tcgFrame { inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; z-index: 3;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55)); }
+.tcgBg { z-index: 1; background:
+  radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--sc) 55%, transparent) 0%, transparent 62%),
+  linear-gradient(180deg, color-mix(in srgb, var(--sc) 22%, #0b1210) 0%, #0b1210 100%); }
+.tcgArt { z-index: 2; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.tcgArt img, .tcgArt canvas { width: auto !important; height: 94% !important; max-width: 100%; object-fit: contain; margin-bottom: 2%;
+  filter: drop-shadow(0 0 2.5cqw color-mix(in srgb, var(--sc) 70%, transparent)); }
+.tcgShine { inset: 0; z-index: 4; pointer-events: none; opacity: 0;
+  -webkit-mask: var(--fr) center / 100% 100% no-repeat; mask: var(--fr) center / 100% 100% no-repeat; }
+.tcgName, .tcgSock, .tcgStat, .tcgRib, .tcgTxt { z-index: 5; display: flex; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.tcgName span { font-family: var(--display); font-weight: 700; color: var(--nameC); max-width: 94%; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); line-height: 1.02; }
+.tcgSock { font-family: var(--display); font-weight: 800; font-size: 7.5cqw; color: var(--sockC); text-shadow: 0 0 1.5cqw #000, 0 1px 0 #000; line-height: 1; }
+.tcgSch { font-size: 6cqw; }
+.tcgStat { font-family: var(--display); font-weight: 800; font-size: 6.4cqw; color: var(--statC); flex-direction: column; line-height: 1;
+  text-shadow: 0 0 1.2cqw #000, 0 1px 0 #000; }
+.tcgStat i { font-style: normal; font-size: 4.4cqw; opacity: 0.9; }
+.tcgRib { font-family: var(--display); font-weight: 700; font-size: 3.9cqw; color: var(--ribC); letter-spacing: 0.04em; text-transform: uppercase; }
+.tcgTxt { flex-direction: column; justify-content: flex-start; gap: 1.8cqw; padding: 3cqw 4cqw; box-sizing: border-box; overflow: hidden;
+  font-family: var(--body); font-size: 3.9cqw; line-height: 1.28; color: var(--txtC); text-align: left; }
+.tcgTxt b { font-weight: 800; }
+.tcgTxt > span { font-size: 0.9em; line-height: 1.22; }
+.tcgMiniTxt { justify-content: center; align-items: center; text-align: center; gap: 2cqw; padding: 2cqw; }
+.tcgMiniTxt b { font-family: var(--display); font-size: 7.2cqw; letter-spacing: 0.02em; }
+.tcgMiniTxt > span { font-size: 8.5cqw; line-height: 1; }
+.tcgTxt em { font-size: 0.88em; opacity: 0.8; }
+.tcg.mini .tcgName span { text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7); }
+
+/* cores de texto por moldura */
+.tcg.r-C { --nameC: #f3ead2; --ribC: #fbe9c8; --txtC: #2a1d0c; --statC: #f3ead2; }
+.tcg.r-R { --nameC: #16263a; --ribC: #16263a; --txtC: #dce9ff; }
+.tcg.r-R .tcgName span, .tcg.r-R .tcgRib { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.tcg.r-E { --nameC: #f0e2ff; --ribC: #e6d2ff; --txtC: #efe4ff; }
+.tcg.r-L, .tcg.r-D { --nameC: #2a1604; --ribC: #ffe7a8; --txtC: #fff1d6; --statC: #fff6dc; }
+.tcg.r-L .tcgName span, .tcg.r-D .tcgName span { text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6); }
+.tcg.r-L .tcgStat, .tcg.r-D .tcgStat { text-shadow: 0 0 1.4cqw #3a1a00, 0 0 0.6cqw #000, 0 1px 0 #000; }
+.tcg.r-S { --nameC: #2a2440; --ribC: #2a2440; --txtC: #f4f0ff; --statC: #2a2440; --sockC: #fff; }
+.tcg.r-S .tcgName span, .tcg.r-S .tcgRib, .tcg.r-S .tcgStat { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+
+/* efeitos por raridade */
+@keyframes tcgSweep { 0%, 55% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+@keyframes tcgPulse { 0%, 100% { filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)) drop-shadow(0 0 0 transparent); } 50% { filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)) drop-shadow(0 0 2.6cqw var(--pc)); } }
+@keyframes tcgHue { to { filter: hue-rotate(360deg); } }
+@keyframes tcgSpark { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(90deg); } }
+@keyframes tcgRays { to { transform: rotate(360deg); } }
+.tcg.r-R .tcgShine, .tcg.r-E .tcgShine, .tcg.r-L .tcgShine { opacity: 1; background-size: 250% 100%;
+  background-image: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.75) 50%, transparent 62%); animation: tcgSweep 6s ease-in-out infinite; mix-blend-mode: overlay; }
+.tcg.r-E { --pc: rgba(190, 120, 255, 0.95); }
+.tcg.r-E .tcgFrame { animation: tcgPulse 2.6s ease-in-out infinite; }
+.tcg.r-E .tcgShine { background-image: linear-gradient(105deg, transparent 38%, rgba(220,180,255,.85) 50%, transparent 62%); animation-duration: 4.5s; }
+.tcg.r-L, .tcg.r-D { --pc: rgba(255, 196, 70, 0.95); }
+.tcg.r-L .tcgFrame, .tcg.r-D .tcgFrame { animation: tcgPulse 2.2s ease-in-out infinite; }
+.tcg.r-L .tcgShine { background-image: linear-gradient(105deg, transparent 35%, rgba(255,240,180,.95) 50%, transparent 65%); animation-duration: 3.4s; mix-blend-mode: screen; opacity: .8; }
+.tcg.r-S { --pc: rgba(200, 220, 255, 0.95); }
+.tcg.r-S .tcgFrame { animation: tcgPulse 2s ease-in-out infinite; }
+.tcg.r-S .tcgShine { opacity: .85; mix-blend-mode: color-dodge; background:
+  linear-gradient(115deg, #ff5f9e 0%, #ffd36b 18%, #6bffb8 36%, #6bd2ff 54%, #b58cff 72%, #ff5f9e 90%);
+  background-size: 300% 300%; background-position: var(--mx) var(--my); animation: tcgHue 6s linear infinite; }
+.tcg.r-S::after, .tcg.r-D::after { content: ""; position: absolute; z-index: 4; pointer-events: none; opacity: .35; mix-blend-mode: soft-light;
+  left: 12%; right: 12%; top: 20%; bottom: 40%;
+  background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.9), transparent 55%); }
+.tcg.r-D .tcgShine { opacity: 1; background-size: 250% 100%; mix-blend-mode: screen;
+  background-image: linear-gradient(105deg, transparent 35%, rgba(255,250,215,1) 50%, transparent 65%); animation: tcgSweep 2.8s ease-in-out infinite; }
+.tcg.r-D::before { content: ""; position: absolute; z-index: 0; inset: -14%; pointer-events: none; border-radius: 50%; opacity: .75;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 228, 140, 0.55) 0deg 6deg, transparent 6deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%); mask: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: tcgRays 18s linear infinite; }
+.tcgSpark { z-index: 6; width: 4cqw; height: 4cqw; margin: -2cqw; pointer-events: none; animation: tcgSpark 3s ease-in-out infinite;
+  background: radial-gradient(circle, #fff 0 18%, transparent 20%), conic-gradient(from 45deg, transparent 0 20%, rgba(255,255,255,.9) 25%, transparent 30% 45%, rgba(255,255,255,.9) 50%, transparent 55% 70%, rgba(255,255,255,.9) 75%, transparent 80%);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.tcg.r-D .tcgSpark { filter: sepia(1) saturate(3); }
+
+/* verso */
+.tcg.back .tcgFrame { filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55)) brightness(0.8); }
+.tcgBackLb { z-index: 5; left: 0; right: 0; bottom: 6%; text-align: center; font-family: var(--display); font-weight: 700; font-size: 7cqw;
+  color: var(--gold-bright); text-shadow: 0 0 2cqw #000, 0 1px 0 #000; }
+
+/* visualizador ampliado */
+#cardView { position: fixed; inset: 0; z-index: 9000; display: none; flex-direction: column; align-items: center; overflow-y: auto;
+  background: radial-gradient(ellipse at 50% 35%, rgba(40, 32, 18, 0.88), rgba(4, 6, 5, 0.96)); backdrop-filter: blur(4px);
+  padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+#cardView.on { display: flex; animation: cvFade 0.25s ease; }
+@keyframes cvFade { from { opacity: 0; } }
+.cvX { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%;
+  border: 1.5px solid var(--bronze); background: var(--stone-900); color: var(--parch); font-size: 18px; cursor: pointer; }
+.cvStage { display: flex; justify-content: center; width: 100%; padding: 22px 0 8px; perspective: 900px; }
+.cvWrap { width: min(80vw, 40vh, 360px); touch-action: none; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d;
+  transition: transform 0.35s ease; animation: cvIn 0.6s cubic-bezier(.2, .9, .3, 1.2); --rx: 0deg; --ry: 0deg; }
+.cvWrap.tilt { transition: transform 0.06s linear; }
+.cvWrap .tcg { --mx: inherit; --my: inherit; animation: cvFloat 4s ease-in-out infinite; }
+.cvWrap.tilt .tcg { animation: none; }
+@keyframes cvIn { from { transform: scale(0.55) rotateY(-180deg); opacity: 0; } 60% { opacity: 1; } }
+@keyframes cvFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.cvInfo { width: min(92vw, 460px); display: flex; flex-direction: column; gap: 8px; margin-top: 8px; color: var(--parch); font-size: 13px; }
+.cvTabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.cvTab { flex: 1 1 0; min-width: 60px; padding: 7px 4px; border-radius: var(--rad-sm, 8px); border: 1.5px solid var(--rc); background: var(--stone-900);
+  color: var(--rc); font-family: var(--display); font-weight: 700; font-size: 12px; cursor: pointer; }
+.cvTab.on { background: color-mix(in srgb, var(--rc) 25%, var(--stone-900)); box-shadow: 0 0 10px color-mix(in srgb, var(--rc) 60%, transparent); }
+.cvTab:disabled { opacity: 0.3; cursor: default; filter: grayscale(1); }
+.cvRec, .cvStats { color: var(--parch-dim); text-align: center; }
+.cvInfo .fx { justify-content: center; }
+.cvVid { align-self: center; }
+@media (prefers-reduced-motion: reduce) {
+  .tcg *, .tcg::before, .tcg::after, .cvWrap, .cvWrap .tcg { animation: none !important; }
+}
