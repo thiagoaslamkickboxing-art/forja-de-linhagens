@@ -55,7 +55,7 @@ function run(prof,mode){
     const rs=[];for(let i=0;i<ch.slots;i++)rs.push(roll());
     if(ch.min&&!rs.some(r=>"CREL".indexOf(r)>="CREL".indexOf(ch.min)))rs[0]=ch.min;
     if(t==="o"){const cap=ownL()?PITY_MAX:PITY_FIRST;S.pity++;if(rs.includes("L"))S.pity=0;else if(S.pity>=cap){rs[1]="L";S.pity=0}}
-    const sch=unlockedSchools(S.cleared),allowNew=t==="o"||t==="l";
+    const sch=unlockedSchools(S.cleared),allowNew=t!=="m";
     for(const r of rs){
       let pool=sch.flatMap(s=>H[s][r]);
       if(r==="L"&&!allowNew){const o=pool.filter(id=>S.owned[id]);pool=o.length?o:sch.flatMap(s=>H[s].E)}

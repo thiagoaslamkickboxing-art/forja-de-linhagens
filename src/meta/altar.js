@@ -166,7 +166,7 @@ function openChest(t){
   if(ch.min&&!rs.some(r=>"CREL".indexOf(r)>="CREL".indexOf(ch.min)))rs[0]=ch.min;
   if(t==="o"){const pCap=pityCap();P.pity++;if(rs.includes("L"))P.pity=0;else if(P.pity>=pCap){rs[1]="L";P.pity=0}}
   track("chests");
-  const allowNewLeg=t==="o"||t==="l";
+  const allowNewLeg=t!=="m"; // Prata, Ouro e Lendário podem dar Lendário novo (Madeira não tem Lendário)
   const basePool=unlockedBases();
   for(const r of rs){
     let r2=r,pool=basePool.filter(id=>C[id].rar===r2);

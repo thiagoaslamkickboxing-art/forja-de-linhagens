@@ -216,6 +216,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 | Ouro | 180 g | 8 | 42 / 38 / 19,5 / 0,5 (mín. E) |
 | Lendário (a partir do Reino 6) | 900 g | 6 | 0 / 0 / 70 / 30 (mín. L) |
 
+- **Lendário novo:** Prata, Ouro e Lendário podem dar um Lendário-base que o jogador ainda não tem (peso `CHEST_NEW_W=2` contra 1 dos que já tem); a Madeira não tem Lendário. Até 02/12/2026 a Prata só repetia Lendários já obtidos. Efeito (`node tools/econ-sim.js 300`, perfil “novo”, mediana): 3 Lendários casual 57→31 dias, médio 24→19, intenso 15→11; os 8 no intenso 51→32; moedas e nível médio praticamente iguais.
 - **Garantia de Lendário no Baú de Ouro:** `PITY_FIRST=8` (até o primeiro Lendário), depois `PITY_MAX=20`.
 - **Oferta do dia:** 1 carta específica de escola liberada (Lendário 500 g · Épico 150 · Raro 40; até 29/11/2026 eram 350/120).
 - **Evolução de carta** (`UPC`, `UPG` em `src/data/economy.js`): cartas `UPC×RAR.k` e moedas por nível 2→10: 25 · 60 · 120 · 210 · 340 · 750 · 1.440 · 2.450 · 3.900 (níveis 7–10 ficaram ×1,5/×2/×2,5/×3 em 30/11/2026; total 9.295 por herói).
