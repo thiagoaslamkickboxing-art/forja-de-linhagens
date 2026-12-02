@@ -1295,8 +1295,11 @@ body.fx-low #home .qs .btn.go,body.fx-low #home .ach .btn.go{animation:none !imp
 .tcg.r-R .tcgName span, .tcg.r-R .tcgRib { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
 .tcg.r-E { --nameC: #f0e2ff; --ribC: #e6d2ff; --txtC: #efe4ff; }
 .tcg.r-L, .tcg.r-D { --nameC: #2a1604; --ribC: #ffe7a8; --txtC: #fff1d6; --statC: #fff6dc; }
+.tcg.r-D { --ribC: #4a3208; --txtC: #2e2410; --statC: #4a3208; }
+.tcg.r-D .tcgRib { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
 .tcg.r-L .tcgName span, .tcg.r-D .tcgName span { text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6); }
-.tcg.r-L .tcgStat, .tcg.r-D .tcgStat { text-shadow: 0 0 1.4cqw #3a1a00, 0 0 0.6cqw #000, 0 1px 0 #000; }
+.tcg.r-L .tcgStat { text-shadow: 0 0 1.4cqw #3a1a00, 0 0 0.6cqw #000, 0 1px 0 #000; }
+.tcg.r-D .tcgStat { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); }
 .tcg.r-S { --nameC: #2a2440; --ribC: #2a2440; --txtC: #f4f0ff; --statC: #2a2440; --sockC: #fff; }
 .tcg.r-S .tcgName span, .tcg.r-S .tcgRib, .tcg.r-S .tcgStat { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
 

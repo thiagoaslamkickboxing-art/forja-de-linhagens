@@ -8,8 +8,8 @@ const CARD_Z={
   L:{art:[14.3,20.44,85.7,60.02],name:[22.48,11.07,77.76,18.81],lvl:[13.46,18.4,23.56,25.24],sch:[76.56,18.4,86.66,25.24],rib:[11.06,60.59,89.18,65.64],txt:[15.62,68.08,84.62,90.88],sl:[6.73,89.74,17.79,97.23],sr:[81.85,89.74,92.91,97.23]},
   S:{art:[13.54,21.53,86.34,59.65],name:[21.49,13.89,78.63,20.62],lvl:[10.81,12.16,19.75,18.08],sch:[80.37,12.16,89.32,18.08],rib:[9.69,60.56,91.06,65.65],txt:[14.41,69.93,85.71,91.78],sl:[6.46,88.74,17.39,95.97],sr:[82.24,88.74,93.17,95.97]}
 };
-CARD_Z.D=CARD_Z.L; // Divino: usa a moldura Lendária até existir card_D.webp (trocar a zona junto)
-const CARD_FR={C:"img/cards/card_C.webp",R:"img/cards/card_R.webp",E:"img/cards/card_E.webp",L:"img/cards/card_L.webp",S:"img/cards/card_S.webp",D:"img/cards/card_L.webp",back:"img/cards/card_back.webp"};
+CARD_Z.D={art:[22.14,22.66,77.74,61.49],name:[21.55,15.84,78.69,21.53],lvl:[6.31,16.0,15.83,22.5],sch:[84.17,16.0,93.69,22.5],rib:[23.33,62.96,76.9,66.86],txt:[23.1,69.78,77.14,91.71],sl:[6.67,89.11,18.57,97.24],sr:[81.67,89.11,93.57,97.24]};
+const CARD_FR={C:"img/cards/card_C.webp",R:"img/cards/card_R.webp",E:"img/cards/card_E.webp",L:"img/cards/card_L.webp",S:"img/cards/card_S.webp",D:"img/cards/card_D.webp",back:"img/cards/card_back.webp"};
 const SCH_ICO={F:"🔥",G:"❄️",L:"☀️",N:"🌿",R:"⚡",S:"🌑",T:"⛰️",W:"🌪️"};
 let grimMode="cards";
 try{grimMode=localStorage.getItem("grimMode")||"cards"}catch(e){}
@@ -41,7 +41,10 @@ function makeCard(id,rar,big){
   const fr=new Image();fr.className="tcgFrame";fr.alt="";fr.src=CARD_FR[fk];fr.draggable=false;
   const shine=cardDiv("tcgShine");
   const nm=cardZone(cardDiv("tcgName"),Z.name);const ns=document.createElement("span");ns.textContent=c.n;
-  ns.style.fontSize=Math.max(big?4.6:5,Math.min(big?6.6:7.4,(big?104:92)/Math.max(8,c.n.length)))+"cqw";nm.appendChild(ns);
+  let nfs=Math.max(big?4.6:5,Math.min(big?6.6:7.4,(big?104:92)/Math.max(8,c.n.length)));
+  const nw=(Z.name[2]-Z.name[0])*0.94,nh=(Z.name[3]-Z.name[1])*1.5; // 1.5 = altura/largura da carta (2:3), em cqw
+  if(c.n.length*nfs*0.62>nw)nfs=Math.min(nfs,nh/2.15);else nfs=Math.min(nfs,nh/1.15);
+  ns.style.fontSize=nfs.toFixed(2)+"cqw";nm.appendChild(ns);
   const lv=cardZone(cardDiv("tcgLvl tcgSock",c.tier===5?"✦":String(c.tier)),Z.lvl);lv.title="Nível "+c.tier;
   const sc=cardZone(cardDiv("tcgSch tcgSock",SCH_ICO[c.s]||"?"),Z.sch);sc.title=SCH[c.s].n;
   const s=cardStats(c,rar);
@@ -56,7 +59,7 @@ function makeCard(id,rar,big){
     if(ab){const h=document.createElement("b");h.textContent=ab.trigs.map(k=>safeEntry(TRIG,k,"TRIG",{ico:"?"}).ico).join(" ")+" ";tx.append(h,document.createTextNode(ab.desc))}
     if(!ab)for(const[t,pv]of c.fx){const fi=safeEntry(FX,t,"FX",{n:"?",d:""}),ln=document.createElement("span");const b=document.createElement("b");b.textContent=fi.n+" "+pv+" ";ln.append(b,document.createTextNode(fi.d));tx.appendChild(ln)}
     const fl=document.createElement("em");fl.textContent=c.desc;tx.appendChild(fl);
-    const tl=tx.textContent.length;tx.style.fontSize=(3.9*Math.min(1,Math.sqrt(170/Math.max(1,tl)))).toFixed(2)+"cqw";
+    const tl=tx.textContent.length;const tk=170*((Z.txt[2]-Z.txt[0])/70)*Math.sqrt((Z.txt[3]-Z.txt[1])/25);tx.style.fontSize=(3.9*Math.min(1,Math.sqrt(tk/Math.max(1,tl)))).toFixed(2)+"cqw";
     card.append(rib,tx);
   }else{
     const tr=safeEntry(TROLE,heroTRole(id),"TROLE",{n:"?",c:"#fff"});
