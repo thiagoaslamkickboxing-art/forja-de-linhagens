@@ -215,7 +215,6 @@
 
 .botao[hidden],
 .btn[hidden],
-#hCodes,
 #hSound {
   display: none !important;
 }
@@ -1369,3 +1368,15 @@ body.fx-low #home .qs .btn.go,body.fx-low #home .ach .btn.go{animation:none !imp
 @media (prefers-reduced-motion: reduce) {
   .tcg *, .tcg::before, .tcg::after, .cvWrap, .cvWrap .tcg { animation: none !important; }
 }
+
+/* ================= Código de deck (src/ui/deck-share.js) ================= */
+#deckShare .dsSec { padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+#deckShare .dsSec + .dsSec { border-top: 1px solid var(--line); padding-top: 12px; }
+#deckShare .dsT { font-family: var(--display); font-weight: 700; font-size: 16px; color: var(--gold-bright); }
+#deckShare .sub { padding: 0; }
+.dsCode { width: 100%; box-sizing: border-box; resize: none; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: #0a120f; color: var(--parch); font: 600 13px/1.35 ui-monospace, Consolas, monospace; word-break: break-all; }
+.dsCode:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+.dsRow { display: flex; gap: 8px; flex-wrap: wrap; }
+.dsRow .btn { flex: 1; min-width: 110px; }
+.dsWarn { margin-top: 6px; color: #ffcf8a; font-size: 13px; }

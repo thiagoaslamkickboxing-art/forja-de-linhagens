@@ -233,6 +233,8 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 ## 8. Deck e coleção
 
 - **Deck de 6 cartas.** 3 decks salvos, filtros (escola, raridade, papel, linhagem), painel de análise (fusões possíveis, linhagens, chance de Lendário) e “Deck automático” (Mais forte | Caçar versões do Grimório | Sinergia).
+- **Código de deck** (`src/ui/deck-share.js`, botão “🔗 Código” na barra do deck): gera `FL1-` + base64url(`nome|id,id,...`) do deck ativo (copiar ou enviar) e importa um código para o deck ativo, substituindo-o. Usa ids, não posições, para continuar válido com heróis novos. Heróis que o jogador não tem ficam de fora e são listados.
+- **Códigos de resgate:** botão “Códigos” fica em Configurações (abaixo de “Rever tutorial”); `src/ui/tabs.js` o move para lá.
 - Cartas sobem de **NV** com duplicatas; a raridade do herói-base não muda.
 
 ---
