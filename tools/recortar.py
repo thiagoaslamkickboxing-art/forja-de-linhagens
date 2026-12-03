@@ -246,10 +246,25 @@ def process_additive(img_path: Path, size: int = 512) -> Image.Image:
     return im.resize((nw, nh), Image.LANCZOS)
 
 
+def process_full_width(img_path: Path, width: int = 1080) -> Image.Image:
+    im = Image.open(img_path).convert("RGB")
+    cw, ch = im.size
+    scale = width / max(1, cw)
+    nw, nh = max(1, round(cw * scale)), max(1, round(ch * scale))
+    return im.resize((nw, nh), Image.LANCZOS)
+
+
+ALIASES = {
+    "btn_barra": "frm_barra",
+    "pas_on": "pas_no_on",
+}
+
+
 def normalize_out_name(stem: str) -> str:
     # Mantem sufixos maiusculos de escola/raridade (_F, _G, _L, _N, _R, _S, _T, _W, _C, _E, _D)
     if stem and stem[0].isupper():
         stem = stem[0].lower() + stem[1:]
+    stem = ALIASES.get(stem, stem)
     return stem + ".png"
 
 
@@ -276,24 +291,33 @@ def main():
             if " " in f.stem or not low.startswith(valid_prefixes):
                 print(f"IGN [invalido] {f.name}")
                 continue
+            is_banner = low.startswith("pas_banner_")
+            is_verso = low.startswith("pas_verso_")
             is_add = ns.aditivo or low.startswith("fx_ui_")
             is_frm = ns.moldura or low.startswith(("frm_", "btn_", "pas_premio_"))
             is_small_frm = low.startswith(("frm_nivel", "frm_nav"))
-            if ns.args and not (is_frm and default_sz == 128):
-                sz = default_sz
-            elif is_small_frm:
-                sz = 256
-            elif is_frm:
-                sz = 512
+            if is_banner:
+                im = process_full_width(f, width=1080)
+                mode = "banner"
+            elif is_verso:
+                im = cutout_magenta(f, size=512, moldura=False, fit_max=True, tol=ns.tol)
+                mode = "verso"
+            elif is_add:
+                im = process_additive(f, size=512 if not ns.args else default_sz)
+                mode = "aditivo"
             else:
-                sz = default_sz
-            if is_add:
-                im = process_additive(f, size=sz)
-            else:
+                if ns.args and not (is_frm and default_sz == 128):
+                    sz = default_sz
+                elif is_small_frm:
+                    sz = 256
+                elif is_frm:
+                    sz = 512
+                else:
+                    sz = default_sz
                 im = cutout_magenta(f, size=sz, moldura=is_frm, fit_max=True, tol=ns.tol)
+                mode = "moldura" if is_frm else "icone"
             dst = out_dir / out_name
             im.save(dst, "PNG", optimize=True)
-            mode = "aditivo" if is_add else ("moldura" if is_frm else "icone")
             print(f"OK [{mode:<7}] {f.name} -> {dst.name} ({im.size[0]}x{im.size[1]})")
         return
 

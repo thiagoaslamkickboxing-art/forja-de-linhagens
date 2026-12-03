@@ -1594,6 +1594,15 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
   border: 8px solid transparent;
   border-image: url("../img/ui/btn_ouro.png") 38 40 38 40 / 9px stretch;
 }
+.botao.secundario {
+  border: 8px solid transparent;
+  border-image: url("../img/ui/btn_pedra.png") 38 40 38 40 / 9px stretch;
+}
+.botao.perigo,
+#cfgClearAssets {
+  border: 8px solid transparent !important;
+  border-image: url("../img/ui/btn_rubi.png") 38 40 38 40 / 9px stretch;
+}
 
 /* Mini-cartas com moldura 9-slice por raridade (ativo em L hoje; C/R/E/S/D entram automaticamente) */
 .card-heroi.has-frm {

@@ -24,7 +24,7 @@ function syncCfgUI(){
   if(mr)mr.value=String(Math.round(cf.musicVol*100));
   if(mt)mt.textContent=Math.round(cf.musicVol*100)+"%";
   applyAudioVol();
-  const cs=$("cfgSound");if(cs){cs.setAttribute("aria-pressed",!muted);cs.textContent=muted?"Som: Mudo":"Som: Ligado"}
+  const cs=$("cfgSound");if(cs){cs.setAttribute("aria-pressed",!muted);cs.textContent="";if(typeof uiIcoEl==="function")cs.appendChild(uiIcoEl(muted?"ico_mudo":"ico_som","cfgSoundIco"));cs.append(muted?" Som: Mudo":" Som: Ligado")}
   const bk=getBackup(),bki=$("cfgBkInfo"),bkb=$("cfgRestoreBk");
   if(bki&&bkb){
     if(bk){
