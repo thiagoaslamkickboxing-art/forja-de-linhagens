@@ -14,9 +14,20 @@ const TAB_PAL = {
   P: { glow: '#ff8a2a', cols: ['#ffd85c', '#ff6a1f', '#e03048'], haze: '#7a1820' }, // Passe da Forja
 };
 
+const ISLE_PAL = {
+  forest:  { glow: '#9be36a', cols: ['#d9ff7a', '#fff6a0', '#7fd14f'], haze: '#1e4a18' },
+  swamp:   { glow: '#66d9a8', cols: ['#a8f0c8', '#5ec89c', '#d8ffe8'], haze: '#103c32' },
+  sand:    { glow: '#f0c468', cols: ['#ffe6a8', '#e8b454', '#fff0c8'], haze: '#6a4414' },
+  snow:    { glow: '#8fd8ff', cols: ['#ffffff', '#bfefff', '#7fc8ff'], haze: '#1a4268' },
+  lava:    { glow: '#ff7a28', cols: ['#ffd46e', '#ff7a28', '#ff3c18'], haze: '#7a1808' },
+  abyss:   { glow: '#b46bff', cols: ['#e0b8ff', '#b46bff', '#7a38cc'], haze: '#2c0a52' },
+  endless: { glow: '#c87aff', cols: ['#f0c8ff', '#a855ff', '#ff7ae0'], haze: '#360a5e' },
+};
+
 const api = {
   on: false,
   tab() {},
+  isle() {},
   burst() {},
   claim() {},
   holo() {},
@@ -26,6 +37,7 @@ window.MENUFX = api;
 
 let _built = false;
 let _curTab = 'F';
+let _curIsle = null;
 let _gx = 0, _gy = 0;
 
 function setupMenu() {
@@ -51,7 +63,7 @@ function setupMenu() {
   const embers = [], flies = [], sparks = [], rings = [], holos = [];
   let tAcc = 0, mw = 0, mh = 0;
   const colNum = c => core.colNum(c);
-  const pal = () => TAB_PAL[_curTab] || TAB_PAL.F;
+  const pal = () => (_curTab === 'F' && _curIsle && ISLE_PAL[_curIsle]) ? ISLE_PAL[_curIsle] : (TAB_PAL[_curTab] || TAB_PAL.F);
   const maxEmbers = () => core.lite ? 14 : 34;
   const maxFlies = () => core.lite ? 8 : 18;
 
@@ -143,6 +155,13 @@ function setupMenu() {
     for (let i = 0; i < 6; i++) {
       emitSparks(w * (0.12 + 0.76 * (i / 5)), y, p.cols, 3, { spd: 95, up: 65, grav: 110, life: 0.55, size: 7, jit: 16 });
     }
+  };
+
+  api.isle = (theme) => {
+    _curIsle = theme || null;
+    if (!api.on || !core.active || _curTab !== 'F') return;
+    const p = pal();
+    for (const e of embers) e.s.tint = colNum(p.cols[Math.floor(Math.random() * p.cols.length)]);
   };
 
   api.burst = (x, y, cor) => {

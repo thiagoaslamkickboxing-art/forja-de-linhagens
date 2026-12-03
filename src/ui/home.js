@@ -22,7 +22,7 @@ function renderHome(){
   $("hGrim").textContent="Grimório de fusões · Versões descobertas: "+foundVerCount()+"/"+(FUSED.length*RAR_ORD.length);renderHeroes();renderChests();renderShop();renderQuests();
   if(typeof renderPass==="function")renderPass();
   {const bdg=document.querySelector("#home .lvl .badge");if(bdg)bdg.classList.toggle("cos-t1",!!(P.cos&&P.cos.lvlFrame==="t1"))}
-  {const nx=nextOpenStage(),ps=$("tPlayS");if(ps)ps.textContent=nx?(nx.r+1)+"-"+nx.s:""}
+  {const nx=nextOpenStage(),ps=$("tPlayS");if(ps)ps.textContent=nx?("Fase "+(nx.r+1)+"-"+nx.s):""}
   renderRealmMap();renderChallenges();
 }
 const mBgCv=$("menuBgFx"),mBgCtx=mBgCv.getContext("2d");

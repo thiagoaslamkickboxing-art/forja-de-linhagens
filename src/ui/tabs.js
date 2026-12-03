@@ -16,7 +16,8 @@ function setTab(t){
   $("home").dataset.tab=t;document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   applyMenuTabBg(t);
   if(window.MENUFX&&window.MENUFX.on)window.MENUFX.tab(t);
-  if(t==="F")drawRealmBg();
+  if(t!=="F"&&typeof closeRealmMap==="function")closeRealmMap();
+  if(t==="F")renderRealmMap();
   if(t==="P"&&typeof renderPass==="function")renderPass();
   if(t==="D")renderChallenges();
 }

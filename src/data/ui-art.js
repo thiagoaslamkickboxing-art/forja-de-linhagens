@@ -106,7 +106,26 @@ const UIART = {
   pas_premio_gratis: { src: "img/ui/pas_premio_gratis.png", emo: "", slice: "44 44 44 44" },
   pas_premio_forja:  { src: "img/ui/pas_premio_forja.png",  emo: "", slice: "44 44 44 44" },
   pas_verso_t1:      { src: "img/ui/pas_verso_t1.png",      emo: "" },
-  fx_ui_holo:        { src: "img/ui/fx_ui_holo.png",        emo: "", additive: 1 }
+  fx_ui_holo:        { src: "img/ui/fx_ui_holo.png",        emo: "", additive: 1 },
+
+  // Etapa 7B: Ilhas dos reinos + Fenda (600 px de altura)
+  ilha_forest: { src: "img/ui/ilha_forest.png", emo: "" },
+  ilha_swamp:  { src: "img/ui/ilha_swamp.png",  emo: "" },
+  ilha_sand:   { src: "img/ui/ilha_sand.png",   emo: "" },
+  ilha_snow:   { src: "img/ui/ilha_snow.png",   emo: "" },
+  ilha_lava:   { src: "img/ui/ilha_lava.png",   emo: "" },
+  ilha_abyss:  { src: "img/ui/ilha_abyss.png",  emo: "" },
+  ilha_fenda:  { src: "img/ui/ilha_fenda.png",  emo: "" }
+};
+
+const ISLE = {
+  forest: "ilha_forest",
+  swamp: "ilha_swamp",
+  sand: "ilha_sand",
+  snow: "ilha_snow",
+  lava: "ilha_lava",
+  abyss: "ilha_abyss",
+  endless: "ilha_fenda"
 };
 
 const UIIMG = {};

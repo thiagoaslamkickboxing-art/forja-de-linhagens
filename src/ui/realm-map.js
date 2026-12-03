@@ -22,7 +22,8 @@ function predictedFoes(ph){
 }
 function drawRealmBg(){
   const stage=$("rStage"),cv2=$("rBg");if(!stage||!cv2)return;
-  const rm=REALMS[curRealm],tn=rm.th;
+  const rm=REALMS[curRealm];if(!rm)return;
+  const tn=rm.th;
   const url=MAPBG[tn];
   const im=loadBg(url,()=>{if(REALMS[curRealm]&&REALMS[curRealm].th===tn)renderRealmMap()});
   if(curRealm+1<REALMS.length)loadBg(MAPBG[REALMS[curRealm+1].th]);
@@ -84,32 +85,111 @@ function drawRealmBg(){
   const vg=b.createLinearGradient(0,0,0,h);vg.addColorStop(0,"#0005");vg.addColorStop(0.5,"#0000");vg.addColorStop(1,"#0007");b.fillStyle=vg;b.fillRect(0,0,w,h);
 }
 function switchRealm(next,dir){
-  if(next<0||next>=REALMS.length||next===curRealm)return;
-  curRealm=next;if(curHard&&!realmDone(curRealm))curHard=false;
-  const map=$("rMap");map.classList.remove("slideL","slideR");void map.offsetWidth;
-  if(dir)map.classList.add(dir>0?"slideL":"slideR");
+  if(next<0||next>REALMS.length||next===curRealm)return;
+  curRealm=next;if(curHard&&(curRealm>=REALMS.length||!realmDone(curRealm)))curHard=false;
+  const st=$("isleStage"),map=$("rMap");
+  if(st){st.classList.remove("slideL","slideR");void st.offsetWidth;if(dir)st.classList.add(dir>0?"slideL":"slideR")}
+  if(map){map.classList.remove("slideL","slideR");void map.offsetWidth;if(dir)map.classList.add(dir>0?"slideL":"slideR")}
   sfx("summon");renderRealmMap();
+}
+function openRealmMap(){
+  if(curRealm>=REALMS.length)return;
+  if(!isStageOpen(curRealm,1,false)){
+    sfx("no");hToast("Libera ao vencer a fase 10 de "+REALMS[curRealm-1].n);return;
+  }
+  const ov=$("rMapOv");if(!ov)return;
+  ov.classList.add("on");
+  renderRealmMap();
+}
+function closeRealmMap(){
+  const ov=$("rMapOv");if(ov)ov.classList.remove("on");
 }
 function renderRealmMap(){
   initRealm();
-  if(curHard&&!realmDone(curRealm))curHard=false;
-  const rm=REALMS[curRealm],done=realmDone(curRealm);
-  $("rTitle").textContent=(curRealm+1)+". "+rm.n;
-  $("rPrev").disabled=curRealm<=0;$("rNext").disabled=curRealm>=REALMS.length-1;
-  const hb=$("rHard");hb.disabled=!done;hb.classList.toggle("on",curHard);hb.setAttribute("aria-pressed",curHard);
-  hb.textContent=curHard?"Difícil":done?"Normal":"Difícil 🔒";
+  const isFenda=curRealm>=REALMS.length;
+  if(curHard&&(isFenda||!realmDone(curRealm)))curHard=false;
+  const rm=isFenda?null:REALMS[curRealm];
+  const thKey=isFenda?"endless":rm.th;
+  const done=!isFenda&&realmDone(curRealm);
+  const rOpen=isFenda?realmDone(5):isStageOpen(curRealm,1,false);
+  const titleTxt=isFenda?"∞ Fenda Sem Fim":((curRealm+1)+". "+rm.n);
+  $("rTitle").textContent=titleTxt;
+  if($("rMapTitle"))$("rMapTitle").textContent=titleTxt;
+  $("rPrev").disabled=curRealm<=0;$("rNext").disabled=curRealm>=REALMS.length;
+
+  const syncHardBtn=hb=>{
+    if(!hb)return;
+    hb.hidden=isFenda;
+    hb.disabled=!done;hb.classList.toggle("on",curHard);hb.setAttribute("aria-pressed",curHard);
+    hb.textContent=curHard?"Difícil":done?"Normal":"Difícil 🔒";
+  };
+  syncHardBtn($("rHard"));syncHardBtn($("rMapHard"));
+
   const dots=$("rDots");dots.textContent="";
-  REALMS.forEach((r2,i)=>{
+  for(let i=0;i<=REALMS.length;i++){
     const d=document.createElement("button");
-    d.className=(i===curRealm?"on":"")+(isStageOpen(i,1,false)?"":" lk");
-    d.setAttribute("aria-label",r2.n);
+    const openI=i<REALMS.length?isStageOpen(i,1,false):realmDone(5);
+    d.className=(i===curRealm?"on":"")+(openI?"":" lk")+(i===REALMS.length?" fenda":"");
+    d.setAttribute("aria-label",i<REALMS.length?REALMS[i].n:"Fenda Sem Fim");
     d.onclick=()=>switchRealm(i,i>curRealm?1:-1);
     dots.appendChild(d);
-  });
+  }
+
+  // Ilha flutuante na home (7B)
+  const iCard=$("isleCard"),iImg=$("isleImg"),iFb=$("isleFb"),iLock=$("isleLock"),iLockTxt=$("isleLockTxt"),iHint=$("isleHint");
+  if(iCard&&iImg&&iFb){
+    iCard.classList.toggle("locked",!rOpen);
+    iCard.classList.toggle("fenda",isFenda);
+    iCard.setAttribute("aria-label",titleTxt+(rOpen?" (toque para abrir)":" (bloqueado)"));
+    const isleKey=(typeof ISLE!=="undefined"&&ISLE[thKey])||("ilha_"+thKey);
+    const showFb=()=>{
+      iImg.hidden=true;iFb.hidden=false;
+      const fbUrl=(!isFenda&&MAPBG[rm.th])?MAPBG[rm.th]:"img/b_abyss.png";
+      iFb.style.backgroundImage=`url("${fbUrl}")`;
+    };
+    if(typeof uiArtHas==="function"&&uiArtHas(isleKey)&&!(typeof UIIMG_MISS!=="undefined"&&UIIMG_MISS[isleKey])){
+      iFb.hidden=true;iImg.hidden=false;
+      iImg.onerror=()=>{if(typeof _uiArtMarkMissing==="function")_uiArtMarkMissing(isleKey);showFb()};
+      iImg.src=UIART[isleKey].src;
+      iImg.alt=titleTxt;
+    }else{
+      if(typeof _uiArtMarkMissing==="function")_uiArtMarkMissing(isleKey);
+      showFb();
+    }
+    if(iLock&&iLockTxt){
+      iLock.hidden=rOpen;
+      if(!rOpen){
+        const prevNm=isFenda?REALMS[5].n:(curRealm>0?REALMS[curRealm-1].n:REALMS[0].n);
+        iLockTxt.textContent="Libera ao vencer a fase 10 de "+prevNm;
+      }
+    }
+    if(iHint){
+      if(!rOpen)iHint.textContent="Deslize para ver outros reinos";
+      else if(isFenda)iHint.textContent="Ondas sem fim"+(P.best?" · recorde: onda "+P.best:" · toque para jogar");
+      else iHint.textContent="Toque na ilha para abrir as 10 fases";
+    }
+    iCard.onclick=()=>{
+      if(mapSwiped)return;
+      if(!rOpen){
+        const prevNm=isFenda?REALMS[5].n:REALMS[curRealm-1].n;
+        sfx("no");hToast("Libera ao vencer a fase 10 de "+prevNm);return;
+      }
+      if(isFenda){startPhase({endless:true});return}
+      openRealmMap();
+    };
+  }
+  if(window.MENUFX&&window.MENUFX.on&&typeof window.MENUFX.isle==="function")window.MENUFX.isle(thKey);
+
+  const rBar=$("rBar");
+  if(rBar)rBar.hidden=isFenda;
+  if(isFenda){
+    closeRealmMap();
+    return;
+  }
+
   const map=$("rMap");map.classList.toggle("hard",curHard);
   const tag=$("rTag");tag.className="rTag"+(curHard?" hard":"");
-  const rOpen=isStageOpen(curRealm,1,false);
-  tag.textContent=curHard?"Modo Difícil · Vida ×1,8 · Recomp. ×2 · +1 gema":rOpen?("Reino "+(curRealm+1)+"/6 · deslize para trocar"):"Conclua o reino anterior";
+  tag.textContent=curHard?"Modo Difícil · Vida ×1,8 · Recomp. ×2 · +1 gema":rOpen?("Reino "+(curRealm+1)+"/6 · escolha uma fase"):"Conclua o reino anterior";
   drawRealmBg();
   const stage=$("rStage"),useMapImg=stage&&stage.classList.contains("hasImg");
   const pts=useMapImg?(MAPNODES[rm.th]||MAPNODES.forest).map(([x,y])=>[x*100,y*100]):NODES;
@@ -169,11 +249,6 @@ function renderRealmMap(){
     };
     rc.appendChild(b);
   }
-  // Fenda Sem Fim
-  const endOpen=realmDone(5),eb=$("rEnd");
-  eb.classList.toggle("lock",!endOpen);
-  $("rEndMt").textContent=endOpen?("Ondas sem fim"+(P.best?" · recorde: onda "+P.best:" · toque para jogar")):"Conclua a fase 10 de Portões do Abismo para liberar";
-  eb.onclick=()=>{if(!endOpen){sfx("no");hToast("Conclua o Reino 6 para liberar a Fenda Sem Fim");return}startPhase({endless:true})};
 }
 function openPre(r,s,hard){
   preSpec={r,s,hard:!!hard,endless:false};
@@ -256,21 +331,31 @@ $("pre").onclick=e=>{if(e.target===$("pre"))$("pre").classList.remove("on")};
 $("preEdit").onclick=()=>{$("pre").classList.remove("on");setTab("H")};
 $("rPrev").onclick=()=>switchRealm(curRealm-1,-1);
 $("rNext").onclick=()=>switchRealm(curRealm+1,1);
-$("rHard").onclick=()=>{if(!realmDone(curRealm))return;curHard=!curHard;sfx("summon");renderRealmMap()};
+const _toggleHard=()=>{if(curRealm>=REALMS.length||!realmDone(curRealm))return;curHard=!curHard;sfx("summon");renderRealmMap()};
+$("rHard").onclick=_toggleHard;
+if($("rMapHard"))$("rMapHard").onclick=_toggleHard;
+if($("rMapBack"))$("rMapBack").onclick=closeRealmMap;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRealmMap()});
 (()=>{
-  const map=$("rMap"),stage=$("rStage");let sx=0,sy=0,down=false;
-  map.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;down=true;mapSwiped=false});
-  map.addEventListener("pointermove",e=>{if(!down)return;if(Math.abs(e.clientX-sx)>18&&Math.abs(e.clientX-sx)>Math.abs(e.clientY-sy))mapSwiped=true});
-  map.addEventListener("pointerup",e=>{
-    if(!down)return;down=false;
-    const dx=e.clientX-sx,dy=e.clientY-sy;
-    if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.4){
-      mapSwiped=true;
-      if(dx<0)switchRealm(curRealm+1,1);else switchRealm(curRealm-1,-1);
-      setTimeout(()=>{mapSwiped=false},80);
-    }else setTimeout(()=>{mapSwiped=false},20);
-  });
-  map.addEventListener("pointercancel",()=>{down=false;mapSwiped=false});
+  const bindSwipe=el=>{
+    if(!el)return;
+    let sx=0,sy=0,down=false;
+    el.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;down=true;mapSwiped=false});
+    el.addEventListener("pointermove",e=>{if(!down)return;if(Math.abs(e.clientX-sx)>18&&Math.abs(e.clientX-sx)>Math.abs(e.clientY-sy))mapSwiped=true});
+    el.addEventListener("pointerup",e=>{
+      if(!down)return;down=false;
+      const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.4){
+        mapSwiped=true;
+        if(dx<0)switchRealm(curRealm+1,1);else switchRealm(curRealm-1,-1);
+        setTimeout(()=>{mapSwiped=false},80);
+      }else setTimeout(()=>{mapSwiped=false},20);
+    });
+    el.addEventListener("pointercancel",()=>{down=false;mapSwiped=false});
+  };
+  bindSwipe($("isleStage"));
+  bindSwipe($("rMap"));
+  const stage=$("rStage");
   if(DEBUG_NODES&&stage){
     stage.addEventListener("click",e=>{
       if(mapSwiped)return;

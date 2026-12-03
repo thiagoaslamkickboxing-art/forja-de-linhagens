@@ -2096,3 +2096,172 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
   color: #fff;
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
 }
+
+/* ================= Etapa 7B: Home com ilhas flutuantes + Mapa em tela cheia ================= */
+#tabF .rHead {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 4px !important;
+  gap: 6px;
+}
+#tabF .rTitle {
+  display: inline-block;
+  padding: 6px 26px;
+  border: 8px solid transparent;
+  border-image: url("../img/ui/frm_titulo.png") 56 84 58 84 / 10px 22px fill stretch;
+  font-family: var(--display);
+  font-size: 15px;
+  color: #ffe8a3;
+  text-shadow: 0 2px 3px #000;
+}
+#tabF .rDots button.fenda {
+  border-color: #c87aff;
+}
+#isleStage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0 0;
+  min-height: clamp(190px, 34vh, 285px);
+  touch-action: pan-y;
+}
+.isleCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: min(76vw, 290px);
+}
+.isleFloat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: isleFloat 4s ease-in-out infinite;
+  transform: perspective(700px) rotateX(calc(var(--gy, 0) * -6deg)) rotateY(calc(var(--gx, 0) * 6deg));
+  will-change: transform;
+}
+@keyframes isleFloat {
+  0%, 100% { transform: translateY(-6px) perspective(700px) rotateX(calc(var(--gy, 0) * -6deg)) rotateY(calc(var(--gx, 0) * 6deg)); }
+  50%      { transform: translateY(6px) perspective(700px) rotateX(calc(var(--gy, 0) * -6deg)) rotateY(calc(var(--gx, 0) * 6deg)); }
+}
+.isleImg {
+  display: block;
+  max-width: min(72vw, 275px);
+  max-height: clamp(165px, 31vh, 255px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.72));
+  pointer-events: none;
+}
+.isleCard.locked .isleImg,
+.isleCard.locked .isleFb {
+  filter: grayscale(1) brightness(0.55) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.7));
+}
+.isleFb {
+  width: clamp(160px, 46vw, 220px);
+  height: clamp(160px, 46vw, 220px);
+  border-radius: 50%;
+  border: 3px solid var(--bronze);
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.6), 0 10px 20px rgba(0, 0, 0, 0.7);
+}
+.isleShadow {
+  width: 62%;
+  height: 16px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 72%);
+  pointer-events: none;
+}
+.isleLock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px;
+  pointer-events: none;
+}
+.isleLock[hidden] { display: none; }
+.isleLockIco .ui-ico {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 3px 6px #000);
+}
+#isleLockTxt {
+  max-width: 220px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(12, 10, 10, 0.84);
+  border: 1px solid rgba(196, 142, 68, 0.45);
+  color: #f4e6c8;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+.isleHint {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e6d6b4;
+  text-shadow: 0 1px 2px #000;
+}
+#tabF #rBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+}
+#tabF #rBar[hidden] { display: none; }
+
+/* Overlay de tela cheia do mapa do reino ao tocar na ilha */
+.rMapOv {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: none;
+  flex-direction: column;
+  background: #0a100e;
+  padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+}
+.rMapOv.on {
+  display: flex;
+}
+.rMapBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.rMapTitle {
+  flex: 1;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffe8a3;
+  text-shadow: 0 2px 3px #000;
+}
+.rMapOv #rMap {
+  flex: 1;
+  height: auto !important;
+  min-height: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .isleFloat { animation: none !important; }
+}
