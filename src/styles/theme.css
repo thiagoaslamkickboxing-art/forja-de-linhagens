@@ -1389,3 +1389,19 @@ body.fx-low #home .qs .btn.go,body.fx-low #home .ach .btn.go{animation:none !imp
 .qs.qsWeek .nm { color: var(--wsc, var(--gold-bright)); }
 .btn.arm { background: #b4442c; border-color: #ff9a6b; color: #fff; animation: armPulse 0.6s ease-in-out infinite alternate; }
 @keyframes armPulse { from { box-shadow: 0 0 0 transparent; } to { box-shadow: 0 0 12px #ff9a6b; } }
+
+/* Infraestrutura de ícones de interface (UIART — usado a partir da Etapa 4) */
+.ui-ico[data-k] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+  vertical-align: middle;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.ui-ico[data-k].ui-ico-fb {
+  line-height: 1;
+}

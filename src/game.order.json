@@ -13,6 +13,7 @@
   "src/data/escalada.js",
   "src/core/state.js",
   "src/data/quests.js",
+  "src/data/ui-art.js",
   "src/meta/progress.js",
   "src/core/save.js",
   "src/services/audio-sfx.js",

@@ -290,6 +290,25 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
   - `videos/` (Deuses `v_<id>.mp4`, abertura).
   - Comprimir para 720×1280, 2–4 MB (HandBrake “Fast 720p30”).
 
+### 10.1 Arte de interface
+
+- **Pasta:** arquivos finais em `public/img/ui/` (no site, `img/ui/`); originais brutos ficam fora do build (não vão para `public/`).
+- **Mapa em código:** `UIART` e helper `uiIco(key, cls)` em `src/data/ui-art.js`, com emoji de reserva (`onerror` troca pelo emoji e registra um único `console.warn`).
+- **Fundos e recorte (`tools/recortar.py`):**
+  - Ícones e molduras: gerar em 1024 px sobre **fundo magenta puro `#FF00FF`** (aceita JPG).
+  - Brilhos aditivos (`fx_ui_*`): gerar sobre **fundo preto puro**, sem recorte (`--aditivo`), desenhados em modo aditivo.
+  - Banners/versos (`pas_banner_*`, `pas_verso_*`): imagem cheia, sem fundo magenta.
+  - Recorte em lote: `python tools/recortar.py --lote <pasta>` (usa `--moldura` automático para `frm_*`, `btn_*`, `pas_premio_*` apagando o magenta interno, e `--aditivo` para `fx_ui_*`).
+- **Tamanhos finais:**
+  - Ícones (`ico_*`): **128 px** (lado maior).
+  - Molduras 9-slice e botões (`frm_*`, `btn_*`): **512 px** (lado maior), com `border-image-slice` registrado em `UIART` (padrões medidos: `frm_painel` `58 58 58 58`, `btn_ouro` `38 40 38 40`, `frm_card_L` `44 40 44 40`).
+  - Arte do Passe (`pas_banner_*`): **1080 px** de largura.
+- **Convenção de nomes:**
+  - `ico_*` — ícones da barra, topo, escolas (`ico_sch_<escola>`), raridades (`ico_rar_<C..D>`), desafios, ligas, conquistas, missões e configurações.
+  - `frm_*` e `btn_*` — molduras 9-slice de painéis, modais, títulos, cartas (`frm_card_<C..D>`), barra de navegação, selos de nível e botões (`btn_ouro`, `btn_pedra`, `btn_rubi`).
+  - `fx_ui_*` — texturas/brilhos aditivos de interface (metal derretido, brilho radial, holo).
+  - `pas_*` — artes exclusivas do Passe da Forja (banner, selo, nós da trilha, corrente, cadeado, check, pedestais e verso de carta da temporada).
+
 ---
 
 ## 11. Arquivos do repositório
@@ -301,7 +320,7 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 | `index.html` | só o HTML (telas e overlays) e as tags `<script src="/@forja/...">` |
 | `src/game.order.json` | ordem dos 57 arquivos do jogo (não reordenar sem testar) |
 | `src/core/` | `util` ($, warnOnce), `state` (P, chave do save), `save` (backup, nuvem, carga do save), `loop` (frame), `boot` (start, SW) |
-| `src/data/` | `heroes` (RAR, ROSTER, C/RES, FUSION_SAME/SUM/PITY_MAX), `abilities` (TRIG, TROLE, REACT_CFG, STATUS_CFG, REACT_CFG2, BARRIER_CFG, ABIL, LINEAGES), `economy` (PREP_*, CHESTS, CHEST_TIME, CHEST_BAG, PITY_*, DAILY_OFFER_CFG), `realms` (PHASES, REALMS, REALM_UNLOCK, SAVE_VER), `combat` (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC), `stages`, `challenges`, `escalada` (ESC_*), `quests` (QUESTS, ACH) |
+| `src/data/` | `heroes` (RAR, ROSTER, C/RES, FUSION_SAME/SUM/PITY_MAX), `abilities` (TRIG, TROLE, REACT_CFG, STATUS_CFG, REACT_CFG2, BARRIER_CFG, ABIL, LINEAGES), `economy` (PREP_*, CHESTS, CHEST_TIME, CHEST_BAG, PITY_*, DAILY_OFFER_CFG), `realms` (PHASES, REALMS, REALM_UNLOCK, SAVE_VER), `combat` (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC), `stages`, `challenges`, `escalada` (ESC_*), `quests` (QUESTS, ACH), `ui-art` (UIART, uiIco, uiArtSlice) |
 | `src/battle/` | `field` (campo, papéis, unidades, recalc), `abilities` (gatilhos), `waves`, `combat` (reações, dano, Levitar/Fratura, reações da Fase B, poças de lava, Barreira de pedra), `abilities-b` (habilidades de Ar e Terra: esquiva, escudo, provocação, a cada N ataques, ao invocar, último suspiro, morte de inimigo, timers), `step`, `finish`, `fusion`, `start` (startPhase) |
 | `src/render/` | `warriors`, `art` (ART, MART), `fx` (FXART, pool de efeitos), `sprites-bg` (atlas, fundos), `scene`, `reach` (RANGE_STYLE), `draw` |
 | `src/ui/` | `hud`, `missions`, `tabs`, `heroes` (deck/coleção), `shop`, `realm-map`, `challenges`, `home`, `grimoire`, `reveals`, `juice` (partículas/flash/contador), `chest-reveal` (abertura de baú), `retrofit` (filtros e análise recolhíveis; preferência em `localStorage["forja-ui-*"]`, fora do save), `input`, `settings` (FXQ_CFG), `account` (intro/login), `tutorial-setup`, `title-menu` |
