@@ -2265,3 +2265,66 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
 @media (prefers-reduced-motion: reduce) {
   .isleFloat { animation: none !important; }
 }
+
+/* ================= Etapa 7C: Acabamento (botões 3D, faixas de título, fundo da Forja) ================= */
+/* 1. Botões de ação com degrau sólido 4px, descida 3px no toque e texto com contorno escuro */
+#home .btn.go,
+.sheet .btn.go,
+.botao.primario {
+  color: #fff !important;
+  text-shadow: -1px -1px 0 #1b1004, 1px -1px 0 #1b1004, -1px 1px 0 #1b1004, 1px 1px 0 #1b1004, 0 2px 2px rgba(0, 0, 0, 0.75) !important;
+  box-shadow: 0 4px 0 #5c3306, 0 6px 12px rgba(0, 0, 0, 0.45) !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+#home .btn.go:active:not(:disabled),
+.sheet .btn.go:active:not(:disabled),
+.botao.primario:active:not(:disabled) {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 #5c3306, 0 2px 4px rgba(0, 0, 0, 0.4) !important;
+}
+.botao.secundario,
+#home .btn:not(.go):not(.topIcoBtn),
+.sheet .btn:not(.go):not(.topIcoBtn) {
+  color: #f6efe0;
+  text-shadow: -1px -1px 0 #0a0e0c, 1px -1px 0 #0a0e0c, -1px 1px 0 #0a0e0c, 1px 1px 0 #0a0e0c;
+  box-shadow: 0 4px 0 #18201d, 0 5px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.botao.secundario:active:not(:disabled),
+#home .btn:not(.go):not(.topIcoBtn):active:not(:disabled),
+.sheet .btn:not(.go):not(.topIcoBtn):active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #18201d;
+}
+.botao.perigo,
+#cfgClearAssets {
+  color: #fff !important;
+  text-shadow: -1px -1px 0 #2a060a, 1px -1px 0 #2a060a, -1px 1px 0 #2a060a, 1px 1px 0 #2a060a !important;
+  box-shadow: 0 4px 0 #5a101a, 0 6px 12px rgba(0, 0, 0, 0.45) !important;
+}
+.botao.perigo:active:not(:disabled),
+#cfgClearAssets:active:not(:disabled) {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 #5a101a !important;
+}
+
+/* 2. Faixa frm_titulo nos títulos de seção (Loja, Heróis, Desafios, Missões e Passe) */
+#home #tabL .secT,
+#home #tabH .secT,
+#home #tabD .secT,
+#home #tabM #mSecHead {
+  padding: 7px 24px;
+  border: 8px solid transparent;
+  border-image: url("../img/ui/frm_titulo.png") 56 84 58 84 / 10px 22px fill stretch;
+  background: transparent;
+  color: #ffe8a3;
+  text-shadow: 0 2px 3px #000;
+}
+
+/* 3. Fundo das abas: pedra da Forja com veios sutis de brasa (sem padrão geométrico repetido) */
+#menuTabShade {
+  background:
+    radial-gradient(ellipse 65% 28% at 22% 84%, rgba(210, 74, 22, 0.14), transparent 72%),
+    radial-gradient(ellipse 55% 22% at 78% 18%, rgba(255, 148, 42, 0.09), transparent 70%),
+    radial-gradient(ellipse 80% 45% at 50% 55%, rgba(16, 13, 12, 0.42), rgba(8, 7, 7, 0.78)) !important;
+}
