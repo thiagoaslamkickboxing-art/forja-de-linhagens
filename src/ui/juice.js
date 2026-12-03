@@ -21,6 +21,7 @@ function juiceCanvas(){
 function burst(x,y,o){
   try{
     o=o||{};if(!fxRich())return;juiceCanvas();
+    if(!G&&window.MENUFX&&window.MENUFX.on)window.MENUFX.burst(x,y,Array.isArray(o.col)?o.col[0]:o.col);
     const n=o.n||24,cols=[].concat(o.col||"#ffd66b");
     for(let i=0;i<n;i++){
       const a=Math.random()*6.283,s=(o.spd||220)*(0.35+Math.random()*0.75);

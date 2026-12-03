@@ -13,7 +13,11 @@ function frame(t){
         if(uiT>0.15){uiT=0;try{tick()}catch(err){warnOnce("tick:"+(err&&err.message||err),"Erro em tick: "+err)}}
       }
     }else{
-      try{stepMenuBg(dt)}catch(err){warnOnce("menuBg:"+(err&&err.message||err),"Erro em stepMenuBg: "+err)}
+      if(window.__gpuMenu&&window.MENUFX&&window.MENUFX.on){
+        try{window.MENUFX.frame(dt)}catch(err){warnOnce("menuFx:"+(err&&err.message||err),"Erro em MENUFX: "+err)}
+      }else{
+        try{stepMenuBg(dt)}catch(err){warnOnce("menuBg:"+(err&&err.message||err),"Erro em stepMenuBg: "+err)}
+      }
     }
   }catch(err){
     warnOnce("frame:"+(err&&err.message||err),"Erro em frame: "+err);

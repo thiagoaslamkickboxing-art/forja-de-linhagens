@@ -7,7 +7,7 @@ const FXQ_CFG={
   baixo:{n:"Baixo",trail:0,part:0.5,shake:0,max:60}
 };
 let FXQ=FXQ_CFG.alto;
-function applyFxq(){FXQ=FXQ_CFG[getCfg().fxq]||FXQ_CFG.alto;document.body.classList.toggle("fx-low",getCfg().fxq==="baixo");if(typeof gyroSync==="function")gyroSync()}
+function applyFxq(){FXQ=FXQ_CFG[getCfg().fxq]||FXQ_CFG.alto;document.body.classList.toggle("fx-low",getCfg().fxq==="baixo");if(typeof gyroSync==="function")gyroSync();if(window.PIXICORE)window.PIXICORE.sync()}
 function syncCfgUI(){
   const cf=getCfg();applyFxq();
   const it=$("cfgIntroTxt");if(it)it.textContent=CFG_INTRO_LBL[cf.introVid]||"Só na primeira vez";

@@ -15,6 +15,7 @@ function setTab(t){
   if(t==="D"&&!realmDone(0)){sfx("no");hToast("Conclua o Reino 1 (Fase 10) para liberar os Desafios!");return}
   $("home").dataset.tab=t;document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   applyMenuTabBg(t);
+  if(window.MENUFX&&window.MENUFX.on)window.MENUFX.tab(t);
   if(t==="F")drawRealmBg();
   if(t==="D")renderChallenges();
 }
