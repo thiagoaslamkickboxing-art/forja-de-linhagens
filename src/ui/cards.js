@@ -78,13 +78,34 @@ function makeCardBack(label){
   if(label)card.appendChild(cardDiv("tcgBackLb",label));
   return card;
 }
+let _cardGyroUnsub=null;
+function _clearCardGyro(){if(_cardGyroUnsub){_cardGyroUnsub();_cardGyroUnsub=null}}
 function cardTilt(el){
-  const mv=e=>{const r=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+  let touchOn=false;
+  const mv=e=>{touchOn=true;const r=el.getBoundingClientRect(),x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
     el.style.setProperty("--rx",((0.5-y)*20).toFixed(1)+"deg");el.style.setProperty("--ry",((x-0.5)*24).toFixed(1)+"deg");
     el.style.setProperty("--mx",(x*100).toFixed(0)+"%");el.style.setProperty("--my",(y*100).toFixed(0)+"%");el.classList.add("tilt")};
-  const lv=()=>{el.classList.remove("tilt");el.style.setProperty("--rx","0deg");el.style.setProperty("--ry","0deg")};
+  const applyGyro=(gx,gy)=>{
+    if(touchOn)return;
+    if(Math.abs(gx)>0.01||Math.abs(gy)>0.01){
+      el.style.setProperty("--rx",(-gy*12).toFixed(1)+"deg");
+      el.style.setProperty("--ry",(gx*14).toFixed(1)+"deg");
+      el.style.setProperty("--mx",(50+gx*42).toFixed(0)+"%");
+      el.style.setProperty("--my",(50+gy*42).toFixed(0)+"%");
+      el.classList.add("tilt");
+    }else{
+      el.classList.remove("tilt");el.style.setProperty("--rx","0deg");el.style.setProperty("--ry","0deg");
+    }
+  };
+  const lv=()=>{touchOn=false;const v=typeof gyroVal==="function"?gyroVal():{x:0,y:0};applyGyro(v.x,v.y)};
   el.addEventListener("pointermove",mv);el.addEventListener("pointerdown",mv);
   el.addEventListener("pointerleave",lv);el.addEventListener("pointerup",lv);el.addEventListener("pointercancel",lv);
+  _clearCardGyro();
+  if(typeof gyroSub==="function"){
+    _cardGyroUnsub=gyroSub(applyGyro);
+    const v=typeof gyroVal==="function"?gyroVal():{x:0,y:0};
+    applyGyro(v.x,v.y);
+  }
 }
 function cardKnown(id){
   const c=C[id];
@@ -124,11 +145,16 @@ function openCardView(id,rar){
   const st2=cardDiv("cvStats","Dano-base "+s.dmg.toFixed(1)+" · "+s.rate.toFixed(2)+" atq/s · alcance "+s.range.toFixed(1)+" (sem nível nem bônus)");
   info.append(f,st2);
   if(c.tier===5&&P.found[id]&&typeof playGodVideo==="function"){const rb=document.createElement("button");rb.type="button";rb.className="btn cvVid";rb.textContent="▶ Rever cena";rb.onclick=()=>{closeCardView();playGodVideo(c,{isFirst:false,isReplay:true})};info.appendChild(rb)}
+  if(typeof gyroNeedsIosPerm==="function"&&gyroNeedsIosPerm()){
+    const gb=document.createElement("button");gb.type="button";gb.className="btn cvVid";gb.textContent="Ativar movimento";
+    gb.onclick=()=>{gyroRequestPerm().then(ok=>{if(ok)gb.remove()})};
+    info.appendChild(gb);
+  }
   cv.append(x,stage,info);
   cv.classList.remove("on");void cv.offsetWidth;cv.classList.add("on");
   try{sfx(rar==="S"?"rarity_s":rar==="L"||rar==="D"?"rarity_l":rar==="E"?"rarity_e":rar==="R"?"rarity_r":"rarity_c")}catch(e){}
 }
-function closeCardView(){const cv=$("cardView");if(cv)cv.classList.remove("on")}
+function closeCardView(){_clearCardGyro();const cv=$("cardView");if(cv)cv.classList.remove("on")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCardView()});
 
 /* ---------- grade no Grimório ---------- */

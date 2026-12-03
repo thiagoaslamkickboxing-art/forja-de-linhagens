@@ -1405,3 +1405,33 @@ body.fx-low #home .qs .btn.go,body.fx-low #home .ach .btn.go{animation:none !imp
 .ui-ico[data-k].ui-ico-fb {
   line-height: 1;
 }
+
+/* ================= Giroscópio nos menus (Etapa 2: só CSS lendo --gx/--gy) ================= */
+:root { --gx: 0; --gy: 0; }
+body.gyro-on.home:not(.fx-low) #menuTabBg {
+  background-position: calc(50% + var(--gx, 0) * 14px) calc(50% + var(--gy, 0) * 10px);
+}
+body.gyro-on.home:not(.fx-low) .card-heroi[data-rar="L"] .hc-sheen::before,
+body.gyro-on.home:not(.fx-low) .card-heroi[data-rar="S"] .hc-sheen::before,
+body.gyro-on.home:not(.fx-low) .card-heroi[data-rar="D"] .hc-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle 72px at calc(50% + var(--gx, 0) * 45%) calc(50% + var(--gy, 0) * 45%),
+    rgba(255, 244, 195, 0.34), transparent 72%);
+  mix-blend-mode: screen;
+}
+body.gyro-on.home:not(.fx-low) .card-heroi[data-rar="S"] .hc-sheen::before {
+  background: radial-gradient(circle 78px at calc(50% + var(--gx, 0) * 45%) calc(50% + var(--gy, 0) * 45%),
+    rgba(165, 232, 255, 0.35), rgba(255, 175, 230, 0.22) 42%, transparent 74%);
+}
+body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
+  background-image: radial-gradient(circle 64px at calc(50% + var(--gx, 0) * 42%) calc(50% + var(--gy, 0) * 42%),
+    rgba(255, 222, 130, 0.22), transparent 72%);
+}
+@media (prefers-reduced-motion: reduce) {
+  body.gyro-on.home #menuTabBg { background-position: center center !important; }
+  body.gyro-on.home .card-heroi .hc-sheen::before { display: none !important; }
+  body.gyro-on.home #altar .aSlot { background-image: none !important; }
+}

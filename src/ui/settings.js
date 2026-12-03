@@ -7,7 +7,7 @@ const FXQ_CFG={
   baixo:{n:"Baixo",trail:0,part:0.5,shake:0,max:60}
 };
 let FXQ=FXQ_CFG.alto;
-function applyFxq(){FXQ=FXQ_CFG[getCfg().fxq]||FXQ_CFG.alto;document.body.classList.toggle("fx-low",getCfg().fxq==="baixo")}
+function applyFxq(){FXQ=FXQ_CFG[getCfg().fxq]||FXQ_CFG.alto;document.body.classList.toggle("fx-low",getCfg().fxq==="baixo");if(typeof gyroSync==="function")gyroSync()}
 function syncCfgUI(){
   const cf=getCfg();applyFxq();
   const it=$("cfgIntroTxt");if(it)it.textContent=CFG_INTRO_LBL[cf.introVid]||"Só na primeira vez";
@@ -16,6 +16,8 @@ function syncCfgUI(){
   document.querySelectorAll("#cfgVidSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.gv===cf.godVid));
   const ft=$("cfgFxTxt");if(ft)ft.textContent=FXQ.n;
   document.querySelectorAll("#cfgFxSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fq===cf.fxq));
+  const gt=$("cfgGyroTxt");if(gt)gt.textContent=cf.gyro?"Ligado":"Desligado";
+  document.querySelectorAll("#cfgGyroSeg button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.gy==="on")===!!cf.gyro));
   const vr=$("cfgVol"),vt=$("cfgVolTxt"),mr=$("cfgMusVol"),mt=$("cfgMusVolTxt");
   if(vr)vr.value=String(Math.round(cf.sfxVol*100));
   if(vt)vt.textContent=Math.round(cf.sfxVol*100)+"%";
@@ -57,6 +59,15 @@ document.querySelectorAll("#cfgVidSeg button").forEach(b=>{
 });
 document.querySelectorAll("#cfgFxSeg button").forEach(b=>{
   b.onclick=()=>{getCfg().fxq=b.dataset.fq;applyFxq();persist();syncCfgUI();sfx("summon")};
+});
+document.querySelectorAll("#cfgGyroSeg button").forEach(b=>{
+  b.onclick=()=>{
+    const on=b.dataset.gy==="on";
+    getCfg().gyro=on;
+    persist();syncCfgUI();sfx("summon");
+    if(on&&typeof gyroNeedsIosPerm==="function"&&gyroNeedsIosPerm())gyroRequestPerm();
+    else if(typeof gyroSync==="function")gyroSync();
+  };
 });
 $("cfgVol").oninput=e=>{getCfg().sfxVol=Math.max(0,Math.min(1,Number(e.target.value)/100));applyAudioVol();persist();syncCfgUI()};
 $("cfgMusVol").oninput=e=>{getCfg().musicVol=Math.max(0,Math.min(1,Number(e.target.value)/100));applyAudioVol();persist();syncCfgUI()};

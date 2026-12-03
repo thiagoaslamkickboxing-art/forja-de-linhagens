@@ -19,6 +19,7 @@
   "src/services/audio-sfx.js",
   "src/services/sfx-files.js",
   "src/services/god-video.js",
+  "src/ui/gyro.js",
   "src/ui/settings.js",
   "src/data/combat.js",
   "src/battle/field.js",

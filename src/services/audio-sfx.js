@@ -1,6 +1,6 @@
 /* ================= som e cenas de vídeo ================= */
 let AC=null,master=null,muted=false,NB=null,musicDucked=false;const lastS={};
-function getCfg(){if(!P.cfg||typeof P.cfg!=="object")P.cfg={godVid:"first",introVid:"first",musicVol:0.8,sfxVol:1,fxq:"alto"};if(!["always","first","off"].includes(P.cfg.godVid))P.cfg.godVid="first";if(!["always","first","off"].includes(P.cfg.introVid))P.cfg.introVid="first";if(P.cfg.musicVol==null||isNaN(P.cfg.musicVol))P.cfg.musicVol=0.8;if(P.cfg.sfxVol==null||isNaN(P.cfg.sfxVol))P.cfg.sfxVol=1;if(!["alto","medio","baixo"].includes(P.cfg.fxq))P.cfg.fxq="alto";return P.cfg}
+function getCfg(){if(!P.cfg||typeof P.cfg!=="object")P.cfg={godVid:"first",introVid:"first",musicVol:0.8,sfxVol:1,fxq:"alto",gyro:defaultGyro()};if(!["always","first","off"].includes(P.cfg.godVid))P.cfg.godVid="first";if(!["always","first","off"].includes(P.cfg.introVid))P.cfg.introVid="first";if(P.cfg.musicVol==null||isNaN(P.cfg.musicVol))P.cfg.musicVol=0.8;if(P.cfg.sfxVol==null||isNaN(P.cfg.sfxVol))P.cfg.sfxVol=1;if(!["alto","medio","baixo"].includes(P.cfg.fxq))P.cfg.fxq="alto";if(typeof P.cfg.gyro!=="boolean")P.cfg.gyro=defaultGyro();return P.cfg}
 function applyAudioVol(){
   const cf=getCfg(),vol=Math.max(0,Math.min(1,cf.sfxVol)),mvol=Math.max(0,Math.min(1,cf.musicVol));
   if(window.AUDIO){
