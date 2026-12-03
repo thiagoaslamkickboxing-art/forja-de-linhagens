@@ -2328,3 +2328,10 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
     radial-gradient(ellipse 55% 22% at 78% 18%, rgba(255, 148, 42, 0.09), transparent 70%),
     radial-gradient(ellipse 80% 45% at 50% 55%, rgba(16, 13, 12, 0.42), rgba(8, 7, 7, 0.78)) !important;
 }
+
+/* Telas baixas (ex.: 360x640): ilha menor para a barra de estrelas não ficar sob o altar */
+@media (max-height: 700px) {
+  #isleStage { min-height: clamp(140px, 23vh, 200px); }
+  .isleImg { max-height: clamp(125px, 21vh, 180px); }
+  .isleFb { width: clamp(120px, 21vh, 170px); height: clamp(120px, 21vh, 170px); }
+}
