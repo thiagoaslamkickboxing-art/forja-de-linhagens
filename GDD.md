@@ -293,6 +293,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 ### 10.1 Arte de interface
 
 - **Pasta:** arquivos finais em `public/img/ui/` (no site, `img/ui/`); originais brutos ficam fora do build (não vão para `public/`).
+- **Regra geral de molduras:** moldura só em **painel, botão de ação e carta**. Ícone nunca ganha moldura própria (aparece solto, grande, com sombra e brilho).
 - **Mapa em código:** `UIART` e helper `uiIco(key, cls)` em `src/data/ui-art.js`, com emoji de reserva (`onerror` troca pelo emoji e registra um único `console.warn`). A lista de arquivos presentes em `public/img/ui/` é gerada automaticamente pelo build em `img/ui/manifest.js` (`window.UIART_FILES`, via `build/gen-assets.mjs`) — imagem nova colocada na pasta entra sem editar código.
 - **Fundos e recorte (`tools/recortar.py`):**
   - Ícones e molduras: gerar em 1024 px sobre **fundo magenta puro `#FF00FF`** (aceita JPG).

@@ -99,14 +99,14 @@
 
 <section id="home" data-tab="F">
   <div class="top">
-    <button class="btn" id="hMenuBtn" aria-label="Menu Inicial" title="Menu Inicial"><span data-ui-ico="ico_menu">☰</span></button>
+    <button class="btn topIcoBtn" id="hMenuBtn" aria-label="Menu Inicial" title="Menu Inicial"><span data-ui-ico="ico_menu">☰</span></button>
     <h1>Forja de Linhagens</h1>
     <button class="cloudBadge off" id="hCloud" title="Status do save na nuvem">☁✕</button>
-    <div class="coins" title="Moedas"><i></i><b class="num" id="hCoins">0</b></div>
-    <div class="gems" title="Gemas"><svg class="gico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 21,9 12,22 3,9" fill="#9b4dff" stroke="#2d0c57" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,2 16,9 12,22 8,9" fill="#c78bff" opacity=".7"/><polygon points="12,2 8,9 3,9" fill="#e9c8ff" opacity=".8"/><polygon points="12,2 21,9 16,9" fill="#6d22c9" opacity=".75"/></svg><b class="num" id="hGems">0</b></div>
-    <button class="btn" id="hCodes" aria-label="Códigos promocionais"><span data-ui-ico="ico_codigos">🔑</span><span class="btnTxt">Códigos</span></button>
-    <button class="btn" id="hCfg" aria-label="Configurações" title="Configurações"><span data-ui-ico="ico_cfg">⚙</span></button>
-    <button class="btn" id="hSound" aria-label="Alternar som" aria-pressed="true">Som</button>
+    <div class="coins curBar" title="Moedas"><span class="curIco" data-ui-ico="ico_moeda">🪙</span><b class="num" id="hCoins">0</b></div>
+    <div class="gems curBar" title="Gemas"><span class="curIco" data-ui-ico="ico_gema">💎</span><b class="num" id="hGems">0</b></div>
+    <button class="btn topIcoBtn" id="hCodes" aria-label="Códigos promocionais" title="Códigos"><span data-ui-ico="ico_codigos">🔑</span></button>
+    <button class="btn topIcoBtn" id="hCfg" aria-label="Configurações" title="Configurações"><span data-ui-ico="ico_cfg">⚙</span></button>
+    <button class="btn topIcoBtn" id="hSound" aria-label="Alternar som" aria-pressed="true"><span data-ui-ico="ico_som">🔊</span></button>
   </div>
   <div class="lvl painel">
     <div class="badge"><small>Nível</small><b class="num" id="hLvl">1</b></div>
@@ -115,7 +115,7 @@
   <div id="dock">
     <div id="altar" aria-label="Altar de baús"></div>
     <div class="tabs" role="tablist" aria-label="Navegação principal">
-      <button data-t="L" role="tab" aria-label="Loja" aria-selected="false"><span class="tabIco" data-ui-ico="nav_loja">🛒</span><span class="tabLbl">Loja</span></button><button data-t="H" role="tab" aria-label="Heróis" aria-selected="false"><span class="tabIco" data-ui-ico="nav_herois">⚔️</span><span class="tabLbl">Heróis</span></button><button data-t="F" role="tab" aria-label="Jogar" class="play" id="tPlay" aria-selected="true"><span class="tabIco" data-ui-ico="nav_jogar">🔥</span><span class="tabLbl">JOGAR</span><small id="tPlayS"></small><em id="tfN"></em></button><button data-t="P" role="tab" aria-label="Passe da Forja" id="tPass" aria-selected="false"><span class="tabIco" data-ui-ico="nav_passe">⚒️</span><span class="tabLbl">Passe</span><em id="tpN"></em></button><button data-t="D" role="tab" aria-label="Desafios" id="tDes" aria-selected="false"><span class="tabIco" data-ui-ico="nav_desafios">🏆</span><span class="tabLbl">Desafios</span></button><button data-t="M" role="tab" aria-label="Missões" aria-selected="false"><span class="tabIco" data-ui-ico="nav_missoes">📜</span><span class="tabLbl">Missões</span><em id="tmN"></em></button>
+      <button data-t="L" role="tab" aria-label="Loja" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_loja">🛒</span></span><span class="tabLbl">Loja</span></button><button data-t="H" role="tab" aria-label="Heróis" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_herois">⚔️</span></span><span class="tabLbl">Heróis</span></button><button data-t="F" role="tab" aria-label="Jogar" class="play" id="tPlay" aria-selected="true"><span class="tabIco"><span data-ui-ico="nav_jogar">🔥</span><em id="tfN"></em></span><span class="tabLbl">JOGAR</span><small id="tPlayS"></small></button><button data-t="P" role="tab" aria-label="Passe da Forja" id="tPass" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_passe">⚒️</span><em id="tpN"></em></span><span class="tabLbl">Passe</span></button><button data-t="D" role="tab" aria-label="Desafios" id="tDes" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_desafios">🏆</span></span><span class="tabLbl">Desafios</span></button><button data-t="M" role="tab" aria-label="Missões" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_missoes">📜</span><em id="tmN"></em></span><span class="tabLbl">Missões</span></button>
     </div>
   </div>
   <div id="tabF">
