@@ -148,7 +148,7 @@
   position: absolute;
   width: 24px;
   height: 20px;
-  background: url("/img/ui/ui_canto.png") no-repeat center / contain;
+  background: url("../img/ui/ui_canto.png") no-repeat center / contain;
   pointer-events: none;
   z-index: 3;
   opacity: 0.94;
@@ -173,7 +173,7 @@
 .divisor {
   width: 100%;
   height: 20px;
-  background: url("/img/ui/ui_divisor.png") no-repeat center / contain;
+  background: url("../img/ui/ui_divisor.png") no-repeat center / contain;
   pointer-events: none;
   flex: none;
   margin: 2px 0;
@@ -334,7 +334,7 @@
   letter-spacing: 0.05em;
   color: var(--gold-bright);
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 10px rgba(80, 18, 8, 0.85);
-  background: url("/img/ui/ui_titulo.png") no-repeat center / 100% 100%;
+  background: url("../img/ui/ui_titulo.png") no-repeat center / 100% 100%;
   border: 0;
   box-shadow: none;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
@@ -603,14 +603,14 @@
   height: 18px;
   border: 0 !important;
   border-radius: 0 !important;
-  background: url("/img/ui/ui_moeda.png") no-repeat center / contain !important;
+  background: url("../img/ui/ui_moeda.png") no-repeat center / contain !important;
   box-shadow: none !important;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
 }
 .gico {
   width: 18px;
   height: 18px;
-  background: url("/img/ui/ui_gema.png") no-repeat center / contain;
+  background: url("../img/ui/ui_gema.png") no-repeat center / contain;
   filter: drop-shadow(0 1px 4px rgba(176, 98, 255, 0.55));
 }
 .gico polygon,
@@ -1005,7 +1005,7 @@ body.splash .tm-sparks {
   right: 16px;
   bottom: -10px;
   height: 18px;
-  background: url("/img/ui/ui_divisor.png") no-repeat center / contain;
+  background: url("../img/ui/ui_divisor.png") no-repeat center / contain;
   pointer-events: none;
   opacity: 0.88;
 }
@@ -1068,7 +1068,7 @@ body.splash .tm-sparks {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: url("/img/ui/ui_titulo.png") no-repeat center / 100% 100%;
+  background: url("../img/ui/ui_titulo.png") no-repeat center / 100% 100%;
   font-size: 22px;
   color: var(--gold-bright);
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);

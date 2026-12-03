@@ -79,11 +79,28 @@ export function coreFilesOf(dist) {
   return ['index.html', ...a, 'manifest.webmanifest'];
 }
 
+const UI_EXTS = new Set(['.png', '.webp', '.jpg', '.jpeg']);
+
+// Gera o conteúdo de img/ui/manifest.js com o mapa de arquivos existentes em <dir>/img/ui/
+export function buildUiArtManifestJs(dir) {
+  const uiDir = path.join(dir, 'img', 'ui');
+  const map = {};
+  if (fs.existsSync(uiDir)) {
+    for (const e of fs.readdirSync(uiDir, { withFileTypes: true })) {
+      if (!e.isFile()) continue;
+      if (!UI_EXTS.has(path.extname(e.name).toLowerCase())) continue;
+      map[e.name] = 1;
+    }
+  }
+  const sorted = Object.fromEntries(Object.keys(map).sort().map(k => [k, 1]));
+  return `// Gerado automaticamente pelo build (build/gen-assets.mjs) — não editar à mão.\nwindow.UIART_FILES=${JSON.stringify(sorted)};\n`;
+}
+
 export function writeServiceWorker(dist, templateFile, manifest) {
   const assets = coreFilesOf(dist).filter(f => f.startsWith('assets/'));
   const core = ['./', './index.html', ...assets.map(f => './' + f),
     './img/ui/ui_canto.png', './img/ui/ui_divisor.png', './img/ui/ui_gema.png', './img/ui/ui_moeda.png', './img/ui/ui_titulo.png',
-    './img/anim/manifest.js', './manifest.webmanifest'];
+    './img/ui/manifest.js', './img/anim/manifest.js', './manifest.webmanifest'];
   for (const c of core) if (c !== './' && !fs.existsSync(path.join(dist, c))) throw new Error(`[gen-assets] SW: ${c} não existe em dist/`);
   const ver = 'forja-de-linhagens-' + manifest.version.split('-').pop() + '-' + shortHash(assets.join('|')).slice(0, 6);
   let sw = fs.readFileSync(templateFile, 'utf8');
@@ -101,9 +118,16 @@ export default function genAssets({ swTemplate }) {
     apply: () => true,
     configResolved(c) { root = c.root; outDir = path.resolve(root, c.build.outDir); publicDir = c.publicDir; isBuild = c.command === 'build'; },
     configureServer(server) {
-      // dev: asset-manifest calculado a partir de public/ (uma vez por execução do servidor)
+      // dev: img/ui/manifest.js gerado dinamicamente a partir de public/img/ui/
       server.middlewares.use((req, res, next) => {
-        if ((req.url || '').split('?')[0] !== '/asset-manifest.json') return next();
+        const u = (req.url || '').split('?')[0];
+        if (u === '/img/ui/manifest.js') {
+          res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(buildUiArtManifestJs(publicDir));
+          return;
+        }
+        if (u !== '/asset-manifest.json') return next();
         if (!devManifest) devManifest = buildManifest(publicDir, ['manifest.webmanifest']);
         res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');
         res.end(JSON.stringify(devManifest));
@@ -114,6 +138,9 @@ export default function genAssets({ swTemplate }) {
       sequential: true,
       handler() {
         if (!isBuild) return;
+        const uiDir = path.join(outDir, 'img', 'ui');
+        fs.mkdirSync(uiDir, { recursive: true });
+        fs.writeFileSync(path.join(uiDir, 'manifest.js'), buildUiArtManifestJs(outDir));
         const mf = buildManifest(outDir, coreFilesOf(outDir));
         fs.writeFileSync(path.join(outDir, 'asset-manifest.json'), JSON.stringify(mf));
         const ver = writeServiceWorker(outDir, path.resolve(root, swTemplate), mf);

@@ -278,7 +278,15 @@ def main():
                 continue
             is_add = ns.aditivo or low.startswith("fx_ui_")
             is_frm = ns.moldura or low.startswith(("frm_", "btn_", "pas_premio_"))
-            sz = 512 if (is_frm and not ns.args) else (512 if is_frm and default_sz == 128 else default_sz)
+            is_small_frm = low.startswith(("frm_nivel", "frm_nav"))
+            if ns.args and not (is_frm and default_sz == 128):
+                sz = default_sz
+            elif is_small_frm:
+                sz = 256
+            elif is_frm:
+                sz = 512
+            else:
+                sz = default_sz
             if is_add:
                 im = process_additive(f, size=sz)
             else:

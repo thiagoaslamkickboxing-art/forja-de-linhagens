@@ -293,7 +293,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 ### 10.1 Arte de interface
 
 - **Pasta:** arquivos finais em `public/img/ui/` (no site, `img/ui/`); originais brutos ficam fora do build (não vão para `public/`).
-- **Mapa em código:** `UIART` e helper `uiIco(key, cls)` em `src/data/ui-art.js`, com emoji de reserva (`onerror` troca pelo emoji e registra um único `console.warn`).
+- **Mapa em código:** `UIART` e helper `uiIco(key, cls)` em `src/data/ui-art.js`, com emoji de reserva (`onerror` troca pelo emoji e registra um único `console.warn`). A lista de arquivos presentes em `public/img/ui/` é gerada automaticamente pelo build em `img/ui/manifest.js` (`window.UIART_FILES`, via `build/gen-assets.mjs`) — imagem nova colocada na pasta entra sem editar código.
 - **Fundos e recorte (`tools/recortar.py`):**
   - Ícones e molduras: gerar em 1024 px sobre **fundo magenta puro `#FF00FF`** (aceita JPG).
   - Brilhos aditivos (`fx_ui_*`): gerar sobre **fundo preto puro**, sem recorte (`--aditivo`), desenhados em modo aditivo.
@@ -301,6 +301,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
   - Recorte em lote: `python tools/recortar.py --lote <pasta>` (usa `--moldura` automático para `frm_*`, `btn_*`, `pas_premio_*` apagando o magenta interno, e `--aditivo` para `fx_ui_*`).
 - **Tamanhos finais:**
   - Ícones (`ico_*`): **128 px** (lado maior).
+  - Molduras pequenas (`frm_nav*`, `frm_nivel*`): **256 px** (lado maior).
   - Molduras 9-slice e botões (`frm_*`, `btn_*`): **512 px** (lado maior), com `border-image-slice` registrado em `UIART` (padrões medidos: `frm_painel` `58 58 58 58`, `btn_ouro` `38 40 38 40`, `frm_card_L` `44 40 44 40`).
   - Arte do Passe (`pas_banner_*`): **1080 px** de largura.
 - **Convenção de nomes:**
