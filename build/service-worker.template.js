@@ -58,6 +58,23 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // Listas de arquivos geradas no build (img/ui/manifest.js, img/anim/manifest.js): nome fixo, sem hash.
+  // Rede primeiro (sem cache HTTP); senão o pacote baixado guarda a lista velha e imagem nova nunca aparece.
+  if (url.pathname.endsWith("/manifest.js")) {
+    event.respondWith(
+      fetch(req, { cache: "no-cache" })
+        .then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then(c => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.open(CACHE_VERSION).then(c => c.match(req, { ignoreSearch: true })).then(hit => hit || matchFromPacks(req)))
+    );
+    return;
+  }
+
   // Videos (intro e Deuses) e Musicas (.m4a): cache-first nos pacotes se baixado,
   // senao carrega sob demanda (streaming) da rede sem bloquear
   if (url.pathname.includes("/videos/") || url.pathname.includes("/video/") || url.pathname.includes("/music/")) {

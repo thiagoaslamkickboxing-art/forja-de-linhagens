@@ -147,7 +147,8 @@ function renderRealmMap(){
       const fbUrl=(!isFenda&&MAPBG[rm.th])?MAPBG[rm.th]:"img/b_abyss.png";
       iFb.style.backgroundImage=`url("${fbUrl}")`;
     };
-    if(typeof uiArtHas==="function"&&uiArtHas(isleKey)&&!(typeof UIIMG_MISS!=="undefined"&&UIIMG_MISS[isleKey])){
+    // Tenta a imagem mesmo fora de UIART_FILES (lista pode estar velha no cache); a reserva só entra se falhar de verdade
+    if(UIART[isleKey]&&UIART[isleKey].src&&!(typeof UIIMG_MISS!=="undefined"&&UIIMG_MISS[isleKey])){
       iFb.hidden=true;iImg.hidden=false;
       iImg.onerror=()=>{if(typeof _uiArtMarkMissing==="function")_uiArtMarkMissing(isleKey);showFb()};
       iImg.src=UIART[isleKey].src;
