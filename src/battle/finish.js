@@ -1,6 +1,6 @@
 function finishChallenge(won){
   const ph=G.ph,m=ph.mode,chSt=ensureChalState(),castle=Math.ceil(G.lives),before=plvl();
-  track("kills",G.kills||0);if(won){track("wins");track("chalWins");if(m==="daily")track("dailyWins");if(m==="weekly"&&ph.step===2)track("weeklyWins");if(m==="boss")track("bossHuntWins");if(m==="loan")track("loanWins");if(m==="onehp")track("oneHpWins");if(m==="speed")track("speedWins")}
+  track("kills",G.kills||0);if(won){track("wins");trackWeekSchoolWin();track("chalWins");if(m==="daily")track("dailyWins");if(m==="weekly"&&ph.step===2)track("weeklyWins");if(m==="boss")track("bossHuntWins");if(m==="loan")track("loanWins");if(m==="onehp")track("oneHpWins");if(m==="speed")track("speedWins")}
   let coins=0,gems=0,chests=[],medal=0,sub="",nextSpec=null,goLabel="Jogar de novo";
   const gain=G.xp+(won?30:0);
   if(m==="daily"){
@@ -123,7 +123,7 @@ function finish(won){
   let unlockedRealmEntry=null,unlockedFreeCards=[];
   if(won&&!endless){
     stars=(obj1?1:0)+(obj2?1:0)+(obj3?1:0);
-    track("wins");if(stars===3)track("stars");
+    track("wins");trackWeekSchoolWin();if(stars===3)track("stars");
     if(castle>=100)track("perfectWins");
     if(ph.type==="elite")track("eliteWins");
     if(ph.type==="treasure")track("treasureWins");
@@ -155,7 +155,8 @@ function finish(won){
     // 1º abate de chefe: Ouro (Reinos 1-5) ou Lendário (Reino 6), no lugar do baú da bolsa
     if(first&&ph.type==="boss")ch.push(ph.r>=5?"l":"o");
     else ch.push(bagNext());
-    if(isLegChestUnlocked()){P.legCtr=(P.legCtr||0)+1;if(P.legCtr>=LEG_EVERY){P.legCtr=0;ch.push("l")}}
+    // Baú Lendário por vitória: garantia a cada LEG_EVERY e chance LEG_WIN_CHANCE, a partir do Reino LEG_EARLY_REALM (src/data/economy.js)
+    if(isLegChestUnlocked()||realmEntryUnlocked(LEG_EARLY_REALM-1)){P.legCtr=(P.legCtr||0)+1;if(P.legCtr>=LEG_EVERY||Math.random()<LEG_WIN_CHANCE){P.legCtr=0;ch.push("l")}}
     if(stars===3&&prev<3){P.gems+=5;gemsGain+=5}
     if(ph.hard){P.gems+=1;gemsGain+=1}
   }

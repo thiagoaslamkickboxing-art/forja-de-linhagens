@@ -215,7 +215,12 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 | Prata | 300 c | 6 | 54,5 / 34 / 11 / 0,5 (mín. R) |
 | Ouro | 180 g | 8 | 42 / 38 / 19,5 / 0,5 (mín. E) |
 | Lendário (a partir do Reino 6) | 900 g | 6 | 0 / 0 / 70 / 30 (mín. L) |
+| Baú da Escola (`CHESTS.e`) | 500 g (loja, 1/dia) | 8 | 42 / 38 / 19,5 / 0,5 (mín. E), todas da escola escolhida |
 
+- **Baús especiais na loja (03/12/2026, `src/ui/shop.js`; antes nenhum baú era vendido):** Baú da Escola por 500 gemas, 1 por dia, abre na hora, não conta na garantia do Ouro. Baú Lendário por `LEG_SHOP.price`=1.000 gemas em `LEG_SHOP.dayChance`=25% dos dias (sorteio por dia), 1 por dia, a partir do Reino 4. Compras de baú pedem 2 toques.
+- **Baú Lendário por vitória (03/12/2026):** a partir do Reino `LEG_EARLY_REALM`=4 (antes: Reino 6), cada vitória de campanha tem `LEG_WIN_CHANCE`=0,5% de dar Baú Lendário, e a garantia de 1 a cada `LEG_EVERY`=200 continua.
+- **Escola da Semana (03/12/2026, `src/meta/week-school.js`):** toda segunda o jogo sorteia uma escola liberada (de `weekId()`, sem campo novo no save). Heróis dela, base e fundidos, causam `WEEK_SCH.dmg`=+15% de dano e regeneram `WEEK_SCH.regen`=1% da vida/s (dentro do teto de cura), fora do tutorial. **Missão da Escola** (aba Semanais, fora do bônus das 5): vencer 5 fases com 3+ heróis dela no deck dá 1 Baú da Escola dela; progresso em `P.wq.prog["sw_<escola>"]`, resgate em `P.wq.done.sw`. Aviso na aba Heróis.
+- **Efeito no ritmo (`node tools/econ-sim.js 300`, perfil “novo”, mediana; antes = `OLDLEG=1 NOSCH=1`):** 3 Lendários casual 31→28 dias, médio 19→16, intenso 11→10; os 8 Lendários no médio >60→46, intenso 32→27; Baús Lendários abertos em 60 dias: médio 2→5, intenso 5→9. Compras com gemas (Baú da Escola, Baú Lendário) não são modeladas.
 - **Lendário novo:** Prata, Ouro e Lendário podem dar um Lendário-base que o jogador ainda não tem (peso `CHEST_NEW_W=2` contra 1 dos que já tem); a Madeira não tem Lendário. Até 02/12/2026 a Prata só repetia Lendários já obtidos. Efeito (`node tools/econ-sim.js 300`, perfil “novo”, mediana): 3 Lendários casual 57→31 dias, médio 24→19, intenso 15→11; os 8 no intenso 51→32; moedas e nível médio praticamente iguais.
 - **Garantia de Lendário no Baú de Ouro:** `PITY_FIRST=8` (até o primeiro Lendário), depois `PITY_MAX=20`.
 - **Oferta do dia:** 1 carta específica de escola liberada (Lendário 500 g · Épico 150 · Raro 40; até 29/11/2026 eram 350/120).

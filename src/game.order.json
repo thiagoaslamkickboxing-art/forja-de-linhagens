@@ -8,6 +8,7 @@
   "src/meta/stages.js",
   "src/data/challenges.js",
   "src/meta/challenges.js",
+  "src/meta/week-school.js",
   "src/meta/escalada.js",
   "src/data/escalada.js",
   "src/core/state.js",

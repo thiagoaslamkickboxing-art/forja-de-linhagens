@@ -1380,3 +1380,12 @@ body.fx-low #home .qs .btn.go,body.fx-low #home .ach .btn.go{animation:none !imp
 .dsRow { display: flex; gap: 8px; flex-wrap: wrap; }
 .dsRow .btn { flex: 1; min-width: 110px; }
 .dsWarn { margin-top: 6px; color: #ffcf8a; font-size: 13px; }
+
+/* ================= Escola da Semana e baús especiais (src/meta/week-school.js, src/ui/shop.js) ================= */
+.wsBanner { display: flex; flex-direction: column; gap: 2px; margin: 8px 0 4px; padding: 8px 12px; border-radius: 8px;
+  border: 1.5px solid var(--wsc, var(--gold)); background: color-mix(in srgb, var(--wsc, var(--gold)) 12%, #0b1210); font-size: 13px; color: var(--parch); }
+.wsBanner b { font-family: var(--display); color: var(--wsc, var(--gold-bright)); font-size: 15px; }
+.qs.qsWeek { border-color: var(--wsc, var(--gold)); box-shadow: 0 0 10px color-mix(in srgb, var(--wsc, var(--gold)) 35%, transparent); }
+.qs.qsWeek .nm { color: var(--wsc, var(--gold-bright)); }
+.btn.arm { background: #b4442c; border-color: #ff9a6b; color: #fff; animation: armPulse 0.6s ease-in-out infinite alternate; }
+@keyframes armPulse { from { box-shadow: 0 0 0 transparent; } to { box-shadow: 0 0 12px #ff9a6b; } }

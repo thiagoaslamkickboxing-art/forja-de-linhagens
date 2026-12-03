@@ -137,7 +137,7 @@ function st(u){
   const arcMul=(hasTag(u,"ARCANO")&&(c.role==="M"||shotStyle(c).form==="magic"))?(1+linVal("ARCANO")):1;
   const feraMul=hasTag(u,"FERA")?(1+linVal("FERA")):1;
   return{
-    dmg:c.dmg*R.dmg*u.pw*(1+dmgBonus())*(1+(G.syn[c.s]||0))*(schLegDone(c.s)?1.05:1)*arcMul*(1+(u.auraDmg||0)),
+    dmg:c.dmg*R.dmg*u.pw*(1+dmgBonus())*(1+(G.syn[c.s]||0))*(schLegDone(c.s)?1.05:1)*weekSchoolDmgMul(c.s)*arcMul*(1+(u.auraDmg||0)),
     rate:c.rate*(1+u.buff+(u.auraSpd||0))*feraMul*(G.rajadaT>0&&c.role!=="V"?2:1)*(1+(u.spdBonus||0)),
     range:R.rng
   };

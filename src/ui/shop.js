@@ -54,7 +54,7 @@ function renderShop(){
   rb.textContent="";
   if(left>0){rb.append("Renovar (",left,"/3) · 20 ",curIco("g"));rb.disabled=P.gems<20}
   else{rb.textContent="Renovado (3/3)";rb.disabled=true}
-  rb.onclick=()=>{if(rb.disabled)return;P.gems-=20;st2.ref++;const keep={};if(st2.bought.sp)keep.sp=1;if(st2.bought.forge)keep.forge=st2.bought.forge;st2.bought=keep;/* renovar não zera o preço da Forja */shopPop="ref";persist();sfx("buy");hToast("Ofertas renovadas!");renderHome()};
+  rb.onclick=()=>{if(rb.disabled)return;P.gems-=20;st2.ref++;const keep={};if(st2.bought.sp)keep.sp=1;if(st2.bought.sc)keep.sc=1;if(st2.bought.lg)keep.lg=1;if(st2.bought.forge)keep.forge=st2.bought.forge;st2.bought=keep;/* renovar não zera o preço da Forja */shopPop="ref";persist();sfx("buy");hToast("Ofertas renovadas!");renderHome()};
   const spBox=$("shopSpecial");
   if(spBox){
     spBox.textContent="";
@@ -83,6 +83,7 @@ function renderShop(){
       spBox.appendChild(el);
     }
   }
+  const chBox=$("shopChests");if(chBox)renderSpecialChests(chBox,st2);
   const grid=$("shopDaily");grid.textContent="";
   offers.forEach((o,idx)=>{
     const card=document.createElement("div"),bought=!!st2.bought[idx],r=RAR[o.rar];
@@ -175,4 +176,64 @@ function renderForge(box,st2){
     hToast("+1 carta de "+C[id].n+"!");renderHome();
   };
   row.append(ico,tx,btn);box.appendChild(row);
+}
+
+// Baús especiais (src/data/economy.js): Baú da Escola (CHESTS.e, 1 por dia) e Baú Lendário em alguns dias (LEG_SHOP).
+// Compras caras pedem 2 toques: o 1º arma o botão por 3 s.
+let schoolPick=null,shopArm=null,shopArmT=0;
+function legShopToday(st2){
+  if(!(isLegChestUnlocked()||realmEntryUnlocked(LEG_EARLY_REALM-1)))return false;
+  return rng(st2.day*7717+29)()<LEG_SHOP.dayChance;
+}
+function armedBuy(btn,key,label,price,onBuy){
+  btn.onclick=()=>{
+    if(btn.disabled)return;
+    if(shopArm!==key||Date.now()>shopArmT){shopArm=key;shopArmT=Date.now()+3000;btn.textContent="";btn.append("Confirmar ",curIco("g"),String(price));btn.classList.add("arm");sfx("click");
+      setTimeout(()=>{if(shopArm===key&&Date.now()>shopArmT-50){shopArm=null;btn.classList.remove("arm");btn.textContent="";btn.append(curIco("g"),String(price))}},3050);return}
+    shopArm=null;onBuy();
+  };
+}
+function renderSpecialChests(box,st2){
+  box.textContent="";
+  const sch=[...unlockedSchools()].sort((a,b)=>SCH[a].n.localeCompare(SCH[b].n));
+  if(!sch.length)return;
+  const ws=weekSchool();
+  if(!sch.includes(schoolPick))schoolPick=sch.includes(ws)?ws:sch[0];
+  // Baú da Escola
+  {
+    const ce=CHESTS.e,bought=!!st2.bought.sc,row=document.createElement("div");row.className="shRow"+(shopPop==="sc"?" popBuy":"");
+    const tx=document.createElement("div");tx.className="tx";
+    const nm=document.createElement("div");nm.className="nm";nm.textContent=ce.n;nm.style.color="#7fe9d8";
+    const mt=document.createElement("div");mt.className="mt";mt.textContent=ce.slots+" cartas só da escola escolhida · pelo menos 1 Épica · 1 por dia";
+    const sel=document.createElement("select");sel.className="fgSel";sel.setAttribute("aria-label","Escola do baú");
+    for(const s of sch){const o=document.createElement("option");o.value=s;o.textContent=SCH[s].n+(s===ws?" ★ escola da semana":"");if(s===schoolPick)o.selected=true;sel.appendChild(o)}
+    sel.onchange=()=>{schoolPick=sel.value};
+    tx.append(nm,mt,sel);
+    const btn=document.createElement("button");btn.className="btn go";
+    if(bought){btn.textContent="Comprado";btn.disabled=true}
+    else{btn.append(curIco("g"),String(ce.price));btn.disabled=P.gems<ce.price}
+    armedBuy(btn,"sc","Baú da Escola",ce.price,()=>{
+      if(P.gems<ce.price||st2.bought.sc||!isSchoolUnlocked(schoolPick))return;
+      P.gems-=ce.price;st2.bought.sc=1;shopPop="sc";track("shopBuys");P.chests.e=(P.chests.e||0)+1;persist(true);sfx("buy");
+      openChest("e",schoolPick);renderHome();
+    });
+    row.append(drawChest("e",48),tx,btn);box.appendChild(row);
+  }
+  // Baú Lendário (só em alguns dias)
+  if(legShopToday(st2)){
+    const cl=CHESTS.l,bought=!!st2.bought.lg,row=document.createElement("div");row.className="shRow"+(shopPop==="lg"?" popBuy":"");
+    const tx=document.createElement("div");tx.className="tx";
+    const nm=document.createElement("div");nm.className="nm";nm.textContent=cl.n+" · oferta rara";nm.style.color="#ffb83d";
+    const mt=document.createElement("div");mt.className="mt";mt.textContent=cl.slots+" cartas: "+cl.w.E+"% Épico, "+cl.w.L+"% Lendário · pelo menos 1 Lendário · só hoje";
+    tx.append(nm,mt);
+    const btn=document.createElement("button");btn.className="btn go";
+    if(bought){btn.textContent="Comprado";btn.disabled=true}
+    else{btn.append(curIco("g"),String(LEG_SHOP.price));btn.disabled=P.gems<LEG_SHOP.price}
+    armedBuy(btn,"lg","Baú Lendário",LEG_SHOP.price,()=>{
+      if(P.gems<LEG_SHOP.price||st2.bought.lg)return;
+      P.gems-=LEG_SHOP.price;st2.bought.lg=1;shopPop="lg";track("shopBuys");P.chests.l=(P.chests.l||0)+1;persist(true);sfx("buy");
+      openChest("l");renderHome();
+    });
+    row.append(drawChest("l",48),tx,btn);box.appendChild(row);
+  }
 }

@@ -158,8 +158,11 @@ function renderOverChest(res,campaign){
   }
   if(campaign){const nO=bagUntil("o");if(nO){const cy=document.createElement("div");cy.className="ocCyc";cy.textContent="Próximo Baú de Ouro em "+nO+(nO===1?" vitória":" vitórias");box.appendChild(cy)}}
 }
-function openChest(t){
-  const ch=CHESTS[t];if(!(P.chests[t]>0))return;P.chests[t]--;
+// sch: só no Baú da Escola ("e"): todas as cartas saem dessa escola (precisa estar liberada)
+function openChest(t,sch){
+  const ch=CHESTS[t];if(!ch||!(P.chests[t]>0))return;
+  if(t==="e"&&!(sch&&isSchoolUnlocked(sch)))return;
+  P.chests[t]--;
   const coins=ch.coins[0]+Math.floor(Math.random()*(ch.coins[1]-ch.coins[0]+1)),got={},rs=[];
   const roll=()=>{let tot=0;for(const k in ch.w)tot+=ch.w[k];let r=Math.random()*tot;for(const k in ch.w){r-=ch.w[k];if(r<0)return k}return"C"};
   for(let i=0;i<ch.slots;i++)rs.push(roll());
@@ -167,7 +170,7 @@ function openChest(t){
   if(t==="o"){const pCap=pityCap();P.pity++;if(rs.includes("L"))P.pity=0;else if(P.pity>=pCap){rs[1]="L";P.pity=0}}
   track("chests");
   const allowNewLeg=t!=="m"; // Prata, Ouro e Lendário podem dar Lendário novo (Madeira não tem Lendário)
-  const basePool=unlockedBases();
+  const basePool=t==="e"?unlockedBases().filter(id=>C[id].s===sch):unlockedBases();
   for(const r of rs){
     let r2=r,pool=basePool.filter(id=>C[id].rar===r2);
     if(r2==="L"&&!allowNewLeg){const ownedL=pool.filter(id=>P.heroes[id]);if(ownedL.length)pool=ownedL;else{r2="E";pool=basePool.filter(id=>C[id].rar==="E")}}
@@ -190,6 +193,6 @@ function openChest(t){
   for(const id in got){let n=got[id],isNew=false;if(!P.heroes[id]){P.heroes[id]={lv:1,cards:0};updateBestRar(id,C[id].rar);isNew=true;n--;if(P.deck.length<6)P.deck.push(id)}P.heroes[id].cards+=n;rows.push({id,n,isNew})}
   rows.sort((a,b)=>"CREL".indexOf(C[b.id].rar)-"CREL".indexOf(C[a.id].rar));
   P.coins+=coins;persist(true);
-  showLoot(t,ch,rows,coins); // ui/chest-reveal.js: abertura em etapas (ou a lista simples com "Efeitos: Baixo")
+  showLoot(t,t==="e"?{...ch,n:ch.n+" · "+SCH[sch].n}:ch,rows,coins); // ui/chest-reveal.js: abertura em etapas (ou a lista simples com "Efeitos: Baixo")
 }
 $("lootOk").onclick=()=>{lootClear();$("loot").classList.remove("on")};

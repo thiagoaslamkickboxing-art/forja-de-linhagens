@@ -33,6 +33,9 @@ function step(dt){
   for(const u of G.units)if(!u.down){const mb=u.mhp*HEAL_CAP_PER_SEC;u.healBudget=Math.min(mb,(u.healBudget==null?mb:u.healBudget)+mb*dt)}
   // CELESTIAL 2/3/4: cura aliados 2/3/5% HP/s (respeitando teto de 8% PV/s)
   const celV=linVal("CELESTIAL");
+  // Escola da Semana: heróis da escola regeneram WEEK_SCH.regen da vida/s (dentro do teto de cura)
+  const wsS=weekSchoolOn()?weekSchool():null;
+  if(wsS){G.wsT=(G.wsT||0)-dt;if(G.wsT<=0){G.wsT=1;for(const u of G.units)if(!u.down&&!u.minion&&u.hp<u.mhp&&C[u.cls]&&C[u.cls].s===wsS)healHero(u,u.mhp*WEEK_SCH.regen)}}
   if(celV>0){G.celT-=dt;if(G.celT<=0){G.celT=1;for(const u of G.units)if(!u.down&&!u.minion&&u.hp<u.mhp){if(healHero(u,u.mhp*celV)>0)mote(u.x,u.y-0.1,0,-0.5,0.45,"#ffe27a",0.035)}}}
   // Armadilhas (ARM)
   for(const tr of G.traps){

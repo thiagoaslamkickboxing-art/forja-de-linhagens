@@ -272,6 +272,10 @@ function renderHeroes(){
   syncActiveDeck();
   const curD=P.decks[P.activeDeck];
   $("deckN").textContent=P.deck.length+"/6";
+  {const wb=$("wsBanner"),wsS=weekSchool();if(wb){wb.hidden=!wsS;if(wsS){const n=weekSchoolDeckCount(P.deck);wb.style.setProperty("--wsc",SCH[wsS].c);
+    wb.textContent="";const b=document.createElement("b");b.textContent="★ Escola da Semana: "+SCH[wsS].n;
+    const sp=document.createElement("span");sp.textContent=weekSchoolBonusText()+" Seu deck tem "+n+" "+(n===1?"herói":"heróis")+" dela"+(n>=WEEK_SCH.minDeck?" (vale para a Missão da Escola).":"; a Missão da Escola pede "+WEEK_SCH.minDeck+".");
+    wb.append(b,sp)}}}
   // Abas dos 3 decks salvos
   const tabs=$("dkTabs");tabs.textContent="";
   for(let i=0;i<3;i++){

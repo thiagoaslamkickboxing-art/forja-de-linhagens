@@ -21,6 +21,7 @@ function countReadyWeekly(){
   const wq=weeklyQuests();let r=0,all=0;
   WEEKLY_Q.forEach((m,i)=>{const p=Math.min(m.n,wq.prog[m.k]||0);if(wq.done[i])all++;else if(p>=m.n)r++});
   if(!wq.done.b&&all>=WEEKLY_Q.length)r++;
+  if(weekSchool()&&!wq.done.sw&&weekSchoolProg()>=WEEK_SCH.winsGoal)r++;
   return r;
 }
 function countReadyAch(cat){
@@ -65,6 +66,12 @@ function renderQuests(){
   }else if(mSub==="wk"){
     head.firstElementChild.textContent="Missões semanais";sub.textContent="Renova em "+fmtNextMonday();sub.dataset.cd="wk";
     const wq=weeklyQuests();let all=0;
+    const wsS=weekSchool();
+    if(wsS){const nmS=SCH[wsS].n,pS=weekSchoolProg();
+      row("Escola da Semana: "+nmS,weekSchoolBonusText()+" Missão: vença "+WEEK_SCH.winsGoal+" fases com "+WEEK_SCH.minDeck+"+ heróis de "+nmS+" no deck ("+pS+"/"+WEEK_SCH.winsGoal+").",pS,WEEK_SCH.winsGoal,!!wq.done.sw,"Baú da Escola",()=>{
+        wq.done.sw=1;P.chests.e=(P.chests.e||0)+1;persist(true);openChest("e",wsS)});
+      const last=$("quests").lastElementChild;if(last){last.classList.add("qsWeek");last.style.setProperty("--wsc",SCH[wsS].c)}
+    }
     WEEKLY_Q.forEach((m,i)=>{const p=Math.min(m.n,wq.prog[m.k]||0);if(wq.done[i])all++;
       row(m.t,p+"/"+m.n,p,m.n,!!wq.done[i],"+"+m.g+" gemas",()=>{wq.done[i]=1;P.gems+=m.g;hToast("+"+m.g+" gemas!")})});
     row("Bônus semanal","Complete todas as 5 missões da semana para ganhar um Baú de Ouro",all,WEEKLY_Q.length,!!wq.done.b,"Baú de Ouro",()=>{wq.done.b=1;hToast(chestToast("o",grantChest("o")))});

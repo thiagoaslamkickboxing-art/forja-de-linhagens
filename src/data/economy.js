@@ -22,13 +22,23 @@ const CHESTS={
  m:{n:"Baú de Madeira",slots:5,coins:[25,45],w:{C:75,R:22,E:3,L:0},price:100,cur:"c",col:["#8a5a33","#5b3a22","#c9a66b"]},
  p:{n:"Baú de Prata",slots:6,coins:[60,100],w:{C:54.5,R:34,E:11,L:0.5},min:"R",price:300,cur:"c",col:["#b9c2c9","#7d8790","#eef2f4"]},
  o:{n:"Baú de Ouro",slots:8,coins:[150,250],w:{C:42,R:38,E:19.5,L:0.5},min:"E",price:180,cur:"g",col:["#e4b548","#a87a1c","#fff2b0"]},
- l:{n:"Baú Lendário",slots:6,coins:[250,400],w:{C:0,R:0,E:70,L:30},min:"L",price:900,cur:"g",col:["#9b4dff","#521d94","#ffb83d"]}
+ l:{n:"Baú Lendário",slots:6,coins:[250,400],w:{C:0,R:0,E:70,L:30},min:"L",price:900,cur:"g",col:["#9b4dff","#521d94","#ffb83d"]},
+ // Baú da Escola: chances do Ouro, mas todas as cartas da escola escolhida. Vendido na loja (1 por dia) e prêmio da Missão da Escola.
+ // Abre na hora (não entra no altar nem em CHEST_ORD) e não conta para a garantia de Lendário do Ouro.
+ e:{n:"Baú da Escola",slots:8,coins:[150,250],w:{C:42,R:38,E:19.5,L:0.5},min:"E",price:500,cur:"g",col:["#3fb8a8","#1d6f66","#c8fff4"]}
 };
 const CHEST_ORD=["m","p","o","l"];
 // Altar de baús (GDD 7.1). Baús não são vendidos. Madeira não usa o altar: abre na hora. Tempos em minutos.
 const ALTAR_SLOTS=4,CHEST_TIME={p:30,o:180,l:480},WIN_SPEEDUP_MIN=10,GEM_PER_MIN=0.2,LEG_EVERY=200;
 // Bolsa de baús da campanha: 1 por vitória, ordem embaralhada; ao esvaziar, reembaralha
 const CHEST_BAG={m:30,p:9,o:1};
+// Baú Lendário mais cedo (02/12/2026 → 03/12/2026): a partir do Reino LEG_EARLY_REALM, cada vitória de campanha tem
+// LEG_WIN_CHANCE de dar Baú Lendário (a garantia de 1 a cada LEG_EVERY vitórias continua). Na loja, aparece em
+// LEG_SHOP.dayChance dos dias por LEG_SHOP.price gemas (1 por dia).
+const LEG_EARLY_REALM=4,LEG_WIN_CHANCE=0.005,LEG_SHOP={price:1000,dayChance:0.25};
+// Escola da Semana (src/meta/week-school.js): heróis da escola sorteada causam +dmg de dano e regeneram regen da vida/s
+// (a regeneração conta no teto de cura HEAL_CAP_PER_SEC). Missão da Escola: winsGoal vitórias com minDeck+ heróis dela no deck.
+const WEEK_SCH={dmg:0.15,regen:0.01,winsGoal:5,minDeck:3};
 const CHEST_NEW_W=2; // peso, no sorteio de cartas dos baús, de herói que o jogador ainda não tem
 const chestConvert=t=>CHESTS[t]?Math.round((CHESTS[t].coins[0]+CHESTS[t].coins[1])/2):0;
 // Garantia editável do Baú de Ouro: 1º Lendário garantido em PITY_FIRST baús; demais em PITY_MAX baús

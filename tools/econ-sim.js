@@ -9,10 +9,10 @@ const SEEDS=+process.argv[2]||300, DAYS=+(process.env.DAYS||60); // DAYS=n simul
 let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 // CHESTS (cartas, moedas, chances, mínimo) e a garantia do Baú de Ouro vêm DIRETO do jogo (src/data/economy.js),
 // sem cópia: mudou lá, a simulação já usa o valor novo.
-const {CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L}=(()=>{
+const {CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L,LEG_EARLY_REALM,LEG_WIN_CHANCE}=(()=>{
   const fs=require("fs"),path=require("path"),vm=require("vm");
   const src=fs.readFileSync(path.join(__dirname,"..","src","data","economy.js"),"utf8");
-  return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L})",{},{filename:"src/data/economy.js"});
+  return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L,LEG_EARLY_REALM,LEG_WIN_CHANCE})",{},{filename:"src/data/economy.js"});
 })();
 // Cartas e evolução (src/meta/altar.js openChest e src/meta/progress.js cardsNeed). RAR[r].k copiado de src/data/heroes.js.
 const RAR_K={C:1,R:0.55,E:0.3,L:0.15};
@@ -128,7 +128,10 @@ function run(prof,mode){
         }else{
           const op=S.altar.find(c=>c.st==="open");if(op)op.ready-=SPEED;
           if(first&&s===10)give(r<6?"o":"l",true);else give(bagNext(),true);
-          if(S.cleared>=50){S.legCtr++;if(S.legCtr>=LEG_EVERY){S.legCtr=0;give("l",true)}}
+          // Baú Lendário por vitória: garantia LEG_EVERY a partir do Reino 6 (OLDLEG=1) ou, desde 03/12/2026, a partir do
+          // Reino LEG_EARLY_REALM com chance LEG_WIN_CHANCE por vitória (src/data/economy.js)
+          if(E.OLDLEG==="1"){if(S.cleared>=50){S.legCtr++;if(S.legCtr>=LEG_EVERY){S.legCtr=0;give("l",true)}}}
+          else if(S.cleared>=(LEG_EARLY_REALM-1)*10){S.legCtr++;if(S.legCtr>=LEG_EVERY||rnd()<LEG_WIN_CHANCE){S.legCtr=0;give("l",true)}}
         }
         realmStars();
         if(dayWins===3)give("p",true),S.gems+=5; // bônus missão diária
@@ -141,6 +144,9 @@ function run(prof,mode){
       if(si===0)S.coins+=720*+(E.MISSC||1); // HIP: 3 missões diárias ~240 c (cópia de QUESTS em src/data/quests.js; MISSC multiplica)
     }
     if(cd===6){S.gems+=100+40;give("o",true);give("o",true)} // semanais + desafio semanal
+    // HIP: Missão da Escola (03/12/2026) cumprida toda semana = 1 Baú da Escola, modelado como um Baú de Ouro (mesmas chances;
+    // o direcionamento à escola não é modelado). NOSCH=1 desliga.
+    if(cd===6&&E.NOSCH!=="1")give("o",true);
     // ----- gasto de moedas (HIP): loja diária de cartas e evolução gulosa -----
     if(E.SHOP!=="0"){ // 2 ofertas de Comum (18 cartas, 150) e 2 de Raro (5 cartas, 350) de heróis que o jogador tem
       for(const[r,q,pr]of[["C",18,150],["C",18,150],["R",5,350],["R",5,350]]){
