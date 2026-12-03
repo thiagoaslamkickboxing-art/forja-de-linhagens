@@ -62,6 +62,7 @@ function finishChallenge(won){
     }
   }else if(m==="esc"){
     escSeasonTick();
+    if(typeof passAddXp==="function")passAddXp(won?PASS_XP.escWin:PASS_XP.loss,"match");
     const e=escState(),lg0=escLgOf(e.pts),pts0=e.pts;
     if(won){
       const bonus=Math.round(ESC_WALL_BONUS*Math.max(0,Math.min(1,G.lives/G.maxLives)));
@@ -162,6 +163,7 @@ function finish(won){
   }
   if(endless){const wv=G.wave-1;if(wv>=14)ch.push("p");else if(wv>=10)ch.push("m")}
   P.coins+=coins;const chRes=ch.map(k=>({t:k,...grantChest(k)}));
+  if(typeof passAddXp==="function")passAddXp(won?PASS_XP.win:PASS_XP.loss,"match");
   $("oRew").textContent="+"+coins+" moedas"+(replayCut<1?" (fase já dominada: "+Math.round(replayCut*100)+"%)":"")+(gemsGain?" · +"+gemsGain+" gemas":"")+(ch.length?" · "+ch.map(k=>CHESTS[k].n).join(", "):"")+".";
   P.xp+=gain;persist(true);
   renderOverChest(chRes,won&&!endless);

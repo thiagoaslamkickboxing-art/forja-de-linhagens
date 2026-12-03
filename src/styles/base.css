@@ -149,7 +149,7 @@ body.home #home,body.game #game{display:flex}
 .tabs button.lock{opacity:.52}
 .tabs em{font-style:normal;background:var(--blood);color:#fff;border-radius:99px;padding:0 5px;font-size:11px;margin-left:2px}
 .tabs em:empty{display:none}
-#tabF,#tabD,#tabH,#tabB,#tabL,#tabM{display:none;flex-direction:column;gap:10px}
+#tabF,#tabP,#tabD,#tabH,#tabB,#tabL,#tabM{display:none;flex-direction:column;gap:10px}
 /* Hub layout A: barra de abas inferior + altar de baús (GDD 9) */
 #home{padding-bottom:calc(158px + env(safe-area-inset-bottom))}
 #rMap{height:clamp(300px,calc(100vh - 480px),760px);height:clamp(300px,calc(100dvh - 480px),760px)}
@@ -165,7 +165,7 @@ body.home #home,body.game #game{display:flex}
 .aSlot .aw{position:absolute;top:-8px;right:-5px;background:#e4b548;color:#1b1a12;border-radius:99px;font-size:10px;padding:0 5px}
 @keyframes aPulse{50%{box-shadow:0 0 22px #6fcf6acc}}
 @media (prefers-reduced-motion:reduce){.aSlot.ready{animation:none}}
-#dock .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-items:end;background:rgba(14,24,20,.96);border:1px solid var(--line);border-radius:10px;padding:5px}
+#dock .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;align-items:end;background:rgba(14,24,20,.96);border:1px solid var(--line);border-radius:10px;padding:4px}
 #dock .tabs button{position:relative;overflow:visible;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px}
 #dock .tabs em{position:absolute;top:-7px;right:0;margin:0}
 #dock .tabs button.play{height:60px;margin-top:-20px;background:linear-gradient(#ff9a45,#c4561a)!important;border:2px solid var(--gold);color:#fff;font-family:var(--display);font-size:16px;letter-spacing:.04em;border-radius:12px;box-shadow:0 3px 10px #000a}
@@ -180,7 +180,7 @@ body.home #home,body.game #game{display:flex}
 #oChest .ocSt{font-size:14px;font-weight:700}
 #oChest .ocBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 #oChest .ocCyc{font-size:12px;color:var(--dim)}
-#home[data-tab="F"] #tabF,#home[data-tab="D"] #tabD,#home[data-tab="H"] #tabH,#home[data-tab="B"] #tabB,#home[data-tab="L"] #tabL,#home[data-tab="M"] #tabM{display:flex}
+#home[data-tab="F"] #tabF,#home[data-tab="P"] #tabP,#home[data-tab="D"] #tabD,#home[data-tab="H"] #tabH,#home[data-tab="B"] #tabB,#home[data-tab="L"] #tabL,#home[data-tab="M"] #tabM{display:flex}
 .dNav{display:flex;align-items:center;gap:6px;background:var(--moss);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
 .dNav .rMid{font-size:13px;color:var(--dim)}
 .dCar{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}

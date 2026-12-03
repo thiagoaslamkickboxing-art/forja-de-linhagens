@@ -65,8 +65,8 @@ function renderQuests(){
     head.firstElementChild.textContent="Missões de hoje";sub.textContent="Renova em "+fmtMidnight();sub.dataset.cd="day";
     const q=quests();let all=0;
     q.ids.forEach((qi,i)=>{const m=QUESTS[qi],p=Math.min(m.n,q.prog[m.k]||0);if(q.done[i])all++;
-      row(m.t,p+"/"+m.n,p,m.n,!!q.done[i],"+"+m.c+" moedas",()=>{q.done[i]=1;P.coins+=m.c;hToast("+"+m.c+" moedas!")},misIcoKey(m.k))});
-    row("Bônus do dia","Resgate as três missões para ganhar um Baú de Prata e 5 gemas",all,3,!!q.done.b,"Prata + 5 gemas",()=>{q.done.b=1;P.gems+=5;hToast(chestToast("p",grantChest("p"))+" +5 gemas.")},"ico_mis_bau");
+      row(m.t,p+"/"+m.n,p,m.n,!!q.done[i],"+"+m.c+" moedas",()=>{q.done[i]=1;P.coins+=m.c;if(typeof passAddXp==="function")passAddXp(PASS_XP.daily,"quest");hToast("+"+m.c+" moedas!")},misIcoKey(m.k))});
+    row("Bônus do dia","Resgate as três missões para ganhar um Baú de Prata e 5 gemas",all,3,!!q.done.b,"Prata + 5 gemas",()=>{q.done.b=1;P.gems+=5;if(typeof passAddXp==="function")passAddXp(PASS_XP.dailyBonus,"quest");hToast(chestToast("p",grantChest("p"))+" +5 gemas.")},"ico_mis_bau");
   }else if(mSub==="wk"){
     head.firstElementChild.textContent="Missões semanais";sub.textContent="Renova em "+fmtNextMonday();sub.dataset.cd="wk";
     const wq=weeklyQuests();let all=0;
@@ -77,7 +77,7 @@ function renderQuests(){
       const last=$("quests").lastElementChild;if(last){last.classList.add("qsWeek");last.style.setProperty("--wsc",SCH[wsS].c)}
     }
     WEEKLY_Q.forEach((m,i)=>{const p=Math.min(m.n,wq.prog[m.k]||0);if(wq.done[i])all++;
-      row(m.t,p+"/"+m.n,p,m.n,!!wq.done[i],"+"+m.g+" gemas",()=>{wq.done[i]=1;P.gems+=m.g;hToast("+"+m.g+" gemas!")},misIcoKey(m.k))});
+      row(m.t,p+"/"+m.n,p,m.n,!!wq.done[i],"+"+m.g+" gemas",()=>{wq.done[i]=1;P.gems+=m.g;if(typeof passAddXp==="function")passAddXp(PASS_XP.weekly,"quest");hToast("+"+m.g+" gemas!")},misIcoKey(m.k))});
     row("Bônus semanal","Complete todas as 5 missões da semana para ganhar um Baú de Ouro",all,WEEKLY_Q.length,!!wq.done.b,"Baú de Ouro",()=>{wq.done.b=1;hToast(chestToast("o",grantChest("o")))},"ico_mis_bau");
   }else if(mSub==="ach"){
     const totDone=ACH.reduce((s,a)=>s+(P.ach[a.id]||0),0);

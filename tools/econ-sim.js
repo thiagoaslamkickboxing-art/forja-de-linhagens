@@ -14,6 +14,11 @@ const {CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L,LEG_EARLY_REA
   const src=fs.readFileSync(path.join(__dirname,"..","src","data","economy.js"),"utf8");
   return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L,LEG_EARLY_REALM,LEG_WIN_CHANCE})",{},{filename:"src/data/economy.js"});
 })();
+const PASS_CFG=(()=>{
+  const fs=require("fs"),path=require("path"),vm=require("vm");
+  const src=fs.readFileSync(path.join(__dirname,"..","src","data","pass.js"),"utf8");
+  return vm.runInNewContext(src+"\n;({PASS_TIERS,PASS_XP_TIER,PASS_PRICE,PASS_DAY_CAP,PASS_EXTRA_XP,PASS_EXTRA_MAX,PASS_XP,PASS_FREE,PASS_PREM})",{},{filename:"src/data/pass.js"});
+})();
 // Cartas e evolução (src/meta/altar.js openChest e src/meta/progress.js cardsNeed). RAR[r].k copiado de src/data/heroes.js.
 const RAR_K={C:1,R:0.55,E:0.3,L:0.15};
 const UPGM=(process.env.UPGM||"1,1,1,1,1,1,1,1,1").split(",").map(Number); // UPGM: multiplicador do custo por nível (9 valores)
@@ -47,7 +52,39 @@ const T={m:+(E.TM||15),p:+(E.TP||30),o:+(E.TO||180),l:480},SPEED=10,GEM_PER_MIN=
 function run(prof,mode){
   const S={coins:0,gems:0,pity:0,owned:{},cards:{},lv:{},earned:0,spentUp:0,spentShop:0,ups:0,coinsD30:0,
     lvD30:0,allOwn:null,allMax:null,halfMax:null,cleared:0,stars:{},realmCh:{},wins:0,legCtr:0,bag:[],bi:0,
-    altar:[],wait:[],lost:{m:0,p:0,o:0,l:0},opened:{m:0,p:0,o:0,l:0},firstL:null,allL:null,gemSpentSkip:0,gemSpentBuy:0,now:0,day:0};
+    altar:[],wait:[],lost:{m:0,p:0,o:0,l:0},opened:{m:0,p:0,o:0,l:0},firstL:null,allL:null,gemSpentSkip:0,gemSpentBuy:0,now:0,day:0,
+    passXp:0,passPrem:0,passFc:0,passPc:0,passEx:0,passLv28:0};
+  const USE_PASS=E.PASS==="1"&&mode==="novo";
+  function passGive(rew){
+    if(!rew)return;
+    if(rew.coins)S.coins+=rew.coins;
+    if(rew.gems)S.gems+=rew.gems;
+    if(rew.chest)give(rew.chest,true);
+    const giveCard=(rar,qty)=>{
+      const sch=unlockedSchools(S.cleared);
+      let pool=sch.flatMap(s=>rar?H[s][rar]:[...H[s].C,...H[s].R,...H[s].E]);
+      if(!pool.length)pool=sch.flatMap(s=>H[s].R);
+      const id=pool[Math.floor(rnd()*pool.length)];
+      if(!id)return;
+      let n=qty;if(!S.owned[id]){S.lv[id]=1;S.owned[id]=1;n--}
+      S.cards[id]=(S.cards[id]||0)+Math.max(0,n);
+    };
+    if(rew.weekCards)giveCard(null,rew.weekCards);
+    if(rew.cards)giveCard(rew.cards.rar,rew.cards.qty);
+    if(rew.epicPick)giveCard("E",2);
+  }
+  function passStep(matchXp,questXp){
+    if(!USE_PASS)return;
+    S.passXp+=Math.min(PASS_CFG.PASS_DAY_CAP,matchXp)+questXp;
+    if(!S.passPrem&&S.gems>=PASS_CFG.PASS_PRICE){S.gems-=PASS_CFG.PASS_PRICE;S.gemSpentBuy+=PASS_CFG.PASS_PRICE;S.passPrem=1}
+    const lv=Math.min(PASS_CFG.PASS_TIERS,Math.floor(S.passXp/PASS_CFG.PASS_XP_TIER));
+    while(S.passFc<lv){S.passFc++;passGive(PASS_CFG.PASS_FREE[S.passFc-1])}
+    if(S.passPrem)while(S.passPc<lv){S.passPc++;passGive(PASS_CFG.PASS_PREM[S.passPc-1])}
+    const ex=Math.min(PASS_CFG.PASS_EXTRA_MAX,Math.floor(Math.max(0,S.passXp-PASS_CFG.PASS_TIERS*PASS_CFG.PASS_XP_TIER)/PASS_CFG.PASS_EXTRA_XP));
+    while(S.passEx<ex){S.passEx++;give("p",true)}
+    if(S.day===28)S.passLv28=lv;
+    if(S.day%28===0){S.passXp=0;S.passPrem=0;S.passFc=0;S.passPc=0;S.passEx=0}
+  }
   const ownL=()=>ALL_L.filter(id=>S.owned[id]).length;
   function open(t){
     const ch=CHESTS[t];S.opened[t]++;S.coins+=ch.coins[0]+Math.floor(rnd()*(ch.coins[1]-ch.coins[0]+1));
@@ -147,6 +184,11 @@ function run(prof,mode){
     // HIP: Missão da Escola (03/12/2026) cumprida toda semana = 1 Baú da Escola, modelado como um Baú de Ouro (mesmas chances;
     // o direcionamento à escola não é modelado). NOSCH=1 desliga.
     if(cd===6&&E.NOSCH!=="1")give("o",true);
+    if(USE_PASS){
+      const mXp=dayWins*PASS_CFG.PASS_XP.win;
+      const qXp=(dayWins>=3?(3*PASS_CFG.PASS_XP.daily+PASS_CFG.PASS_XP.dailyBonus):(Math.min(2,dayWins)*PASS_CFG.PASS_XP.daily))+(cd===6?5*PASS_CFG.PASS_XP.weekly:0);
+      passStep(mXp,qXp);
+    }
     // ----- gasto de moedas (HIP): loja diária de cartas e evolução gulosa -----
     if(E.SHOP!=="0"){ // 2 ofertas de Comum (18 cartas, 150) e 2 de Raro (5 cartas, 350) de heróis que o jogador tem
       for(const[r,q,pr]of[["C",18,150],["C",18,150],["R",5,350],["R",5,350]]){
@@ -181,7 +223,7 @@ for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
   const fl=R.map(s=>s.firstL),al=R.map(s=>s.allL),l3=R.map(s=>s.l3==null?null:s.l3);
   console.log([pn,mode,"1ºL p10/med/p90",pct(fl,.1),pct(fl,.5),pct(fl,.9),"3L",pct(l3,.1),pct(l3,.5),pct(l3,.9),ALL_L.length+"L",pct(al,.1),pct(al,.5),pct(al,.9),
    "abertos m/p/o/l",avg(s=>s.opened.m),avg(s=>s.opened.p),avg(s=>s.opened.o),avg(s=>s.opened.l),
-   "perdidos m/p/o",avg(s=>s.lost.m),avg(s=>s.lost.p),avg(s=>s.lost.o),"moedas",avg(s=>s.coins),"gemas sobra",avg(s=>s.gems),"gemas pulo",avg(s=>s.gemSpentSkip),"fases",avg(s=>s.cleared)].join(" | "));
+   "perdidos m/p/o",avg(s=>s.lost.m),avg(s=>s.lost.p),avg(s=>s.lost.o),"moedas",avg(s=>s.coins),"gemas sobra",avg(s=>s.gems),"gemas pulo",avg(s=>s.gemSpentSkip),"fases",avg(s=>s.cleared),...(E.PASS==="1"&&mode==="novo"?["passe d28 nv",avg(s=>s.passLv28)]:[])].join(" | "));
   if(E.CARDS!=="0"){const a1=f=>(R.reduce((a,s)=>a+f(s),0)/R.length);
     console.log(["   moedas: ganhas",avg(s=>s.coins+s.spentUp+s.spentShop),"gastas evolução",avg(s=>s.spentUp),"gastas loja",avg(s=>s.spentShop),"saldo d30",avg(s=>s.coinsD30),"saldo d60",avg(s=>s.coins),
       "| nível médio d30",a1(s=>s.lvD30).toFixed(2),"d60",a1(s=>avgLv(s)).toFixed(2),"| evoluções",avg(s=>s.ups),"| dias p/ ter todos",pctD(R.map(s=>s.allOwn)),"| metade no nv10",pctD(R.map(s=>s.halfMax)),"| todos no nv10",pctD(R.map(s=>s.allMax)),"| d180 C/L/moedas",a1(s=>s.snap180?s.snap180.C:0).toFixed(1)+"/"+a1(s=>s.snap180?s.snap180.L:0).toFixed(1)+"/"+avg(s=>s.snap180?s.snap180.coins:0),"| d365 C/L/moedas",a1(s=>s.snap365?s.snap365.C:0).toFixed(1)+"/"+a1(s=>s.snap365?s.snap365.L:0).toFixed(1)+"/"+avg(s=>s.snap365?s.snap365.coins:0),"| forjadas",avg(s=>s.forged||0),"| Lend. nv médio",a1(s=>{const l=ALL_L.filter(id=>s.owned[id]);return l.length?l.reduce((a,id)=>a+s.lv[id],0)/l.length:0}).toFixed(2)].join(" "));}

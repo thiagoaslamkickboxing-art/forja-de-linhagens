@@ -75,7 +75,10 @@ function makeCard(id,rar,big){
 }
 function makeCardBack(label){
   const card=cardDiv("tcg back mini");
-  const fr=new Image();fr.className="tcgFrame";fr.alt="";fr.src=CARD_FR.back;fr.draggable=false;card.appendChild(fr);
+  const fr=new Image();fr.className="tcgFrame";fr.alt="";
+  const useT1=!!(P.cos&&P.cos.back==="t1"&&typeof uiArtHas==="function"&&uiArtHas("pas_verso_t1"));
+  fr.src=useT1?"img/ui/pas_verso_t1.png":CARD_FR.back;
+  fr.draggable=false;card.appendChild(fr);
   if(label)card.appendChild(cardDiv("tcgBackLb",label));
   return card;
 }

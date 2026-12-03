@@ -17,6 +17,7 @@ function setTab(t){
   applyMenuTabBg(t);
   if(window.MENUFX&&window.MENUFX.on)window.MENUFX.tab(t);
   if(t==="F")drawRealmBg();
+  if(t==="P"&&typeof renderPass==="function")renderPass();
   if(t==="D")renderChallenges();
 }
 document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="F"&&$("home").dataset.tab==="F"){playNext();return}setTab(b.dataset.t)});
