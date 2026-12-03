@@ -1435,3 +1435,208 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
   body.gyro-on.home .card-heroi .hc-sheen::before { display: none !important; }
   body.gyro-on.home #altar .aSlot { background-image: none !important; }
 }
+
+/* ================= Etapa 4: molduras 9-slice e ícones UIART no menu ================= */
+/* Moedas e gemas no topo com artes novas (128 px) */
+#home .top .coins i {
+  background: url("../img/ui/ico_moeda.png") no-repeat center / contain !important;
+}
+#home .top .gems .gico {
+  background: url("../img/ui/ico_gema.png") no-repeat center / contain;
+}
+#home .top #hMenuBtn .ui-ico,
+#home .top #hCfg .ui-ico {
+  width: 20px;
+  height: 20px;
+}
+#hCodes .ui-ico {
+  width: 18px;
+  height: 18px;
+}
+
+/* Selo do nível com moldura redonda frm_nivel.png (256 px) + ícone XP */
+#home .lvl .badge {
+  background: url("../img/ui/frm_nivel.png") no-repeat center / contain !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#home .lvl .badge small {
+  font-size: 9px;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+#home .lvl .badge b {
+  font-size: 18px;
+  line-height: 1.05;
+  text-shadow: 0 1px 3px #000;
+}
+#home .lvl .xpbar {
+  position: relative;
+  overflow: visible;
+}
+#home .lvl .xpbar .xpIco {
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+}
+#home .lvl .xpbar .xpIco .ui-ico {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+/* Preenchimento "metal derretido" nas barras de progresso do menu */
+#home .lvl .xpbar i,
+#home .pb i {
+  background: linear-gradient(90deg, #b84a12 0%, #f09c24 55%, #ffe680 100%);
+  box-shadow: 0 0 8px rgba(255, 176, 56, 0.55), inset 0 1px 0 rgba(255, 248, 210, 0.65);
+}
+
+/* Barra de abas inferior com ícones + molduras frm_nav / frm_nav_on (256 px) + ico_badge */
+#dock .tabs button {
+  height: 52px;
+  gap: 2px;
+  border: 6px solid transparent;
+  border-image: url("../img/ui/frm_nav.png") 28 28 28 28 fill / 9px stretch;
+  background: transparent;
+  padding: 2px 3px;
+}
+#dock .tabs button[aria-selected="true"]:not(.play) {
+  border-image: url("../img/ui/frm_nav_on.png") 30 30 30 30 fill / 10px stretch;
+  transform: translateY(-3px);
+}
+#dock .tabs button .tabIco {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+#dock .tabs button .tabIco .ui-ico {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+}
+#dock .tabs button .tabLbl {
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px #000;
+}
+#dock .tabs button.play {
+  height: 68px;
+  margin-top: -16px;
+  gap: 1px;
+  padding: 5px 4px 7px;
+  border: 6px solid transparent;
+  border-image: url("../img/ui/frm_nav_on.png") 30 30 30 30 fill / 9px stretch;
+  background: transparent !important;
+}
+#dock .tabs button.play .tabIco .ui-ico {
+  width: 24px;
+  height: 24px;
+}
+#dock .tabs button.play small {
+  font-size: 9px;
+  line-height: 1;
+}
+#dock .tabs button.play .tabLbl {
+  font-family: var(--display);
+  font-size: 12px;
+  color: #fff6d6;
+}
+#dock .tabs em:not(:empty) {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: url("../img/ui/ico_badge.png") no-repeat center / contain !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #fff;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Painéis, modais, títulos e botões primários com molduras 9-slice (slices medidos na Etapa 1) */
+.painel {
+  border: 12px solid transparent;
+  border-image: url("../img/ui/frm_painel.png") 58 58 58 58 / 14px stretch;
+}
+.painel::before,
+.painel::after {
+  display: none;
+}
+.sheet > .panel {
+  border: 14px solid transparent;
+  border-image: url("../img/ui/frm_modal.png") 68 68 68 68 / 18px stretch;
+}
+.sheet > .panel::before,
+.sheet > .panel::after {
+  display: none;
+}
+#home .btn.go,
+.sheet .btn.go,
+.botao.primario {
+  border: 8px solid transparent;
+  border-image: url("../img/ui/btn_ouro.png") 38 40 38 40 / 9px stretch;
+}
+
+/* Mini-cartas com moldura 9-slice por raridade (ativo em L hoje; C/R/E/S/D entram automaticamente) */
+.card-heroi.has-frm {
+  border: 8px solid transparent !important;
+  border-image-source: var(--card-frm);
+  border-image-slice: 44 40 44 40;
+  border-image-width: 11px;
+  border-image-repeat: stretch;
+}
+
+/* Brasões de escola, raridades, desafios, missões e configurações */
+.tcgSch .tcgSchIco {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+.mBadge .mSchIco {
+  width: 14px;
+  height: 14px;
+  margin-right: 3px;
+}
+.hc-gem .hcRarIco {
+  width: 13px;
+  height: 13px;
+  margin-right: 2px;
+}
+.dGrid .dGridIco {
+  width: 18px;
+  height: 18px;
+}
+.dIco .dModeIco {
+  width: 28px;
+  height: 28px;
+}
+.dMed .dLigaIco {
+  width: 20px;
+  height: 20px;
+}
+.qs .nm .misIco,
+.ach .tr .achIco,
+.calIco,
+.cfgLbl .cfgIco .ui-ico {
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+}

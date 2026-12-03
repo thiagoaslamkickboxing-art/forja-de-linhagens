@@ -50,9 +50,13 @@ function renderQuests(){
   document.querySelectorAll(".mTabs button[data-mt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.mt===mSub));
   const box=$("quests"),head=$("mSecHead"),sub=$("mSecSub"),cats=$("aCats");
   box.textContent="";cats.hidden=mSub!=="ach";
-  const row=(title,subT,prog,goal,done,label,onClaim)=>{
+  const misIcoKey=k=>k==="fuse"||k==="fus"?"ico_mis_fusao":k==="chest"||k==="bau"?"ico_mis_bau":k==="hero"||k==="upg"||k==="summon"?"ico_mis_heroi":"ico_mis_vitoria";
+  const row=(title,subT,prog,goal,done,label,onClaim,icoKey)=>{
     const el=document.createElement("div");el.className="qs"+(done?" done":"");const tx=document.createElement("div");tx.className="tx";
-    const nm=document.createElement("div");nm.className="nm";nm.textContent=title;const mt=document.createElement("div");mt.className="mt";mt.textContent=subT;
+    const nm=document.createElement("div");nm.className="nm";
+    if(icoKey&&typeof uiIcoEl==="function")nm.appendChild(uiIcoEl(icoKey,"misIco"));
+    nm.append(title);
+    const mt=document.createElement("div");mt.className="mt";mt.textContent=subT;
     const pb=document.createElement("div");pb.className="pb";const i=document.createElement("i");i.style.width=Math.min(100,prog/Math.max(1,goal)*100)+"%";pb.appendChild(i);tx.append(nm,mt,pb);
     const b=document.createElement("button");b.className="btn go";b.textContent=done?"Resgatado":label;b.disabled=done||prog<goal;
     b.onclick=()=>{if(b.disabled)return;onClaim();persist();sfx("discover");renderHome()};el.append(tx,b);box.appendChild(el)};
@@ -61,20 +65,20 @@ function renderQuests(){
     head.firstElementChild.textContent="Missões de hoje";sub.textContent="Renova em "+fmtMidnight();sub.dataset.cd="day";
     const q=quests();let all=0;
     q.ids.forEach((qi,i)=>{const m=QUESTS[qi],p=Math.min(m.n,q.prog[m.k]||0);if(q.done[i])all++;
-      row(m.t,p+"/"+m.n,p,m.n,!!q.done[i],"+"+m.c+" moedas",()=>{q.done[i]=1;P.coins+=m.c;hToast("+"+m.c+" moedas!")})});
-    row("Bônus do dia","Resgate as três missões para ganhar um Baú de Prata e 5 gemas",all,3,!!q.done.b,"Prata + 5 gemas",()=>{q.done.b=1;P.gems+=5;hToast(chestToast("p",grantChest("p"))+" +5 gemas.")});
+      row(m.t,p+"/"+m.n,p,m.n,!!q.done[i],"+"+m.c+" moedas",()=>{q.done[i]=1;P.coins+=m.c;hToast("+"+m.c+" moedas!")},misIcoKey(m.k))});
+    row("Bônus do dia","Resgate as três missões para ganhar um Baú de Prata e 5 gemas",all,3,!!q.done.b,"Prata + 5 gemas",()=>{q.done.b=1;P.gems+=5;hToast(chestToast("p",grantChest("p"))+" +5 gemas.")},"ico_mis_bau");
   }else if(mSub==="wk"){
     head.firstElementChild.textContent="Missões semanais";sub.textContent="Renova em "+fmtNextMonday();sub.dataset.cd="wk";
     const wq=weeklyQuests();let all=0;
     const wsS=weekSchool();
     if(wsS){const nmS=SCH[wsS].n,pS=weekSchoolProg();
       row("Escola da Semana: "+nmS,weekSchoolBonusText()+" Missão: vença "+WEEK_SCH.winsGoal+" fases com "+WEEK_SCH.minDeck+"+ heróis de "+nmS+" no deck ("+pS+"/"+WEEK_SCH.winsGoal+").",pS,WEEK_SCH.winsGoal,!!wq.done.sw,"Baú da Escola",()=>{
-        wq.done.sw=1;P.chests.e=(P.chests.e||0)+1;persist(true);openChest("e",wsS)});
+        wq.done.sw=1;P.chests.e=(P.chests.e||0)+1;persist(true);openChest("e",wsS)},"ico_sch_"+wsS);
       const last=$("quests").lastElementChild;if(last){last.classList.add("qsWeek");last.style.setProperty("--wsc",SCH[wsS].c)}
     }
     WEEKLY_Q.forEach((m,i)=>{const p=Math.min(m.n,wq.prog[m.k]||0);if(wq.done[i])all++;
-      row(m.t,p+"/"+m.n,p,m.n,!!wq.done[i],"+"+m.g+" gemas",()=>{wq.done[i]=1;P.gems+=m.g;hToast("+"+m.g+" gemas!")})});
-    row("Bônus semanal","Complete todas as 5 missões da semana para ganhar um Baú de Ouro",all,WEEKLY_Q.length,!!wq.done.b,"Baú de Ouro",()=>{wq.done.b=1;hToast(chestToast("o",grantChest("o")))});
+      row(m.t,p+"/"+m.n,p,m.n,!!wq.done[i],"+"+m.g+" gemas",()=>{wq.done[i]=1;P.gems+=m.g;hToast("+"+m.g+" gemas!")},misIcoKey(m.k))});
+    row("Bônus semanal","Complete todas as 5 missões da semana para ganhar um Baú de Ouro",all,WEEKLY_Q.length,!!wq.done.b,"Baú de Ouro",()=>{wq.done.b=1;hToast(chestToast("o",grantChest("o")))},"ico_mis_bau");
   }else if(mSub==="ach"){
     const totDone=ACH.reduce((s,a)=>s+(P.ach[a.id]||0),0);
     head.firstElementChild.textContent="Conquistas ("+totDone+"/"+(ACH.length*3)+")";sub.textContent="Permanentes · Bronze, Prata e Ouro";delete sub.dataset.cd;
@@ -98,7 +102,9 @@ function renderQuests(){
       const el=document.createElement("div");el.className="ach t"+(lv+1)+(doneAll?" done":"");
       const tx=document.createElement("div");tx.className="tx";
       const nm=document.createElement("div");nm.className="nm";
-      const tr=document.createElement("span");tr.className="tr t"+(lv+1);tr.textContent=doneAll?"Ouro ✓":tNames[lv];
+      const tr=document.createElement("span");tr.className="tr t"+(lv+1);
+      if(typeof uiIcoEl==="function")tr.appendChild(uiIcoEl(["ico_ach_bronze","ico_ach_prata","ico_ach_ouro"][lv],"achIco"));
+      tr.append(doneAll?"Ouro ✓":tNames[lv]);
       nm.append(a.n,tr);
       const mt=document.createElement("div");mt.className="mt";
       mt.textContent=a.d+" · "+Math.min(val,goal).toLocaleString("pt-BR")+"/"+goal.toLocaleString("pt-BR")+" ("+a.g.map(x=>x.toLocaleString("pt-BR")).join(" / ")+")";
@@ -112,7 +118,9 @@ function renderQuests(){
     }
   }else if(mSub==="cal"){
     const cal=calState(),ready=calReady();
-    head.firstElementChild.textContent="Calendário de Entrada (7 dias)";
+    head.firstElementChild.textContent="";
+    if(typeof uiIcoEl==="function")head.firstElementChild.appendChild(uiIcoEl("ico_calendario","calIco"));
+    head.firstElementChild.append(" Calendário de Entrada (7 dias)");
     sub.textContent=ready?"Recompensa de hoje disponível!":"Próximo dia em "+fmtMidnight();
     if(!ready)sub.dataset.cd="day";else delete sub.dataset.cd;
     const note=document.createElement("div");note.className="pMod";

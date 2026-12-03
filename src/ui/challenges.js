@@ -53,7 +53,7 @@ function miniDeck(ids){
 }
 function renderChallenges(){
   const open=realmDone(0),tb=$("tDes");
-  if(tb){tb.classList.toggle("lock",!open);tb.textContent=open?"Desafios":"Desafios 🔒"}
+  if(tb){tb.classList.toggle("lock",!open);const lb=tb.querySelector(".tabLbl");if(lb)lb.textContent=open?"Desafios":"Desafios 🔒";else tb.textContent=open?"Desafios":"Desafios 🔒"}
   $("dLocked").hidden=open;$("dWrap").hidden=!open;
   if(!open)return;
   const ch=ensureChalState(),car=$("dCar");car.textContent="";
@@ -61,13 +61,17 @@ function renderChallenges(){
   const names=["Escalada","Diário","Semanal","Quebra-cabeça","Caça ao Chefe","Deck Emprestado","Sem Margem","Contra o Tempo"];
   // retrofit 30/11/2026: os pontos viraram uma grade com o nome de cada modo (visão geral do que existe)
   const icos=["⚒","☀","📅","🧩","👑","🎴","❤","⏱"];
+  const uiKeys=["ico_escalada","ico_des_diario","ico_des_semanal","ico_des_quebra","ico_des_chefe","ico_des_aleatorio","ico_des_sobrev","ico_des_sobrev"];
+  const modeUiKey={esc:"ico_escalada",daily:"ico_des_diario",weekly:"ico_des_semanal",puzzle:"ico_des_quebra",boss:"ico_des_chefe",loan:"ico_des_aleatorio",onehp:"ico_des_sobrev",speed:"ico_des_sobrev"};
   dots.classList.add("dGrid");
-  names.forEach((nm,i)=>{const b=document.createElement("button");b.className=i===curChal?"on":"";b.setAttribute("aria-label",nm);b.onclick=()=>goChalCard(i);const ic=document.createElement("span");ic.textContent=icos[i]||"•";const tx=document.createElement("b");tx.textContent=nm;b.append(ic,tx);dots.appendChild(b)});
+  names.forEach((nm,i)=>{const b=document.createElement("button");b.className=i===curChal?"on":"";b.setAttribute("aria-label",nm);b.onclick=()=>goChalCard(i);const ic=document.createElement("span");if(typeof uiArtHas==="function"&&uiArtHas(uiKeys[i]))ic.appendChild(uiIcoEl(uiKeys[i],"dGridIco"));else ic.textContent=icos[i]||"•";const tx=document.createElement("b");tx.textContent=nm;b.append(ic,tx);dots.appendChild(b)});
 
   const makeCard=(mode,ico,title,sub,grad,border)=>{
     const card=document.createElement("div");card.className="dCard";card.style.borderColor=border;
     const top=document.createElement("div");top.className="dTop";top.style.background=grad;
-    const ic=document.createElement("div");ic.className="dIco";ic.textContent=ico;
+    const ic=document.createElement("div");ic.className="dIco";
+    const uk=modeUiKey[mode];
+    if(uk&&typeof uiArtHas==="function"&&uiArtHas(uk))ic.appendChild(uiIcoEl(uk,"dModeIco"));else ic.textContent=ico;
     const tx=document.createElement("div");tx.className="dTit";
     const h3=document.createElement("h3");h3.textContent=title;
     const sb=document.createElement("div");sb.className="dSub";sb.textContent=sub;
@@ -85,7 +89,7 @@ function renderChallenges(){
     const e=escState(),lg=escLgOf(e.pts),L=ESC_LEAGUES[lg-1],B=ESC_BANDS[L.f],nx=ESC_LEAGUES[lg];
     const b=makeCard("esc",B.ico,"Escalada",unl?L.n+" · "+e.pts+" Brasões":"Vença o chefe do Reino 2","linear-gradient(135deg,"+B.c+"55,#151a22)",B.c);
     const top=b.parentNode.querySelector(".dTop"),old=top&&top.querySelector(".dMed");
-    if(old){const bd=document.createElement("div");bd.className="dMed";bd.style.borderColor=B.c;const bb=document.createElement("b");bb.textContent=B.ico;bd.append(bb,unl?B.n:"🔒");old.replaceWith(bd)}
+    if(old){const bd=document.createElement("div");bd.className="dMed";bd.style.borderColor=B.c;const bb=document.createElement("b");const lk="ico_liga_"+Math.min(6,Math.max(1,(L.f||0)+1));if(typeof uiArtHas==="function"&&uiArtHas(lk))bb.appendChild(uiIcoEl(lk,"dLigaIco"));else bb.textContent=B.ico;bd.append(bb,unl?B.n:"🔒");old.replaceWith(bd)}
     const rl=document.createElement("div");rl.className="dRule";
     if(!unl){
       rl.innerHTML="<b>Ligas:</b> 15 ligas, de Ferro a Astral. Cada vitória dá <b>Brasões</b> e cada liga deixa a horda mais forte. <b>Libera ao vencer o chefe do Reino 2 (fase 2-10 da campanha).</b>";

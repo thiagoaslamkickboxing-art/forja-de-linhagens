@@ -168,8 +168,48 @@ function uiIco(key, cls) {
   return '<img class="' + c + '" data-k="' + key + '" src="' + it.src + '" alt="" decoding="async" onerror="uiIcoErr(this)">';
 }
 
+// Devolve nó DOM do ícone (<img> com fallback para emoji no onerror, ou <span> emoji direto)
+function uiIcoEl(key, cls) {
+  const it = UIART[key];
+  const c = cls ? ("ui-ico " + cls) : "ui-ico";
+  if (!it || !uiArtHas(key) || UIIMG_MISS[key]) {
+    const sp = document.createElement("span");
+    sp.className = c + " ui-ico-fb";
+    sp.setAttribute("data-k", key || "");
+    sp.setAttribute("aria-hidden", "true");
+    sp.textContent = (it && it.emo) || "";
+    return sp;
+  }
+  const im = document.createElement("img");
+  im.className = c;
+  im.setAttribute("data-k", key);
+  im.src = it.src;
+  im.alt = "";
+  im.decoding = "async";
+  im.onerror = () => uiIcoErr(im);
+  return im;
+}
+
+// Popula elementos estáticos com [data-ui-ico="<chave>"] no DOM (topo, barra inferior, #cfg)
+function uiHydrateIcons(root) {
+  const base = root || document;
+  base.querySelectorAll("[data-ui-ico]").forEach(host => {
+    const k = host.getAttribute("data-ui-ico");
+    if (!k) return;
+    const cls = host.getAttribute("data-ui-cls") || "";
+    host.textContent = "";
+    host.appendChild(uiIcoEl(k, cls));
+  });
+}
+
 // Retorna o border-image-slice padrão de uma moldura 9-slice
 function uiArtSlice(key) {
   const it = UIART[key];
   return (it && it.slice) || "";
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => uiHydrateIcons());
+} else {
+  uiHydrateIcons();
 }

@@ -396,17 +396,27 @@ function renderHeroes(){
     const c=C[id],h=P.heroes[id],r=RAR[c.rar],si=SCH[c.s],tr=safeEntry(TROLE,heroTRole(id),"TROLE",{n:"?",c:"#fff"});
     const inDk=P.deck.includes(id),schOpen=unlSet.has(c.s),lockedSch=!h&&!schOpen;
     const b=document.createElement("button");
+    const rKey=lockedSch?"C":c.rar;
     b.className="hc card-heroi"+(h?"":lockedSch?" lock schLock":" lock")+(inDk?" inDk":"");
-    b.dataset.rar=lockedSch?"C":c.rar;
+    b.dataset.rar=rKey;
     b.dataset.sch=c.s;
+    if(!lockedSch&&typeof uiArtHas==="function"&&uiArtHas("frm_card_"+rKey)){
+      b.classList.add("has-frm");
+      b.style.setProperty("--card-frm",'url("../'+UIART["frm_card_"+rKey].src+'")');
+    }
     if(!lockedSch&&(c.rar==="L"||c.rar==="S"||c.rar==="D")){const sh=document.createElement("span");sh.className="hc-sheen";sh.setAttribute("aria-hidden","true");b.appendChild(sh)}
     const art=document.createElement("div");art.className="hc-art";
     art.appendChild(icon(c,60,!h));
-    const gem=document.createElement("span");gem.className="hc-gem";gem.textContent=h?("Nv "+h.lv):(lockedSch?"🔒":r.n[0]);art.appendChild(gem);
+    const gem=document.createElement("span");gem.className="hc-gem";
+    if(!lockedSch&&typeof uiArtHas==="function"&&uiArtHas("ico_rar_"+rKey))gem.appendChild(uiIcoEl("ico_rar_"+rKey,"hcRarIco"));
+    gem.append(h?("Nv "+h.lv):(lockedSch?"🔒":r.n[0]));
+    art.appendChild(gem);
     const nm=document.createElement("div");nm.className="nm";nm.textContent=h?c.n:"???";
     const rr2=document.createElement("div");rr2.className="rr";rr2.style.color=lockedSch?"var(--dim)":r.c;rr2.textContent=r.n+(h?" · Nv "+h.lv:"");
     const meta=document.createElement("div");meta.className="metaRow";
-    const mSch=document.createElement("span");mSch.className="mBadge";mSch.style.borderColor=si.c;mSch.style.color=si.c;mSch.textContent=si.n;
+    const mSch=document.createElement("span");mSch.className="mBadge";mSch.style.borderColor=si.c;mSch.style.color=si.c;
+    if(typeof uiIcoEl==="function")mSch.appendChild(uiIcoEl("ico_sch_"+c.s,"mSchIco"));
+    mSch.append(si.n);
     const mRol=document.createElement("span");mRol.className="mBadge";mRol.style.borderColor=tr.c;mRol.style.color=tr.c;mRol.textContent=tr.n;
     meta.append(mSch,mRol);
     const lRow=document.createElement("div");lRow.className="linRow";

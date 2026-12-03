@@ -46,7 +46,8 @@ function makeCard(id,rar,big){
   if(c.n.length*nfs*0.62>nw)nfs=Math.min(nfs,nh/2.15);else nfs=Math.min(nfs,nh/1.15);
   ns.style.fontSize=nfs.toFixed(2)+"cqw";nm.appendChild(ns);
   const lv=cardZone(cardDiv("tcgLvl tcgSock",c.tier===5?"✦":String(c.tier)),Z.lvl);lv.title="Nível "+c.tier;
-  const sc=cardZone(cardDiv("tcgSch tcgSock",SCH_ICO[c.s]||"?"),Z.sch);sc.title=SCH[c.s].n;
+  const sc=cardZone(cardDiv("tcgSch tcgSock"),Z.sch);sc.title=SCH[c.s].n;
+  if(typeof uiIcoEl==="function")sc.appendChild(uiIcoEl("ico_sch_"+c.s,"tcgSchIco"));else sc.textContent=SCH_ICO[c.s]||"?";
   const s=cardStats(c,rar);
   const sl=cardZone(cardDiv("tcgStat"),Z.sl);const dv=Math.round(s.dmg);sl.innerHTML="<i>⚔</i>"+dv;sl.title="Dano-base";if(dv>=100)sl.style.fontSize=(dv>=1000?4.2:5.2)+"cqw";
   const sr=cardZone(cardDiv("tcgStat"),Z.sr);sr.innerHTML="<i>⚡</i>"+s.rate.toFixed(1);sr.title="Ataques por segundo";
