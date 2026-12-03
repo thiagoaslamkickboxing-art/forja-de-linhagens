@@ -5,12 +5,14 @@
 // Sem campo novo no save: a escola sai de weekId() e do conjunto de escolas liberadas; o progresso fica em P.wq.prog["sw_<escola>"].
 const WS_ORDER=["F","G","L","N","R","S","T","W"];
 let wsMemo={k:"",s:null,t:-1e9};
+function weekSchoolReset(){wsMemo={k:"",s:null,t:-1e9}}
+// P.devSeed (código de desenvolvedor) desloca a semente: a escola muda como se fosse outra semana.
 function weekSchool(){
   const now=(typeof performance!=="undefined"&&performance.now)?performance.now():Date.now();
   if(now-wsMemo.t<2000)return wsMemo.s;
   let s=null;
   try{
-    const wk=weekId(),sch=[...unlockedSchools()].sort(),key=wk+"|"+sch.join("");
+    const ds=Math.max(0,Math.floor(Number(P.devSeed)||0)),wk=weekId()+ds*1000003,sch=[...unlockedSchools()].sort(),key=wk+"|"+sch.join("");
     if(key===wsMemo.k){wsMemo.t=now;return wsMemo.s}
     if(sch.length){
       const pick=WS_ORDER[Math.floor(rng(wk*7+11)()*WS_ORDER.length)];

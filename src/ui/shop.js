@@ -7,13 +7,15 @@ function grantHeroCards(id,qty){
   if(n>0)P.heroes[id].cards+=n;
   return isNew;
 }
+// P.devSeed (código de desenvolvedor) muda a semente das ofertas, como se fosse outro dia/semana
+function devSeedSalt(k){return Math.max(0,Math.floor(Number(P.devSeed)||0))*k}
 function shopState(){
   const d=today();
   if(!P.shop||P.shop.day!==d)P.shop={day:d,ref:0,bought:{}};
   return P.shop;
 }
 function dailySpecialOffer(){
-  const st2=shopState(),R=rng(st2.day*9973+517);
+  const st2=shopState(),R=rng(st2.day*9973+517+devSeedSalt(15485863));
   const avail=unlockedBases();
   const rars=["R","E","L"].filter(k=>DAILY_OFFER_CFG[k]&&avail.some(id=>C[id].rar===k));
   if(!rars.length)return null;
@@ -26,7 +28,7 @@ function dailySpecialOffer(){
   return id?{id,rar,qty:1,price:DAILY_OFFER_CFG[rar].price,cur:"g"}:null;
 }
 function shopOffers(){
-  const st2=shopState(),R=rng(st2.day*31+st2.ref*7919+137);
+  const st2=shopState(),R=rng(st2.day*31+st2.ref*7919+137+devSeedSalt(104729));
   const pick=arr=>arr.length?arr[Math.floor(R()*arr.length)]:null;
   const avail=unlockedBases();
   const openOf=rar=>{const a=avail.filter(id=>C[id].rar===rar&&!(P.heroes[id]&&P.heroes[id].lv>=10));return a.length?a:avail.filter(id=>C[id].rar===rar)};
@@ -180,10 +182,10 @@ function renderForge(box,st2){
 
 // Baús especiais (src/data/economy.js): Baú da Escola (CHESTS.e, 1 por dia) e Baú Lendário em alguns dias (LEG_SHOP).
 // Compras caras pedem 2 toques: o 1º arma o botão por 3 s.
-let schoolPick=null,shopArm=null,shopArmT=0;
+let shopArm=null,shopArmT=0;
 function legShopToday(st2){
   if(!(isLegChestUnlocked()||realmEntryUnlocked(LEG_EARLY_REALM-1)))return false;
-  return rng(st2.day*7717+29)()<LEG_SHOP.dayChance;
+  return rng(st2.day*7717+29+devSeedSalt(32452843))()<LEG_SHOP.dayChance;
 }
 function armedBuy(btn,key,label,price,onBuy){
   btn.onclick=()=>{
@@ -195,27 +197,23 @@ function armedBuy(btn,key,label,price,onBuy){
 }
 function renderSpecialChests(box,st2){
   box.textContent="";
-  const sch=[...unlockedSchools()].sort((a,b)=>SCH[a].n.localeCompare(SCH[b].n));
-  if(!sch.length)return;
+  // Baú da Escola: a escola é sempre a da semana (sorte, não escolha)
   const ws=weekSchool();
-  if(!sch.includes(schoolPick))schoolPick=sch.includes(ws)?ws:sch[0];
-  // Baú da Escola
-  {
-    const ce=CHESTS.e,bought=!!st2.bought.sc,row=document.createElement("div");row.className="shRow"+(shopPop==="sc"?" popBuy":"");
+  if(ws){
+    const ce=CHESTS.e,si=SCH[ws],bought=!!st2.bought.sc,row=document.createElement("div");row.className="shRow"+(shopPop==="sc"?" popBuy":"");
+    row.style.borderColor=si.c;
     const tx=document.createElement("div");tx.className="tx";
-    const nm=document.createElement("div");nm.className="nm";nm.textContent=ce.n;nm.style.color="#7fe9d8";
-    const mt=document.createElement("div");mt.className="mt";mt.textContent=ce.slots+" cartas só da escola escolhida · pelo menos 1 Épica · 1 por dia";
-    const sel=document.createElement("select");sel.className="fgSel";sel.setAttribute("aria-label","Escola do baú");
-    for(const s of sch){const o=document.createElement("option");o.value=s;o.textContent=SCH[s].n+(s===ws?" ★ escola da semana":"");if(s===schoolPick)o.selected=true;sel.appendChild(o)}
-    sel.onchange=()=>{schoolPick=sel.value};
-    tx.append(nm,mt,sel);
+    const nm=document.createElement("div");nm.className="nm";nm.textContent=ce.n+" · "+si.n;nm.style.color=si.c;
+    const mt=document.createElement("div");mt.className="mt";mt.textContent=ce.slots+" cartas só de "+si.n+" (escola da semana) · pelo menos 1 Épica · 1 por dia";
+    tx.append(nm,mt);
     const btn=document.createElement("button");btn.className="btn go";
     if(bought){btn.textContent="Comprado";btn.disabled=true}
     else{btn.append(curIco("g"),String(ce.price));btn.disabled=P.gems<ce.price}
     armedBuy(btn,"sc","Baú da Escola",ce.price,()=>{
-      if(P.gems<ce.price||st2.bought.sc||!isSchoolUnlocked(schoolPick))return;
+      const s=weekSchool();
+      if(P.gems<ce.price||st2.bought.sc||!s||!isSchoolUnlocked(s))return;
       P.gems-=ce.price;st2.bought.sc=1;shopPop="sc";track("shopBuys");P.chests.e=(P.chests.e||0)+1;persist(true);sfx("buy");
-      openChest("e",schoolPick);renderHome();
+      openChest("e",s);renderHome();
     });
     row.append(drawChest("e",48),tx,btn);box.appendChild(row);
   }

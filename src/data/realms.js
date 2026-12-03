@@ -34,7 +34,8 @@ const REALM_UNLOCK=[
   {realm:5,schools:["F"],gods:false,legChest:false},     // Reino 5 Vulcão
   {realm:6,schools:[],gods:true,legChest:true}           // Reino 6 Abismo (Deuses nível 5 + Baú Lendário)
 ];
-const SAVE_VER=6; // v6 (Fase B): escolas Ar (W) e Terra (T). Sem campo novo em P: a liberação sai de REALM_UNLOCK, então quem já venceu o chefe do Reino 2 tem W e quem venceu o do Reino 3 tem T ao carregar; nada é apagado. v5: Escalada (P.esc). v3+: arenas (REALM_UNLOCK); v4: altar de baús (P.altar, P.bag, P.legCtr). Baús guardados em P.chests seguem abrindo na hora
+const SAVE_VER=7; // v7 (03/12/2026): P.devSeed (número, padrão 0), semente extra da loja e da Escola da Semana, mudada só por código de desenvolvedor. Saves antigos carregam com 0.
+// v6 (Fase B): escolas Ar (W) e Terra (T). Sem campo novo em P: a liberação sai de REALM_UNLOCK, então quem já venceu o chefe do Reino 2 tem W e quem venceu o do Reino 3 tem T ao carregar; nada é apagado. v5: Escalada (P.esc). v3+: arenas (REALM_UNLOCK); v4: altar de baús (P.altar, P.bag, P.legCtr). Baús guardados em P.chests seguem abrindo na hora
 function schoolRealm(sch){
   for(const u of REALM_UNLOCK)if(u.schools&&u.schools.includes(sch))return u.realm;
   return 1;

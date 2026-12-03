@@ -4,7 +4,8 @@ const CODES=[
   {hash:"c4209537e9b55fd5cb1eb544ac7345d8212b09b439ba19b99890e103b36031f9",reward:{chests:{l:1}},reuse:false},
   {hash:"90e467fbd9f21e5ace8fe1450a8847b2e8200cf4c799cd9a85a656d8e5cfeeec",reward:{coins:1000,gems:1000},reuse:true},
   {hash:"62e0f844e80e8278dc54a64b8cdb1aff82c50a3f5f729bea9fb247593f61efb7",reward:{testGod:"auto"},reuse:true},
-  {hash:"47cf3b8de5edbae16dcea6ac28613dce746e87aab0e0a0ee7f4c213406ee9189",reward:{testGod:"drag"},reuse:true}
+  {hash:"47cf3b8de5edbae16dcea6ac28613dce746e87aab0e0a0ee7f4c213406ee9189",reward:{testGod:"drag"},reuse:true},
+  {hash:"86f363a737be32707efc93aa1bf380138807372b3d02e98fdecf70041d5116c5",reward:{shopReroll:true},reuse:true} // desenvolvedor: renova a loja e a Escola da Semana como se fosse uma semana nova
 ];
 let testGodIdx=0;
 const TEST_GOD_PAIRS={
@@ -75,6 +76,14 @@ async function redeemCode(){
   }
   const box=document.createElement("div"),tit=document.createElement("div"),its=document.createElement("div");
   box.className="cBox ok";tit.className="ctit";tit.textContent="Código resgatado!";its.className="citems";
+  if(rw.shopReroll){
+    P.devSeed=(Math.max(0,Math.floor(Number(P.devSeed)||0)))+1;
+    P.shop={day:today(),ref:0,bought:{}};
+    if(typeof weekSchoolReset==="function")weekSchoolReset();
+    const ws=weekSchool(),it=document.createElement("div");it.className="cit";
+    it.textContent="Loja renovada como em uma semana nova"+(ws?" · Escola da Semana: "+SCH[ws].n:"")+".";its.appendChild(it);
+    box.append(tit,its);res.appendChild(box);inp.value="";persist();sfx("win");renderHome();return;
+  }
   if(rw.coins){P.coins+=rw.coins;const it=document.createElement("div");it.className="cit";it.style.color="var(--gold)";it.append(curIco("c"),"+"+rw.coins+" moedas");its.appendChild(it)}
   if(rw.gems){P.gems+=rw.gems;const it=document.createElement("div");it.className="cit";it.style.color="#d79bff";it.append(curIco("g"),"+"+rw.gems+" gemas");its.appendChild(it)}
   if(rw.chests)for(const k in rw.chests){const n=rw.chests[k];if(CHESTS[k]&&n>0){P.chests[k]=(P.chests[k]||0)+n;const it=document.createElement("div");it.className="cit";it.append(drawChest(k,22),"+"+n+" "+CHESTS[k].n);its.appendChild(it)}}

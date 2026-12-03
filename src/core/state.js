@@ -1,6 +1,6 @@
 /* ================= progresso ================= */
 const LS="forja-progresso-v2";
-let P={v:SAVE_VER,legacySchools:[],xp:0,stars:{},rChests:{},chal:{medals:{},dailyDay:0,weeklyWk:0,weeklyStep:0,weeklyHp:100,weeklyDone:0,puzzles:{},bossWk:0,bossWkGot:{},bossBest:{},oneHpDay:0,speedTop:[]},found:{},foundR:{},bestRar:{},best:0,coins:0,gems:0,bosses:{},heroes:{},deck:[],decks:[{name:"Deck 1",cards:[]},{name:"Deck 2",cards:[]},{name:"Deck 3",cards:[]}],activeDeck:0,chests:{m:0,p:0,o:0,l:0},altar:[],altarLast:0,altarWait:null,bag:null,legCtr:0,esc:null,tut:0,pity:0,pityL:0,q:null,wq:null,cal:{step:0,last:0,cycles:0},st:{},ach:{},shop:null,codes:[],cfg:{godVid:"first",introVid:"first",sfxVol:1,fxq:"alto"}};
+let P={v:SAVE_VER,legacySchools:[],xp:0,stars:{},rChests:{},chal:{medals:{},dailyDay:0,weeklyWk:0,weeklyStep:0,weeklyHp:100,weeklyDone:0,puzzles:{},bossWk:0,bossWkGot:{},bossBest:{},oneHpDay:0,speedTop:[]},found:{},foundR:{},bestRar:{},best:0,coins:0,gems:0,bosses:{},heroes:{},deck:[],decks:[{name:"Deck 1",cards:[]},{name:"Deck 2",cards:[]},{name:"Deck 3",cards:[]}],activeDeck:0,chests:{m:0,p:0,o:0,l:0},altar:[],altarLast:0,altarWait:null,bag:null,legCtr:0,devSeed:0,esc:null,tut:0,pity:0,pityL:0,q:null,wq:null,cal:{step:0,last:0,cycles:0},st:{},ach:{},shop:null,codes:[],cfg:{godVid:"first",introVid:"first",sfxVol:1,fxq:"alto"}};
 let docRef=null,saving=false,dirty=false;
 function mergeP(s){
   if(!s||typeof s!=="object")return;
@@ -50,6 +50,7 @@ function mergeP(s){
   P.altarWait=(s.altarWait==="o"||s.altarWait==="l")?s.altarWait:null;
   if(s.bag&&Array.isArray(s.bag.seq)&&s.bag.seq.every(k=>CHEST_BAG[k]!=null))P.bag={seq:s.bag.seq.slice(0,200),i:Math.max(0,Math.floor(Number(s.bag.i)||0))};
   P.legCtr=Math.max(0,Math.floor(Number(s.legCtr)||0));
+  P.devSeed=Math.max(0,Math.floor(Number(s.devSeed)||0));
   if(s.esc&&typeof s.esc==="object"){ // Escalada (v5): fica a versão com mais partidas jogadas; 1ª vez e recordes somam
     const se=s.esc,cur=escState(),sn=(Math.floor(Number(se.w)||0))+(Math.floor(Number(se.l)||0)),cn=cur.w+cur.l;
     const first={...cur.first};for(const k in (se.first||{}))if(se.first[k]&&Number(k)>=2&&Number(k)<=ESC_LEAGUES.length)first[k]=1;
