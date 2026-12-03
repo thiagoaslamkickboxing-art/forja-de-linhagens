@@ -30,8 +30,10 @@ function showLoot(t,ch,rows,coins){
     sfx(anyNew?"win":"discover");sheet.classList.add("on");renderHome();return;
   }
   const best=rows.reduce((m,r)=>Math.max(m,"CREL".indexOf(C[r.id].rar)),0),bR="CREL"[best],bC=RAR[bR].c;
-  // 1) baú grande
+  // 1) baú grande (com verso da temporada se equipado)
   stage.hidden=false;stage.textContent="";stage.className="lootStage r"+bR;stage.style.setProperty("--rc",bC);
+  const useCosBack=!!(P.cos&&P.cos.back==="t1"&&typeof uiArtHas==="function"&&uiArtHas("pas_verso_t1"));
+  if(useCosBack){const bk=new Image();bk.className="lsCosBack";bk.src="img/ui/pas_verso_t1.png";bk.alt="";stage.appendChild(bk)}
   const box=document.createElement("div");box.className="lsChest";box.appendChild(drawChest(t,150));
   const hint=document.createElement("div");hint.className="lsHint";hint.textContent="Toque para abrir";
   stage.append(box,hint);ok.hidden=true;sheet.classList.add("on");renderHome();
@@ -54,7 +56,11 @@ function showLoot(t,ch,rows,coins){
       lootLater(()=>{
         el.style.visibility="";el.classList.add("go");
         sfx(rr==="L"?"rarity_l":rr==="E"?"rarity_e":"card_flip");
-        if(rr==="L"||rr==="E"){burstAt(el,{n:rr==="L"?40:20,col:[RAR[rr].c,"#ffffff"],spd:200,star:true,life:0.8});haptic(rr==="L"?40:15)}
+        if(rr==="L"||rr==="E"){
+          burstAt(el,{n:rr==="L"?40:20,col:[RAR[rr].c,"#ffffff"],spd:200,star:true,life:0.8});
+          if(window.MENUFX&&window.MENUFX.on&&el.getBoundingClientRect){const rc=el.getBoundingClientRect();window.MENUFX.claim(rc.left+rc.width/2,rc.top+rc.height/2,RAR[rr].c)}
+          haptic(rr==="L"?40:15);
+        }
         if(rr==="L")flash(RAR.L.c+"55",0.4);
       },d);
       d+=rr==="L"?700:330;
@@ -69,6 +75,7 @@ function showLoot(t,ch,rows,coins){
     box.classList.add("open");hint.textContent="";sfx("chest_open");haptic(best>=3?[30,40,60]:25);
     flash(bC+"aa",best>=3?0.7:0.4);
     burstAt(box,{n:best>=3?70:best>=2?45:28,col:[bC,"#fff2b0","#ffd66b"],spd:best>=3?380:280,star:true,life:1.1});
+    if(window.MENUFX&&window.MENUFX.on&&box.getBoundingClientRect){const rc=box.getBoundingClientRect();window.MENUFX.claim(rc.left+rc.width/2,rc.top+rc.height/2,bC)}
     lootLater(reveal,best>=3?650:420);
   };
   sheet.onclick=e=>{if(e.target.closest("button"))return;if(!opened)open();else if(!done&&stage.hidden)finishAll()};

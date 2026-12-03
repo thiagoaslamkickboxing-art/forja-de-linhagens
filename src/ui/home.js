@@ -1,6 +1,16 @@
+let _lastPlvl=0;
 function renderHome(){
   const lv=plvl(),a=need(lv),b=need(lv+1);
   $("hLvl").textContent=lv;$("hXp").style.width=Math.round((P.xp-a)/(b-a)*100)+"%";
+  if(_lastPlvl>0&&lv>_lastPlvl){
+    const bdg=document.querySelector("#home .lvl .badge");
+    if(bdg){
+      bdg.classList.remove("lvl-pop");void bdg.offsetWidth;bdg.classList.add("lvl-pop");
+      if(typeof burstAt==="function")burstAt(bdg,{n:36,col:["#ffd86b","#fff4c0","#ff8c2a"],spd:240,star:true,life:1.0});
+      if(window.MENUFX&&window.MENUFX.on&&bdg.getBoundingClientRect){const rc=bdg.getBoundingClientRect();window.MENUFX.claim(rc.left+rc.width/2,rc.top+rc.height/2,"#ffd86b")}
+    }
+  }
+  _lastPlvl=lv;
   $("hXpT").textContent="";const xb=document.createElement("b");xb.textContent=(P.xp-a)+"/"+(b-a)+" XP";$("hXpT").append(xb," · bônus de dano +"+Math.round(dmgBonus()*100)+"%");
   let nx="";for(let l=lv+1;l<=12&&!nx;l++){const u=unlocksAt(l);if(u.length)nx="Nível "+l+" libera: "+u.join(", ")+"."}
   $("hNext").textContent=nx||"Todas as fusões liberadas. Cada nível ainda soma +4% de dano.";

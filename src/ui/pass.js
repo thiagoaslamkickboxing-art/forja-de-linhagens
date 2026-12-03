@@ -161,6 +161,7 @@ function renderPass() {
       btn.type = "button";
       btn.className = "pasCell " + (isPrem ? "prem" : "free") + (done ? " done" : ready ? " ready" : " lock");
       btn.disabled = !ready;
+      btn.setAttribute("aria-label", "Nível " + lv + " " + (isPrem ? "Forja" : "Grátis") + ": " + rew.lbl + (done ? " (resgatado)" : ready ? " (disponível)" : " (bloqueado)"));
       const ico = document.createElement("div");
       ico.className = "pasCellIco";
       ico.appendChild(_passRewIcon(rew));
