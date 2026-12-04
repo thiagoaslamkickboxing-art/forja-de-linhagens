@@ -61,6 +61,7 @@
   "src/ui/input.js",
   "src/core/loop.js",
   "src/ui/account.js",
+  "src/ui/profile.js",
   "src/ui/tutorial-setup.js",
   "src/ui/title-menu.js",
   "src/services/packs.js",
