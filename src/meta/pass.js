@@ -112,6 +112,13 @@ function passAddXp(n, fonte) {
   return add;
 }
 
+// Texto curto para a tela de fim de partida: o XP do jogador e o do Passe são separados
+function passXpNote(add) {
+  if (typeof PASS_XP === "undefined") return "";
+  if (add > 0) return " +" + add + " XP do Passe.";
+  return " Passe: teto diário de XP de partidas atingido.";
+}
+
 function passClaim(trilha, lv, epicChoiceId) {
   passSeasonTick();
   const p = passState();

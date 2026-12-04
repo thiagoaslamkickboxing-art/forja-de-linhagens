@@ -420,7 +420,7 @@ body.home #home,body.game #game{display:flex}
 .ach .tr{font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);background:var(--moss2);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .ach .tr.t1{border-color:#cd7f32;color:#e8a86b}.ach .tr.t2{border-color:#cfd8df;color:#eef4f8}.ach .tr.t3{border-color:#ffd24a;color:#ffe68a}
 .ach .btn{display:flex;align-items:center;gap:4px;flex:none}
-.calGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.calGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .calDay{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;background:var(--moss);border:2px solid var(--line);border-radius:7px;text-align:center}
 .calDay.d7{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding:12px 14px;text-align:left;border-color:#e4b548;background:linear-gradient(135deg,#3b2d0d,#182a24)}
 .calDay.got{opacity:.55;border-style:dashed}

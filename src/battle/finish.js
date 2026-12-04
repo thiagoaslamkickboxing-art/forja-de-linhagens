@@ -1,7 +1,7 @@
 function finishChallenge(won){
   const ph=G.ph,m=ph.mode,chSt=ensureChalState(),castle=Math.ceil(G.lives),before=plvl();
   track("kills",G.kills||0);if(won){track("wins");trackWeekSchoolWin();track("chalWins");if(m==="daily")track("dailyWins");if(m==="weekly"&&ph.step===2)track("weeklyWins");if(m==="boss")track("bossHuntWins");if(m==="loan")track("loanWins");if(m==="onehp")track("oneHpWins");if(m==="speed")track("speedWins")}
-  let coins=0,gems=0,chests=[],medal=0,sub="",nextSpec=null,goLabel="Jogar de novo";
+  let coins=0,gems=0,chests=[],medal=0,sub="",nextSpec=null,goLabel="Jogar de novo",passG=-1;
   const gain=G.xp+(won?30:0);
   if(m==="daily"){
     if(won){
@@ -62,7 +62,7 @@ function finishChallenge(won){
     }
   }else if(m==="esc"){
     escSeasonTick();
-    if(typeof passAddXp==="function")passAddXp(won?PASS_XP.escWin:PASS_XP.loss,"match");
+    if(typeof passAddXp==="function")passG=passAddXp(won?PASS_XP.escWin:PASS_XP.loss,"match");
     const e=escState(),lg0=escLgOf(e.pts),pts0=e.pts;
     if(won){
       const bonus=Math.round(ESC_WALL_BONUS*Math.max(0,Math.min(1,G.lives/G.maxLives)));
@@ -90,6 +90,8 @@ function finishChallenge(won){
       sub="Tempo final: "+fmtTime(t)+(pos>0?" · #"+pos+" no ranking local! ":"");
     }
   }
+  // Demais desafios também dão XP do Passe (antes só a Escalada dava)
+  if(passG<0)passG=typeof passAddXp==="function"?passAddXp(won?PASS_XP.win:PASS_XP.loss,"match"):0;
   P.coins+=coins;P.gems+=gems;const chRes=chests.map(k=>({t:k,...grantChest(k)}));
   P.xp+=gain;persist(true);
   renderOverChest(chRes,m==="esc");
@@ -105,7 +107,7 @@ function finishChallenge(won){
   if(coins)rParts.push("+"+coins+" moedas");
   if(gems)rParts.push("+"+gems+" gemas");
   if(chests.length)rParts.push(chests.map(k=>CHESTS[k].n).join(", "));
-  $("oRew").textContent=rParts.length?rParts.join(" · ")+".":(won?"Treino concluído (sem recompensa pendente).":"Tente novamente!");
+  $("oRew").textContent=(rParts.length?rParts.join(" · ")+".":(won?"Treino concluído (sem recompensa pendente).":"Tente novamente!"))+passXpNote(passG);
   $("oUnl").textContent=after>before?"Nível "+after+" alcançado"+(unl.length?". Desbloqueado: "+unl.join(", ")+".":". Dano +"+Math.round(dmgBonus()*100)+"%."):"";
   $("oGo").textContent=goLabel;
   $("oGo").onclick=()=>{$("over").classList.remove("on");startPhase(nextSpec||G.spec)};
@@ -163,8 +165,8 @@ function finish(won){
   }
   if(endless){const wv=G.wave-1;if(wv>=14)ch.push("p");else if(wv>=10)ch.push("m")}
   P.coins+=coins;const chRes=ch.map(k=>({t:k,...grantChest(k)}));
-  if(typeof passAddXp==="function")passAddXp(won?PASS_XP.win:PASS_XP.loss,"match");
-  $("oRew").textContent="+"+coins+" moedas"+(replayCut<1?" (fase já dominada: "+Math.round(replayCut*100)+"%)":"")+(gemsGain?" · +"+gemsGain+" gemas":"")+(ch.length?" · "+ch.map(k=>CHESTS[k].n).join(", "):"")+".";
+  const passG=typeof passAddXp==="function"?passAddXp(won?PASS_XP.win:PASS_XP.loss,"match"):0;
+  $("oRew").textContent="+"+coins+" moedas"+(replayCut<1?" (fase já dominada: "+Math.round(replayCut*100)+"%)":"")+(gemsGain?" · +"+gemsGain+" gemas":"")+(ch.length?" · "+ch.map(k=>CHESTS[k].n).join(", "):"")+"."+passXpNote(passG);
   P.xp+=gain;persist(true);
   renderOverChest(chRes,won&&!endless);
   const after=plvl(),unl=[];for(let l=before+1;l<=after;l++)unl.push(...unlocksAt(l));
