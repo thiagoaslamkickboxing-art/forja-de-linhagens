@@ -110,13 +110,13 @@ function grimoireReport(){
   L.push("Reinos concluídos: "+REALMS.filter((_,r)=>realmDone(r)).length+"/"+REALMS.length+" · estrelas "+REALMS.reduce((a,_,r)=>a+realmStars(r),0)+" · Fenda: onda "+(P.best||0)+" · Escalada: "+ESC_LEAGUES[lg-1].n+" ("+e.pts+")");
   L.push("Escolas liberadas: "+[...unl].map(sn).join(", "));
   L.push("Baús guardados: "+Object.keys(CHESTS).filter(k=>P.chests&&P.chests[k]!=null).map(k=>CHESTS[k].n+" "+(P.chests[k]||0)).join(", "));
-  L.push("Deck atual ("+P.deck.length+"): "+P.deck.filter(id=>C[id]).map(id=>nm(id)+" Nv"+((P.heroes[id]||{}).lv||1)).join(", "));
+  L.push("Deck atual ("+P.deck.length+"): "+P.deck.filter(id=>C[id]).map(id=>nm(id)+" Nv"+heroShowLv(id)).join(", "));
   const own=BASES.filter(id=>P.heroes[id]);
   L.push("");
   L.push("## Heróis-base ("+own.length+"/"+BASES.length+")");
-  L.push("Formato: Nome [id] | Escola | Raridade | Papel | Nível | cartas/necessárias | custo da evolução | status");
+  L.push("Formato: Nome [id] | Escola | Raridade | Papel | Nível/máximo | poder | cartas/necessárias | custo da evolução | status");
   const rk=id=>RAR_V[C[id].rar]||0;
-  own.sort((a,b)=>(P.heroes[b].lv-P.heroes[a].lv)||(rk(b)-rk(a))||C[a].s.localeCompare(C[b].s));
+  own.sort((a,b)=>(heroPw(b)-heroPw(a))||(rk(b)-rk(a))||C[a].s.localeCompare(C[b].s));
   let canN=0;
   for(const id of own){
     const h=P.heroes[id],c=C[id],nd=cardsNeed(id),price=h.lv<10?UPG[h.lv-1]:0;
@@ -125,7 +125,7 @@ function grimoireReport(){
     else if(h.cards>=nd&&P.coins>=price){stt="PODE EVOLUIR";canN++}
     else if(h.cards>=nd)stt="cartas ok, faltam "+(price-P.coins)+" moedas";
     else stt="faltam "+(nd-h.cards)+" cartas";
-    L.push("- "+nm(id)+" | "+sn(c.s)+" | "+rn(c.rar)+" | "+role(id)+" | Nv "+h.lv+" | "+(nd?h.cards+"/"+nd:h.cards+" (máx)")+" | "+(nd?price+" moedas":"-")+" | "+stt+(P.deck.includes(id)?" | NO DECK":""));
+    L.push("- "+nm(id)+" | "+sn(c.s)+" | "+rn(c.rar)+" | "+role(id)+" | Nv "+heroShowLv(id)+"/"+heroShowMax(id)+" | poder "+heroPw(id).toFixed(2)+" | "+(nd?h.cards+"/"+nd:h.cards+" (máx)")+" | "+(nd?price+" moedas":"-")+" | "+stt+(P.deck.includes(id)?" | NO DECK":""));
   }
   L.push("Prontos para evoluir agora: "+canN);
   const miss=BASES.filter(id=>!P.heroes[id]);

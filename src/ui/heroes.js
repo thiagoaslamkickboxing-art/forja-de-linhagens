@@ -306,7 +306,7 @@ function renderHeroes(){
       b.style.borderColor=RAR[c.rar].c;
       b.appendChild(icon(c,60));
       const dot=document.createElement("span");dot.className="sSch";dot.style.background=SCH[c.s].c;b.appendChild(dot);
-      if(h){const lv=document.createElement("span");lv.className="sLv";lv.textContent="Nv "+h.lv;b.appendChild(lv)}
+      if(h){const lv=document.createElement("span");lv.className="sLv";lv.textContent="Nv "+heroShowLv(id);b.appendChild(lv)}
       b.setAttribute("aria-label",c.n+" (toque para remover ou arraste para reordenar)");
       b.onpointerdown=e=>{
         if(e.button>0)return;
@@ -382,7 +382,7 @@ function renderHeroes(){
       if(ra2!==rb2)return ra2-rb2;
     }
     if(hFilters.sort==="lv"){
-      const la=(P.heroes[a]||{}).lv||0,lb=(P.heroes[b]||{}).lv||0;
+      const la=P.heroes[a]?heroShowLv(a):0,lb=P.heroes[b]?heroShowLv(b):0;
       return (lb-la)||(((P.heroes[b]||{}).cards||0)-((P.heroes[a]||{}).cards||0))||(rIdx(b)-rIdx(a));
     }
     if(hFilters.sort==="rar")return (rIdx(b)-rIdx(a))||(((P.heroes[b]||{}).lv||0)-((P.heroes[a]||{}).lv||0));
@@ -409,10 +409,10 @@ function renderHeroes(){
     art.appendChild(icon(c,60,!h));
     const gem=document.createElement("span");gem.className="hc-gem";
     if(!lockedSch&&typeof uiArtHas==="function"&&uiArtHas("ico_rar_"+rKey))gem.appendChild(uiIcoEl("ico_rar_"+rKey,"hcRarIco"));
-    gem.append(h?("Nv "+h.lv):(lockedSch?"🔒":r.n[0]));
+    gem.append(h?("Nv "+heroShowLv(id)):(lockedSch?"🔒":r.n[0]));
     art.appendChild(gem);
     const nm=document.createElement("div");nm.className="nm";nm.textContent=h?c.n:"???";
-    const rr2=document.createElement("div");rr2.className="rr";rr2.style.color=lockedSch?"var(--dim)":r.c;rr2.textContent=r.n+(h?" · Nv "+h.lv:"");
+    const rr2=document.createElement("div");rr2.className="rr";rr2.style.color=lockedSch?"var(--dim)":r.c;rr2.textContent=r.n+(h?" · Nv "+heroShowLv(id):"");
     const meta=document.createElement("div");meta.className="metaRow";
     const mSch=document.createElement("span");mSch.className="mBadge";mSch.style.borderColor=si.c;mSch.style.color=si.c;
     if(typeof uiIcoEl==="function")mSch.appendChild(uiIcoEl("ico_sch_"+c.s,"mSchIco"));
@@ -467,7 +467,7 @@ function openHero(id){
     add(r.n,r.c);add(si.n,si.c);
     const tr=safeEntry(TROLE,heroTRole(id),"TROLE",{n:"?",c:"#fff"});add(tr.n,tr.c);
     for(const ltg of heroTags(id)){const m=safeEntry(LINEAGE_META,ltg,"LINEAGE_META",{ico:"?",n:"?",c:"#fff"});add(m.ico+" "+m.n,m.c)}
-    if(h)add("Nível "+h.lv,"#e4b548");
+    if(h)add("Nível "+heroShowLv(id)+"/"+heroShowMax(id),"#e4b548");
     if(lockedSch)add("🔒 Libera no Reino "+reqR,"#e4b548");
     $("heroDesc").textContent=h?(ab?(c.desc+" "+ab.trigs.map(k=>{const ti=safeEntry(TRIG,k,"TRIG",{ico:"?",n:"?"});return ti.ico+" "+ti.n}).join(" + ")+": "+ab.desc):c.desc):lockedSch?("Libera no Reino "+reqR+" ("+(REALMS[reqR-1]?REALMS[reqR-1].n:"Reino "+reqR)+"). Vença o chefe do Reino "+(reqR-1)+" para liberar a escola "+si.n+"."):"Sai em baús. Quanto mais raro, melhor o baú precisa ser.";
     const fx=$("heroFx");fx.textContent="";
@@ -476,7 +476,7 @@ function openHero(id){
     const up=$("heroUp"),dk=$("heroDeck");up.hidden=dk.hidden=!h;
     if(h){
       const need=cardsNeed(id),price=h.lv<10?UPG[h.lv-1]:0,inDeck=P.deck.includes(id);
-      const off=RAR_LV_OFF[c.rar]||0,offTx=off?" "+RAR[c.rar].n+": conta como nível "+(h.lv+off)+" no poder.":"";
+      const off=RAR_LV_OFF[c.rar]||0,offTx=off?" "+RAR[c.rar].n+" já chega no nível "+(1+off)+" e vai até o "+(10+off)+".":"";
       $("heroProg").textContent=(need?"Cartas: "+h.cards+"/"+need+". Cada nível soma +12% de dano e de vida, e as fusões herdam a média dos dois pais.":"Nível máximo alcançado.")+offTx;
       up.textContent=need?"Evoluir · "+price+" moedas":"Nível máximo";up.disabled=!need||h.cards<need||P.coins<price;
       up.onclick=()=>{if(up.disabled)return;h.cards-=need;P.coins-=price;h.lv++;track("upgrades");persist();renderHome();openHero(id);lvUpFx()};

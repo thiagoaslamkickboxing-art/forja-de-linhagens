@@ -166,9 +166,9 @@ function renderForge(box,st2){
     mt.textContent="1 carta do Lendário escolhido. O preço sobe a cada compra no dia"+((st2.bought.forge||0)?" (já forjou "+st2.bought.forge+" hoje).":".");
     if(legs.length>1){
       const sel=document.createElement("select");sel.className="fgSel";sel.setAttribute("aria-label","Lendário da Forja");
-      for(const id of legs){const o=document.createElement("option");o.value=String(id);o.textContent=String(C[id].n)+" · nv "+P.heroes[id].lv+" · "+P.heroes[id].cards+"/"+cardsNeed(id)+" cartas";if(id===forgePick)o.selected=true;sel.appendChild(o)}
+      for(const id of legs){const o=document.createElement("option");o.value=String(id);o.textContent=String(C[id].n)+" · nv "+heroShowLv(id)+" · "+P.heroes[id].cards+"/"+cardsNeed(id)+" cartas";if(id===forgePick)o.selected=true;sel.appendChild(o)}
       sel.onchange=()=>{forgePick=sel.value;renderShop()};tx.append(nm,mt,sel);
-    }else mt.textContent=C[forgePick].n+" · nv "+P.heroes[forgePick].lv+" · "+P.heroes[forgePick].cards+"/"+cardsNeed(forgePick)+" cartas. "+mt.textContent;
+    }else mt.textContent=C[forgePick].n+" · nv "+heroShowLv(forgePick)+" · "+P.heroes[forgePick].cards+"/"+cardsNeed(forgePick)+" cartas. "+mt.textContent;
   }
   if(!tx.children.length)tx.append(nm,mt);
   const btn=document.createElement("button");btn.className="btn go";btn.append(curIco("c"),String(price));btn.disabled=!forgePick||P.coins<price;

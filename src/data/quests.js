@@ -48,7 +48,7 @@ const ACH=[
  {id:"a_hown",cat:"col",n:"Recrutador",d:"Desbloqueie heróis de nível 1",g:[10,24,37],r:[15,30,50],v:()=>BASES.filter(id=>P.heroes[id]).length},
  {id:"a_hleg",cat:"col",n:"Companhia Lendária",d:"Desbloqueie heróis Lendários",g:[1,2,3],r:[15,30,50],v:()=>BASES.filter(id=>C[id].rar==="L"&&P.heroes[id]).length},
  {id:"a_upg",cat:"col",n:"Treinamento Contínuo",d:"Evolua heróis com cartas e moedas",g:[10,40,120],r:[10,20,40],v:()=>P.st.upgrades||0},
- {id:"a_maxh",cat:"col",n:"Campeões no Topo",d:"Leve heróis ao nível máximo (10)",g:[1,5,12],r:[20,35,50],v:()=>BASES.filter(id=>P.heroes[id]&&P.heroes[id].lv>=10).length},
+ {id:"a_maxh",cat:"col",n:"Campeões no Topo",d:"Leve heróis ao nível máximo",g:[1,5,12],r:[20,35,50],v:()=>BASES.filter(id=>P.heroes[id]&&P.heroes[id].lv>=10).length},
  {id:"a_ch",cat:"col",n:"Caçador de Tesouros",d:"Abra baús de qualquer tipo",g:[10,50,200],r:[10,25,45],v:()=>P.st.chests||0},
  {id:"a_shop",cat:"col",n:"Cliente Fiel",d:"Faça compras na Loja",g:[5,25,100],r:[10,20,35],v:()=>P.st.shopBuys||0},
  {id:"a_schl",cat:"col",n:"Mestre das Escolas",d:"Complete fusões Lendárias de escolas inteiras",g:[1,4,8],r:[20,35,50],v:()=>Object.keys(SCH).filter(s=>schLegDone(s)).length}, // Fase B: 8 escolas (antes 1/3/6)
