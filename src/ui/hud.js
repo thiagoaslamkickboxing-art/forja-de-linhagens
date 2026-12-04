@@ -17,6 +17,7 @@ function tick(){
     const c=cost();$("vCost").textContent=G.noSummon?"Bloq.":c;
     const bSum=$("bSummon");bSum.disabled=!!G.noSummon;bSum.classList.toggle("poor",!G.noSummon&&G.gold<c);
     if(G.ph.timed)$("vWave").textContent=(G.ph.waves===1?"Chefe":"Onda "+G.wave+"/"+G.ph.waves)+" · "+fmtTime(G.speedT);
+    runeTimerTick();
     $("wProg").firstElementChild.style.width=(G.inWave?Math.round((1-(G.queue.length+G.enemies.length)/Math.max(1,G.waveN+G.enemies.length*0))*100):0)+"%";
     const bw=$("bWave");bw.disabled=G.inWave;bw.classList.toggle("call",!G.inWave);
     const savedSec=Math.ceil(Math.max(0,G.nextT)),prepBonus=Math.round(savedSec*PREP_GOLD_PER_SEC);
@@ -38,6 +39,40 @@ function tick(){
     for(const[id,k,max,on]of[["oG","cdG",25,"gritoT"],["oR","cdR",30,"rajadaT"],["oH","cdH",40,""]]){const b=$(id),cd=G[k];b.classList.toggle("ready",cd<=0);b.classList.toggle("on",!!(on&&G[on]>0));const em=b.querySelector("em");em.style.background=cd>0?`conic-gradient(#0009 ${cd/max*360}deg,transparent 0)`:"none"}
     placeTip();
   }catch(err){warnOnce("tick:"+(err&&err.message||err),"Erro em tick: "+err)}
+}
+/* Timer de combate em dígitos rúnicos (traços retos, como entalhes). Mostra G.battleT, o mesmo
+   tempo da 3ª estrela "Vencer antes de N minutos": só corre durante as ondas, para na preparação. */
+const RUNE_DIG={
+  "0":"M2 1L8 1L9 4L9 12L8 15L2 15L1 12L1 4ZM3 12L7 4",
+  "1":"M5 1L5 15M2 4L5 1M3 15L7 15",
+  "2":"M1 4L4 1L8 1L9 4L1 15L9 15",
+  "3":"M1 1L9 1L4 7L8 9L9 12L7 15L1 15",
+  "4":"M7 15L7 1L1 10L9 10",
+  "5":"M9 1L2 1L1 7L7 7L9 10L8 14L1 15",
+  "6":"M8 1L3 4L1 9L2 14L5 15L8 14L9 10L6 8L1 9",
+  "7":"M1 1L9 1L4 15M3 8L8 8",
+  "8":"M5 8L1 4L5 1L9 4L5 8L1 12L5 15L9 12Z",
+  "9":"M2 15L7 12L9 7L8 2L5 1L2 2L1 6L4 8L9 7"
+};
+let runeLast="";
+function runeSvg(txt){
+  let x=0,p="";
+  for(const ch of txt){
+    if(ch===":"){p+=`<path d="M${x+2} 4L${x+3} 5L${x+2} 6L${x+1} 5ZM${x+2} 10L${x+3} 11L${x+2} 12L${x+1} 11Z"/>`;x+=4.5;continue}
+    const d=RUNE_DIG[ch];if(d)p+=`<path transform="translate(${x} 0)" d="${d}"/>`;x+=11.5;
+  }
+  return `<svg viewBox="-1 -1 ${x+1} 18" width="${(x+1)*1.05}" height="18.9" aria-hidden="true">${p}</svg>`;
+}
+function runeTimerTick(){
+  const el=$("vTime");if(!el)return;
+  if(!G||G.ph.timed||(G.ph.mode==="tutorial")){if(runeLast!==""){runeLast="";el.innerHTML="";el.className="runeTime"}return}
+  const t=Math.floor(G.battleT||0),txt=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+  const lim=G.ph.star3&&G.ph.star3.k==="time"?G.ph.star3.lim:0;
+  const cls="runeTime on"+(G.inWave?"":" paused")+(lim?(t>lim?" over":t>lim-45?" warn":" goal"):"");
+  const key=txt+"|"+cls;if(key===runeLast)return;runeLast=key;
+  el.className=cls;
+  el.innerHTML=runeSvg(txt)+(lim?`<small>/${Math.floor(lim/60)}:${String(lim%60).padStart(2,"0")}</small>`:"");
+  el.title=(lim?"3ª estrela: vencer antes de "+Math.floor(lim/60)+" min. ":"")+"Conta só durante as ondas.";
 }
 const TIPS=["Toque em <b>INVOCAR</b>: um herói sorteado do seu deck entra na formação.","Arraste um herói sobre outro do <b>mesmo nível</b> para fundir. Sobre um de nível diferente, eles trocam de lugar.","Vanguarda (machado, espada) segura a frente; arqueiros e magos atacam de trás. Toque em <b>▶</b> para chamar a onda."];
 function ui(){

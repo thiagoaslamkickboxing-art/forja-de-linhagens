@@ -2347,7 +2347,7 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
 .calDay.d7 .btn { min-width: 0; width: auto; max-width: 42%; flex-shrink: 0; padding: 6px 8px; }
 
 /* Códigos: a janela fica no topo, para o teclado do celular não cobrir o campo */
-#codes { align-items: flex-start; padding-top: max(14px, env(safe-area-inset-top)); }
+#codes { align-items: flex-start; padding-top: max(14px, env(safe-area-inset-top)); z-index: 50; } /* acima de tudo, inclusive das Configurações (#cfg z 9), de onde ele abre */
 #codes .panel { border-radius: var(--rad-lg); border-bottom: 1px solid var(--line); max-height: 60%; }
 
 /* Perfil do jogador (src/ui/profile.js) */
@@ -2380,3 +2380,17 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
 .profActs { display: flex; gap: 8px; flex-wrap: wrap; }
 .profActs .btn { flex: 1; min-width: 130px; }
 .profTa { width: 100%; min-height: 120px; resize: vertical; background: #0a120f; color: var(--parch, #efe3c4); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: 11px/1.35 ui-monospace, Consolas, monospace; }
+
+/* Timer rúnico de combate (src/ui/hud.js runeTimerTick) */
+.hWaveRow { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+.hWaveRow #vWave { white-space: nowrap; }
+.runeTime { display: none; align-items: center; gap: 3px; padding: 2px 7px 2px 6px; border-radius: 6px; border: 1px solid rgba(185, 138, 74, 0.55); background: linear-gradient(180deg, rgba(12, 9, 6, 0.85), rgba(28, 20, 12, 0.85)); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7); line-height: 1; }
+.runeTime.on { display: inline-flex; }
+.runeTime svg { display: block; fill: none; stroke: #ffd77a; stroke-width: 1.7; stroke-linecap: square; stroke-linejoin: miter; filter: drop-shadow(0 0 2px rgba(255, 170, 60, 0.85)) drop-shadow(0 0 5px rgba(255, 120, 30, 0.45)); transition: stroke 0.3s ease; }
+.runeTime small { font-family: var(--display); font-size: 10px; color: var(--dim, #9c9078); }
+.runeTime.paused svg { stroke: #b8a37a; filter: drop-shadow(0 0 1px rgba(255, 170, 60, 0.35)); }
+.runeTime.goal svg { stroke: #9ff0a8; filter: drop-shadow(0 0 2px rgba(90, 230, 130, 0.8)) drop-shadow(0 0 5px rgba(40, 180, 90, 0.4)); }
+.runeTime.warn svg { stroke: #ffc24a; }
+.runeTime.over svg { stroke: #ff6a55; filter: drop-shadow(0 0 2px rgba(255, 70, 50, 0.9)); }
+.runeTime.over small { color: #ff8a75; text-decoration: line-through; }
+@media (max-width: 380px) { .hWaveRow { gap: 5px; } .hWaveRow #vWave { font-size: 16px; } .runeTime { padding: 2px 4px; } .runeTime svg { width: 46px; height: 16px; } .runeTime small { display: none; } }
