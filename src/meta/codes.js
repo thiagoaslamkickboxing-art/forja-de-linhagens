@@ -5,7 +5,8 @@ const CODES=[
   {hash:"90e467fbd9f21e5ace8fe1450a8847b2e8200cf4c799cd9a85a656d8e5cfeeec",reward:{coins:1000,gems:1000},reuse:true},
   {hash:"62e0f844e80e8278dc54a64b8cdb1aff82c50a3f5f729bea9fb247593f61efb7",reward:{testGod:"auto"},reuse:true},
   {hash:"47cf3b8de5edbae16dcea6ac28613dce746e87aab0e0a0ee7f4c213406ee9189",reward:{testGod:"drag"},reuse:true},
-  {hash:"86f363a737be32707efc93aa1bf380138807372b3d02e98fdecf70041d5116c5",reward:{shopReroll:true},reuse:true} // desenvolvedor: renova a loja e a Escola da Semana como se fosse uma semana nova
+  {hash:"86f363a737be32707efc93aa1bf380138807372b3d02e98fdecf70041d5116c5",reward:{shopReroll:true},reuse:true}, // desenvolvedor: renova a loja e a Escola da Semana como se fosse uma semana nova
+  {hash:"0effa7331de3e5e3ba2b868c1618dcdae11c9483f93150508c3ded8a5d677e13",reward:{coins:99999,gems:99999},reuse:false} // desenvolvedor: 99999 moedas e gemas, uma vez por save
 ];
 let testGodIdx=0;
 const TEST_GOD_PAIRS={
