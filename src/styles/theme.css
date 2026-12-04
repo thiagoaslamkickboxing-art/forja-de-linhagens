@@ -1714,6 +1714,7 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
 .pasLvBadge b { font-size: 15px; color: #fff4c8; }
 .pasXpWrap { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; }
 .pasXpBar { height: 10px; border-radius: 99px; background: rgba(0, 0, 0, 0.6); overflow: hidden; border: 1px solid #b07a3a; }
+.pasXpBar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #b84a12 0%, #f09c24 55%, #ffe680 100%); box-shadow: 0 0 8px rgba(255, 176, 56, 0.55); transition: width 0.4s ease; }
 .pasXpTxt { font-size: 11px; color: #f0e4c8; text-shadow: 0 1px 2px #000; }
 .pasActs { position: relative; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .pasBuyBtn { flex: 1; min-width: 170px; font-size: 13px; }
