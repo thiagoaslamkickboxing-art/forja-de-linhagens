@@ -21,6 +21,16 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+SCHOOL_COLORS = {
+    "F": (255, 138, 60),   # #ff8a3c
+    "G": (143, 211, 255),  # #8fd3ff
+    "L": (255, 226, 122),  # #ffe27a
+    "N": (134, 217, 87),   # #86d957
+    "R": (185, 163, 255),  # #b9a3ff
+    "S": (192, 107, 217),  # #c06bd9 (Sombra: mantém violeta)
+    "T": (196, 138, 74),   # #c48a4a
+    "W": (191, 246, 234),  # #bff6ea
+}
 
 
 def measure_bg(px, w, h):
@@ -54,18 +64,22 @@ def is_bg_magenta(r, g, b, bg, tol=122.0):
     return False
 
 
-def cutout_magenta(
-    img_path: Path,
+def cutout_image(
+    im: Image.Image,
     size: int = 300,
     moldura: bool = False,
     pad: int = 0,
     fit_max: bool = False,
     tol: float = 122.0,
+    school: str | None = None,
+    meta: dict | None = None,
 ) -> Image.Image:
-    im = Image.open(img_path).convert("RGBA")
+    im = im.convert("RGBA")
     w, h = im.size
     px = im.load()
     bg = measure_bg(px, w, h)
+    sch_col = SCHOOL_COLORS.get(school) if (school and school != "S") else None
+    keep_violet = (school == "S")
 
     # 1. Flood-fill a partir das bordas externas
     bg_mask = [[False] * w for _ in range(h)]
@@ -92,7 +106,10 @@ def cutout_magenta(
                     bg_mask[ny][nx] = True
                     q.append((nx, ny))
 
-    # 2. Buracos internos de magenta (em --moldura usa tolerancia completa; em icones exige proximidade real do fundo #FF00FF para nao furar gemas rubi/violeta)
+    # 2. Buracos internos de magenta:
+    # - moldura: tolerancia completa
+    # - heroi (school != None): limpa bolsões internos de #FF00FF presos em auras/halos/capas
+    # - icone UI sem school: exige proximidade estrita ao fundo #FF00FF para nao furar gemas rubi/violeta
     for y in range(h):
         for x in range(w):
             if not bg_mask[y][x]:
@@ -100,6 +117,15 @@ def cutout_magenta(
                 if moldura:
                     if is_bg_magenta(r, g, b, bg, tol):
                         bg_mask[y][x] = True
+                elif school:
+                    dr, dg, db = r - bg[0], g - bg[1], b - bg[2]
+                    dist = math.sqrt(dr * dr + dg * dg + db * db)
+                    if keep_violet:
+                        if dist < 92.0 and r > 185 and b > 185 and g < 85 and (r >= b - 15):
+                            bg_mask[y][x] = True
+                    else:
+                        if is_bg_magenta(r, g, b, bg, tol=min(tol, 118.0)):
+                            bg_mask[y][x] = True
                 else:
                     dr, dg, db = r - bg[0], g - bg[1], b - bg[2]
                     dist = math.sqrt(dr * dr + dg * dg + db * db)
@@ -126,18 +152,28 @@ def cutout_magenta(
                 dist_bg[ny][nx] = nd
                 dq.append((nx, ny))
 
-    # 4. Aplica transparencia + despill reforcado nas bordas (preserva roxo/violeta onde B > R + 18)
+    # 4. Aplica transparencia + despill reforcado nas bordas (e recolorizacao de brilhos rosados para a cor da escola)
     for y in range(h):
         for x in range(w):
             if bg_mask[y][x]:
                 px[x, y] = (0, 0, 0, 0)
                 continue
-            d = dist_bg[y][x]
-            if d == -1:
-                continue
             r, g, b, a = px[x, y]
             mag = min(r, b) - g
             is_pink_mag = (r >= b - 18)
+            d = dist_bg[y][x]
+            if d == -1:
+                # Mesmo longe da borda, recolorir bolsões rosados brilhantes presos em halos (exceto Sombra)
+                if sch_col and mag > 26 and is_pink_mag and ((r + g + b) / 3.0) > 105:
+                    lum = (r + g + b) / 3.0
+                    lum_k = max(0.4, min(1.18, lum / 170.0))
+                    px[x, y] = (
+                        int(min(255, round(sch_col[0] * lum_k))),
+                        int(min(255, round(sch_col[1] * lum_k))),
+                        int(min(255, round(sch_col[2] * lum_k))),
+                        a,
+                    )
+                continue
             if d <= 3 and mag > 30 and is_pink_mag:
                 px[x, y] = (0, 0, 0, 0)
                 continue
@@ -152,10 +188,22 @@ def cutout_magenta(
                     if new_a < 24 and d <= 6:
                         px[x, y] = (0, 0, 0, 0)
                         continue
-                    # Remove excesso de azul que cria o rosa, preservando dourado/laranja quente
-                    nb = max(0, min(b, int(g * 0.55)))
-                    nr = min(255, max(r, g))
-                    px[x, y] = (nr, g, nb, new_a if d <= 8 else a)
+                    if sch_col:
+                        # Recolore brilho rosado/magenta da borda para a cor da escola preservando luminancia
+                        lum_k = max(0.35, min(1.18, lum / 170.0))
+                        nr = int(min(255, round(sch_col[0] * lum_k)))
+                        ng = int(min(255, round(sch_col[1] * lum_k)))
+                        nb = int(min(255, round(sch_col[2] * lum_k)))
+                        px[x, y] = (nr, ng, nb, new_a if d <= 10 else a)
+                    elif keep_violet:
+                        # Sombra: preserva violeta, reduzindo excesso de vermelho puro do fundo magenta
+                        nr = min(r, max(g + 25, int(b * 0.85)))
+                        px[x, y] = (nr, g, b, new_a if d <= 8 else a)
+                    else:
+                        # Remove excesso de azul que cria o rosa, preservando dourado/laranja quente
+                        nb = max(0, min(b, int(g * 0.55)))
+                        nr = min(255, max(r, g))
+                        px[x, y] = (nr, g, nb, new_a if d <= 8 else a)
                 elif d <= 8:
                     # Contorno escuro: despill neutro
                     nr = min(r, g + 4)
@@ -205,8 +253,18 @@ def cutout_magenta(
                     for cx, cy in pts:
                         px[cx, cy] = (0, 0, 0, 0)
 
-    # 7. Crop e resize
+    # 7. Crop e resize (registra se encostou nas bordas do quadro e altura antes do resize)
     bbox = im.getbbox()
+    if meta is not None and bbox:
+        bx0, by0, bx1, by1 = bbox
+        touched = []
+        if bx0 <= 2: touched.append("L")
+        if by0 <= 2: touched.append("T")
+        if bx1 >= w - 2: touched.append("R")
+        if by1 >= h - 2: touched.append("B")
+        meta["touched"] = touched
+        meta["raw_w"] = bx1 - bx0
+        meta["raw_h"] = by1 - by0
     if bbox:
         im = im.crop(bbox)
     cw, ch = im.size
@@ -218,16 +276,30 @@ def cutout_magenta(
     nh = max(1, round(ch * scale))
     im = im.resize((nw, nh), Image.LANCZOS)
 
-    # Despill final pos-LANCZOS
+    # Despill final pos-LANCZOS (inclui limpeza de pixels magenta residuais R>200, B>200, G<90)
     px2 = im.load()
     for y in range(nh):
         for x in range(nw):
             r, g, b, a = px2[x, y]
             if a < 18:
                 px2[x, y] = (0, 0, 0, 0)
+            elif (not keep_violet) and r > 195 and b > 195 and g < 95:
+                if a < 120:
+                    px2[x, y] = (0, 0, 0, 0)
+                elif sch_col:
+                    lum_k = max(0.4, min(1.15, ((r + g + b) / 3.0) / 170.0))
+                    px2[x, y] = (int(min(255, sch_col[0] * lum_k)), int(min(255, sch_col[1] * lum_k)), int(min(255, sch_col[2] * lum_k)), a)
+                else:
+                    px2[x, y] = (r, g, min(b, int(g * 0.75 + 40)), a)
             elif a < 220 and (min(r, b) - g) > 18 and (r >= b - 20):
                 if (r + g + b) / 3.0 > 100:
-                    px2[x, y] = (r, g, min(b, int(g * 0.8)), a)
+                    if sch_col:
+                        lum_k = max(0.4, min(1.15, ((r + g + b) / 3.0) / 170.0))
+                        px2[x, y] = (int(min(255, sch_col[0] * lum_k)), int(min(255, sch_col[1] * lum_k)), int(min(255, sch_col[2] * lum_k)), a)
+                    elif keep_violet:
+                        px2[x, y] = (min(r, int(b * 0.85)), g, b, a)
+                    else:
+                        px2[x, y] = (r, g, min(b, int(g * 0.8)), a)
                 else:
                     px2[x, y] = (min(r, g + 6), g, min(b, g + 6), a)
 
@@ -236,6 +308,86 @@ def cutout_magenta(
         canvas.paste(im, (pad, pad), im)
         return canvas
     return im
+
+
+def cutout_magenta(
+    img_path: Path,
+    size: int = 300,
+    moldura: bool = False,
+    pad: int = 0,
+    fit_max: bool = False,
+    tol: float = 122.0,
+    school: str | None = None,
+    meta: dict | None = None,
+) -> Image.Image:
+    im = Image.open(img_path)
+    return cutout_image(im, size=size, moldura=moldura, pad=pad, fit_max=fit_max, tol=tol, school=school, meta=meta)
+
+
+def find_grid_lines(im: Image.Image):
+    """Detecta as linhas pretas divisorias de uma folha 2x2 na faixa 35%..65%."""
+    rgb = im.convert("RGB")
+    w, h = rgb.size
+    px = rgb.load()
+
+    def is_dark(c):
+        return c[0] < 60 and c[1] < 60 and c[2] < 60
+
+    x0, x1 = int(w * 0.35), int(w * 0.65)
+    best_x, best_xv = w // 2, 0.0
+    step_y = max(1, h // 200)
+    samples_y = len(range(0, h, step_y))
+    for x in range(x0, x1):
+        cnt = sum(1 for y in range(0, h, step_y) if is_dark(px[x, y]))
+        frac = cnt / max(1, samples_y)
+        if frac > best_xv:
+            best_xv, best_x = frac, x
+
+    y0, y1 = int(h * 0.35), int(h * 0.65)
+    best_y, best_yv = h // 2, 0.0
+    step_x = max(1, w // 200)
+    samples_x = len(range(0, w, step_x))
+    for y in range(y0, y1):
+        cnt = sum(1 for x in range(0, w, step_x) if is_dark(px[x, y]))
+        frac = cnt / max(1, samples_x)
+        if frac > best_yv:
+            best_yv, best_y = frac, y
+
+    found_v = best_xv >= 0.45
+    found_h = best_yv >= 0.45
+    return (best_x if found_v else w // 2), (best_y if found_h else h // 2), found_v, found_h
+
+
+def cutout_grid(
+    img_path: Path,
+    out_prefix: Path,
+    size: int = 300,
+    margin: int = 12,
+    tol: float = 122.0,
+    school: str | None = None,
+):
+    """Recorta folha 2x2 (C, R, E, L) com deteccao de linhas pretas + margem interna."""
+    im = Image.open(img_path).convert("RGBA")
+    w, h = im.size
+    gx, gy, found_v, found_h = find_grid_lines(im)
+    m = max(0, margin)
+    mo = min(6, m)
+    boxes = [
+        ("C", (mo, mo, max(mo + 1, gx - m), max(mo + 1, gy - m))),
+        ("R", (min(w - 1, gx + m), mo, max(gx + m + 1, w - mo), max(mo + 1, gy - m))),
+        ("E", (mo, min(h - 1, gy + m), max(mo + 1, gx - m), max(gy + m + 1, h - mo))),
+        ("L", (min(w - 1, gx + m), min(h - 1, gy + m), max(gx + m + 1, w - mo), max(gy + m + 1, h - mo))),
+    ]
+    out_prefix.parent.mkdir(parents=True, exist_ok=True)
+    results = {}
+    for rar, box in boxes:
+        cell = im.crop(box)
+        meta = {}
+        cut = cutout_image(cell, size=size, moldura=False, fit_max=False, tol=tol, school=school, meta=meta)
+        dst = out_prefix.parent / f"{out_prefix.name}_{rar}.png"
+        cut.save(dst, "PNG", optimize=True)
+        results[rar] = {"path": str(dst), "size": cut.size, "meta": meta}
+    return {"gx": gx, "gy": gy, "found_v": found_v, "found_h": found_h, "cells": results}
 
 
 def process_additive(img_path: Path, size: int = 512) -> Image.Image:
@@ -274,8 +426,11 @@ def main():
     p.add_argument("--saida", default="public/img/ui", help="Pasta de saída no modo --lote")
     p.add_argument("--moldura", action="store_true", help="Apaga também o magenta interno (molduras 9-slice)")
     p.add_argument("--aditivo", action="store_true", help="Imagem aditiva sobre fundo preto (sem chroma key)")
+    p.add_argument("--grade", action="store_true", help="Folha 2x2 de fusão: gera <saida>_C/_R/_E/_L.png")
+    p.add_argument("--escola", choices=sorted(SCHOOL_COLORS.keys()), help="Escola do herói (recolore brilhos rosados nas bordas)")
+    p.add_argument("--margem", type=int, default=12, help="Margem interna em px no modo --grade (padrão 12)")
     p.add_argument("--tol", type=float, default=122.0, help="Tolerância de distância de cor do chroma key (padrão 122)")
-    p.add_argument("args", nargs="*", help="Arquivo único: <entrada> <saida.png> [tamanho] | Lote: [alturaPadrão]")
+    p.add_argument("args", nargs="*", help="Arquivo único: <entrada> <saida.png|prefixo> [tamanho] | Lote: [alturaPadrão]")
     ns = p.parse_args()
 
     if ns.lote:
@@ -326,10 +481,17 @@ def main():
     src, dst = Path(ns.args[0]), Path(ns.args[1])
     sz = int(ns.args[2]) if len(ns.args) >= 3 else (512 if ns.moldura else 300)
     dst.parent.mkdir(parents=True, exist_ok=True)
+    if ns.grade:
+        prefix = dst.with_suffix("") if dst.suffix.lower() == ".png" else dst
+        info = cutout_grid(src, prefix, size=sz, margin=ns.margem, tol=ns.tol, school=ns.escola)
+        div = f"div=({info['gx']},{info['gy']}) achou={'VH' if info['found_v'] and info['found_h'] else ('V' if info['found_v'] else ('H' if info['found_h'] else 'MEIO'))}"
+        sizes = " ".join(f"{r}:{info['cells'][r]['size'][0]}x{info['cells'][r]['size'][1]}" for r in ("C", "R", "E", "L"))
+        print(f"{prefix.name} [grade {div}] {sizes}")
+        return
     if ns.aditivo:
         im = process_additive(src, size=sz)
     else:
-        im = cutout_magenta(src, size=sz, moldura=ns.moldura, fit_max=ns.moldura, tol=ns.tol)
+        im = cutout_magenta(src, size=sz, moldura=ns.moldura, fit_max=ns.moldura, tol=ns.tol, school=ns.escola)
     im.save(dst, "PNG", optimize=True)
     print(f"{dst.name}: {im.size[0]}x{im.size[1]}")
 

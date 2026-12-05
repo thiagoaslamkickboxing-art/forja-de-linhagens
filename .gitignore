@@ -4,3 +4,4 @@ dist/
 tools/baseline/out/
 tools/**/__pycache__/
 arte_ui_bruta/
+img/novas/
