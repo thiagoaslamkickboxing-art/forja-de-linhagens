@@ -26,6 +26,45 @@ function artKey(c,rar){
   return c.id+"b";
 }
 const EART={g:"e_g",r:"e_r",m:"e_r",b:"e_b",a:"e_a",boss:"e_a",l:"e_l",h:"e_h",s:"e_s",f:"e_f"};
+const ENAME_TH={
+  swamp:{g:"Sapo-Guerreiro",r:"Lagartixa do Brejo",b:"Troll do Lodo",a:"Tartaruga Couraçada",f:"Libélula-Vampira",h:"Acólita do Brejo",l:"Crocodilo de Carga",s:"Gosma do Pântano",split:"Gosminha do Pântano"},
+  sand:{g:"Múmia Sentinela",r:"Escaravelho Corredor",b:"Golem de Arenito",a:"Guarda Chacal",f:"Abutre das Dunas",h:"Sacerdote do Sol Negro",l:"Escorpião Investidor",s:"Elemental de Areia",split:"Redemoinho de Areia"},
+  snow:{g:"Kobold do Gelo",r:"Lobo da Nevasca",b:"Yeti Corrompido",a:"Troll de Gelo",f:"Harpia Glacial",h:"Xamã da Geada",l:"Carneiro das Montanhas",s:"Boneco de Neve Maldito",split:"Bola de Neve Maldita"},
+  lava:{g:"Diabrete de Brasa",r:"Lagarto de Lava",b:"Gigante de Magma",a:"Cavaleiro de Obsidiana",f:"Morcego de Fogo",h:"Cultista das Cinzas",l:"Javali Flamejante",s:"Gosma de Magma",split:"Gotinha de Magma"},
+  abyss:{g:"Cria do Vazio",r:"Cão do Vazio",b:"Colosso do Abismo",a:"Cavaleiro Amaldiçoado",f:"Olho Alado",h:"Sacerdote do Vazio",l:"Corcel do Pesadelo",s:"Bolha do Vazio",split:"Bolhinha do Vazio"}
+};
+const REALM_ENEMY_CODES=["g","r","b","a","f","h","l","s","s_split"];
+const EIMG_TRY={},EIMG_WARN={};
+function loadRealmEnemies(th,onLoad){
+  if(!th||th==="forest")return;
+  for(const cd of REALM_ENEMY_CODES){
+    const key="e_"+th+"_"+cd;
+    if(IMG[key]||EIMG_TRY[key])continue;
+    EIMG_TRY[key]=1;
+    const im=new Image();im.decoding="async";
+    im.onload=()=>{IMG[key]=im;ART_CACHE.clear();if(onLoad)onLoad(key,im)};
+    im.onerror=()=>{if(!EIMG_WARN[key]){EIMG_WARN[key]=1;console.warn("[forja] arte de inimigo ausente (fallback goblins): img/"+key+".png")}};
+    im.src="img/"+key+".png";
+  }
+}
+function enemyArtKey(eOrK,thOverride){
+  const isObj=eOrK&&typeof eOrK==="object";
+  const k=isObj?eOrK.k:eOrK;
+  if(k==="boss")return thOverride?BOSS[thOverride][0]:bossFor(G.wave)[0];
+  const th=thOverride||battleTheme();
+  if(!th||th==="forest")return EART[k];
+  const want=(isObj&&eOrK.fromSplit)?("e_"+th+"_s_split"):(k==="m"?("e_"+th+"_r"):("e_"+th+"_"+k));
+  return IMG[want]?want:EART[k];
+}
+function enemyName(k,th,fromSplit){
+  const tb=ENAME_TH[th||battleTheme()];
+  if(tb){
+    if(fromSplit&&tb.split)return tb.split;
+    if(tb[k])return tb[k];
+  }
+  const base=ET[k]?ET[k].n:k;
+  return base.charAt(0).toUpperCase()+base.slice(1);
+}
 // Atlas de animação quadro a quadro dos inimigos (carregados 1x; funciona em file:// e HTTP/PWA)
 const ENEMY_ANIM={};
 (function loadEnemyAnims(){

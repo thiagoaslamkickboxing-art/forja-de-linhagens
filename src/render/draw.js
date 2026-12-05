@@ -48,7 +48,7 @@ function draw(){
     for(let c=0;c<LANES;c++){const o=pv[c];if(!o.n)continue;const y=SY(0.5),x=SX(c,0.5),hot=o.n>=Math.max(4,G.next.list.length*0.3);
       const lab="×"+o.n,w=fh*0.36+ctx.measureText(lab).width+12;rr(x-w/2,y-fh*0.2,w,fh*0.4,fh*0.2);ctx.fillStyle=hot?"#5a1d0ecc":"#000b";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=o.top==="boss"?"#ffb83d":hot?"#ff7a5c":"#ffffff55";ctx.stroke();
       const k=o.top,F=FOES[G.ph.th],lk=k==="g"?F.g:(k==="r"||k==="m")?F.r:k==="b"?F.b:k==="boss"?F.boss:XL[k],pp=lk[0].split(",");
-      const isz=fh*0.42,pk=k==="boss"?bossFor(G.wave)[0]:EART[k],pim=IMG[pk]||IMG[EART[k]];if(pim){const a2=artCanvas("pv"+pk,pim,isz*0.9*dpr,"",""),aw=a2.width/dpr,ah=a2.height/dpr;ctx.drawImage(a2,x-w/2+4+(isz-aw)/2,y-ah/2,aw,ah)}else ctx.drawImage(sprite({r:pp[0],c:pp[1],a:pp[2],b:false,t:1},lk[1],0,isz,true,0),x-w/2+2,y-isz*0.58,isz,isz);
+      const isz=fh*0.42,pk=enemyArtKey(k),pim=IMG[pk]||IMG[EART[k]];if(pim){const a2=artCanvas("pv"+pk,pim,isz*0.9*dpr,"",""),aw=a2.width/dpr,ah=a2.height/dpr;ctx.drawImage(a2,x-w/2+4+(isz-aw)/2,y-ah/2,aw,ah)}else ctx.drawImage(sprite({r:pp[0],c:pp[1],a:pp[2],b:false,t:1},lk[1],0,isz,true,0),x-w/2+2,y-isz*0.58,isz,isz);
       ctx.fillStyle="#fff";ctx.fillText(lab,x-w/2+fh*0.36+6,y+1)}
     ctx.textBaseline="alphabetic";
     if(G.next.pat!=="linha"){ctx.font=`700 ${Math.max(12,fh*0.19)}px "Alegreya Sans",sans-serif`;ctx.textAlign="center";const t="Próxima: "+PATN[G.next.pat];ctx.lineWidth=4;ctx.strokeStyle="#000c";ctx.strokeText(t,W/2,SY(1.5));ctx.fillStyle="#ffd24a";ctx.fillText(t,W/2,SY(1.5))}

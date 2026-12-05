@@ -33,6 +33,15 @@ SCHOOL_COLORS = {
 }
 
 
+def parse_hex_color(hex_str: str | None):
+    if not hex_str:
+        return None
+    s = hex_str.strip().lstrip("#")
+    if len(s) != 6:
+        raise ValueError(f"Cor hexadecimal inválida: {hex_str}")
+    return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+
+
 def measure_bg(px, w, h):
     samples = []
     sx, sy = max(1, w // 32), max(1, h // 32)
@@ -72,14 +81,15 @@ def cutout_image(
     fit_max: bool = False,
     tol: float = 122.0,
     school: str | None = None,
+    cor: str | None = None,
     meta: dict | None = None,
 ) -> Image.Image:
     im = im.convert("RGBA")
     w, h = im.size
     px = im.load()
     bg = measure_bg(px, w, h)
-    sch_col = SCHOOL_COLORS.get(school) if (school and school != "S") else None
-    keep_violet = (school == "S")
+    sch_col = parse_hex_color(cor) if cor else (SCHOOL_COLORS.get(school) if (school and school != "S") else None)
+    keep_violet = (school == "S" and not cor)
 
     # 1. Flood-fill a partir das bordas externas
     bg_mask = [[False] * w for _ in range(h)]
@@ -117,7 +127,7 @@ def cutout_image(
                 if moldura:
                     if is_bg_magenta(r, g, b, bg, tol):
                         bg_mask[y][x] = True
-                elif school:
+                elif school or cor:
                     dr, dg, db = r - bg[0], g - bg[1], b - bg[2]
                     dist = math.sqrt(dr * dr + dg * dg + db * db)
                     if keep_violet:
@@ -318,10 +328,11 @@ def cutout_magenta(
     fit_max: bool = False,
     tol: float = 122.0,
     school: str | None = None,
+    cor: str | None = None,
     meta: dict | None = None,
 ) -> Image.Image:
     im = Image.open(img_path)
-    return cutout_image(im, size=size, moldura=moldura, pad=pad, fit_max=fit_max, tol=tol, school=school, meta=meta)
+    return cutout_image(im, size=size, moldura=moldura, pad=pad, fit_max=fit_max, tol=tol, school=school, cor=cor, meta=meta)
 
 
 def find_grid_lines(im: Image.Image):
@@ -428,6 +439,7 @@ def main():
     p.add_argument("--aditivo", action="store_true", help="Imagem aditiva sobre fundo preto (sem chroma key)")
     p.add_argument("--grade", action="store_true", help="Folha 2x2 de fusão: gera <saida>_C/_R/_E/_L.png")
     p.add_argument("--escola", choices=sorted(SCHOOL_COLORS.keys()), help="Escola do herói (recolore brilhos rosados nas bordas)")
+    p.add_argument("--cor", help="Cor hexadecimal (ex.: #dc143c) para recolorir brilhos rosados nas bordas")
     p.add_argument("--margem", type=int, default=12, help="Margem interna em px no modo --grade (padrão 12)")
     p.add_argument("--tol", type=float, default=122.0, help="Tolerância de distância de cor do chroma key (padrão 122)")
     p.add_argument("args", nargs="*", help="Arquivo único: <entrada> <saida.png|prefixo> [tamanho] | Lote: [alturaPadrão]")
@@ -491,7 +503,7 @@ def main():
     if ns.aditivo:
         im = process_additive(src, size=sz)
     else:
-        im = cutout_magenta(src, size=sz, moldura=ns.moldura, fit_max=ns.moldura, tol=ns.tol, school=ns.escola)
+        im = cutout_magenta(src, size=sz, moldura=ns.moldura, fit_max=ns.moldura, tol=ns.tol, school=ns.escola, cor=ns.cor)
     im.save(dst, "PNG", optimize=True)
     print(f"{dst.name}: {im.size[0]}x{im.size[1]}")
 

@@ -18,7 +18,8 @@
 ## 2. Batalha
 
 - **Campo:** 5 colunas (`LANES=5`); 3 fileiras de formação (`FROWS=3`) à frente da muralha; 6 fileiras de caminho inimigo (`EROWS=6`); perspectiva com `SX/SY`.
-- **Inimigos:** descem em fila por coluna; atacam o herói que bloqueia a coluna ou a muralha. Tipos na tabela `ET` (comum, rápido, blindado, arqueiro, voador, curandeiro etc.) e um chefe por reino.
+- **Inimigos:** descem em fila por coluna; atacam o herói que bloqueia a coluna ou a muralha. Tipos na tabela `ET` (comum, rápido, bruto, blindado, voador, curandeiro, investidor, divisor e enxame) e um chefe por reino.
+  - **Exércitos por reino (corrompidos pelo Devorador do Abismo):** cada reino tem arte e nomes próprios (`ENAME_TH` e `enemyArtKey` em `src/render/sprites-bg.js`), sem alterar mecânica nem atributos (`ET`). O Reino 1 (`forest`) usa os goblins/orcs clássicos (`e_<código>.png`); os Reinos 2 a 6 (`swamp`, `sand`, `snow`, `lava`, `abyss`) trazem criaturas nativas corrompidas pelo Devorador do Abismo, carregadas sob demanda (`loadRealmEnemies`, 9 sprites por tema, incluindo a metade do divisor `e_<tema>_s_split.png` marcada por `fromSplit`). No Infinito, o exército troca a cada 5 ondas acompanhando o chefe da vez (`BOSS_ORDER`) e o tema seguinte é pré-carregado uma onda antes da troca. Se uma imagem faltar, usa o fallback dos goblins com um único `console.warn`.
 - **Heróis:** têm vida; ao chegar a 0 ficam nocauteados até o fim da onda. Papéis: Vanguarda (V), Atirador (A), Mago (M), Suporte (SUP/SUPP), Armadilheiro (ARM), Invocador (INV), Catalisador (CAT).
 - **Ouro:** invocar custa ouro; vender devolve parte (`refund`).
 - **Meteoro:** abates enchem um anel; ao completar, o jogador toca no campo e escolhe onde cai.
@@ -277,7 +278,8 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
   - Recorte: chroma key + despill + erodir 1 px + feather 1 px + remover manchas soltas → PNG com transparência.
   - Alturas: heróis 300 px · Deuses 340 px · inimigos 320 px · lacaios 220 px.
 - **Nomes de arquivo** (no repositório ficam em `public/img/`; no site, em `img/`):
-  - `img/<id>.png` (base, Deuses, inimigos `e_*`, chefes `b_*`)
+  - `img/<id>.png` (base, Deuses, inimigos do Reino 1 `e_<código>`, chefes `b_*`)
+  - `img/e_<tema>_<código>.png` e `img/e_<tema>_s_split.png` (exércitos dos Reinos 2–6: `tema` em `swamp|sand|snow|lava|abyss`, `código` em `g|r|b|a|f|h|l|s`, 320 px de altura; `swamp` no pacote Essencial e demais no Completo)
   - `img/<id>_<C|R|E|L>.png` (heróis de fusão; o Supremo usa o L)
   - `img/m_*.png` (lacaios)
 - **Efeitos visuais (`FXART`, `img/fx/`):** brilhos gerados sobre **fundo preto** e desenhados em modo aditivo; objetos sólidos (armadilhas, flecha) sobre magenta.
@@ -382,3 +384,4 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 - [ ] **Fase B — fracos no benchmark (sem ajuste, o critério só limita os fortes):** montanha −23% dos Lendários (a Barreira ao invocar só vale com inimigos em campo), fundeiro −17% e sapadora −14% dos Raros, behemoth −19% dos nível 4. O fundibulário luta corpo a corpo porque a arma do plano é `punhos`.
 - [ ] Antigo, visto no benchmark de nível 4: leviata fica ~20% acima da média dos 36.
 - [ ] Benchmarks: `tools/baseline/make-jobs-herois.js` (heróis-base e Lendários, zera o Grimório por job) e `tools/baseline/make-jobs-t4.js` (níveis 2/3/4 com `TIER`).
+- [ ] **Temporização de golpe vs. atlas:** O instante do dano do soldado depende de o atlas `e_g_atk` ter carregado (`step.js` ~151–170). Trocar por um atraso fixo por tipo (igual ao impacto atual do `e_g`), independente do atlas, e só então criar atlas para os exércitos novos.

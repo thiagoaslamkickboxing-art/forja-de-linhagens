@@ -21,6 +21,8 @@ function classify(rel, core) {
   if (/^(videos|video)\//i.test(rel)) return { pack: 'complete' };
   const bg = /^img\/fundos\/(bg|map)_([a-z]+)\.(jpg|jpeg|png|webp)$/i.exec(rel);
   if (bg) return { pack: bg[2].toLowerCase() === 'forest' ? 'essential' : 'complete', realm: bg[2] };
+  const foe = /^img\/e_(swamp|sand|snow|lava|abyss)_[a-z_]+\.(png|jpg|webp)$/i.exec(rel);
+  if (foe) { const th = foe[1].toLowerCase(); return { pack: th === 'swamp' ? 'essential' : 'complete', realm: th }; }
   if (/^img\/fundos\/menu_/i.test(rel)) return { pack: 'essential' };
   if (/^img\/menu_bg\./i.test(rel) || /^img\/icon-/i.test(rel) || /^img\/fx\//i.test(rel)) return { pack: 'essential' };
   if (/^img\/.+_[CREL]\.(png|jpg|webp)$/i.test(rel)) return { pack: 'complete' };

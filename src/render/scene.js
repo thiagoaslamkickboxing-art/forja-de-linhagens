@@ -233,7 +233,7 @@ function drawEnemy0(e,now,reachCol){
   if(e.eclipseT>0){ctx.strokeStyle="#e8a8ff";ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(x,feet,sz*0.4,sz*0.14,0,0,7);ctx.stroke()}
   if(e.weakT>0){ctx.strokeStyle="#b98cff";ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.lineDashOffset=now*20;ctx.beginPath();ctx.ellipse(x,feet,sz*0.36,sz*0.12,0,0,7);ctx.stroke();ctx.setLineDash([])}
   if(e.healK){ctx.strokeStyle=`rgb(123 255 176 / ${0.35+0.25*Math.sin(now*5)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,feet,sz*0.42,sz*0.14,0,0,7);ctx.stroke()}
-  const ek=e.k==="boss"?bossFor(G.wave)[0]:EART[e.k],eim=IMG[ek]||IMG[EART[e.k]];
+  const ek=enemyArtKey(e),eim=IMG[ek]||IMG[EART[e.k]];
   const anPack=ENEMY_ANIM[ek];
   const activeAn=anPack?((e.animSt==="atk"&&anPack.atk&&anPack.atk.ready)?anPack.atk:(anPack.walk&&anPack.walk.ready?anPack.walk:null)):null;
   ctx.save();

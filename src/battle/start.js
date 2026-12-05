@@ -25,5 +25,7 @@ function startPhase(spec,snap){
   for(const u of G.units)u.pop=0;
   G.next=genWave(G.wave);
   G.nextT=prepDurationFor(G.wave);
+  loadRealmEnemies(battleTheme());
+  if(G.ph.endless&&G.wave%5===0)loadRealmEnemies(BOSS_ORDER[Math.floor(G.wave/5)%6]);
   resize();buildBg();ui();
 }

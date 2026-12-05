@@ -43,6 +43,10 @@ function startWave(early){
     }
   }
   if(G.ph.endless&&G.wave>1&&G.wave%10===1){const a=AFF[Math.floor(Math.random()*AFF.length)];G.aff.push(a.n);if(a.hp)G.affHp*=a.hp;if(a.d)G.affD*=a.d;if(a.s)G.affS*=a.s;if(a.fly)G.affFly+=a.fly;if(a.shield)G.affSh+=a.shield;toast("Afixo da fenda: "+a.n,"Ele se acumula até o fim da corrida.");G.next=genWave(G.wave)}
+  if(G.ph.endless){
+    loadRealmEnemies(battleTheme());
+    if(G.wave%5===0)loadRealmEnemies(BOSS_ORDER[Math.floor(G.wave/5)%6]);
+  }
   if(G.ph.endless&&G.bgTh!==battleTheme())buildBg();
   G.started=true;G.angel=0;G.celRev=0;const w=G.next||genWave(G.wave);G.queue=w.list.map(e=>({...e}));G.next=null;G.waveT=0;G.waveN=G.queue.length;G.inWave=true;sfx("wave");
   for(const u of [...G.units])if(!u.minion&&!u.down){u.rebirth=0;u.revivedWave=0;u.healBudget=u.mhp*HEAL_CAP_PER_SEC;const ab=ABIL[u.cls];if(ab&&ab.minion)spawnMinion(u);else if(ab&&ab.trap&&!G.traps.some(t=>t.owner===u))plantTrap(u)}
@@ -63,6 +67,8 @@ function spawn(k,col,y){
   const hp=hpBase(n)*T.hp*(k==="boss"&&!(!G.ph.endless&&n===G.ph.waves)?0.55:1)*(k==="boss"&&G.ph.bossHpMult?G.ph.bossHpMult:1);
   const gm=G.ph.type==="treasure"?1.5:1;
   const dm=k==="boss"&&G.ph.bossDpsMult?G.ph.bossDpsMult:1;
-  G.enemies.push({k,col,x:col,y:y==null?-0.7:y,lk:lk[0],eh:lk[1],hp,max:hp,dps:dpsBase(n)*T.dps*dm,spd:T.spd*G.affS,sz:T.sz,boss:k==="boss",fly:!!T.fly,shield:!!T.shield,healK:T.heal?1:0,split:!!T.split,wall:T.wall,gold:Math.max(1,Math.round((3+Math.floor(n/4))*T.gold*gm)),hitT:0,slowT:0,slowF:0,stunT:0,stunCd:0,burnT:0,burnD:0,burnG:0,burnK:0,poisT:0,poisD:0,poisS:0,weakT:0,weakA:0,markT:0,lumenT:0,umbraT:0,eclipseT:0,shatter:0,reactCd:0,bleedT:0,bleedD:0,liftT:0,liftCd:0,fractT:0,blindT:0,bonus:0,acd:0.5,fight:0,roar:k==="boss"?5:0,dead:false,walk:Math.random()*6,lim:WALLY});
+  const en={k,col,x:col,y:y==null?-0.7:y,lk:lk[0],eh:lk[1],hp,max:hp,dps:dpsBase(n)*T.dps*dm,spd:T.spd*G.affS,sz:T.sz,boss:k==="boss",fly:!!T.fly,shield:!!T.shield,healK:T.heal?1:0,split:!!T.split,wall:T.wall,gold:Math.max(1,Math.round((3+Math.floor(n/4))*T.gold*gm)),hitT:0,slowT:0,slowF:0,stunT:0,stunCd:0,burnT:0,burnD:0,burnG:0,burnK:0,poisT:0,poisD:0,poisS:0,weakT:0,weakA:0,markT:0,lumenT:0,umbraT:0,eclipseT:0,shatter:0,reactCd:0,bleedT:0,bleedD:0,liftT:0,liftCd:0,fractT:0,blindT:0,bonus:0,acd:0.5,fight:0,roar:k==="boss"?5:0,dead:false,walk:Math.random()*6,lim:WALLY};
+  G.enemies.push(en);
   if(y==null)puff(col,-0.3,6,"#b98cff",1,0.4,0.05);
+  return en;
 }

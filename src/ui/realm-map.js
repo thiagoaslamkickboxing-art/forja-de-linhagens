@@ -5,7 +5,7 @@ function initRealm(){
 }
 function foeIcon(k,th,size){
   const el=document.createElement("canvas"),S=size*2;el.width=el.height=S;el.style.width=el.style.height=size+"px";el.className="ico";
-  const c=el.getContext("2d"),ek=k==="boss"?BOSS[th][0]:EART[k],im=IMG[ek]||IMG[EART[k]];
+  const c=el.getContext("2d"),ek=enemyArtKey(k,th),im=IMG[ek]||IMG[EART[k]];
   if(im){const sc2=Math.min(S*0.92/im.width,S*0.92/im.height),w=im.width*sc2,h=im.height*sc2;c.drawImage(im,(S-w)/2,(S-h)/2,w,h);return el}
   const F=FOES[th],lk=k==="g"?F.g:(k==="r"||k==="m")?F.r:k==="b"?F.b:k==="boss"?F.boss:XL[k],p=lk[0].split(",");
   c.save();c.translate(S/2,S*0.58);c.scale(S*0.76,S*0.76);paintHero(c,{r:p[0],c:p[1],a:p[2],b:false,t:k==="boss"?3:1},lk[1],k==="boss"?45:0,true,0);c.restore();
@@ -268,12 +268,17 @@ function openPre(r,s,hard){
   else if(hard){pm.hidden=false;pm.innerHTML="<b>Modo Difícil:</b> inimigos com vida ×1,8 · recompensas ×2 e +1 gema por vitória."}
   else pm.hidden=true;
   $("preWaves").textContent=ph.waves+" ondas";
-  const pf=$("preFoes");pf.textContent="";
-  for(const k of predictedFoes(ph)){
-    const el=document.createElement("div");el.className="pFoe"+(k==="boss"?" boss":"");
-    const nm=k==="boss"?BOSS[ph.th][1]:ET[k].n.charAt(0).toUpperCase()+ET[k].n.slice(1);
-    el.append(foeIcon(k,ph.th,24),nm);pf.appendChild(el);
-  }
+  const pf=$("preFoes");
+  const drawPreFoes=()=>{
+    pf.textContent="";
+    for(const k of predictedFoes(ph)){
+      const el=document.createElement("div");el.className="pFoe"+(k==="boss"?" boss":"");
+      const nm=k==="boss"?BOSS[ph.th][1]:enemyName(k,ph.th);
+      el.append(foeIcon(k,ph.th,24),nm);pf.appendChild(el);
+    }
+  };
+  drawPreFoes();
+  loadRealmEnemies(ph.th,()=>{if(preSpec&&!preSpec.endless&&preSpec.r===r&&preSpec.s===s&&preSpec.hard===!!hard&&$("preOv").classList.contains("on"))drawPreFoes()});
   const po=$("preObjs");po.textContent="";
   const objs=["Vencer a fase","Manter a muralha acima de 70%",ph.star3.t];
   objs.forEach((txt,idx)=>{
