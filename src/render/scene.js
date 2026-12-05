@@ -157,10 +157,25 @@ function drawUnit(u,x,y,ghost){
     const idle=Math.sin(now*2.2+u.col*1.7+u.r)*0.025,p=u.atk>0?1-u.atk/0.3:-1,sw=p>=0?Math.sin(p*Math.PI):0;
     const lunge=c.role==="V"?-sw*fh*0.2:0,lean=c.role==="V"?0:-sw*0.1;
     if(c.tier>=4&&!own&&!leg){ctx.globalAlpha=0.5+0.2*Math.sin(now*3);const gr=ctx.createRadialGradient(x,base-hpx*0.45,0,x,base-hpx*0.45,hpx*0.7);gr.addColorStop(0,rarc+"aa");gr.addColorStop(1,rarc+"00");ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,base-hpx*0.45,hpx*0.7,0,7);ctx.fill();ctx.globalAlpha=ghost?0.9:1}
+    const hA=ghost?null:heroAnim(artKey(c,ur));
+    if(hA){
+      // Animação quadro a quadro: laço parado defasado por herói; golpe novo quando u.atkN muda (só visual)
+      const hk=artKey(c,ur);
+      if(u._hK!==hk){u._hK=hk;u._hN=u.atkN||0;u._hAs=-99}
+      const A=hA.atk&&hA.atk.ready?hA.atk:null,aDur=A?A.meta.frames.length/A.meta.fps:0;
+      if((u.atkN||0)!==u._hN){u._hN=u.atkN||0;if(A&&now-u._hAs>aDur*0.6)u._hAs=now}
+      const el=now-u._hAs,pk=(A&&el>=0&&el<aDur)?A:hA.idle,m=pk.meta,nf=m.frames.length;
+      const fi=pk===A?Math.min(nf-1,Math.floor(el*m.fps)):Math.floor((now+u.col*0.37+u.r*0.53)*m.fps)%nf;
+      const fr=m.frames[fi],s2=hpx/(m.refH||m.pivot.y);
+      ctx.save();ctx.translate(x,base+lunge);ctx.scale(u.face||1,1);
+      ctx.drawImage(pk.img,fr.x,fr.y,fr.w,fr.h,-m.pivot.x*s2,-m.pivot.y*s2,fr.w*s2,fr.h*s2);
+      ctx.restore();
+    }else{
     ctx.save();ctx.translate(x,base+lunge+pd*0.4);ctx.rotate(lean*(u.face||1));ctx.scale((u.face||1)*(1-idle*0.5),1+idle);
     ctx.drawImage(art,-aw/2,-ah+pd,aw,ah);
     if(sw>0.2&&c.role!=="V"){ctx.globalAlpha=sw*0.55;ctx.fillStyle=`hsl(${c.h2} 95% 72%)`;ctx.beginPath();ctx.arc(aw*0.3,-ah*0.62,hpx*0.14*sw,0,7);ctx.fill();ctx.globalAlpha=1}
     ctx.restore();
+    }
     if(c.tier>=4&&!own){ctx.strokeStyle="#ffe9a3";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,base-hpx*1.02+Math.sin(now*2)*2,hpx*0.16,hpx*0.045,0,0,7);ctx.stroke()}
   }else{
   if(u.down){

@@ -92,6 +92,9 @@ const ENEMY_ANIM={};
     }
   });
 })();
+// Heróis: atlas "h_<artKey>" (idle em laço + atk), gerados por tools/anim_combo.py e carregados acima.
+// Só visual: o momento do disparo continua no step.js. Sem atlas, o herói usa a arte parada de sempre.
+function heroAnim(k){const p=ENEMY_ANIM["h_"+k];return p&&p.idle&&p.idle.ready?p:null}
 const BOSS={forest:["b_forest","Rei Goblin"],swamp:["b_swamp","Bruxa do Pântano"],sand:["b_sand","Faraó Esquecido"],snow:["b_snow","Wyrm de Gelo"],lava:["b_lava","Senhor do Magma"],abyss:["b_abyss","Devorador do Abismo"]};
 const BOSS_ORDER=["forest","swamp","sand","snow","lava","abyss"];
 function bossFor(n){return BOSS[G.ph.endless?BOSS_ORDER[Math.floor((n-1)/5)%6]:G.ph.th]}

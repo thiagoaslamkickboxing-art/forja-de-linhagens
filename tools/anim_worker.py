@@ -601,7 +601,7 @@ def main():
     if OUT_DIR.exists():
         idx_map = {}
         full_meta = {}
-        pat_j = re.compile(r"^(e_[a-zA-Z0-9]+)_(walk|atk)\.json$")
+        pat_j = re.compile(r"^([eh]_[A-Za-z0-9_]+?)_(walk|atk|idle)\.json$")  # inclui heróis do anim_combo.py
         for jf in sorted(OUT_DIR.glob("*.json")):
             if jf.name == "index.json":
                 continue

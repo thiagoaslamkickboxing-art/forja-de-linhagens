@@ -2,5 +2,9 @@
   "e_g": {
     "atk": "img/anim/e_g_atk.json",
     "walk": "img/anim/e_g_walk.json"
+  },
+  "h_runas": {
+    "atk": "img/anim/h_runas_atk.json",
+    "idle": "img/anim/h_runas_idle.json"
   }
 }

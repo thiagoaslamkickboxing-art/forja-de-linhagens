@@ -286,8 +286,10 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Fundos:** `img/fundos/` (batalha por reino 1080×1920, mapas de fases 1080×3840, menus).
 - **Animação quadro a quadro:**
   - Vídeo no Flow (“Frames to video”, sprite como quadro inicial, fundo magenta, câmera fixa, sem sombra) salvo em `tools/anim-fonte/` → `tools/anim.ps1` extrai quadros → atlas `public/img/anim/<id>_<walk|atk>.png` + json + `manifest.js`.
-  - **Inimigos:** WALK + ATTACK.
-  - **Heróis:** só ATTACK, por prioridade (base → Deuses → nível 4 → níveis 2/3), carregando só os heróis do deck.
+  - **Vídeo único de 8 s (preferido):** 0–4,5 s ciclo, 4,5–5,5 s pausa, 5,5–7 s um golpe, 7–8 s parado. `python tools/anim_combo.py [--id <nome>]` lê `tools/anim-fonte/<artKey>.mp4` (herói, ex. `runas.mp4`, `dragao_L.mp4`) ou `e_<chave>.mp4` (inimigo), acha o golpe pelo pico de movimento e o ciclo pelo par de quadros mais parecido antes dele, usa recorte fixo e a mesma escala nos dois estados, e gera `public/img/anim/h_<artKey>_idle|atk.webp` (ou `e_<chave>_walk|atk`) + json (`refH` = altura do personagem no atlas) e regenera `index.json`/`manifest.js`. Prévias GIF em `tools/anim-fonte/preview/` (fora do site). Requer `pip install pillow numpy` (+ `scipy` opcional) e ffmpeg.
+  - **Inimigos:** WALK + ATTACK. Atenção: o momento do dano do inimigo ainda depende de existir atlas (§13); não gerar atlas de inimigo antes de desacoplar.
+  - **Heróis:** IDLE em laço (defasado por herói) + ATTACK disparado quando `u.atkN` muda (`heroAnim()` em `sprites-bg.js`, desenho em `drawUnit`). Só visual: o disparo continua no `step.js`. Sem atlas, usa a arte parada. Atlas por `artKey` (nível 2–4 com arte própria por raridade precisa de vídeo por raridade). Herói com brilho de raridade perde o brilho quando animado (pendente). Primeiro: `runas` (Mestre das Runas).
+  - **Enquadramento no Flow:** personagem com ~60% da altura e margem nas laterais; quando o clarão do golpe encosta na borda do vídeo, o extrator suaviza, mas sobra um resto de caixa.
 - **Vídeos:**
   - `videos/` (Deuses `v_<id>.mp4`, abertura).
   - Comprimir para 720×1280, 2–4 MB (HandBrake “Fast 720p30”).
