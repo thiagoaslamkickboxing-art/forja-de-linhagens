@@ -11,7 +11,8 @@ function startPhase(spec,snap){
     curRealm=sp.r;curHard=sp.hard;
   }
   stopMenuMusic();
-  G=fresh(spec&&spec.seed!=null?{...sp,seed:spec.seed}:sp);sel=null;drag=null;SPR.clear(); // semente explícita (PvP/repetição) atravessa normSpec
+  if(!(spec&&spec.pvp)&&typeof PVPS!=="undefined")PVPS=null;
+  G=fresh(spec&&(spec.seed!=null||spec.pvp)?{...sp,seed:spec.seed,pvp:spec.pvp}:sp);sel=null;drag=null;SPR.clear(); // semente explícita (PvP/repetição) atravessa normSpec
   if(window.AUDIO)window.AUDIO.playMusic(battleMusicId(),1.2);
   $("menuBg").classList.remove("in");
   document.body.className="game";
@@ -28,4 +29,5 @@ function startPhase(spec,snap){
   loadRealmEnemies(battleTheme());
   if(G.ph.endless&&G.wave%5===0)loadRealmEnemies(BOSS_ORDER[Math.floor(G.wave/5)%6]);
   resize();buildBg();ui();
+  if(typeof pvpHud==="function")pvpHud();
 }

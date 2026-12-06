@@ -30,6 +30,7 @@ function fresh(spec){
     if(ck==="fast30"||ck==="fastNoMet")g.affS*=1.3;
     if(ck==="block15")g.blocked=new Set([0,4]);
   }
+  if(spec&&spec.pvp){g.pvp=spec.pvp;g.fixedLv=PVP.lv;g.ph.n=g.ph.rn=spec.pvp.mode==="race"?"Corrida da semana":"Duelo"} // PvP (teste): nível nivelado, ver battle/pvp.js
   rndSeed(g.seed);g.stepN=0;recStart(g); // sorteio da partida (rnd), passos fixos e gravação das ações (battle/replay.js)
   return g;
 }
@@ -59,7 +60,7 @@ function healHero(u,amt){
   return allow;
 }
 function addUnit(cls,col,r,rar,lvf){
-  const c=C[cls],ur=(rar&&RAR[rar])?rar:(c.rar||"C"),ul=lvf!=null?lvf:(c.tier===1?(G&&G.fixedLv?dpow(1.12,G.fixedLv-1):heroLvf(cls)):1);
+  const c=C[cls],ur=(rar&&RAR[rar])?rar:(c.rar||"C"),ul=lvf!=null?lvf:(c.tier===1?(G&&G.fixedLv?dpow(1.12,G.fixedLv-1+(G.pvp?(RAR_LV_OFF[c.rar]||0):0)):heroLvf(cls)):1);
   const ab=ABIL[cls];
   const u={cls,col,r,x:col,y:uy(r),rar:ur,lvf:ul,pw:RAR[ur].m*ul,cd:rnd()*0.4,atk:0,face:1,buff:0,auraSpd:0,auraDmg:0,auraDr:0,auraSlow:0,stun:0,pop:1,down:false,hpT:0,hk:rnd(),trapT:ab&&ab.trapCd?ab.trapCd:0,echoT:ab&&ab.echoCd?ab.echoCd:0,atkN:0,revivedWave:0,dmgDone:0};
   u.mhp=heroMaxHp(u);u.hp=u.mhp;u.healBudget=u.mhp*HEAL_CAP_PER_SEC;

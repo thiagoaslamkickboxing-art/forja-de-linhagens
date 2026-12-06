@@ -9,7 +9,8 @@ const CODES=[
   {hash:"0effa7331de3e5e3ba2b868c1618dcdae11c9483f93150508c3ded8a5d677e13",reward:{coins:99999,gems:99999},reuse:false}, // desenvolvedor: 99999 moedas e gemas, uma vez por save
   {hash:"93409d8211b54aacd3e0006f6f96d8686e5f6909e7f3f8b6001e4ad0d9972158",reward:{maxCur:true},reuse:true},  // desenvolvedor: moedas e gemas no máximo
   {hash:"5c324f368e2ea9a95f2ea712f944bc6e70742cb704e911106faf31a43828b24f",reward:{unlockAll:true},reuse:true}, // desenvolvedor: tudo liberado (guarda cópia do save antes)
-  {hash:"1e2b8c87125a30365add112c7ed3fca1a1b8d674bb22045f275501c185e1f7e1",reward:{restoreSave:true},reuse:true} // desenvolvedor: volta o save guardado antes do "tudo liberado"
+  {hash:"1e2b8c87125a30365add112c7ed3fca1a1b8d674bb22045f275501c185e1f7e1",reward:{restoreSave:true},reuse:true}, // desenvolvedor: volta o save guardado antes do "tudo liberado"
+  {hash:"04418efe3a3d721d98dacf0e3811621602db6ac31aec06d5ede660dc057c3a87",reward:{pvpTest:true},reuse:true} // desenvolvedor: liga o PvP de teste (localStorage, fora do save)
 ];
 const DEV_MAX_CUR=9999999,DEV_BACKUP_KEY="forja-progresso-v2-backup-dev";
 // Guarda o save atual uma única vez (não sobrescreve um backup que já existe: aplicar duas vezes não perde o original)
@@ -108,6 +109,10 @@ async function redeemCode(){
     const ws=weekSchool(),it=document.createElement("div");it.className="cit";
     it.textContent="Loja renovada como em uma semana nova"+(ws?" · Escola da Semana: "+SCH[ws].n:"")+".";its.appendChild(it);
     box.append(tit,its);res.appendChild(box);inp.value="";persist();sfx("win");renderHome();return;
+  }
+  if(rw.pvpTest){
+    try{localStorage.setItem(PVP_FLAG,"1")}catch(e){}
+    inp.value="";sfx("win");toast("PvP de teste ligado","Toque na Fenda Sem Fim para escolher o modo");openPvpMenu();return;
   }
   if(rw.restoreSave){
     let raw=null;try{raw=localStorage.getItem(DEV_BACKUP_KEY)}catch(e){}

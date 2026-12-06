@@ -175,7 +175,7 @@ function renderRealmMap(){
         const prevNm=isFenda?REALMS[5].n:REALMS[curRealm-1].n;
         sfx("no");hToast("Libera ao vencer a fase 10 de "+prevNm);return;
       }
-      if(isFenda){startPhase({endless:true});return}
+      if(isFenda){if(typeof pvpOn==="function"&&pvpOn()){openPvpMenu();return}startPhase({endless:true});return}
       openRealmMap();
     };
   }

@@ -33,6 +33,7 @@
   "src/battle/finish.js",
   "src/battle/fusion.js",
   "src/battle/replay.js",
+  "src/battle/pvp.js",
   "src/render/warriors.js",
   "src/render/art.js",
   "src/render/fx.js",

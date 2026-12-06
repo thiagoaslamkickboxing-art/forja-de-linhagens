@@ -13,6 +13,7 @@ function frame(t){
         try{step(STEP_DT)}catch(err){warnOnce("step:"+(err&&err.message||err),"Erro em step: "+err)}
         stepAcc-=STEP_DT;n++;
       }
+      if(G&&G.pvp&&typeof pvpTick==="function")try{pvpTick()}catch(err){warnOnce("pvpTick","Erro no PvP: "+err)}
       if(G){
         try{draw()}catch(err){warnOnce("draw:"+(err&&err.message||err),"Erro em draw: "+err)}
         uiT+=dt;

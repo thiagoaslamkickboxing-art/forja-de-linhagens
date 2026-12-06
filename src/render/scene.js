@@ -234,6 +234,7 @@ function drawEnemy0(e,now,reachCol){
   const s=sc(e.y),x=SX(e.x,e.y),y=SY(e.y),p=e.lk.split(","),sz=fh*1.18*e.sz*s;
   const feet=y+fh*0.32*s,moving=e.y<e.lim-0.01&&e.stunT<=0,bob=moving?Math.abs(Math.sin(e.walk))*sz*0.05:0,tilt=moving?Math.sin(e.walk)*0.08:0,lunge=e.fight>0?Math.sin(e.fight/0.25*Math.PI)*fh*0.15*s:0,k=e.hitT>0?1.1:1;
   ctx.beginPath();ctx.ellipse(x,feet+(e.fly?fh*0.25*s:0),sz*0.26,sz*0.07,0,0,7);ctx.fillStyle="#0007";ctx.fill();
+  if(e.sent){ctx.save();ctx.strokeStyle="#ff4d3d";ctx.lineWidth=2.6;ctx.setLineDash([6,4]);ctx.lineDashOffset=-now*24;ctx.beginPath();ctx.ellipse(x,feet,sz*0.44,sz*0.15,0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.font="bold "+Math.max(11,sz*0.22)+"px sans-serif";ctx.textAlign="center";ctx.fillStyle="#ff6b5a";ctx.fillText("⚔",x,feet-sz*1.08);ctx.restore()} // envio do adversário (PvP)
   if(reachCol){
     const flyOff=e.fly?fh*0.25*s:0;
     ctx.save();

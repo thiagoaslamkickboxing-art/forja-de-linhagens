@@ -2394,3 +2394,26 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
 .runeTime.over svg { stroke: #ff6a55; filter: drop-shadow(0 0 2px rgba(255, 70, 50, 0.9)); }
 .runeTime.over small { color: #ff8a75; text-decoration: line-through; }
 @media (max-width: 380px) { .hWaveRow { gap: 5px; } .hWaveRow #vWave { font-size: 16px; } .runeTime { padding: 2px 4px; } .runeTime svg { width: 46px; height: 16px; } .runeTime small { display: none; } }
+
+/* ===== PvP (teste local contra robôs) ===== */
+#pvpHud{position:absolute;top:58px;right:6px;z-index:6;min-width:140px;max-width:44%;padding:5px 7px;border-radius:10px;background:rgba(12,14,22,.78);border:1px solid rgba(255,230,160,.25);color:#f3ead2;font-size:11px;line-height:1.2;pointer-events:none;font-size:10.5px;backdrop-filter:blur(3px)}
+#pvpHud[hidden]{display:none}
+#pvpHud .pvT{font-weight:700;color:#ffe9a3;margin-bottom:3px;font-size:11.5px}
+#pvpHud .pvR{position:relative;display:flex;gap:5px;align-items:center;padding:2px 3px;margin:1px 0;border-radius:5px;overflow:hidden}
+#pvpHud .pvR i{position:absolute;left:0;bottom:0;height:2px;background:#7bd88f}
+#pvpHud .pvR.me{background:rgba(255,210,74,.18);color:#fff2b0;font-weight:700}
+#pvpHud .pvR.out{opacity:.5}
+#pvpHud .pvR b{width:20px}#pvpHud .pvN{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pvpHud .pvW{white-space:nowrap}
+#pvpHud .pvBar{position:relative;height:12px;border-radius:6px;background:#3a1e1e;margin:3px 0;overflow:hidden}
+#pvpHud .pvBar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#e0503c,#ff9a6a)}
+#pvpHud .pvBar em{position:absolute;right:5px;top:-1px;font-style:normal;font-weight:700;font-size:10px}
+#pvpHud .pvL{margin-top:2px}#pvpHud .pvIn{color:#ff7a5c;font-weight:700}#pvpHud .dim{opacity:.7}
+.pvpSheet .panel{max-width:440px}
+.pvpSheet .pvTxt{padding:0 16px;font-size:14px;line-height:1.4}
+.pvpSheet .pvCard{margin:10px 16px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,230,160,.18)}
+.pvpSheet .pvCard h3{margin:0 0 4px;font-size:16px;color:#ffe9a3}.pvpSheet .pvCard p{margin:4px 0;font-size:13px;line-height:1.35}.pvpSheet .dim{opacity:.7}
+.pvpSheet .pvBtns{display:flex;gap:8px;justify-content:center;margin:8px 16px;flex-wrap:wrap}
+.pvpSheet .pvTab{padding:4px 16px 10px;font-size:14px}
+.pvpSheet .pvRow{display:flex;gap:8px;padding:5px 8px;border-radius:8px;margin:2px 0}.pvpSheet .pvRow.me{background:rgba(255,210,74,.18);font-weight:700}
+.pvpSheet .pvRow span{flex:1}.pvpSheet .pvRow em{font-style:normal;opacity:.85}
+.pvpSheet header .x{background:none;border:0;color:inherit;font-size:20px;cursor:pointer}

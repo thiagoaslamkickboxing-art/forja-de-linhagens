@@ -352,6 +352,15 @@ Objetivo: o servidor repetir a partida a partir da semente e das ações e chega
 - **Regras para código novo:** ver CLAUDE.md item 8b. Uma quebra da regra faz o servidor recusar partidas legítimas.
 - **Próximo (2b):** função no Firebase que recebe a gravação, repete e grava o ranking; enviar só o necessário de `P` (deck, níveis, pity, descobertas), não o save inteiro; nivelar níveis no PvP.
 
+## 15. PvP de teste local (06/12/2026)
+
+Para avaliar os modos antes do servidor. `src/battle/pvp.js`; liga com um código de desenvolvedor (só hash em `meta/codes.js`), que grava `localStorage["forja-pvp-teste-on"]`. Com ele ligado, tocar na Fenda Sem Fim abre o menu (Corrida, Duelo ou Fenda normal). Nada vai para o save; histórico do teste em `localStorage["forja-pvp-teste"]`.
+- **Robôs com o motor real:** cada robô tem seu próprio `G`, estado do sorteio (`MRNG_S`) e cópia de `P`, e roda `step()` o mesmo número de passos que o jogador (`pvpTick`, chamado pelo laço). Enquanto roda, som, interface, recompensas, missões, vídeo de Deus e `finish` ficam silenciados (`pvpMute`). Política parecida com a do `tools/bot/bot.js`, em 3 níveis (`PVP_SKILL`).
+- **Nível nivelado:** `fresh()` com `spec.pvp` usa `fixedLv=PVP.lv` (10) mais `RAR_LV_OFF` da raridade, para todos.
+- **Corrida da semana:** semente da semana (`pvpWeekSeed`), você + 5 robôs (fácil, médio ×2, difícil ×2) ao vivo; painel com a posição. Quando você cai, os robôs restantes terminam em fatias de 14 ms e sai o ranking final. Teste: robôs chegaram à onda 5 (fácil), 9–12 (médio) e 17–18 (difícil).
+- **Duelo:** você e 1 robô. A cada `PVP.sendEvery=5` abates próprios (monstros recebidos não contam: `G.pvpSentK`), um monstro (`r`; cada 4º, `b`) vai para o outro, com 70% da vida da onda de quem recebe, contorno vermelho e ⚔. Os envios recebidos numa onda chegam no começo da próxima (liberar na hora prendia o jogador numa onda sem fim). Perde quem cair primeiro. Troféus de teste: +30 / −20.
+- **Não é o PvP final:** no servidor, a Corrida compara com gravações e o Duelo será contra a gravação de outro jogador (os seus envios irão para o próximo adversário). A conferência (§14) continua valendo: `pvp.js` não muda a lógica, só roda várias partidas lado a lado.
+
 ## 11. Arquivos do repositório
 
 O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas (`P`, `G`, tabelas, funções que o bot troca). Cada sistema fica num arquivo `.js` comum, e o build concatena os arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido no `index.html`. **A ordem importa**: uma função ou tabela usada no carregamento precisa estar num arquivo anterior da lista.

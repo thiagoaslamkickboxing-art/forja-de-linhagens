@@ -124,4 +124,4 @@ function stepMenuBg(dt){
 }
 window.addEventListener("resize",()=>{if(document.body.className!=="game")initMenuBgFx()});
 if(mRedMQ&&mRedMQ.addEventListener)mRedMQ.addEventListener("change",initMenuBgFx);
-function goHome(){G=null;sel=null;openLinTip=null;if($("linTip"))$("linTip").classList.remove("on");$("over").classList.remove("on");$("pause").classList.remove("on");$("tipc").classList.remove("on");$("pre").classList.remove("on");document.body.className="home";renderHome();applyMenuTabBg($("home").dataset.tab);showMenuBg(true);startMenuMusic()}
+function goHome(){G=null;if(typeof PVPS!=="undefined")PVPS=null;if($("pvpHud"))$("pvpHud").hidden=true;sel=null;openLinTip=null;if($("linTip"))$("linTip").classList.remove("on");$("over").classList.remove("on");$("pause").classList.remove("on");$("tipc").classList.remove("on");$("pre").classList.remove("on");document.body.className="home";renderHome();applyMenuTabBg($("home").dataset.tab);showMenuBg(true);startMenuMusic()}

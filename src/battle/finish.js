@@ -115,6 +115,7 @@ function finishChallenge(won){
 }
 function finish(won){
   G.over=true;
+  if(G.pvp){if(!G.pvp.bot&&typeof pvpPlayerDown==="function")pvpPlayerDown();return} // PvP (teste): sem recompensas
   if(G.ph.mode){finishChallenge(won);return}
   const before=plvl(),ph=G.ph,endless=!!ph.endless,castle=Math.ceil(G.lives);
   const key=ph.key,prev=endless?0:(P.stars[key]||0),first=!endless&&!prev;
