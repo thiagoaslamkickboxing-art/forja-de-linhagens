@@ -12,6 +12,12 @@ function prepDurationFor(wNum){
 // Evolução: cartas (UPC, × RAR.k) e moedas (UPG) para subir do nível i+1 para i+2. Níveis 7–10 ficaram ×1,5/×2/×2,5/×3
 // (30/11/2026) para a moeda continuar valendo no fim do jogo (econ-sim: saldo do intenso no dia 60 caiu de 272 mil para ~2 mil).
 const UPC=[3,8,16,28,44,66,94,128,170],UPG=[25,60,120,210,340,750,1440,2450,3900];
+// Evolução sem limite (06/12/2026): até o nível 10 vale a tabela acima (+12% de força por nível).
+// Do 10 em diante: cartas ×cardG e moedas ×goldG a cada nível, e cada nível dá +gain de força (heroLvf em meta/progress.js).
+// LV_HARD é só trava de sanidade contra save corrompido.
+const LV_SOFT=10,LV_HARD=999,LV_TAIL={gain:1.06,cardG:1.25,goldG:1.30};
+function upCardsBase(lv){return lv<LV_SOFT?UPC[lv-1]:UPC[UPC.length-1]*Math.pow(LV_TAIL.cardG,lv-LV_SOFT+1)}
+function upGold(lv){return lv<LV_SOFT?UPG[lv-1]:Math.round(UPG[UPG.length-1]*Math.pow(LV_TAIL.goldG,lv-LV_SOFT+1))}
 // Forja Lendária (loja): 1 carta de um Lendário-base que o jogador JÁ TEM (escolhe qual), paga em moedas.
 // O preço sobe ×mult a cada compra no mesmo dia (zera à meia-noite; contador em P.shop.bought.forge, sem campo novo no save).
 // É o ralo de moedas do fim do jogo e o caminho previsível para o Lendário (o baú continua sendo a forma de DESCOBRIR).

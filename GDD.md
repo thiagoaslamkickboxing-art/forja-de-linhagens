@@ -206,6 +206,9 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Dificuldade:** `BAL={hp:128,g:1.165,d:20.5,dg:1.09,eg:1.35}` + multiplicador por reino `REALM_MULT` (HP e dano: R1 0,45 · R2 0,64 · R3 0,83 · R4 1,30 · R5 1,22 · R6 2,35).
   - Meta de vitória do bot por reino: ~70 / 58 / 47 / 38 / 30 / 24%. A dificuldade sobe dentro do reino, e o chefe é a fase mais difícil.
 - **Modos:** campanha (60 fases), Infinito procedural (meta ~14 ondas para o bot), Desafios (diário, semanal, chefe, quebra-cabeças etc.).
+- **Curva do Infinito** (`ENDLESS` em `src/data/combat.js`; antes era fixa em `hpBase` e `BAL.eg`, que não é mais usado): vida ×1,35 por onda até a 30 e ×1,16 depois (antes ×1,14 até a 80 e ×1,08 depois); chefe do Infinito com 0,42 da vida-base (antes 0,55). Meta: 2–3 níveis do deck ≈ 1 onda.
+  - Bot `DET=1`, deck automático com todas as bases, 24 partidas por nível, só partidas que passam da onda 10 (média): nível 10 → 15 → 20 → 25 → 30 = 18,7 · 20,6 · 22,0 · 24,0 · 26,4 (antes 17,7 · 20,8 · 19,9 · 23,6 · 25,8, com degraus nos chefes 20/25). Teste-padrão `FENDA` (make-jobs.js): 13,2 → 13,7.
+  - A sorte pesa: entre os quartis, a mesma força varia ~5 ondas. Uma tentativa sozinha não mostra o efeito de 2–3 níveis.
 - **Nível da conta:** XP por partida; libera níveis de fusão.
 
 ---
@@ -236,6 +239,12 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Garantia de Lendário no Baú de Ouro:** `PITY_FIRST=8` (até o primeiro Lendário), depois `PITY_MAX=20`.
 - **Oferta do dia:** 1 carta específica de escola liberada (Lendário 500 g · Épico 150 · Raro 40; até 29/11/2026 eram 350/120).
 - **Evolução de carta** (`UPC`, `UPG` em `src/data/economy.js`): cartas `UPC×RAR.k` e moedas por nível 2→10: 25 · 60 · 120 · 210 · 340 · 750 · 1.440 · 2.450 · 3.900 (níveis 7–10 ficaram ×1,5/×2/×2,5/×3 em 30/11/2026; total 9.295 por herói).
+- **Evolução sem limite** (06/12/2026, `LV_SOFT=10`, `LV_TAIL={gain:1.06,cardG:1.25,goldG:1.30}`, `upCardsBase`/`upGold` em `src/data/economy.js`; `heroLvfOf` em `src/meta/progress.js`):
+  - Até o nível 10, igual a antes (+12% por nível). Do 10 em diante, cada nível dá +6% de dano e de vida; cartas ×1,25 e moedas ×1,30 a cada nível (Comum 10→11: 213 cartas e 5.070 moedas; 14→15: 649 e 18.825). `LV_HARD=999` é só trava contra save corrompido.
+  - Baús, loja e Forja Lendária voltaram a dar cartas de heróis no nível 10 ou mais (antes eram excluídos). A conquista "Campeões no Topo" conta heróis no nível 10+.
+  - Save: mesma estrutura (`P.heroes[id].lv`), sem novo `SAVE_VER`; o carregador não corta mais em 10. Risco: um aparelho com a versão antiga em cache corta em 10 ao carregar; a mescla com a nuvem fica com o maior nível, então só perde se todos os aparelhos estiverem na versão velha.
+  - Econ-sim (`CAP10=1` simula a regra antiga): 60 dias idênticos (ninguém chega ao 10). Um ano (`DAYS=365`, 100 sementes): Comum médio 10,0 → 11,1 (médio) e 10,0 → 12,7 (intenso); a moeda passa a ir também para níveis acima de 10, e o Lendário médio do intenso fica 8,4 → 6,3 (o simulador evolui primeiro o herói de menor nível).
+  - Pendente: ranking de prestígio ("a Serafina mais evoluída") só com validação no servidor (ver PvP no §13).
 - **Moedas por partida:** `(10×ondas + 30×estrelas) × tipo × difícil`; **fase que já tinha 3 estrelas rende `REPLAY_COIN_MULT=0,5`**. Missões diárias pagam o dobro desde 30/11/2026 (160–300 moedas cada).
 - **Metas de moeda (econ-sim, que agora modela cartas, loja de cartas e evolução gulosa):** o saldo deve ficar baixo em todos os perfis (a moeda sempre tem uso). Medido em 30/11/2026, 200 sementes, dia 60: casual 0,7 mil (nível médio 6,7) · médio 1,2 mil (7,6) · intenso 2,1 mil (8,5). Antes: 0,6 mil · 74 mil · 272 mil.
 - **Nível efetivo por raridade** (`RAR_LV_OFF={C:0,R:1,E:2,L:3}` em `src/data/heroes.js`, desde 30/11/2026): o poder da carta-base usa `RAR.m × 1,12^(nv−1+offset)`; o nível mostrado não muda e as fusões herdam. Um Lendário nv 2 vale como nv 5 (poder 2,20 ≈ Comum nv 8, 2,21). Antes, o Comum superava o Lendário por mais de um ano (econ-sim). Bot com o deck real de um save (16 partidas): R4s9 12→25%, R5s2 19→38%, R5s5 6→25%, chefes inalterados (0%).
@@ -376,6 +385,9 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 ---
 
 ## 13. Pendências e ideias (atualizar)
+
+- [ ] **Voador que ninguém acerta** (achado no bot, 06/12/2026): numa parte das partidas do Infinito, um voador para na muralha de uma coluna sem atirador/mago por perto (corpo a corpo abaixo do nível 4 não acerta voador) e drena as 100 vidas, qualquer que seja a força. É regra, mas frustra jogador novo; opções: aviso na tela ("voador sem alvo na coluna X"), ou corpo a corpo acertar voador parado na muralha.
+- [ ] **PvP** (aprovado em 06/12/2026, nesta ordem): (1) separar a simulação da tela para rodar sem DOM; (2) validação de partidas no servidor (semente + toques, repetidos com `DET`); (3) Corrida espelhada semanal com ranking; (4) Duelo assíncrono de envio de monstros contra a gravação de outro jogador. Nível nivelado no PvP, contas com código de desenvolvedor fora do ranking.
 
 - [x] **Arte dos 11 heróis-base de 30/11/2026**, lacaios `m_salamandra`/`m_querubim` e armadilha `fx_arm_selo` (registrados em `ART`/`MART`/`FXART`).
 - [ ] Gerar e integrar os **efeitos sonoros** (lista de arquivos `atk_*`, `fx_*`, `merge_t2..4`, `rarity_*`, `summon`, `boss_in`, `victory`, etc.).

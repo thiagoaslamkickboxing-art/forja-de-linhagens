@@ -9,10 +9,10 @@ const SEEDS=+process.argv[2]||300, DAYS=+(process.env.DAYS||60); // DAYS=n simul
 let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 // CHESTS (cartas, moedas, chances, mínimo) e a garantia do Baú de Ouro vêm DIRETO do jogo (src/data/economy.js),
 // sem cópia: mudou lá, a simulação já usa o valor novo.
-const {CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L,LEG_EARLY_REALM,LEG_WIN_CHANCE}=(()=>{
+const {CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L,LEG_EARLY_REALM,LEG_WIN_CHANCE,upCardsBase,upGold,LV_SOFT}=(()=>{
   const fs=require("fs"),path=require("path"),vm=require("vm");
   const src=fs.readFileSync(path.join(__dirname,"..","src","data","economy.js"),"utf8");
-  return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L,LEG_EARLY_REALM,LEG_WIN_CHANCE})",{},{filename:"src/data/economy.js"});
+  return vm.runInNewContext(src+"\n;({CHESTS,PITY_FIRST,PITY_MAX,UPC,UPG,REPLAY_COIN_MULT,FORGE_L,LEG_EARLY_REALM,LEG_WIN_CHANCE,upCardsBase,upGold,LV_SOFT})",{},{filename:"src/data/economy.js"});
 })();
 const PASS_CFG=(()=>{
   const fs=require("fs"),path=require("path"),vm=require("vm");
@@ -22,7 +22,10 @@ const PASS_CFG=(()=>{
 // Cartas e evolução (src/meta/altar.js openChest e src/meta/progress.js cardsNeed). RAR[r].k copiado de src/data/heroes.js.
 const RAR_K={C:1,R:0.55,E:0.3,L:0.15};
 const UPGM=(process.env.UPGM||"1,1,1,1,1,1,1,1,1").split(",").map(Number); // UPGM: multiplicador do custo por nível (9 valores)
-const cardsNeed=(r,lv)=>lv>=10?0:Math.max(1,Math.ceil(UPC[lv-1]*RAR_K[r]));
+// CAP10=1 simula a regra antiga (nível máximo 10). Sem ela, evolução sem limite (custos de upCardsBase/upGold).
+const CAP=process.env.CAP10==="1"?10:1e9;
+const cardsNeed=(r,lv)=>lv>=CAP?0:Math.max(1,Math.ceil(upCardsBase(lv)*RAR_K[r]));
+const upCost=lv=>upGold(lv)*(UPGM[lv-1]||1);
 const RAR_OF={};
 // heróis-base por escola e raridade (GDD 3.1): lidos DIRETO do ROSTER (src/data/heroes.js).
 // OLD37=1 usa a lista antiga de 37 (antes dos 11 heróis de 30/11/2026), para comparar antes/depois.
@@ -192,20 +195,20 @@ function run(prof,mode){
     // ----- gasto de moedas (HIP): loja diária de cartas e evolução gulosa -----
     if(E.SHOP!=="0"){ // 2 ofertas de Comum (18 cartas, 150) e 2 de Raro (5 cartas, 350) de heróis que o jogador tem
       for(const[r,q,pr]of[["C",18,150],["C",18,150],["R",5,350],["R",5,350]]){
-        const own=Object.keys(S.owned).filter(id=>RAR_OF[id]===r&&S.lv[id]<10);if(!own.length||S.coins<pr)continue;
+        const own=Object.keys(S.owned).filter(id=>RAR_OF[id]===r&&S.lv[id]<CAP);if(!own.length||S.coins<pr)continue;
         const id=own[Math.floor(rnd()*own.length)];S.coins-=pr;S.spentShop+=pr;S.cards[id]+=q;
       }
     }
     for(let g=0;g<500;g++){ // evolui sempre o herói de menor nível que der (cartas e moedas)
-      let best=null;for(const id in S.owned){const lv=S.lv[id];if(lv>=10)continue;const need=cardsNeed(RAR_OF[id],lv);if(S.cards[id]>=need&&S.coins>=UPG[lv-1]*UPGM[lv-1]&&(!best||lv<S.lv[best]))best=id}
-      if(!best)break;const lv=S.lv[best];S.cards[best]-=cardsNeed(RAR_OF[best],lv);S.coins-=UPG[lv-1]*UPGM[lv-1];S.spentUp+=UPG[lv-1]*UPGM[lv-1];S.lv[best]++;S.ups++;
+      let best=null;for(const id in S.owned){const lv=S.lv[id];if(lv>=CAP)continue;const need=cardsNeed(RAR_OF[id],lv);if(S.cards[id]>=need&&S.coins>=upCost(lv)&&(!best||lv<S.lv[best]))best=id}
+      if(!best)break;const lv=S.lv[best];S.cards[best]-=cardsNeed(RAR_OF[best],lv);S.coins-=upCost(lv);S.spentUp+=upCost(lv);S.lv[best]++;S.ups++;
     }
     // Forja Lendária (HIP): depois de evoluir, gasta o que passar de uma reserva de 3.000 moedas em cartas do Lendário de menor nível
     if(E.FORGE!=="0"&&FORGE_L){const fp=E.FP?+E.FP:FORGE_L.price;
-      for(let n=0;n<30;n++){const ls=ALL_L.filter(id=>S.owned[id]&&S.lv[id]<10).sort((a,b)=>S.lv[a]-S.lv[b]);if(!ls.length)break;
+      for(let n=0;n<30;n++){const ls=ALL_L.filter(id=>S.owned[id]&&S.lv[id]<CAP).sort((a,b)=>S.lv[a]-S.lv[b]);if(!ls.length)break;
         const pr=Math.round(fp*Math.pow(FORGE_L.mult,n));if(S.coins-pr<3000)break;S.coins-=pr;S.spentForge=(S.spentForge||0)+pr;S.cards[ls[0]]++;S.forged=(S.forged||0)+1}
-      for(let g=0;g<200;g++){let best=null;for(const id in S.owned){const lv=S.lv[id];if(lv>=10)continue;const need=cardsNeed(RAR_OF[id],lv);if(S.cards[id]>=need&&S.coins>=UPG[lv-1]*UPGM[lv-1]&&(!best||lv<S.lv[best]))best=id}
-        if(!best)break;const lv=S.lv[best];S.cards[best]-=cardsNeed(RAR_OF[best],lv);S.coins-=UPG[lv-1]*UPGM[lv-1];S.spentUp+=UPG[lv-1]*UPGM[lv-1];S.lv[best]++;S.ups++}}
+      for(let g=0;g<200;g++){let best=null;for(const id in S.owned){const lv=S.lv[id];if(lv>=CAP)continue;const need=cardsNeed(RAR_OF[id],lv);if(S.cards[id]>=need&&S.coins>=upCost(lv)&&(!best||lv<S.lv[best]))best=id}
+        if(!best)break;const lv=S.lv[best];S.cards[best]-=cardsNeed(RAR_OF[best],lv);S.coins-=upCost(lv);S.spentUp+=upCost(lv);S.lv[best]++;S.ups++}}
     if(S.day===30){S.coinsD30=S.coins;S.lvD30=avgLv(S)}
     if(S.day===180||S.day===365){const l=ALL_L.filter(id=>S.owned[id]),c=Object.keys(RAR_OF).filter(id=>RAR_OF[id]==="C"&&S.owned[id]);S["snap"+S.day]={L:l.length?l.reduce((a,id)=>a+S.lv[id],0)/l.length:0,C:c.length?c.reduce((a,id)=>a+S.lv[id],0)/c.length:0,coins:S.coins}}
     {const ids=Object.keys(RAR_OF),own=ids.filter(id=>S.owned[id]).length,mx=ids.filter(id=>S.owned[id]&&S.lv[id]>=10).length; // marcos da coleção

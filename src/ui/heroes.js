@@ -427,7 +427,7 @@ function renderHeroes(){
     }
     b.append(art,nm,rr2,meta,lRow);
     if(h){
-      const need=cardsNeed(id),price=h.lv<10?UPG[h.lv-1]:0,canUp=!!(need&&h.cards>=need&&P.coins>=price);
+      const need=cardsNeed(id),price=upGold(h.lv),canUp=!!(need&&h.cards>=need&&P.coins>=price);
       const pb=document.createElement("div");pb.className="pb"+(need&&h.cards>=need?" ok":"");
       const bar=document.createElement("i");bar.style.width=(need?Math.min(100,h.cards/need*100):100)+"%";pb.appendChild(bar);
       const ct=document.createElement("div");ct.className="ct";ct.textContent=need?h.cards+"/"+need+" cartas":"Nível máximo";
@@ -467,7 +467,7 @@ function openHero(id){
     add(r.n,r.c);add(si.n,si.c);
     const tr=safeEntry(TROLE,heroTRole(id),"TROLE",{n:"?",c:"#fff"});add(tr.n,tr.c);
     for(const ltg of heroTags(id)){const m=safeEntry(LINEAGE_META,ltg,"LINEAGE_META",{ico:"?",n:"?",c:"#fff"});add(m.ico+" "+m.n,m.c)}
-    if(h)add("Nível "+heroShowLv(id)+"/"+heroShowMax(id),"#e4b548");
+    if(h)add("Nível "+heroShowLv(id),"#e4b548");
     if(lockedSch)add("🔒 Libera no Reino "+reqR,"#e4b548");
     $("heroDesc").textContent=h?(ab?(c.desc+" "+ab.trigs.map(k=>{const ti=safeEntry(TRIG,k,"TRIG",{ico:"?",n:"?"});return ti.ico+" "+ti.n}).join(" + ")+": "+ab.desc):c.desc):lockedSch?("Libera no Reino "+reqR+" ("+(REALMS[reqR-1]?REALMS[reqR-1].n:"Reino "+reqR)+"). Vença o chefe do Reino "+(reqR-1)+" para liberar a escola "+si.n+"."):"Sai em baús. Quanto mais raro, melhor o baú precisa ser.";
     const fx=$("heroFx");fx.textContent="";
@@ -475,9 +475,10 @@ function openHero(id){
       for(const t of["Dano "+(c.dmg*heroPw(id)).toFixed(1),c.rate.toFixed(2)+" atq/s","Alcance "+c.range.toFixed(1)]){const s=document.createElement("span");s.className="chip";s.textContent=t;fx.appendChild(s)}}
     const up=$("heroUp"),dk=$("heroDeck");up.hidden=dk.hidden=!h;
     if(h){
-      const need=cardsNeed(id),price=h.lv<10?UPG[h.lv-1]:0,inDeck=P.deck.includes(id);
-      const off=RAR_LV_OFF[c.rar]||0,offTx=off?" "+RAR[c.rar].n+" já chega no nível "+(1+off)+" e vai até o "+(10+off)+".":"";
-      $("heroProg").textContent=(need?"Cartas: "+h.cards+"/"+need+". Cada nível soma +12% de dano e de vida, e as fusões herdam a média dos dois pais.":"Nível máximo alcançado.")+offTx;
+      const need=cardsNeed(id),price=upGold(h.lv),inDeck=P.deck.includes(id);
+      const off=RAR_LV_OFF[c.rar]||0,offTx=off?" "+RAR[c.rar].n+" já começa no nível "+(1+off)+".":"";
+      const gainTx=h.lv<LV_SOFT?"Cada nível soma +12% de dano e de vida":"Acima do nível "+(LV_SOFT+off)+", cada nível soma +"+Math.round(LV_TAIL.gain*100-100)+"% de dano e de vida";
+      $("heroProg").textContent=(need?"Cartas: "+h.cards+"/"+need+". "+gainTx+", sem limite de nível; as fusões herdam a média dos dois pais.":"Nível máximo alcançado.")+offTx;
       up.textContent=need?"Evoluir · "+price+" moedas":"Nível máximo";up.disabled=!need||h.cards<need||P.coins<price;
       up.onclick=()=>{if(up.disabled)return;h.cards-=need;P.coins-=price;h.lv++;track("upgrades");persist();renderHome();openHero(id);lvUpFx()};
       dk.textContent=inDeck?"Tirar do deck":P.deck.length>=6?"Deck cheio (6)":"Pôr no deck";dk.disabled=(!inDeck&&P.deck.length>=6);

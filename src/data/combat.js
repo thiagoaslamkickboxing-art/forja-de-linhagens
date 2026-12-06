@@ -4,6 +4,11 @@ const PH_HP=[1,1.6,2.15,2.75,3.35,4.05,1];
 const BAL={hp:128,g:1.165,d:20.5,dg:1.09,eg:1.35};
 // Máximo de Deuses (nível 5) em campo ao mesmo tempo (era 1 até 06/12/2026). As auras globais deles somam com teto (field.js).
 BAL.maxGods=2;
+// Infinito (Fenda): vida = BAL.hp*hp0, multiplicada por g1 por onda até e1, g2 até e2, depois g3. Dano: d0 e dg por onda.
+// Chefe do Infinito = vida do inimigo da onda × ET.boss.hp × bossHp.
+// 06/12/2026 (evolução sem limite): g2 1,14→1,16 sem a queda para 1,08 na onda 80, e chefe 0,55→0,42.
+// Meta: 2–3 níveis do deck ≈ 1 onda (bot: nível 10→30 = 18,7→26,4 ondas; teste-padrão FENDA 13,2→13,7).
+const ENDLESS={hp0:2.06,g1:1.35,e1:30,g2:1.16,e2:Infinity,g3:1.16,d0:1.54,dg:1.15,bossHp:0.42};
 // Multiplicador editável de HP e dano dos inimigos por reino (R1..R6)
 const REALM_MULT=[
   {hp:0.45,d:0.45}, // R1 - Clareira dos Vaga-lumes

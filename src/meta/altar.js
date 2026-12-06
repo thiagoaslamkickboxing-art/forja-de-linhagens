@@ -177,13 +177,7 @@ function openChest(t,sch){
     if(!pool.length){
       for(const fb of["E","R","C","L"]){const fp=basePool.filter(id=>C[id].rar===fb);if(fp.length){r2=fb;pool=fp;break}}
     }
-    let nonMax=pool.filter(id=>!(P.heroes[id]&&P.heroes[id].lv>=10));
-    if(nonMax.length)pool=nonMax;
-    else if(r2==="C"||r2==="R"){
-      let nr=r2==="C"?"R":"E",np=basePool.filter(id=>C[id].rar===nr&&!(P.heroes[id]&&P.heroes[id].lv>=10));
-      if(!np.length&&nr==="R"){nr="E";np=basePool.filter(id=>C[id].rar==="E"&&!(P.heroes[id]&&P.heroes[id].lv>=10))}
-      if(np.length){r2=nr;pool=np}
-    }
+    // sem filtro de "nível máximo": a evolução não tem limite, toda carta repetida serve (06/12/2026)
     // peso anti-duplicata (GDD 7): herói que o jogador ainda não tem pesa CHEST_NEW_W, os outros 1
     let id=pool[pool.length-1];{const ws=pool.map(x=>P.heroes[x]?1:CHEST_NEW_W),tw=ws.reduce((a,b)=>a+b,0);let q=Math.random()*tw;for(let i=0;i<pool.length;i++){q-=ws[i];if(q<0){id=pool[i];break}}}
     if(!id||!isSchoolUnlocked(C[id].s))continue;

@@ -22,7 +22,7 @@ function dailySpecialOffer(){
   const totW=rars.reduce((s,k)=>s+DAILY_OFFER_CFG[k].w,0);
   let rv=R()*totW,rar=rars[0];
   for(const k of rars){rv-=DAILY_OFFER_CFG[k].w;if(rv<0){rar=k;break}}
-  let pool=avail.filter(id=>C[id].rar===rar&&!(P.heroes[id]&&P.heroes[id].lv>=10));
+  let pool=avail.filter(id=>C[id].rar===rar);
   if(!pool.length)pool=avail.filter(id=>C[id].rar===rar);
   const id=pool[Math.floor(R()*pool.length)];
   return id?{id,rar,qty:1,price:DAILY_OFFER_CFG[rar].price,cur:"g"}:null;
@@ -31,7 +31,7 @@ function shopOffers(){
   const st2=shopState(),R=rng(st2.day*31+st2.ref*7919+137+devSeedSalt(104729));
   const pick=arr=>arr.length?arr[Math.floor(R()*arr.length)]:null;
   const avail=unlockedBases();
-  const openOf=rar=>{const a=avail.filter(id=>C[id].rar===rar&&!(P.heroes[id]&&P.heroes[id].lv>=10));return a.length?a:avail.filter(id=>C[id].rar===rar)};
+  const openOf=rar=>avail.filter(id=>C[id].rar===rar);
   const commons=openOf("C");
   const c1=pick(commons),c2=pick(commons.filter(id=>id!==c1))||c1;
   const rares=openOf("R"),r1=pick(rares),r2=pick(rares.filter(id=>id!==r1))||r1;
@@ -154,7 +154,7 @@ let forgePick=null;
 function forgePrice(st2){return Math.round(FORGE_L.price*Math.pow(FORGE_L.mult,st2.bought.forge||0))}
 function renderForge(box,st2){
   if(!BASES.some(id=>C[id].rar==="L"&&P.heroes[id]))return; // aparece depois do 1º Lendário
-  const legs=BASES.filter(id=>C[id].rar==="L"&&P.heroes[id]&&P.heroes[id].lv<10).sort((a,b)=>P.heroes[a].lv-P.heroes[b].lv);
+  const legs=BASES.filter(id=>C[id].rar==="L"&&P.heroes[id]).sort((a,b)=>P.heroes[a].lv-P.heroes[b].lv);
   if(!legs.includes(forgePick))forgePick=legs[0]||null;
   const price=forgePrice(st2),row=document.createElement("div");row.className="shRow forgeRow"+(shopPop==="fg"?" popBuy":"");
   let ico;if(forgePick)ico=icon(C[forgePick],48);else{ico=document.createElement("div");ico.className="fgIco";ico.textContent="⚒"}

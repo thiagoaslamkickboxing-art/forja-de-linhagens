@@ -44,7 +44,7 @@ function mergeP(s){
   P.coins=Math.max(P.coins,Math.floor(Number(s.coins)||0));
   P.gems=Math.max(P.gems,Math.floor(Number(s.gems)||0));
   for(const k in (s.bosses||{}))if(s.bosses[k])P.bosses[k]=1;
-  for(const k in (s.heroes||{}))if(C[k]&&C[k].tier===1){const h=s.heroes[k]||{},o=P.heroes[k]||{lv:1,cards:0};P.heroes[k]={lv:Math.max(o.lv,Math.min(10,Math.floor(Number(h.lv)||1))),cards:Math.max(o.cards,Math.floor(Number(h.cards)||0))}}
+  for(const k in (s.heroes||{}))if(C[k]&&C[k].tier===1){const h=s.heroes[k]||{},o=P.heroes[k]||{lv:1,cards:0};P.heroes[k]={lv:Math.max(o.lv,Math.min(LV_HARD,Math.max(1,Math.floor(Number(h.lv)||1)))),cards:Math.max(o.cards,Math.floor(Number(h.cards)||0))}}
   for(const k of CHEST_ORD)P.chests[k]=Math.max(P.chests[k]||0,Math.floor(Number((s.chests||{})[k])||0));
   if(Array.isArray(s.altar))P.altar=s.altar.filter(c=>c&&CHEST_TIME[c.t]).slice(0,ALTAR_SLOTS).map(c=>({t:c.t,at:Number(c.at)||Date.now(),end:Number(c.end)||0}));
   P.altarLast=Math.max(0,Number(s.altarLast)||0);

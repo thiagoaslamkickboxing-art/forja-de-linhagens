@@ -119,13 +119,13 @@ function grimoireReport(){
   own.sort((a,b)=>(heroPw(b)-heroPw(a))||(rk(b)-rk(a))||C[a].s.localeCompare(C[b].s));
   let canN=0;
   for(const id of own){
-    const h=P.heroes[id],c=C[id],nd=cardsNeed(id),price=h.lv<10?UPG[h.lv-1]:0;
+    const h=P.heroes[id],c=C[id],nd=cardsNeed(id),price=upGold(h.lv);
     let stt;
     if(!nd)stt="nível máximo";
     else if(h.cards>=nd&&P.coins>=price){stt="PODE EVOLUIR";canN++}
     else if(h.cards>=nd)stt="cartas ok, faltam "+(price-P.coins)+" moedas";
     else stt="faltam "+(nd-h.cards)+" cartas";
-    L.push("- "+nm(id)+" | "+sn(c.s)+" | "+rn(c.rar)+" | "+role(id)+" | Nv "+heroShowLv(id)+"/"+heroShowMax(id)+" | poder "+heroPw(id).toFixed(2)+" | "+(nd?h.cards+"/"+nd:h.cards+" (máx)")+" | "+(nd?price+" moedas":"-")+" | "+stt+(P.deck.includes(id)?" | NO DECK":""));
+    L.push("- "+nm(id)+" | "+sn(c.s)+" | "+rn(c.rar)+" | "+role(id)+" | Nv "+heroShowLv(id)+" | poder "+heroPw(id).toFixed(2)+" | "+(nd?h.cards+"/"+nd:h.cards+" (máx)")+" | "+(nd?price+" moedas":"-")+" | "+stt+(P.deck.includes(id)?" | NO DECK":""));
   }
   L.push("Prontos para evoluir agora: "+canN);
   const miss=BASES.filter(id=>!P.heroes[id]);

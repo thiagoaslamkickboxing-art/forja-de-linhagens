@@ -1,6 +1,6 @@
 function realmMult(){return(!G||!G.ph||G.ph.endless)?{hp:1,d:1}:(REALM_MULT[G.ph.r]||{hp:1,d:1})}
-function hpBase(n){if(G.ph.endless){let h=BAL.hp*2.06;for(let i=2;i<=n;i++)h*=i<=30?BAL.eg:i<=80?1.14:1.08;return h*G.affHp}return BAL.hp*G.ph.hpFactor*realmMult().hp*Math.pow(BAL.g,n-1)*G.affHp}
-function dpsBase(n){return G.ph.endless?BAL.d*1.54*Math.pow(1.15,n-1)*G.affD:BAL.d*Math.pow(G.ph.factor,0.85)*realmMult().d*Math.pow(BAL.dg,n-1)*G.affD}
+function hpBase(n){if(G.ph.endless){const E=ENDLESS;let h=BAL.hp*E.hp0;for(let i=2;i<=n;i++)h*=i<=E.e1?E.g1:i<=E.e2?E.g2:E.g3;return h*G.affHp}return BAL.hp*G.ph.hpFactor*realmMult().hp*Math.pow(BAL.g,n-1)*G.affHp}
+function dpsBase(n){return G.ph.endless?BAL.d*ENDLESS.d0*Math.pow(ENDLESS.dg,n-1)*G.affD:BAL.d*Math.pow(G.ph.factor,0.85)*realmMult().d*Math.pow(BAL.dg,n-1)*G.affD}
 function pool(i,n){const p=["g","g","g"];if(n>=2)p.push("r");if(n>=4)p.push("b");if(i>=1&&n>=2)p.push("a");if(i>=1&&n>=3)p.push("f");if(i>=2&&n>=3)p.push("h","l");if(i>=3&&n>=3)p.push("s");if(i>=4)p.push("b","a","f");return p}
 const PATN={linha:"Linha",lança:"Ponta de lança",pinça:"Pinça",enxame:"Enxame"};
 function genWave(n){
@@ -64,7 +64,7 @@ function spawn(k,col,y){
   const T=ET[k],F=FOES[G.ph.th],n=G.wave;let lk;
   if(k==="g")lk=F.g;else if(k==="r"||k==="m")lk=F.r;else if(k==="b")lk=F.b;else if(k==="boss")lk=F.boss;else lk=XL[k];
   if(T.charge)col=weakest();
-  const hp=hpBase(n)*T.hp*(k==="boss"&&!(!G.ph.endless&&n===G.ph.waves)?0.55:1)*(k==="boss"&&G.ph.bossHpMult?G.ph.bossHpMult:1);
+  const hp=hpBase(n)*T.hp*(k==="boss"&&!(!G.ph.endless&&n===G.ph.waves)?(G.ph.endless?ENDLESS.bossHp:0.55):1)*(k==="boss"&&G.ph.bossHpMult?G.ph.bossHpMult:1);
   const gm=G.ph.type==="treasure"?1.5:1;
   const dm=k==="boss"&&G.ph.bossDpsMult?G.ph.bossDpsMult:1;
   const en={k,col,x:col,y:y==null?-0.7:y,lk:lk[0],eh:lk[1],hp,max:hp,dps:dpsBase(n)*T.dps*dm,spd:T.spd*G.affS,sz:T.sz,boss:k==="boss",fly:!!T.fly,shield:!!T.shield,healK:T.heal?1:0,split:!!T.split,wall:T.wall,gold:Math.max(1,Math.round((3+Math.floor(n/4))*T.gold*gm)),hitT:0,slowT:0,slowF:0,stunT:0,stunCd:0,burnT:0,burnD:0,burnG:0,burnK:0,poisT:0,poisD:0,poisS:0,weakT:0,weakA:0,markT:0,lumenT:0,umbraT:0,eclipseT:0,shatter:0,reactCd:0,bleedT:0,bleedD:0,liftT:0,liftCd:0,fractT:0,blindT:0,bonus:0,acd:0.5,fight:0,roar:k==="boss"?5:0,dead:false,walk:Math.random()*6,lim:WALLY};
