@@ -103,7 +103,7 @@ function fuse(a,b){
       toast("DESPERTAR DIVINO!",c.n);
     }
   }else if(newVer){G.floats.push({x:b.x,y:b.y-0.55,t:1.45,txt:"NOVA VERSÃO!",col:rar==="S"?"#ffffff":rar==="L"?"#fff2b0":rar==="E"?"#efd4ff":"#ffe9a3"})}
-  if(!r.divine){sel=b;selAutoHide=TIP_AUTOHIDE}
+  if(!r.divine&&isTut){sel=b;selAutoHide=TIP_AUTOHIDE} // fora do tutorial, a ficha do herói não abre sozinha depois da fusão (toque no herói para ver)
   if(isTut&&window.TUT&&window.TUT.isActive())window.TUT.onAction("fuse",{tier:c.tier,divine:!!r.divine,id:r.id});
   if(window.GPUFX&&window.GPUFX.on)window.GPUFX.fuse(b.x,b.y,rar,c.tier,!!r.divine); // só visual (beta, ?pixi=1)
   if(!r.divine&&rar==="S"){
@@ -147,7 +147,8 @@ function fuse(a,b){
   }
   recalc();
   if(newAb&&(newAb.trigs.includes("AO_INVOCAR")||newAb.trap||newAb.minion))triggerSummonAbil(b);
-  sel=b;ui();
+  if(isTut)sel=b;else if(sel===a||sel===b)sel=null; // ficha não abre sozinha depois da fusão (fora do tutorial)
+  ui();
 }
 function swap(a,b){if(a.minion||b.minion)return;const ac=a.col,ar=a.r;place(a,b.col,b.r);place(b,ac,ar);recalc();if(G.tip===1)G.tip=2;sfx("summon");ui()}
 function summon(){
