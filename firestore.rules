@@ -1,0 +1,33 @@
+rules_version = '2';
+// Forja de Linhagens — regras do Firestore.
+// ATENÇÃO: o bloco "saves" abaixo é um MODELO. Se o seu console já tem regras para "saves", mantenha as suas
+// e cole só o bloco "rankings" dentro do mesmo "match /databases/{database}/documents { ... }".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Save na nuvem: só o dono lê e grava (modelo; confira com o que já está publicado).
+    match /saves/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Ranking (06/12/2026, src/meta/ranking.js): leitura para quem tem sessão (inclusive convidado);
+    // gravação só do próprio resumo, só com login Google (não anônimo), com campos e limites fixos.
+    match /rankings/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'v', 'best', 'topId', 'topLv', 'grim', 'lv', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
+        && request.resource.data.v == 1
+        && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best <= 1000
+        && request.resource.data.topId is string && request.resource.data.topId.size() <= 40
+        && request.resource.data.topLv is int && request.resource.data.topLv >= 0 && request.resource.data.topLv <= 1100
+        && request.resource.data.grim is int && request.resource.data.grim >= 0 && request.resource.data.grim <= 1000000
+        && request.resource.data.lv is map && request.resource.data.lv.size() <= 200
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}

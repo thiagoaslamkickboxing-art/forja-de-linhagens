@@ -18,6 +18,7 @@ function devBackupSave(){
   try{if(!localStorage.getItem(DEV_BACKUP_KEY))localStorage.setItem(DEV_BACKUP_KEY,JSON.stringify(P));return true}catch(e){console.warn("Backup do save falhou",e);return false}
 }
 function devUnlockAll(){
+  P.devUsed=1; // fora do ranking (meta/ranking.js apaga o resumo publicado)
   for(let r=0;r<REALMS.length;r++)for(let s=1;s<=10;s++){
     const k=stageKey(r,s,false),kh=stageKey(r,s,true);
     P.stars[k]=3;P.stars[kh]=3;

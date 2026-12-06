@@ -2417,3 +2417,22 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
 .pvpSheet .pvRow{display:flex;gap:8px;padding:5px 8px;border-radius:8px;margin:2px 0}.pvpSheet .pvRow.me{background:rgba(255,210,74,.18);font-weight:700}
 .pvpSheet .pvRow span{flex:1}.pvpSheet .pvRow em{font-style:normal;opacity:.85}
 .pvpSheet header .x{background:none;border:0;color:inherit;font-size:20px;cursor:pointer}
+
+/* ===== Ranking (aba do perfil) ===== */
+.rkTabs{display:flex;gap:8px;justify-content:center;margin:2px 0 10px}
+.rkSeg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rkSeg .rkRef{margin-left:auto;min-width:44px}
+.rkHero,.rkNickIn{width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,230,160,.3);background:rgba(0,0,0,.35);color:#f3ead2;font:inherit;font-size:14px;margin-bottom:6px}
+.rkInfo{margin:2px 2px 4px;font-size:12px;opacity:.75;line-height:1.35}
+.rkSt{margin:2px 2px 6px;font-size:12.5px;color:#ffd27a}
+.rkSt:empty{display:none}
+.rkList{display:flex;flex-direction:column;gap:3px}
+.rkRow{display:flex;align-items:baseline;gap:6px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.04);font-size:14px}
+.rkRow.me{background:rgba(255,210,74,.2);font-weight:700}
+.rkPos{width:34px;color:#ffe9a3}.rkName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}.rkTag{opacity:.5;font-size:11px}
+.rkVal{margin-left:auto;font-style:normal;white-space:nowrap;text-align:right}
+.rkEmpty{text-align:center;opacity:.75;padding:14px 0}
+.rkNick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:3px 0 4px;font-size:13px}
+.rkNick .rkNickIn{flex:1;min-width:120px;margin:0}
+.rkNick .btn{padding:4px 10px;min-height:0;font-size:13px}
+.rkNickTx{opacity:.85}

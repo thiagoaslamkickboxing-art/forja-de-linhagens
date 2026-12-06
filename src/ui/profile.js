@@ -4,6 +4,7 @@ const PROF_TIER_ICO=["","ico_ach_bronze","ico_ach_prata","ico_ach_ouro"];
 
 function profName(){
   const u=window.CLOUD&&window.CLOUD.getUser?window.CLOUD.getUser():null;
+  if(P.nick)return P.nick; // apelido do ranking (meta/ranking.js)
   return u?(u.displayName||(u.isAnonymous?"Convidado":"Forjador")):"Forjador";
 }
 function profEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -28,15 +29,21 @@ function profStats(){
   ];
 }
 
+let profTab="perfil";
 function renderProfile(){
   let host=$("profBody");if(!host)return;
   host.textContent="";
+  const tabs=profEl("div","rkTabs");
+  for(const[k,n]of [["perfil","Perfil"],["rank","🏆 Ranking"]]){const b=profEl("button","btn"+(profTab===k?" go":""),n);b.onclick=()=>{profTab=k;renderProfile()};tabs.appendChild(b)}
+  host.appendChild(tabs);
+  if(profTab==="rank"&&typeof renderRankTab==="function"){renderRankTab(host);return}
   // Cabeçalho
   const head=profEl("div","profHead painel");
   const av=profEl("div","profAv");
   try{renderAvatar(av,window.CLOUD&&window.CLOUD.getUser?window.CLOUD.getUser():null)}catch(e){av.textContent="⚔"}
   const info=profEl("div","profInfo");
   info.append(profEl("div","profName",profName()));
+  if(typeof rankNickEditor==="function")rankNickEditor(info);
   const lv=plvl(),cur=P.xp-need(lv),nxt=need(lv+1)-need(lv);
   info.append(profEl("div","profSub","Nível "+lv+" · bônus de dano +"+Math.round(dmgBonus()*100)+"%"));
   const pb=profEl("div","pb profXp"),fi=document.createElement("i");fi.style.width=Math.min(100,Math.round(cur/nxt*100))+"%";pb.appendChild(fi);

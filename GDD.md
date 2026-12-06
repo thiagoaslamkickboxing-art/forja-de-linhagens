@@ -361,6 +361,20 @@ Para avaliar os modos antes do servidor. `src/battle/pvp.js`; liga com um códig
 - **Duelo:** você e 1 robô. A cada `PVP.sendEvery=5` abates próprios (monstros recebidos não contam: `G.pvpSentK`), um monstro (`r`; cada 4º, `b`) vai para o outro, com 70% da vida da onda de quem recebe, contorno vermelho e ⚔. Os envios recebidos numa onda chegam no começo da próxima (liberar na hora prendia o jogador numa onda sem fim). Perde quem cair primeiro. Troféus de teste: +30 / −20.
 - **Não é o PvP final:** no servidor, a Corrida compara com gravações e o Duelo será contra a gravação de outro jogador (os seus envios irão para o próximo adversário). A conferência (§14) continua valendo: `pvp.js` não muda a lógica, só roda várias partidas lado a lado.
 
+## 16. Ranking (06/12/2026)
+
+Aba "🏆 Ranking" no perfil (`src/meta/ranking.js`; abas em `src/ui/profile.js`), com botão ⟳ (intervalo mínimo de 30 s) e três listas lidas do Firestore (top 50 + a sua posição por contagem):
+- **Carta:** o herói base de maior nível mostrado (`heroShowLv`, já com a raridade) de cada jogador; um seletor mostra o ranking de um herói específico (`lv.<id>`).
+- **Fenda:** `P.best`.
+- **Grimório:** soma dos níveis dos heróis base + 2 por versão de fusão descoberta (cada raridade em `P.foundR`) + 10 por Deus (`RANK.grim`).
+- **Publicação:** coleção `rankings/{uid}` com só `uid, nick, v, best, topId, topLv, grim, lv, updatedAt`. Feita depois de um save na nuvem dar certo (`rankAfterSync` em `core/save.js`), no máximo a cada 10 min e só se mudou; ao trocar o apelido ou abrir o ranking, na hora. Só conta Google; convidado vê, mas não aparece.
+- **Apelido:** `P.nick` (3–16 letras, números, espaço, `_ . -`), editado no cabeçalho do perfil; no ranking aparece com `#` + 4 letras do uid. Sem apelido: "Forjador#xxxx" (o nome real do Google não é publicado).
+- **Exclusão:** o código "tudo liberado" marca `P.devUsed=1`; conta marcada não publica e apaga o próprio resumo. Também marca se o aparelho tiver a cópia de segurança desse código. "Restaurar save" volta à cópia sem a marca.
+- **Save v9:** `P.nick` e `P.devUsed`, com padrão para saves antigos. Teste: o mesmo save completo carregado na versão anterior e na nova difere só em `v`, `nick` e `devUsed`.
+- **Regras:** `firestore.rules` no repositório (cada um grava só o próprio resumo, sem anônimo, campos e limites fixos; leitura para quem tem sessão). Precisam ser coladas no console do Firebase; até lá, gravação e leitura dão `permission-denied` e a aba avisa.
+- **Custo:** plano grátis do Firestore (50 mil leituras e 20 mil gravações por dia); ao estourar, o plano grátis recusa, não cobra.
+- **Limite conhecido:** sem conferência no servidor, um save editado à mão publica números falsos. A versão à prova de trapaça depende do §14 (repetir partidas no servidor).
+
 ## 11. Arquivos do repositório
 
 O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas (`P`, `G`, tabelas, funções que o bot troca). Cada sistema fica num arquivo `.js` comum, e o build concatena os arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido no `index.html`. **A ordem importa**: uma função ou tabela usada no carregamento precisa estar num arquivo anterior da lista.

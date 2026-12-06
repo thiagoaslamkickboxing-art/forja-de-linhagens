@@ -19,6 +19,14 @@ import {
   doc,
   getDoc,
   setDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  orderBy,
+  limit,
+  getDocs,
+  getCountFromServer,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -200,6 +208,39 @@ const CLOUD = {
     }, { merge: true });
     return true;
   }
+};
+
+// ---- Ranking (06/12/2026): coleção "rankings/{uid}", um resumo pequeno por conta Google (convidado não publica).
+// Campos aceitos pelas regras (firestore.rules): uid, nick, v, best, topId, topLv, grim, lv, updatedAt.
+CLOUD.publishRank = async function (sum) {
+  const u = auth.currentUser;
+  if (!u || u.isAnonymous) return false;
+  await setDoc(doc(db, "rankings", u.uid), {
+    uid: u.uid, nick: String(sum.nick || "").slice(0, 20), v: 1,
+    best: sum.best | 0, topId: String(sum.topId || ""), topLv: sum.topLv | 0, grim: sum.grim | 0,
+    lv: sum.lv || {}, updatedAt: serverTimestamp()
+  });
+  return true;
+};
+CLOUD.deleteRank = async function () {
+  const u = auth.currentUser;
+  if (!u || u.isAnonymous) return false;
+  await deleteDoc(doc(db, "rankings", u.uid));
+  return true;
+};
+// field: "best" | "topLv" | "grim" | "lv.<id>"; devolve { rows:[...], me:{pos,value}|null }
+CLOUD.queryRank = async function (field, n, myValue) {
+  const col = collection(db, "rankings");
+  const snap = await getDocs(query(col, orderBy(field, "desc"), limit(n || 50)));
+  const rows = [];
+  snap.forEach(d => { const x = d.data() || {}; rows.push({ uid: d.id, nick: x.nick || "", best: x.best | 0, topId: x.topId || "", topLv: x.topLv | 0, grim: x.grim | 0, lv: x.lv || {} }); });
+  let me = null;
+  const u = auth.currentUser;
+  if (u && !u.isAnonymous && myValue > 0) {
+    const c = await getCountFromServer(query(col, where(field, ">", myValue)));
+    me = { pos: (c.data().count | 0) + 1, value: myValue };
+  }
+  return { rows, me };
 };
 
 window.CLOUD = CLOUD;
