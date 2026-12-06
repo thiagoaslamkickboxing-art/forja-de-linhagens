@@ -21,7 +21,7 @@ function fresh(spec){
   if(ph.chal&&ph.chal.k==="halfGold")gold=Math.floor(gold/2);
   const maxLives=ph.maxLives||100,lives=ph.startLives!=null?ph.startLives:maxLives;
   const deck=ph.deck&&ph.deck.length?[...ph.deck]:[...P.deck];
-  const g={spec:sp,idx:ph.r,ph,gold,lives,maxLives,deck,fixedLv:ph.fixedLv||0,noSummon:!!ph.noSummon,wave:1,summons:0,xp:0,gems:0,units:[],enemies:[],shots:[],floats:[],arcs:[],queue:[],parts:[],decals:[],traps:[],pools:[],barriers:[],mFade:[],flash:0,supDim:0,godFx:null,shake:0,waveT:0,battleT:0,speedT:0,maxUnits:0,madeT3:false,meteors:0,inWave:false,over:false,speed:1,paused:false,mana:0,aim:false,started:false,next:null,nextT:0,banner:null,syn:{},cnt:{},lin:{},linTier:{},linPrev:{},linFlash:{},celRev:0,celT:1,tip:0,kills:0,cdG:0,cdR:0,cdH:0,gritoT:0,rajadaT:0,aff:[],affHp:1,affD:1,affS:1,affFly:0,affSh:0,noMeteor:false,blocked:new Set(),seed:ph.seed!=null?ph.seed:Math.floor(Math.random()*1e6),wallT:0};
+  const g={spec:sp,idx:ph.r,ph,gold,lives,maxLives,deck,fixedLv:ph.fixedLv||0,noSummon:!!ph.noSummon,wave:1,summons:0,xp:0,gems:0,units:[],enemies:[],shots:[],floats:[],arcs:[],queue:[],parts:[],decals:[],traps:[],pools:[],barriers:[],mFade:[],flash:0,supDim:0,godFx:null,shake:0,waveT:0,battleT:0,speedT:0,maxUnits:0,madeT3:false,meteors:0,inWave:false,over:false,speed:1,paused:false,mana:0,aim:false,started:false,next:null,nextT:0,banner:null,syn:{},cnt:{},lin:{},linTier:{},linPrev:{},linFlash:{},celRev:0,celT:1,tip:0,kills:0,cdG:0,cdR:0,cdH:0,gritoT:0,rajadaT:0,aff:[],affHp:1,affD:1,affS:1,affFly:0,affSh:0,noMeteor:false,blocked:new Set(),seed:(spec&&spec.seed!=null)?((Number(spec.seed)||0)|0):ph.seed!=null?ph.seed:Math.floor(Math.random()*1e6),wallT:0};
   if(Array.isArray(ph.affixes))for(const a of ph.affixes){if(!a)continue;g.aff.push(a.n);if(a.hp)g.affHp*=a.hp;if(a.d)g.affD*=a.d;if(a.s)g.affS*=a.s;if(a.fly)g.affFly+=a.fly;if(a.shield)g.affSh+=a.shield}
   if(ph.affix){const a=ph.affix;g.aff.push(a.n);if(a.hp)g.affHp*=a.hp;if(a.d)g.affD*=a.d;if(a.s)g.affS*=a.s;if(a.fly)g.affFly+=a.fly;if(a.shield)g.affSh+=a.shield}
   if(ph.chal){
@@ -30,6 +30,7 @@ function fresh(spec){
     if(ck==="fast30"||ck==="fastNoMet")g.affS*=1.3;
     if(ck==="block15")g.blocked=new Set([0,4]);
   }
+  rndSeed(g.seed);g.stepN=0;recStart(g); // sorteio da partida (rnd), passos fixos e gravação das ações (battle/replay.js)
   return g;
 }
 const uy=r=>EROWS+r+0.5;
@@ -45,7 +46,7 @@ function heroMaxHp(u){
   if(u.minion)return u.mhpBase||60;
   const c=C[u.cls],R=safeEntry(ROLE,c&&c.role,"ROLE",ROLE.V),gMul=hasTag(u,"GUERREIRO")?(1+linVal("GUERREIRO")):1;
   const hpM=(ABIL[u.cls]&&ABIL[u.cls].hpMul)?1+ABIL[u.cls].hpMul:1; // Fase B: +X% de vida (guardiaoP, rochedo, behemoth...)
-  return 70*Math.pow(2,(c?c.tier:1)-1)*R.hp*u.pw*(1+dmgBonus())*gMul*hpM;
+  return 70*dpow(2,(c?c.tier:1)-1)*R.hp*u.pw*(1+dmgBonus())*gMul*hpM;
 }
 function healHero(u,amt){
   if(!u||u.down||amt<=0)return 0;
@@ -58,9 +59,9 @@ function healHero(u,amt){
   return allow;
 }
 function addUnit(cls,col,r,rar,lvf){
-  const c=C[cls],ur=(rar&&RAR[rar])?rar:(c.rar||"C"),ul=lvf!=null?lvf:(c.tier===1?(G&&G.fixedLv?Math.pow(1.12,G.fixedLv-1):heroLvf(cls)):1);
+  const c=C[cls],ur=(rar&&RAR[rar])?rar:(c.rar||"C"),ul=lvf!=null?lvf:(c.tier===1?(G&&G.fixedLv?dpow(1.12,G.fixedLv-1):heroLvf(cls)):1);
   const ab=ABIL[cls];
-  const u={cls,col,r,x:col,y:uy(r),rar:ur,lvf:ul,pw:RAR[ur].m*ul,cd:Math.random()*0.4,atk:0,face:1,buff:0,auraSpd:0,auraDmg:0,auraDr:0,auraSlow:0,stun:0,pop:1,down:false,hpT:0,hk:Math.random(),trapT:ab&&ab.trapCd?ab.trapCd:0,echoT:ab&&ab.echoCd?ab.echoCd:0,atkN:0,revivedWave:0,dmgDone:0};
+  const u={cls,col,r,x:col,y:uy(r),rar:ur,lvf:ul,pw:RAR[ur].m*ul,cd:rnd()*0.4,atk:0,face:1,buff:0,auraSpd:0,auraDmg:0,auraDr:0,auraSlow:0,stun:0,pop:1,down:false,hpT:0,hk:rnd(),trapT:ab&&ab.trapCd?ab.trapCd:0,echoT:ab&&ab.echoCd?ab.echoCd:0,atkN:0,revivedWave:0,dmgDone:0};
   u.mhp=heroMaxHp(u);u.hp=u.mhp;u.healBudget=u.mhp*HEAL_CAP_PER_SEC;
   G.units.push(u);
   const realN=G.units.filter(x=>!x.minion).length;
@@ -70,6 +71,7 @@ function addUnit(cls,col,r,rar,lvf){
 function unitAt(col,r){return G.units.find(u=>u.col===col&&u.r===r)}
 function place(u,col,r){u.col=col;u.r=r;u.x=col;u.y=uy(r)}
 function freeCells(){const o=[];for(let r=0;r<FROWS;r++)for(let c=0;c<LANES;c++)if(!(G&&G.blocked&&G.blocked.has(c))&&!unitAt(c,r))o.push([c,r]);return o}
+// Só visuais: usam Math.random (não o sorteio da partida), porque dependem da qualidade gráfica do aparelho (FXQ).
 function puff(x,y,n,col,spd,life,r){if(G.parts.length>450)return;if(FXQ.part<1)n=Math.max(1,Math.round(n*FXQ.part));for(let i=0;i<n;i++){const a=Math.random()*6.283,v=spd*(0.4+Math.random()*0.6);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:life*(0.6+Math.random()*0.4),l:life,col,r:r*(0.6+Math.random()*0.6)})}}
 function mote(x,y,vx,vy,life,col,r){if(FXQ.part<1&&Math.random()>FXQ.part)return;if(G.parts.length<450)G.parts.push({x,y,vx,vy,t:life,l:life,col,r})}
 const ELC={fire:"#ff8a3c",ice:"#a8e4ff",bolt:"#ffe55c",venom:"#86d957",dark:"#b98cff",holy:"#ffe9a3"};

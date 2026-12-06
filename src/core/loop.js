@@ -1,11 +1,17 @@
 /* ================= laço ================= */
-let last=0,uiT=0;
+// Passo fixo (06/12/2026, PvP etapa 2a): a batalha sempre avança STEP_DT por passo, qualquer que seja a taxa de quadros.
+// O tempo real acumula em stepAcc (×G.speed); no máximo STEP_MAX passos por quadro (aparelho muito lento desacelera em vez de travar).
+const STEP_DT=1/60,STEP_MAX=8;
+let last=0,uiT=0,stepAcc=0;
 function frame(t){
   try{
     const dt=Math.min(0.05,(t-last)/1000||0);last=t;
     if(G){
-      for(let i=0;i<G.speed&&G;i++){
-        try{step(dt)}catch(err){warnOnce("step:"+(err&&err.message||err),"Erro em step: "+err)}
+      stepAcc=Math.min(stepAcc+Math.min(0.25,dt)*(G.speed||1),STEP_DT*STEP_MAX*2);
+      let n=0;
+      while(G&&stepAcc>=STEP_DT&&n<STEP_MAX*(G.speed||1)){
+        try{step(STEP_DT)}catch(err){warnOnce("step:"+(err&&err.message||err),"Erro em step: "+err)}
+        stepAcc-=STEP_DT;n++;
       }
       if(G){
         try{draw()}catch(err){warnOnce("draw:"+(err&&err.message||err),"Erro em draw: "+err)}

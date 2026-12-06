@@ -56,7 +56,7 @@ function fuse(a,b){
   G.units=G.units.filter(u=>u!==a&&!(u.minion&&(u.owner===a||u.owner===b)));
   G.traps=G.traps.filter(t=>t.owner!==a&&t.owner!==b);
   const newAb=ABIL[r.id];
-  b.cls=r.id;b.rar=rar;b.lvf=(((a.lvf||1)+(b.lvf||1))/2)*Math.pow(1.12,catLv);b.pw=RAR[b.rar].m*b.lvf;b.pop=1;b.cd=0.2;b.down=false;b.rebirth=0;b.revivedWave=0;b.atkN=0;b.trapT=newAb&&newAb.trapCd?newAb.trapCd:0;b.echoT=newAb&&newAb.echoCd?newAb.echoCd:0;b.mhp=heroMaxHp(b);b.hp=b.mhp;b.healBudget=b.mhp*HEAL_CAP_PER_SEC;const c=C[r.id],nm=unitName(c,rar);
+  b.cls=r.id;b.rar=rar;b.lvf=(((a.lvf||1)+(b.lvf||1))/2)*dpow(1.12,catLv);b.pw=RAR[b.rar].m*b.lvf;b.pop=1;b.cd=0.2;b.down=false;b.rebirth=0;b.revivedWave=0;b.atkN=0;b.trapT=newAb&&newAb.trapCd?newAb.trapCd:0;b.echoT=newAb&&newAb.echoCd?newAb.echoCd:0;b.mhp=heroMaxHp(b);b.hp=b.mhp;b.healBudget=b.mhp*HEAL_CAP_PER_SEC;const c=C[r.id],nm=unitName(c,rar);
   b.tauntT=0;b.invisT=0;b.bt=b.dv=b.sd=b.sk=undefined;
   if(catSpd||spdInh)b.spdBonus=Math.min(0.30,spdInh+catSpd);
   if(catShield){b.shield=b.mhp*catShield;G.floats.push({x:b.x,y:b.y-0.6,t:1.1,txt:"ESCUDO DE PEDRA!",col:"#e0b27a"})}else if(b.shield)b.shield=0;
@@ -159,7 +159,7 @@ function summon(){
   let f=freeCells(),cell=null;
   if(f.length){
     if(isTut&&window.TUT&&window.TUT.currentStep()===2&&!unitAt(2,2))cell=[2,2];
-    else cell=f[Math.floor(Math.random()*f.length)];
+    else cell=f[Math.floor(rnd()*f.length)];
   }else{
     // Lacaios NUNCA impedem invocação: remove 1 lacaio e cede sua casa
     const mn=G.units.find(u=>u.minion&&!(G.blocked&&G.blocked.has(u.col)));
@@ -172,7 +172,7 @@ function summon(){
   }
   if(!cell){sfx("no");toast("Formação cheia","Funda heróis do mesmo nível ou venda um.");return}
   const dk=G.deck&&G.deck.length?G.deck:P.deck;
-  const cls=(isTut&&window.TUT)?window.TUT.nextSummonId():dk[Math.floor(Math.random()*dk.length)];
+  const cls=(isTut&&window.TUT)?window.TUT.nextSummonId():dk[Math.floor(rnd()*dk.length)];
   const[x,y]=cell;
   G.gold-=c;G.summons++;if(!isTut)track("summons");
   const u=addUnit(cls,x,y);
@@ -180,5 +180,5 @@ function summon(){
   if(G.tip===0)G.tip=1;sfx("summon");puff(u.x,u.y,10,"#ffe9a3",1.5,0.5,0.05);ui();
   if(isTut&&window.TUT&&window.TUT.isActive())window.TUT.onAction("summon",{u});
 }
-const refund=u=>Math.round(12*Math.pow(2,C[u.cls].tier-1));
+const refund=u=>Math.round(12*dpow(2,C[u.cls].tier-1));
 

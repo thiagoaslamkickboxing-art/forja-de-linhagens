@@ -4,7 +4,7 @@ cv.addEventListener("pointerdown",e=>{
   if(!G||G.over||G.paused)return;
   if(openLinTip)showLinTip(null);
   const[px,py]=ptr(e);
-  if(G.aim){const y=unSY(py),x=(px-W/2)/(cw*sc(y))+2;cast(x,y);ui();return}
+  if(G.aim){const y=unSY(py),x=(px-W/2)/(cw*sc(y))+2;act({t:"cast",x,y});ui();return}
   const cc=cellOf(px,py),u=cc&&unitAt(cc[0],cc[1]);
   if(!u){sel=null;selAutoHide=0;ui();return}
   sel=u;selAutoHide=0;ui();
@@ -23,14 +23,14 @@ cv.addEventListener("pointerup",()=>{
     if(G.inWave){
       d.u.shakeT=0.28;sfx("no");toast("Reorganize na preparação","",2000);placeTip();return;
     }
-    place(d.u,cc[0],cc[1]);recalc();
+    act({t:"mv",c:d.u.col,r:d.u.r,c2:cc[0],r2:cc[1]});
     if(window.TUT&&window.TUT.isActive())window.TUT.onAction("move",{u:d.u,col:cc[0],r:cc[1]});
     ui();
   }else if(t!==d.u){
     if(t.minion){d.u.shakeT=0.28;sfx("no");toast("Lacaio fixo","Lacaios não podem ser movidos nem fundidos.",2000);placeTip();return}
     const fz=fusionOf(d.u,t);
     if(!fz.err){
-      fuse(d.u,t);
+      act({t:"fz",c:d.u.col,r:d.u.r,c2:t.col,r2:t.r});
     }else if(fz.errKind==="level"){
       d.u.shakeT=0.28;sfx("no");toast(fz.why,"",2000);
     }else if(fz.errKind==="realm"||fz.errKind==="rar"||fz.errKind==="school"||fz.errKind==="pantheon"||fz.errKind==="max"){
@@ -38,7 +38,7 @@ cv.addEventListener("pointerup",()=>{
     }else if(G.inWave){
       d.u.shakeT=0.28;sfx("no");toast("Reorganize na preparação","",2000);
     }else{
-      swap(d.u,t);
+      act({t:"sw",c:d.u.col,r:d.u.r,c2:t.col,r2:t.r});
       if(window.TUT&&window.TUT.isActive())window.TUT.onAction("move",{u:d.u,col:cc[0],r:cc[1]});
     }
   }

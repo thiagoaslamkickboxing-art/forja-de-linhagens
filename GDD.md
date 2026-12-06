@@ -305,7 +305,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 - **Animação quadro a quadro:**
   - Vídeo no Flow (“Frames to video”, sprite como quadro inicial, fundo magenta, câmera fixa, sem sombra) salvo em `tools/anim-fonte/` → `tools/anim.ps1` extrai quadros → atlas `public/img/anim/<id>_<walk|atk>.png` + json + `manifest.js`.
   - **Vídeo único de 8 s (preferido):** 0–4,5 s ciclo, 4,5–5,5 s pausa, 5,5–7 s um golpe, 7–8 s parado. `python tools/anim_combo.py [--id <nome>]` lê `tools/anim-fonte/<artKey>.mp4` (herói, ex. `runas.mp4`, `dragao_L.mp4`) ou `e_<chave>.mp4` (inimigo), acha o golpe pelo pico de movimento e o ciclo pelo par de quadros mais parecido antes dele, usa recorte fixo e a mesma escala nos dois estados, e gera `public/img/anim/h_<artKey>_idle|atk.webp` (ou `e_<chave>_walk|atk`) + json (`refH` = altura do personagem no atlas) e regenera `index.json`/`manifest.js`. Prévias GIF em `tools/anim-fonte/preview/` (fora do site). Requer `pip install pillow numpy` (+ `scipy` opcional) e ffmpeg.
-  - **Inimigos:** WALK + ATTACK. Atenção: o momento do dano do inimigo ainda depende de existir atlas (§13); não gerar atlas de inimigo antes de desacoplar.
+  - **Inimigos:** WALK + ATTACK. O dano não depende mais do atlas (§14, `ENEMY_HIT_DELAY`); ao gerar o atlas de um inimigo, copie o atraso até o impacto para a tabela.
   - **Heróis:** IDLE em laço (defasado por herói) + ATTACK disparado quando `u.atkN` muda (`heroAnim()` em `sprites-bg.js`, desenho em `drawUnit`). Só visual: o disparo continua no `step.js`. Sem atlas, usa a arte parada. Atlas por `artKey` (nível 2–4 com arte própria por raridade precisa de vídeo por raridade). Herói com brilho de raridade perde o brilho quando animado (pendente). Primeiro: `runas` (Mestre das Runas).
   - **Enquadramento no Flow:** personagem com ~60% da altura e margem nas laterais; quando o clarão do golpe encosta na borda do vídeo, o extrator suaviza, mas sobra um resto de caixa.
 - **Vídeos:**
@@ -334,6 +334,23 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
   - `pas_*` — artes exclusivas do Passe da Forja (banner, selo, nós da trilha, corrente, cadeado, check, pedestais e verso de carta da temporada).
 
 ---
+
+## 14. Partida repetível e PvP (etapa 2a, 06/12/2026)
+
+Objetivo: o servidor repetir a partida a partir da semente e das ações e chegar no mesmo resultado (base do ranking e do duelo assíncrono; ver §13 PvP).
+
+- **Passo fixo:** `STEP_DT=1/60` em `src/core/loop.js`. O tempo real acumula (×`G.speed`) e a batalha avança em passos fixos; no máximo `STEP_MAX=8` passos por quadro (aparelho muito lento desacelera em vez de travar). `G.stepN` conta os passos dados (pausa não conta). Em 60 Hz a sensação não muda.
+- **Sorteio da partida:** `rnd()` em `src/core/util.js`, semeado em `fresh()` com `G.seed` (`rndSeed`). Uma semente explícita em `startPhase({...,seed})` atravessa `normSpec`. Os 64 `Math.random` de `src/battle/` viraram `rnd()`, exceto os só visuais (`puff`, `mote`, partículas, decalques, texto "errou"), que continuam em `Math.random` porque dependem da qualidade gráfica. A rolagem de raridade da fusão (`data/heroes.js`) também usa `rnd()`.
+- **Matemática determinística:** `Math.pow/exp/log/sin/cos/atan2/cbrt` diferem no último dígito entre motores (medido: ~10% das chamadas entre Chrome 153 e Node 22; `sqrt` e `hypot` iguais). A lógica usa `dpow`, `dexp`, `dlog`, `dhyp` (só + − × ÷ e `Math.sqrt`, exatos pela IEEE 754); erro relativo máximo vs `Math.pow`: 2,1×10⁻¹⁵. Trocados: 42 `Math.hypot` e 8 `Math.pow` em `src/battle/`, o `pow` da força dos heróis (`data/heroes.js`) e o `heroLvfOf` (`meta/progress.js`).
+- **Golpe do inimigo desacoplado da animação** (pendência antiga do §13, resolvida): `ENEMY_HIT_DELAY={g:0.25}` em `src/data/combat.js`. O golpe começa com `acd=1`, e o dano sai depois do atraso do tipo (`e.strikeT`); voltar a andar cancela. `animSt/animT` agora são só visuais. O valor de `g` é o que o atlas dava (frame 3 a 12 qps), então quem já tinha a animação carregada não sente diferença. Ao animar outro inimigo, copiar o atraso do json para a tabela.
+- **Gravação:** `src/battle/replay.js`. Toda ação do jogador passa por `act({t})`: `sum` (invocar), `wave` (antecipar onda), `ord` (ordens g/r/h), `cast` (meteoro, x/y arredondados a 0,001), `sell`, `mv`, `fz`, `sw` (heróis pela casa coluna/linha). `G.rec={v:REC_V, seed, spec, ctx:{p:cópia de P, ws:Escola da Semana}, a:[{s:passo,...}]}`. Partida retomada (`snap`) não grava. `recResult()` resume o fim (passos, onda, vidas, abates, invocações, heróis em campo); `recCheck()` é o marco de depuração.
+- **Repetidor sem tela:** `tools/sim/headless.js` carrega os arquivos de `src/game.order.json` num `vm` do Node com DOM "de mentira" e repete a gravação (`node tools/sim/headless.js gravacao.json`). Custo medido aqui: ~45 µs por passo (partida de 25.502 passos = 1,1 s; carregar o jogo, 26 ms). Uma partida de ~100 mil passos levaria ~4,5 s (estimativa).
+- **Teste:** `tools/sim/test-replay.js` (comando no CLAUDE.md 8b).
+- **Validação (06/12/2026):** 6 cenários gravados no Chrome e repetidos no Node, todos idênticos (campanha R3s5 e R5s10, Fenda com Ar/Terra, Fenda com Deuses, Escalada, difícil R2s8); partida no laço real em tempo real a 2× com toques em momentos aleatórios, idêntica; a mesma partida rodada duas vezes sem o modo `DET`, idêntica (16/16).
+- **Equilíbrio:** a troca do sorteio muda quais partidas acontecem, não as chances. Bot `DET=1`, versão anterior × nova: R4s5 81→72% (64 partidas) e 70→73% (96); R6s5 45→50%; Fenda dentro da variação. R4s10 deu 0,2 a 0,8 onda abaixo em 3 de 4 amostras, com vitórias iguais (5–8%): possível efeito pequeno nessa fase de chefe.
+- **Bot:** `tools/bot/bot.js` ressemeia `rnd` com a semente do job (`rndSeed`).
+- **Regras para código novo:** ver CLAUDE.md item 8b. Uma quebra da regra faz o servidor recusar partidas legítimas.
+- **Próximo (2b):** função no Firebase que recebe a gravação, repete e grava o ranking; enviar só o necessário de `P` (deck, níveis, pity, descobertas), não o save inteiro; nivelar níveis no PvP.
 
 ## 11. Arquivos do repositório
 
@@ -392,7 +409,7 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 - [x] **Arte dos 11 heróis-base de 30/11/2026**, lacaios `m_salamandra`/`m_querubim` e armadilha `fx_arm_selo` (registrados em `ART`/`MART`/`FXART`).
 - [ ] Gerar e integrar os **efeitos sonoros** (lista de arquivos `atk_*`, `fx_*`, `merge_t2..4`, `rarity_*`, `summon`, `boss_in`, `victory`, etc.).
 - [ ] Gerar as 7 folhas de **efeitos visuais** e integrar (`FXART`).
-- [ ] **Animação** dos 8 inimigos e 6 chefes (teste do goblin aprovado em vídeo 3/4); depois o ataque dos heróis.
+- [ ] **Animação** dos 8 inimigos e 6 chefes (teste do goblin aprovado em vídeo 3/4); depois o ataque dos heróis. O dano já não depende da animação (§14); ao animar um inimigo, preencher `ENEMY_HIT_DELAY`.
 - [x] Automatizar o `asset-manifest` (feito: gerado no build do Vite; `generate-assets.ps1` removido).
 - [ ] **Bug herdado do generate-assets.ps1 (mantido de propósito na modularização):** o `-match` do PowerShell ignora maiúsculas, então `img/e_l.png` e `img/e_r.png` (inimigos) caem no pacote **Completo** como se fossem arte de raridade `_L`/`_R`. Correção: tirar o `/i` da regra `_[CREL]` em `build/gen-assets.mjs`.
 - [x] Tabelas de combate (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC) em `src/data/combat.js`; o econ-sim lê CHESTS/PITY de `src/data/economy.js`. FXART e MART (arte) ficam em `src/render/`.

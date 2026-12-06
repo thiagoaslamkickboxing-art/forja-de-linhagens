@@ -8,6 +8,10 @@ BAL.maxGods=2;
 // Chefe do Infinito = vida do inimigo da onda × ET.boss.hp × bossHp.
 // 06/12/2026 (evolução sem limite): g2 1,14→1,16 sem a queda para 1,08 na onda 80, e chefe 0,55→0,42.
 // Meta: 2–3 níveis do deck ≈ 1 onda (bot: nível 10→30 = 18,7→26,4 ondas; teste-padrão FENDA 13,2→13,7).
+// Atraso entre o início do golpe do inimigo e o dano (s), por tipo. Era lido do atlas de animação (frame de impacto),
+// então o dano mudava se a animação carregasse ou não; agora é fixo (06/12/2026). g = goblin: frame 3 a 12 qps = 0,25 s.
+// Ao animar outro tipo, copie aqui impactFrame/fps do json dele (tools/anim_worker.py) — sem isso o golpe é imediato.
+const ENEMY_HIT_DELAY={g:0.25};
 const ENDLESS={hp0:2.06,g1:1.35,e1:30,g2:1.16,e2:Infinity,g3:1.16,d0:1.54,dg:1.15,bossHp:0.42};
 // Multiplicador editável de HP e dano dos inimigos por reino (R1..R6)
 const REALM_MULT=[

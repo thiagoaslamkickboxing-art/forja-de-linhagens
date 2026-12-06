@@ -1,6 +1,6 @@
 /* ================= Fase B: habilidades de Ar (W) e Terra (T) ================= */
 // Ganchos chamados por impact (combat.js), triggerSummonAbil/triggerDeathAbil (abilities.js), hurt e step.
-// Só agem quando o herói tem o campo correspondente em ABIL: heróis antigos não passam por aqui nem consomem Math.random.
+// Só agem quando o herói tem o campo correspondente em ABIL: heróis antigos não passam por aqui nem consomem o sorteio da partida (rnd).
 
 // Varredura de coluna (tornado do Djinn / tufão): dano em todos da coluna + Levitar forçado
 function sweepColumnB(u,col,d){
@@ -13,7 +13,7 @@ function sweepColumnB(u,col,d){
 function quakeB(u,x,y,rad,d,stunDur,fract){
   const dm=durMult();
   G.arcs.push({ring:1,x,y,r:rad,t:0.32,h:32});puff(x,y,10,"#c48a4a",1.6,0.45,0.06);G.shake=Math.max(G.shake,0.12);
-  for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-x,o.y-y)<=rad){
+  for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-x,o.y-y)<=rad){
     if(stunDur>0){o.stunT=Math.max(o.stunT,stunDur*(o.boss?0.4:1)*dm);tryReact(o,"stun",d,"T",u)}
     if(fract)applyFract(o,d,"T",u);
     hurt(o,d,u);
@@ -74,7 +74,7 @@ function everyNB(u,e,ab){
   else if(k==="stomp")quakeB(u,e.x,e.y,ab.rad||1.3,d,ab.stunDur||0.6,true);
   else if(k==="spin"){ // golpe giratório: Levitar em volta do alvo
     G.arcs.push({ring:1,x:e.x,y:e.y,r:ab.rad||1.3,t:0.26,h:170});
-    for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=(ab.rad||1.3)){applyLift(o,1,d,"W",u,true);hurt(o,d,u)}
+    for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=(ab.rad||1.3)){applyLift(o,1,d,"W",u,true);hurt(o,d,u)}
   }else if(k==="nevasca"){ // sopro: Nevasca garantida no alvo
     if(!e.dead)reactNevasca(e,d,u,reactMul());
   }else if(k==="charge"){ // investida que atravessa a coluna
@@ -106,7 +106,7 @@ function summonB(u,ab,d,dm){
 function deathB(u,ab,d,dm){
   if(ab.deathFract){ // explode em Fratura em área
     const rad=ab.rad||1.5;G.arcs.push({ring:1,x:u.x,y:u.y,r:rad,t:0.34,h:32});
-    for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=rad){applyFract(e,d,"T",u);hurt(e,d,u)}
+    for(const e of[...G.enemies])if(!e.dead&&dhyp(e.x-u.x,e.y-u.y)<=rad){applyFract(e,d,"T",u);hurt(e,d,u)}
   }
   if(ab.deathQuake){ // terremoto global
     G.shake=Math.max(G.shake,0.35);
@@ -119,7 +119,7 @@ function onEnemyDeathB(e){
   for(const u of G.units){if(u.minion||u.down)continue;if(u.cls==="silfide")silf=u;else if(u.cls==="cripta4")crip=u}
   if(!silf&&!crip)return;
   if(silf&&e.poisT>0){
-    const ab=ABIL.silfide,tg=G.enemies.filter(o=>o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=2.5).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y)).slice(0,ab.jump||2);
+    const ab=ABIL.silfide,tg=G.enemies.filter(o=>o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=2.5).sort((a,b)=>dhyp(a.x-e.x,a.y-e.y)-dhyp(b.x-e.x,b.y-e.y)).slice(0,ab.jump||2);
     for(const o of tg){G.arcs.push({x1:e.x,y1:e.y,x2:o.x,y2:o.y,t:0.18});o.poisS=Math.min(5,Math.max(o.poisS,e.poisS||1));o.poisD=Math.max(o.poisD,e.poisD);o.poisT=Math.max(o.poisT,4*durMult())}
   }
   if(crip&&!e.fly)addBarrier(e.col,(ABIL.cripta4.boneDur||2),Math.max(0.3,e.y),"ossos");

@@ -160,7 +160,7 @@ function placeTip0(){
   }
   t.classList.add("on");
 }
-$("bSell").onclick=()=>{if(!G||!sel||!G.units.includes(sel)||G.noSummon||sel.minion)return;const r=refund(sel);G.gold+=r;puff(sel.x,sel.y,8,"#e4b548",1.4,0.4,0.05);G.floats.push({x:sel.x,y:sel.y,t:0.8,txt:"+"+r,col:"#ffd24a"});G.units=G.units.filter(u=>u!==sel&&!(u.minion&&u.owner===sel));G.traps=G.traps.filter(t=>t.owner!==sel);sel=null;sfx("summon");recalc();ui()};
-$("bSummon").onclick=()=>summon();
+$("bSell").onclick=()=>{if(!G||!sel||!G.units.includes(sel)||G.noSummon||sel.minion)return;act({t:"sell",c:sel.col,r:sel.r})};
+$("bSummon").onclick=()=>act({t:"sum"});
 $("bSpell").onclick=()=>{if(!G||G.over)return;if(G.noMeteor){sfx("no");toast("Meteoro bloqueado","Regra especial deste desafio.");return}if(G.mana<100){sfx("no");toast("Meteoro carregando","Abates enchem o anel.");return}G.aim=!G.aim;if(G.aim)toast("Toque no campo","O meteoro cai onde você tocar.");tick()};
-$("oG").onclick=()=>order("g");$("oR").onclick=()=>order("r");$("oH").onclick=()=>order("h");
+$("oG").onclick=()=>act({t:"ord",k:"g"});$("oR").onclick=()=>act({t:"ord",k:"r"});$("oH").onclick=()=>act({t:"ord",k:"h"});

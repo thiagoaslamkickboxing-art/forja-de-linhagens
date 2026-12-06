@@ -16,8 +16,8 @@ function tryReact(e,kind,dmg,srcSch,u){
     G.arcs.push({ring:1,x:e.x,y:e.y,r:REACT_CFG.vaporRad,t:0.32,h:32});
     puff(e.x,e.y,14,"#ffcf86",2.0,0.5,0.06);
     G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"VAPOR!",col:"#ffcf86"});fxReact("vapor",e);sfx("re_vapor");
-    for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=REACT_CFG.vaporRad)hurt(o,vd,u);
-    if(u&&!u.minion&&u.cls==="dragonesa"){const ed=vd*0.5;G.arcs.push({ring:1,x:e.x,y:e.y,r:1.0,t:0.22,h:12});for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=1.0)hurt(o,ed,u)}
+    for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=REACT_CFG.vaporRad)hurt(o,vd,u);
+    if(u&&!u.minion&&u.cls==="dragonesa"){const ed=vd*0.5;G.arcs.push({ring:1,x:e.x,y:e.y,r:1.0,t:0.22,h:12});for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=1.0)hurt(o,ed,u)}
     return true;
   }
   // 2. PRAGA: poison + burn
@@ -27,11 +27,11 @@ function tryReact(e,kind,dmg,srcSch,u){
     G.arcs.push({ring:1,x:e.x,y:e.y,r:REACT_CFG.pragaRad,t:0.32,h:105});
     puff(e.x,e.y,12,"#a6ff5c",1.7,0.5,0.055);
     G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"PRAGA!",col:"#a6ff5c"});fxReact("praga",e);sfx("re_praga");
-    for(const o of[...G.enemies])if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=REACT_CFG.pragaRad){
+    for(const o of[...G.enemies])if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=REACT_CFG.pragaRad){
       o.poisS=Math.min(5,Math.max(o.poisS,stks));o.poisD=Math.max(o.poisD,pd);o.poisT=Math.max(o.poisT,4*dMul);
       if(rMult>1)hurt(o,(dmg||10)*0.35*(rMult-1),u);
     }
-    if(u&&!u.minion&&u.cls==="dragonesa"){const ed=Math.max(dmg||10,10)*0.5;G.arcs.push({ring:1,x:e.x,y:e.y,r:1.0,t:0.22,h:12});for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=1.0)hurt(o,ed,u)}
+    if(u&&!u.minion&&u.cls==="dragonesa"){const ed=Math.max(dmg||10,10)*0.5;G.arcs.push({ring:1,x:e.x,y:e.y,r:1.0,t:0.22,h:12});for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=1.0)hurt(o,ed,u)}
     return true;
   }
   // 3. ESTILHAÇAR: frost/slow + stun de Raio
@@ -91,7 +91,7 @@ function reactNevasca(e,dmg,u,rMult){
   G.arcs.push({ring:1,x:e.x,y:e.y,r:R2.nevascaRad,t:0.34,h:195});
   puff(e.x,e.y,14,"#e6f7ff",1.8,0.5,0.055);
   G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"NEVASCA!",col:"#cfefff"});fxReact("nevasca",e);sfx("re_nevasca");
-  for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R2.nevascaRad){
+  for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=R2.nevascaRad){
     o.slowT=Math.max(o.slowT,R2.nevascaSlowDur*dm);o.slowF=Math.max(o.slowF,R2.nevascaSlowF);
     hurt(o,nd,u);
   }
@@ -108,7 +108,7 @@ function reactSandstorm(e,dmg,u,rMult){
   G.arcs.push({ring:1,x:e.x,y:e.y,r:R2.areiaRad,t:0.36,h:38});
   puff(e.x,e.y,16,"#e6c98f",2.0,0.55,0.06);
   G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"TEMPESTADE DE AREIA!",col:"#e6c98f"});fxReact("areia",e);sfx("re_areia");
-  for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R2.areiaRad){
+  for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=R2.areiaRad){
     o.blindT=Math.max(o.blindT||0,R2.areiaBlindDur*dm);
     hurt(o,ad,u);
   }
@@ -138,7 +138,7 @@ function addBarrierAll(dur){for(let c=0;c<LANES;c++)addBarrier(c,dur)}
 function barrierAt(col){const B=G&&G.barriers;if(!B||!B.length)return null;for(const b of B)if(b.col===col&&b.t>0)return b;return null}
 // Cegueira (TEMPESTADE DE AREIA): chance de errar o ataque em herói e muralha
 function blindMiss(e){
-  if(!(e.blindT>0)||!(Math.random()<REACT_CFG2.areiaMiss))return false;
+  if(!(e.blindT>0)||!(rnd()<REACT_CFG2.areiaMiss))return false;
   if(Math.random()<0.35)G.floats.push({x:e.x,y:e.y-0.4,t:0.6,txt:"errou",col:"#e6c98f"});
   return true;
 }
@@ -166,19 +166,19 @@ function hurt(e,amt,srcU,noExp){
     G.mana=Math.min(100,G.mana+(e.boss?30:e.k==="m"?1.5:4));G.kills++;
     if(e.split)for(const o of[0.15,0.45]){const sp=spawn("m",e.col,Math.max(-0.5,e.y-o));if(sp)sp.fromSplit=true}
     onEnemyDeathB(e); // Fase B: Rainha Sílfide e Senhor da Cripta
-    if(e.poisT>0&&G.units.some(u=>!u.minion&&u.cls==="cogumelos"&&!u.down)){for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<1.3){o.poisS=Math.min(5,o.poisS+2);o.poisD=Math.max(o.poisD,e.poisD);o.poisT=4*durMult()}puff(e.x,e.y,10,"#a6e36a",1.4,0.6,0.06)}
+    if(e.poisT>0&&G.units.some(u=>!u.minion&&u.cls==="cogumelos"&&!u.down)){for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<1.3){o.poisS=Math.min(5,o.poisS+2);o.poisD=Math.max(o.poisD,e.poisD);o.poisT=4*durMult()}puff(e.x,e.y,10,"#a6e36a",1.4,0.6,0.06)}
     // SOMBRIO 2/3/4: inimigo morto explode 5/10/15% HP máx. (teto de chefe para não quebrar Infinito)
     const somV=linVal("SOMBRIO");
     if(somV>0&&!noExp){
       const xd=Math.min(e.max,hpBase(G.wave)*2.5)*somV;
       G.arcs.push({ring:1,x:e.x,y:e.y,r:1.05,t:0.24,h:285});
-      for(const o of[...G.enemies])if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=1.05)hurt(o,xd,srcU,true);
+      for(const o of[...G.enemies])if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=1.05)hurt(o,xd,srcU,true);
     }
     // Conde Vampiro (sombra) & Imperador das Sombras Elétricas (ninjaR): abater marcado -> ECO 50% + cura
     if(wasMarked&&srcU&&!srcU.down&&!srcU.minion&&(srcU.cls==="sombra"||srcU.cls==="ninjaR")){
       const ab=ABIL[srcU.cls];
       healHero(srcU,srcU.mhp*(ab.healPct||0.12));
-      const nxt=G.enemies.find(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<=2.4);
+      const nxt=G.enemies.find(o=>!o.dead&&o!==e&&dhyp(o.x-e.x,o.y-e.y)<=2.4);
       if(nxt){G.arcs.push(srcU.cls==="ninjaR"?{x1:e.x,y1:e.y,x2:nxt.x,y2:nxt.y,t:0.18}:{slash:1,x:nxt.x,y:nxt.y,t:0.18,h:340});hurt(nxt,st(srcU).dmg*(ab.echoPct||0.5),srcU,true)}
     }
   }
@@ -191,11 +191,11 @@ function hitHero(u,amt){
   if(u.invisT>0)return;
   if(!u.minion){
     const dg=Math.min(0.5,((ABIL[u.cls]&&ABIL[u.cls].dodge)||0)+(u.auraDodge||0));
-    if(dg>0&&Math.random()<dg){G.floats.push({x:u.x,y:u.y-0.35,t:0.6,txt:"ESQUIVA!",col:"#bff6ea"});return}
+    if(dg>0&&rnd()<dg){G.floats.push({x:u.x,y:u.y-0.35,t:0.6,txt:"ESQUIVA!",col:"#bff6ea"});return}
   }
   if(u.shield>0){const ab2=Math.min(u.shield,amt);u.shield-=ab2;amt-=ab2;if(amt<=0)return}
   // GUERREIRO 4: 15% de chance de bloquear golpe
-  if(hasTag(u,"GUERREIRO")&&linTier("GUERREIRO")>=4&&Math.random()<LINEAGE_META.GUERREIRO.b4){
+  if(hasTag(u,"GUERREIRO")&&linTier("GUERREIRO")>=4&&rnd()<LINEAGE_META.GUERREIRO.b4){
     G.floats.push({x:u.x,y:u.y-0.35,t:0.7,txt:"BLOQUEIO!",col:"#ffe27a"});
     return;
   }
@@ -208,7 +208,7 @@ function hitHero(u,amt){
         u.rebirth=1;u.revivedWave=1;u.hp=u.mhp*(ab.rebirthHp||0.45);u.hpT=2;
         G.arcs.push({glow:1,x:u.x,y:u.y,r:1.5,t:0.7,max:0.7,h:34});
         G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad||1.7,t:0.35,h:28});
-        for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=(ab.rad||1.7)){status(e,{burn:3},d,"F",u);applySchoolMark(e,"L",d,u);hurt(e,d,u)}
+        for(const e of[...G.enemies])if(!e.dead&&dhyp(e.x-u.x,e.y-u.y)<=(ab.rad||1.7)){status(e,{burn:3},d,"F",u);applySchoolMark(e,"L",d,u);hurt(e,d,u)}
         G.floats.push({x:u.x,y:u.y-0.45,t:1.1,txt:"RENASCEU!",col:"#ffcf66"});
         sfx("fire");return;
       }
@@ -234,7 +234,7 @@ function hitHero(u,amt){
 function cast(cx,cy){
   if(G.noMeteor)return;
   G.mana=0;G.aim=false;G.meteors++;const base=hpBase(G.wave);
-  for(const e of[...G.enemies])if(Math.hypot(e.x-cx,e.y-cy)<=1.4){hurt(e,base*(e.boss?2:1.6));if(!e.dead){e.burnT=3;e.burnD=Math.max(e.burnD,base*0.15);e.burnG=1;e.stunT=Math.max(e.stunT,e.boss?0.4:1)}}
+  for(const e of[...G.enemies])if(dhyp(e.x-cx,e.y-cy)<=1.4){hurt(e,base*(e.boss?2:1.6));if(!e.dead){e.burnT=3;e.burnD=Math.max(e.burnD,base*0.15);e.burnG=1;e.stunT=Math.max(e.stunT,e.boss?0.4:1)}}
   if(window.GPUFX&&window.GPUFX.on)window.GPUFX.boom(cx,cy); // só visual (beta, ?pixi=1)
   if(FXIMG.meteoro){
     fxSpawn("meteoro",cx+2.2,Math.max(-2.2,cy-3.6),{kind:"meteor",ex:cx,ey:cy,t:0.26,size:1.75,trail:true,onEnd:()=>{fxImpact("F",cx,cy,2.35);fxSpawn("onda",cx,cy,{kind:"wave",t:0.45,s0:0.4,s1:1.9,size:1.5})}});
@@ -258,11 +258,11 @@ function status(e,m,dmg,srcSch,srcU){
   if(m.burn)sfx("fx_burn");if(m.slow)sfx(srcSch==="G"?"fx_frost":"fx_slow");if(m.poison)sfx("fx_poison");if(m.weaken)sfx("fx_weaken");
   if(m.burn){const react=tryReact(e,"burn",dmg,srcSch,srcU);if(!react){e.burnT=3*dm;e.burnD=Math.max(e.burnD,dmg*0.2*m.burn);e.burnG=2}}
   if(m.slow){const react=tryReact(e,"slow",dmg,srcSch,srcU);if(!react){e.slowT=1.8*dm;e.slowF=Math.max(e.slowF,Math.min(0.7,0.25+0.09*m.slow))}}
-  if(m.stun&&e.stunCd<=0&&Math.random()<Math.min(0.3,0.12+0.05*m.stun)){e.stunT=Math.min(0.9,0.45+0.12*m.stun)*(e.boss?0.4:1)*dm;e.stunCd=e.stunT+1.2;sfx("fx_stun");tryReact(e,"stun",dmg,srcSch,srcU)}
+  if(m.stun&&e.stunCd<=0&&rnd()<Math.min(0.3,0.12+0.05*m.stun)){e.stunT=Math.min(0.9,0.45+0.12*m.stun)*(e.boss?0.4:1)*dm;e.stunCd=e.stunT+1.2;sfx("fx_stun");tryReact(e,"stun",dmg,srcSch,srcU)}
   if(m.poison){e.poisS=Math.min(5,e.poisS+1);e.poisD=Math.max(e.poisD,dmg*0.09*m.poison);e.poisT=4*dm;tryReact(e,"poison",dmg,srcSch,srcU)}
   if(m.weaken){e.weakT=3*dm;e.weakA=Math.max(e.weakA,0.15+0.07*m.weaken)}
   if(m.gold)e.bonus=Math.max(e.bonus,m.gold);
-  if(m.knock&&!e.boss&&Math.random()<0.1+0.05*m.knock){e.y=Math.max(-0.5,e.y-0.8);sfx("fx_knock");puff(e.x,e.y+0.2,6,"#a39263",1.2,0.4,0.07)}
+  if(m.knock&&!e.boss&&rnd()<0.1+0.05*m.knock){e.y=Math.max(-0.5,e.y-0.8);sfx("fx_knock");puff(e.x,e.y+0.2,6,"#a39263",1.2,0.4,0.07)}
   if(m.lift)applyLift(e,m.lift,dmg,srcSch,srcU,false);
   if(m.fract)applyFract(e,dmg,srcSch,srcU);
 }
@@ -270,7 +270,7 @@ function status(e,m,dmg,srcSch,srcU){
 function applyLift(e,lv,dmg,srcSch,srcU,force){
   if(!e||e.dead||e.liftT>0||e.liftCd>0)return false;
   const S=STATUS_CFG;
-  if(!force&&!(Math.random()<Math.min(S.liftChanceMax,S.liftChance0+S.liftChanceLv*(lv||1))))return false;
+  if(!force&&!(rnd()<Math.min(S.liftChanceMax,S.liftChance0+S.liftChanceLv*(lv||1))))return false;
   e.liftCd=S.liftCd;sfx("fx_lift");
   if(!tryReact(e,"lift",dmg,srcSch,srcU))e.liftT=S.liftDur*(e.boss?S.liftBoss:1)*durMult();
   return true;
@@ -303,22 +303,22 @@ function impact(s){
     dmg*=REACT_CFG.shatterMult*rMult;
     G.floats.push({x:e.x,y:e.y-0.45,t:0.75,txt:"ESTILHAÇOU!",col:"#9eeeff"});
   }
-  if(m.crit&&Math.random()<0.15+0.05*m.crit){dmg*=3;didCrit=true;sfx("fx_crit");G.floats.push({x:e.x,y:e.y-0.4,t:0.6,txt:"CRÍTICO",col:"#fff"});fxSpawn("re_critico",e.x,e.y-0.2,{t:0.35,s0:0.5,s1:1.15,size:1.15,rot:Math.random()*0.6-0.3})}
+  if(m.crit&&rnd()<0.15+0.05*m.crit){dmg*=3;didCrit=true;sfx("fx_crit");G.floats.push({x:e.x,y:e.y-0.4,t:0.6,txt:"CRÍTICO",col:"#fff"});fxSpawn("re_critico",e.x,e.y-0.2,{t:0.35,s0:0.5,s1:1.15,size:1.15,rot:rnd()*0.6-0.3})}
   // Marcas de escola L/S (lumen/umbra -> ECLIPSE) e gatilhos de MARCA/AURA
   if(sch)applySchoolMark(e,sch,dmg,u);
   if(u&&!u.minion){
     const ab=ABIL[u.cls];
     if(ab){
       if(u.cls==="elfa"&&((u.atkN||0)%ab.markEvery===0))e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
-      else if((u.cls==="cacadora"||u.cls==="arqueiraF"||u.cls==="besteira"||u.cls==="abismo"||u.cls==="abismoD"||u.cls==="inferno"||u.cls==="eclipseL")&&Math.random()<(ab.markChance||0.35)){
+      else if((u.cls==="cacadora"||u.cls==="arqueiraF"||u.cls==="besteira"||u.cls==="abismo"||u.cls==="abismoD"||u.cls==="inferno"||u.cls==="eclipseL")&&rnd()<(ab.markChance||0.35)){
         e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
         if(u.cls==="inferno")applySchoolMark(e,"S",dmg,u);
       }
       else if((u.cls==="sombra"||u.cls==="ninjaR")&&didCrit)e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
       if(ab.dualMark){applySchoolMark(e,"L",dmg,u);applySchoolMark(e,"S",dmg,u)}
     }
-    if(u.auraBurn>0&&Math.random()<u.auraBurn)status(e,{burn:1},dmg,"F",u);
-    if(u.auraSlow>0&&Math.random()<u.auraSlow){const react=tryReact(e,"slow",dmg,"G",u);if(!react){e.slowT=Math.max(e.slowT,1.5*durMult());e.slowF=Math.max(e.slowF,0.3)}}
+    if(u.auraBurn>0&&rnd()<u.auraBurn)status(e,{burn:1},dmg,"F",u);
+    if(u.auraSlow>0&&rnd()<u.auraSlow){const react=tryReact(e,"slow",dmg,"G",u);if(!react){e.slowT=Math.max(e.slowT,1.5*durMult());e.slowF=Math.max(e.slowF,0.3)}}
   }
   // FERA 4: golpes aplicam sangramento
   if(u&&hasTag(u,"FERA")&&linTier("FERA")>=4){e.bleedT=Math.max(e.bleedT,3*durMult());e.bleedD=Math.max(e.bleedD,dmg*LINEAGE_META.FERA.b4)}
@@ -332,11 +332,11 @@ function impact(s){
   status(e,m,dmg,sch,u);hurt(e,dmg,u);
   if(u&&!u.minion&&ABIL[u.cls]){s.didCrit=didCrit;postHitB(s,u,e,dmg,m,sch,ABIL[u.cls])}
   if(s.role==="M")for(const o of G.enemies)if(o!==e&&!o.dead&&Math.abs(o.col-e.col)===1&&Math.abs(o.y-e.y)<0.8){if(sch)applySchoolMark(o,sch,dmg*0.4,u);status(o,m,dmg*0.4,sch,u);hurt(o,dmg*0.4,u)}
-  if(m.splash){const R=0.7+0.2*m.splash;G.arcs.push({ring:1,x:e.x,y:e.y,r:R,t:0.25,h:s.h});for(const o of G.enemies)if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=R){if(sch)applySchoolMark(o,sch,dmg*0.5,u);status(o,m,dmg*0.5,sch,u);hurt(o,dmg*0.5,u)}}
+  if(m.splash){const R=0.7+0.2*m.splash;G.arcs.push({ring:1,x:e.x,y:e.y,r:R,t:0.25,h:s.h});for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=R){if(sch)applySchoolMark(o,sch,dmg*0.5,u);status(o,m,dmg*0.5,sch,u);hurt(o,dmg*0.5,u)}}
   const extraChain=(u&&hasTag(u,"ARCANO")&&linTier("ARCANO")>=4)?1:0;
   const chLeft=(m.chain?(m.chain+1):0)+extraChain;
   const abC=(u&&!u.minion)?ABIL[u.cls]:null; // Fase B: Caçador de Tempestades (último alvo) e Pássaro-Trovão (todos) fazem levitar na corrente
-  if(chLeft>0){let from=e,left=chLeft;const hit=new Set([e]);while(left-->0){let best=null,bd=1.9;for(const o of G.enemies){if(o.dead||hit.has(o))continue;const d=Math.hypot(o.x-from.x,o.y-from.y);if(d<bd){bd=d;best=o}}if(!best)break;hit.add(best);G.arcs.push({x1:from.x,y1:from.y,x2:best.x,y2:best.y,t:0.18});if(sch)applySchoolMark(best,sch,dmg*0.6,u);status(best,m,dmg*0.6,sch,u);hurt(best,dmg*0.6,u);if(abC&&abC.chainLiftAll)applyLift(best,1,dmg*0.6,sch,u,true);from=best}
+  if(chLeft>0){let from=e,left=chLeft;const hit=new Set([e]);while(left-->0){let best=null,bd=1.9;for(const o of G.enemies){if(o.dead||hit.has(o))continue;const d=dhyp(o.x-from.x,o.y-from.y);if(d<bd){bd=d;best=o}}if(!best)break;hit.add(best);G.arcs.push({x1:from.x,y1:from.y,x2:best.x,y2:best.y,t:0.18});if(sch)applySchoolMark(best,sch,dmg*0.6,u);status(best,m,dmg*0.6,sch,u);hurt(best,dmg*0.6,u);if(abC&&abC.chainLiftAll)applyLift(best,1,dmg*0.6,sch,u,true);from=best}
     if(abC&&abC.chainLift&&from!==e)applyLift(from,1,dmg*0.6,sch,u,true)}
   // ECO em ataques (T1 e T4)
   if(!s.isEcho&&u&&!u.minion){
@@ -344,20 +344,20 @@ function impact(s){
     if(ab&&ab.echoEvery&&((u.atkN||0)%ab.echoEvery===0)){
       const ed=dmg*(ab.echoPct||0.5),dm=durMult();
       if(u.cls==="xama"||u.cls==="mosqueteira"){
-        const alt=G.enemies.find(o=>!o.dead&&o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<=2.4)||(!e.dead?e:null);
+        const alt=G.enemies.find(o=>!o.dead&&o!==e&&dhyp(o.x-e.x,o.y-e.y)<=2.4)||(!e.dead?e:null);
         if(alt){G.arcs.push({x1:e.x,y1:e.y,x2:alt.x,y2:alt.y,t:0.2});status(alt,m,ed,"R",u);hurt(alt,ed,u)}
       }else if(u.cls==="monge"&&!e.dead){
         G.arcs.push({slash:1,x:e.x,y:e.y,t:0.18,h:50});
-        if(Math.random()<(ab.stunChance||0.25)){e.stunT=Math.max(e.stunT,(ab.stunDur||0.6)*(e.boss?0.4:1)*dm);tryReact(e,"stun",ed,"R",u)}
+        if(rnd()<(ab.stunChance||0.25)){e.stunT=Math.max(e.stunT,(ab.stunDur||0.6)*(e.boss?0.4:1)*dm);tryReact(e,"stun",ed,"R",u)}
         hurt(e,ed,u);
       }else if(u.cls==="dragao"||u.cls==="supernova"||u.cls==="eclipseL"||u.cls==="infernoD"){
         const rad=ab.rad||1.2;G.arcs.push({ring:1,x:e.x,y:e.y,r:rad,t:0.24,h:u.cls==="eclipseL"?285:22});
-        for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=rad){
+        for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=rad){
           if(u.cls!=="eclipseL")status(o,{burn:u.cls==="infernoD"?3:2},ed,sch,u);
           hurt(o,ed,u);
         }
       }else if(u.cls==="trovao"||u.cls==="trovaoD"||u.cls==="leviata"||u.cls==="arcanjoR"||u.cls==="hidra"||u.cls==="avatar"||u.cls==="invernoD"){
-        const tgs=[...G.enemies].filter(o=>!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<=(u.cls==="trovaoD"||u.cls==="invernoD"?3.6:2.6)).slice(0,ab.targets||3);
+        const tgs=[...G.enemies].filter(o=>!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=(u.cls==="trovaoD"||u.cls==="invernoD"?3.6:2.6)).slice(0,ab.targets||3);
         for(const o of tgs){
           G.arcs.push({x1:e.x,y1:e.y,x2:o.x,y2:o.y,t:0.2});
           if(u.cls==="leviata"){o.slowT=Math.max(o.slowT,(ab.slowDur||2.5)*dm);o.slowF=Math.max(o.slowF,ab.slowF||0.45);o.stunT=Math.max(o.stunT,(ab.stunDur||0.7)*(o.boss?0.4:1)*dm);tryReact(o,"stun",ed,"R",u)}

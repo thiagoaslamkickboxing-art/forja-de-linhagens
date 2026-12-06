@@ -52,7 +52,7 @@ function finishChallenge(won){
       medal=castle>=90?3:castle>=60?2:1;awardMedal(m,medal);
       coins=150;
     }
-    nextSpec={mode:"loan",seed:Math.floor(Math.random()*1e6)};goLabel="Novo deck emprestado";
+    nextSpec={mode:"loan",seed:Math.floor(rnd()*1e6)};goLabel="Novo deck emprestado";
   }else if(m==="onehp"){
     if(won){
       const t=G.battleT;medal=t<=105?3:t<=150?2:1;awardMedal(m,medal);
@@ -159,7 +159,7 @@ function finish(won){
     if(first&&ph.type==="boss")ch.push(ph.r>=5?"l":"o");
     else ch.push(bagNext());
     // Baú Lendário por vitória: garantia a cada LEG_EVERY e chance LEG_WIN_CHANCE, a partir do Reino LEG_EARLY_REALM (src/data/economy.js)
-    if(isLegChestUnlocked()||realmEntryUnlocked(LEG_EARLY_REALM-1)){P.legCtr=(P.legCtr||0)+1;if(P.legCtr>=LEG_EVERY||Math.random()<LEG_WIN_CHANCE){P.legCtr=0;ch.push("l")}}
+    if(isLegChestUnlocked()||realmEntryUnlocked(LEG_EARLY_REALM-1)){P.legCtr=(P.legCtr||0)+1;if(P.legCtr>=LEG_EVERY||rnd()<LEG_WIN_CHANCE){P.legCtr=0;ch.push("l")}}
     if(stars===3&&prev<3){P.gems+=5;gemsGain+=5}
     if(ph.hard){P.gems+=1;gemsGain+=1}
   }

@@ -29,7 +29,7 @@ const PAGE_SIM = () => {
     if (cfg.escPts == null) eval('finishChallenge=finish');
     window.__res = null;
     if (cfg.escPts != null) { escState(); P.esc.pts = cfg.escPts; P.esc.season = escSeason(); startPhase({ mode: 'esc' }); } else if (cfg.endless) startPhase({ endless: true }); else startPhase({ r: cfg.r, s: cfg.s || 5, hard: false });
-    if (cfg.seed != null) G.seed = cfg.seed;
+    if (cfg.seed != null) { G.seed = cfg.seed; if (typeof rndSeed === 'function') rndSeed(G.seed); } // ondas e sorteio da partida usam a mesma semente
     if (cfg.post) eval(cfg.post); // ajuste depois de montar a fase (ex.: tabuleiro fixo do benchmark de nível 4)
     if (cfg.esc) { // fase da Escalada montada por cima de uma fase de campanha
       const e = cfg.esc, rm = REALM_MULT[cfg.r];

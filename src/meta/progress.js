@@ -74,7 +74,7 @@ function ensureStart(){
   syncBestRar();
 }
 const cardsNeed=id=>{const h=P.heroes[id];return h.lv>=LV_HARD?0:Math.max(1,Math.ceil(upCardsBase(h.lv)*RAR[C[id].rar].k))};
-const heroLvfOf=(lv,rar)=>Math.pow(1.12,Math.min(lv,LV_SOFT)-1+((RAR_LV_OFF[rar])||0))*Math.pow(LV_TAIL.gain,Math.max(0,lv-LV_SOFT)); // até 10: +12%/nível; depois: +6%/nível
+const heroLvfOf=(lv,rar)=>dpow(1.12,Math.min(lv,LV_SOFT)-1+((RAR_LV_OFF[rar])||0))*dpow(LV_TAIL.gain,Math.max(0,lv-LV_SOFT)); // até 10: +12%/nível; depois: +6%/nível
 const heroLvf=id=>heroLvfOf((P.heroes[id]||{}).lv||1,C[id]&&C[id].rar); // nível efetivo (RAR_LV_OFF)
 const heroPw=id=>RAR[C[id].rar].m*heroLvf(id);
 // Nível MOSTRADO = nível salvo + bônus da raridade (Lendária chega no 4 e vai ao 13). Só exibição: o save guarda o nível 1..10.

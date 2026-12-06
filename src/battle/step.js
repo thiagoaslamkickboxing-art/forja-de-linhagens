@@ -1,5 +1,6 @@
 function step(dt){
   if(G.over||G.paused)return;
+  G.stepN=(G.stepN||0)+1; // passo de simulação (os toques gravados se referem a este número)
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
   if(selAutoHide>0){selAutoHide-=dt;if(selAutoHide<=0){selAutoHide=0;sel=null;const t=$("tipc");if(t)t.classList.remove("on")}}
   for(const u of G.units)if(u.shakeT>0)u.shakeT=Math.max(0,u.shakeT-dt);
@@ -48,43 +49,43 @@ function step(dt){
       G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.25,h:tr.sch==="F"?20:280});
       if(tr.sch==="F"){
         status(hitE,{burn:2,poison:ab.poisStacks||0},d,"F",u);hurt(hitE,d,u);
-        for(const o of[...G.enemies])if(o!==hitE&&!o.dead&&Math.hypot(o.x-tr.col,o.y-tr.y)<=tr.rad){status(o,{burn:1,poison:ab.poisStacks?1:0},d*(ab.echoPct||0.5),"F",u);hurt(o,d*(ab.echoPct||0.5),u)}
+        for(const o of[...G.enemies])if(o!==hitE&&!o.dead&&dhyp(o.x-tr.col,o.y-tr.y)<=tr.rad){status(o,{burn:1,poison:ab.poisStacks?1:0},d*(ab.echoPct||0.5),"F",u);hurt(o,d*(ab.echoPct||0.5),u)}
       }else{
         applySchoolMark(hitE,"S",d,u);hitE.bonus=Math.max(hitE.bonus,ab.gold||2);hurt(hitE,d,u);
       }
     }else if(tr.kind==="mina_gelo"){
       G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.3,h:195});
-      for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-tr.col,o.y-tr.y)<=tr.rad){
+      for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-tr.col,o.y-tr.y)<=tr.rad){
         const react=tryReact(o,"slow",d,"G",u);
         if(!react){o.slowT=Math.max(o.slowT,(ab.slowDur||3)*dm);o.slowF=Math.max(o.slowF,ab.slowF||0.45)}
         hurt(o,d,u);
       }
     }else if(tr.kind==="poca"){
       G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.3,h:110});
-      for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-tr.col,o.y-tr.y)<=tr.rad){status(o,{poison:ab.poisStacks||2},d,tr.sch,u);if(tr.sch==="S")applySchoolMark(o,"S",d,u);hurt(o,d,u)}
+      for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-tr.col,o.y-tr.y)<=tr.rad){status(o,{poison:ab.poisStacks||2},d,tr.sch,u);if(tr.sch==="S")applySchoolMark(o,"S",d,u);hurt(o,d,u)}
     }else if(tr.kind==="runa"){
       G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.28,h:52});
       hitE.stunT=Math.max(hitE.stunT,(ab.stunDur||1.0)*(hitE.boss?0.4:1)*dm);
       tryReact(hitE,"stun",d,"R",u);hurt(hitE,d,u);
-      if(Math.random()<(ab.echoChance||0.35)){
-        const alt=G.enemies.find(o=>!o.dead&&o!==hitE&&Math.hypot(o.x-hitE.x,o.y-hitE.y)<=1.8);
+      if(rnd()<(ab.echoChance||0.35)){
+        const alt=G.enemies.find(o=>!o.dead&&o!==hitE&&dhyp(o.x-hitE.x,o.y-hitE.y)<=1.8);
         if(alt){G.arcs.push({x1:hitE.x,y1:hitE.y,x2:alt.x,y2:alt.y,t:0.2});hurt(alt,d*(ab.echoPct||0.5),u)}
       }
     }else if(tr.kind==="selo"){
       G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.3,h:48});
-      for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-tr.col,o.y-tr.y)<=tr.rad){
+      for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-tr.col,o.y-tr.y)<=tr.rad){
         o.weakT=Math.max(o.weakT,(ab.weakDur||3)*dm);o.weakA=Math.max(o.weakA,ab.weakA||0.2);
         applySchoolMark(o,"L",d,u);hurt(o,d,u);
       }
     }else if(tr.kind==="mina_vento"){ // Fase B: empurra e faz levitar em área
       G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.3,h:170});
-      for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-tr.col,o.y-tr.y)<=tr.rad){
+      for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-tr.col,o.y-tr.y)<=tr.rad){
         if(!o.boss&&ab.knock)o.y=Math.max(-0.5,o.y-ab.knock);
         applyLift(o,1,d,"W",u,true);hurt(o,d,u);
       }
     }else if(tr.kind==="areia_movedica"){ // Fase B: lentidão e Fratura em área
       G.arcs.push({ring:1,x:tr.col,y:tr.y,r:tr.rad,t:0.3,h:32});
-      for(const o of[...G.enemies])if(!o.dead&&Math.hypot(o.x-tr.col,o.y-tr.y)<=tr.rad){
+      for(const o of[...G.enemies])if(!o.dead&&dhyp(o.x-tr.col,o.y-tr.y)<=tr.rad){
         const react=tryReact(o,"slow",d,"T",u);
         if(!react){o.slowT=Math.max(o.slowT,(ab.slowDur||2.5)*dm);o.slowF=Math.max(o.slowF,ab.slowF||0.5)}
         applyFract(o,d,"T",u);hurt(o,d,u);
@@ -112,7 +113,7 @@ function step(dt){
   const byCol=[[],[],[],[],[]];for(const e of G.enemies)if(!e.dead){if(e.fly)e.lim=WALLY-0.35;else byCol[e.col].push(e)}
   for(const L of byCol){L.sort((a,b)=>b.y-a.y);let prev=null;for(const e of L){const f=front[e.col];e.lim=f?EROWS+f.r-0.28:WALLY-0.35;{const bb=barrierAt(e.col);if(bb&&e.y<bb.y-0.2)e.lim=Math.min(e.lim,bb.y-0.45)}if(prev)e.lim=Math.min(e.lim,prev.y-(prev.boss?0.9:(e.k==="m"||prev.k==="m")?0.32:0.5));prev=e}}
   for(const e of G.enemies){
-    if(e.burnT>0){e.burnT-=dt;hurt(e,e.burnD*dt);e.burnK-=dt;if(e.burnK<=0){e.burnK=0.5;if(e.burnG>0)for(const o of G.enemies)if(o!==e&&!o.dead&&o.burnT<=0&&Math.hypot(o.x-e.x,o.y-e.y)<0.95){o.burnT=2.5*durMult();o.burnD=e.burnD*0.7;o.burnG=e.burnG-1;o.burnK=0.5}}if(e.burnT<=0)e.burnD=0}
+    if(e.burnT>0){e.burnT-=dt;hurt(e,e.burnD*dt);e.burnK-=dt;if(e.burnK<=0){e.burnK=0.5;if(e.burnG>0)for(const o of G.enemies)if(o!==e&&!o.dead&&o.burnT<=0&&dhyp(o.x-e.x,o.y-e.y)<0.95){o.burnT=2.5*durMult();o.burnD=e.burnD*0.7;o.burnG=e.burnG-1;o.burnK=0.5}}if(e.burnT<=0)e.burnD=0}
     if(e.poisT>0){e.poisT-=dt;hurt(e,e.poisD*e.poisS*dt);if(e.poisT<=0){e.poisS=0;e.poisD=0}}
     if(e.bleedT>0){e.bleedT-=dt;hurt(e,e.bleedD*dt);if(e.bleedT<=0)e.bleedD=0}
     if(e.weakT>0){e.weakT-=dt;if(e.weakT<=0)e.weakA=0}
@@ -126,7 +127,7 @@ function step(dt){
     if(e.blindT>0)e.blindT-=dt;
     if(e.dead)continue;
     if(e.hitT>0)e.hitT-=dt;if(e.stunCd>0)e.stunCd-=dt;if(e.fight>0)e.fight-=dt;
-    if(e.healK){e.healK-=dt;if(e.healK<=0){e.healK=1;let any=false;for(const o of G.enemies)if(o!==e&&!o.dead&&o.hp<o.max&&Math.hypot(o.x-e.x,o.y-e.y)<1.5){o.hp=Math.min(o.max,o.hp+o.max*0.05);any=true;mote(o.x,o.y-0.2,0,-0.7,0.5,"#7bffb0",0.05)}if(any){G.arcs.push({ring:1,x:e.x,y:e.y,r:1.5,t:0.25,h:140});sfx("heal")}}}
+    if(e.healK){e.healK-=dt;if(e.healK<=0){e.healK=1;let any=false;for(const o of G.enemies)if(o!==e&&!o.dead&&o.hp<o.max&&dhyp(o.x-e.x,o.y-e.y)<1.5){o.hp=Math.min(o.max,o.hp+o.max*0.05);any=true;mote(o.x,o.y-0.2,0,-0.7,0.5,"#7bffb0",0.05)}if(any){G.arcs.push({ring:1,x:e.x,y:e.y,r:1.5,t:0.25,h:140});sfx("heal")}}}
     if(e.roar){e.roar-=dt;if(e.roar<=0){e.roar=7;let hit=0;for(const u of G.units)if(!u.down&&Math.abs(u.col-e.col)<=1&&u.r===0){u.stun=1.5;hit++}G.arcs.push({ring:1,x:e.x,y:e.y,r:1.8,t:0.25,h:0});G.shake=0.2;sfx("roar");if(hit)G.floats.push({x:e.x,y:e.y-0.6,t:1,txt:"rugido!",col:"#ff7a5c"})}}
     if(e.burnT>0&&Math.random()<dt*14)mote(e.x+(Math.random()-.5)*0.3,e.y,0,-1.1,0.4,Math.random()<0.5?"#ff8a3c":"#ffd24a",0.06);
     if(e.poisT>0&&Math.random()<dt*6)mote(e.x+(Math.random()-.5)*0.35,e.y,0,-0.5,0.6,"#86d957",0.045);
@@ -141,32 +142,27 @@ function step(dt){
       e.y=Math.min(e.lim,e.y+v*dt);e.walk+=v*dt*9;
       e.animSt="walk";
       e.animT=(e.animT||0)+(v/Math.max(0.05,e.spd))*dt;
-      e.atkImpDone=false;
+      e.strikeT=0; // voltou a andar: golpe em curso é cancelado (como a animação fazia)
     }else{
       const f=front[e.col];
       e.acd-=dt;
       const canHitHero=!e.fly&&f&&e.y>=EROWS+f.r-0.3;
       const canHitWall=!canHitHero&&e.y>=WALLY-0.36;
       if(canHitWall&&!G.angel&&G.units.some(u=>u.cls==="arcanjo"&&!u.down)){G.angel=1;G.banner={txt:"Arcanjo!",t:1,col:"#ffe9a3"};puff(e.x,e.y,20,"#ffe9a3",2.4,0.6,0.07);hurt(e,e.hp+1);continue}
-      if(atkAn){
-        const atkDur=atkAn.meta.frames.length/Math.max(1,atkAn.meta.fps);
-        if(e.animSt==="atk"){
-          e.animT=(e.animT||0)+dt;
-          const curF=Math.floor(e.animT*atkAn.meta.fps);
-          if(!e.atkImpDone&&curF>=(atkAn.meta.impactFrame||2)){
-            e.atkImpDone=true;
-            if((canHitHero||canHitWall)&&blindMiss(e)){}
-            else if(canHitHero){e.fight=0.25;hitHero(taunt[e.col]||f,e.dps)}
-            else if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return}}
-          }
-          if(e.animT>=atkDur){e.animSt="walk";e.animT=0;e.atkImpDone=false}
-        }else if((canHitHero||canHitWall)&&e.acd<=0){
-          e.acd=1;e.animSt="atk";e.animT=0;e.atkImpDone=false;
-        }
-      }else{
-        if((canHitHero||canHitWall)&&e.acd<=0&&blindMiss(e)){e.acd=1;e.fight=0.25}
-        else if(canHitHero){if(e.acd<=0){e.acd=1;e.fight=0.25;hitHero(taunt[e.col]||f,e.dps)}}
-        else if(canHitWall){if(e.acd<=0){e.acd=1;e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return}}}
+      // Golpe: a lógica não depende da animação (repetível em qualquer aparelho). O atraso até o dano vem de ENEMY_HIT_DELAY;
+      // a animação (animSt/animT) é só visual.
+      const strike=()=>{
+        if((canHitHero||canHitWall)&&blindMiss(e)){e.fight=0.25;return false}
+        if(canHitHero){e.fight=0.25;hitHero(taunt[e.col]||f,e.dps);return false}
+        if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return true}}
+        return false;
+      };
+      if(e.animSt==="atk"){e.animT=(e.animT||0)+dt;if(e.animT>=(atkAn?atkAn.meta.frames.length/Math.max(1,atkAn.meta.fps):0.5)){e.animSt="walk";e.animT=0}}
+      if(e.strikeT>0){e.strikeT-=dt;if(e.strikeT<=0&&strike())return}
+      else if((canHitHero||canHitWall)&&e.acd<=0){
+        e.acd=1;e.animSt="atk";e.animT=0;
+        const hd=ENEMY_HIT_DELAY[e.k]||0;
+        if(hd>0)e.strikeT=hd;else if(strike())return;
       }
     }
   }
@@ -212,12 +208,12 @@ function step(dt){
     }
     if(!u.minion&&c.id==="gaiaD"&&G.inWave&&G.enemies.length){
       u.lp=(u.lp==null?6:u.lp)-dt;
-      if(u.lp<=0){u.lp=(ab&&ab.pulseCd)||6;const lead=[...G.enemies].filter(e=>!e.dead).sort((a,b)=>b.y-a.y)[0];if(lead){const d=st(u).dmg*0.6;G.arcs.push({ring:1,x:lead.x,y:lead.y,r:1.4,t:0.32,h:112});for(const e of[...G.enemies])if(!e.dead&&Math.hypot(e.x-lead.x,e.y-lead.y)<=1.4)status(e,{poison:2},d,"N",u)}}
+      if(u.lp<=0){u.lp=(ab&&ab.pulseCd)||6;const lead=[...G.enemies].filter(e=>!e.dead).sort((a,b)=>b.y-a.y)[0];if(lead){const d=st(u).dmg*0.6;G.arcs.push({ring:1,x:lead.x,y:lead.y,r:1.4,t:0.32,h:112});for(const e of[...G.enemies])if(!e.dead&&dhyp(e.x-lead.x,e.y-lead.y)<=1.4)status(e,{poison:2},d,"N",u)}}
     }
     if(!u.minion&&c.tier>=2&&u.rar==="L"&&Math.random()<dt*3.5)mote(u.x+(Math.random()-.5)*0.55,u.y+0.15,(Math.random()-.5)*0.2,-0.85,0.65,Math.random()<0.5?"#ffb83d":"#fff2b0",0.042);
     if(!u.minion&&c.tier>=2&&u.rar==="E"&&Math.random()<dt*2.4)mote(u.x+(Math.random()-.5)*0.5,u.y+0.15,(Math.random()-.5)*0.18,-0.7,0.58,Math.random()<0.5?"#c07bff":"#efd4ff",0.036);
     if(!u.minion&&(c.id==="corvos"||c.id==="banshee")&&G.enemies.length){u.mk=(u.mk||0)-dt;if(u.mk<=0){u.mk=(ab&&ab.markCd)||3.5;let big=null;for(const e of G.enemies)if(!e.dead&&e.y>-0.3&&(!big||e.hp>big.hp))big=e;if(big){big.weakT=3*durMult();big.weakA=Math.max(big.weakA,0.3);big.markT=Math.max(big.markT,((ab&&ab.markDur)||4)*durMult());applySchoolMark(big,"S",st(u).dmg,u);G.floats.push({x:big.x,y:big.y-0.5,t:0.8,txt:"MARCADO!",col:"#ff9ee0"})}}}
-    if(!u.minion&&c.id==="lanterna"){if(!G.inWave)u.lp=6;else{u.lp=(u.lp==null?6:u.lp)-dt;if(u.lp<=0){u.lp=(ab&&ab.pulseCd)||6;const d=st(u).dmg;G.arcs.push({ring:1,x:u.x,y:u.y,r:2,t:0.45,h:280});puff(u.x,u.y,8,"#c06bd9",1.4,0.45,0.05);sfx("dark");for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-u.x,e.y-u.y)<=2){e.markT=Math.max(e.markT,((ab&&ab.markDur)||4)*durMult());applySchoolMark(e,"S",d,u);status(e,{weaken:um.weaken||2,burn:1},d,"S",u);G.floats.push({x:e.x,y:e.y-0.5,t:0.8,txt:"MARCA!",col:"#ff9ee0"})}}}}
+    if(!u.minion&&c.id==="lanterna"){if(!G.inWave)u.lp=6;else{u.lp=(u.lp==null?6:u.lp)-dt;if(u.lp<=0){u.lp=(ab&&ab.pulseCd)||6;const d=st(u).dmg;G.arcs.push({ring:1,x:u.x,y:u.y,r:2,t:0.45,h:280});puff(u.x,u.y,8,"#c06bd9",1.4,0.45,0.05);sfx("dark");for(const e of G.enemies)if(!e.dead&&dhyp(e.x-u.x,e.y-u.y)<=2){e.markT=Math.max(e.markT,((ab&&ab.markDur)||4)*durMult());applySchoolMark(e,"S",d,u);status(e,{weaken:um.weaken||2,burn:1},d,"S",u);G.floats.push({x:e.x,y:e.y-0.5,t:0.8,txt:"MARCA!",col:"#ff9ee0"})}}}}
     if(stepUnitB(u,dt))continue; // Fase B: provocação, escudo, barreiras, mergulho; o totem não ataca
     if(u.stun>0){u.stun-=dt;continue}
     u.cd-=dt;if(u.cd>0)continue;
@@ -230,7 +226,7 @@ function step(dt){
       if(uRole==="V"){fxMelee(u,tg);impact(shot)}else{G.shots.push(shot);if(!u.minion&&c.id==="gnoma"&&(u.n=(u.n||0)+1)%4===0)G.shots.push({...shot,x:shot.x+0.15})}}
     else u.cd=0.05;
   }
-  for(const s of G.shots){const dx=s.t.x-s.x,dy=s.t.y-s.y,d=Math.hypot(dx,dy),mv=s.v*dt;if(s.t.dead){s.done=true}else if(d<=mv){impact(s);s.done=true}else{s.x+=dx/d*mv;s.y+=dy/d*mv;if(s.sup&&Math.random()<0.85)mote(s.x,s.y,(Math.random()-.5)*0.35,(Math.random()-.5)*0.35,0.34,Math.random()<0.45?"#fff7cc":"#ffb83d",0.052);else if(s.el!=="plain"&&Math.random()<0.6)mote(s.x,s.y,(Math.random()-.5)*0.5,(Math.random()-.5)*0.5,0.3,s.col,0.045)}}
+  for(const s of G.shots){const dx=s.t.x-s.x,dy=s.t.y-s.y,d=dhyp(dx,dy),mv=s.v*dt;if(s.t.dead){s.done=true}else if(d<=mv){impact(s);s.done=true}else{s.x+=dx/d*mv;s.y+=dy/d*mv;if(s.sup&&Math.random()<0.85)mote(s.x,s.y,(Math.random()-.5)*0.35,(Math.random()-.5)*0.35,0.34,Math.random()<0.45?"#fff7cc":"#ffb83d",0.052);else if(s.el!=="plain"&&Math.random()<0.6)mote(s.x,s.y,(Math.random()-.5)*0.5,(Math.random()-.5)*0.5,0.3,s.col,0.045)}}
   G.shots=G.shots.filter(s=>!s.done);
   G.enemies=G.enemies.filter(e=>!e.dead);
   for(const f of G.floats){f.t-=dt;f.y-=dt*0.7}G.floats=G.floats.filter(f=>f.t>0);

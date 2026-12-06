@@ -58,8 +58,8 @@ function showRealmUnlock(entry,freeCards){
 }
 $("suOk").onclick=()=>{$("schUnlock").classList.remove("on");duckMusic(false)};
 $("schUnlock").onclick=e=>{if(e.target===$("schUnlock")){$("schUnlock").classList.remove("on");duckMusic(false)}};
-$("bWave").onclick=()=>startWave(true);
-$("prepStart").onclick=()=>startWave(true);
+$("bWave").onclick=()=>act({t:"wave"});
+$("prepStart").onclick=()=>act({t:"wave"});
 $("bSpeed").onclick=e=>{if(!G)return;G.speed=G.speed===1?2:1;e.currentTarget.textContent="Velocidade "+G.speed+"×";e.currentTarget.setAttribute("aria-pressed",G.speed===2)};
 $("bMap").onclick=()=>{if(!G||G.over)return;G.paused=true;$("pause").classList.add("on")};
 $("bResume").onclick=()=>{$("pause").classList.remove("on");if(G)G.paused=false};

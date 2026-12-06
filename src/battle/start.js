@@ -11,11 +11,11 @@ function startPhase(spec,snap){
     curRealm=sp.r;curHard=sp.hard;
   }
   stopMenuMusic();
-  G=fresh(sp);sel=null;drag=null;SPR.clear();
+  G=fresh(spec&&spec.seed!=null?{...sp,seed:spec.seed}:sp);sel=null;drag=null;SPR.clear(); // semente explícita (PvP/repetição) atravessa normSpec
   if(window.AUDIO)window.AUDIO.playMusic(battleMusicId(),1.2);
   $("menuBg").classList.remove("in");
   document.body.className="game";
-  if(snap){G.gold=Number(snap.gold)||0;G.lives=Number(snap.lives)||G.maxLives;G.wave=Number(snap.wave)||1;G.summons=Number(snap.summons)||0;G.xp=Number(snap.xp)||0;G.seed=Number(snap.seed)||G.seed;for(const u of snap.units||[])if(C[u.c]&&u.col>=0&&u.col<LANES&&u.r>=0&&u.r<FROWS&&!unitAt(u.col,u.r)){const r2=(u.rar&&RAR[u.rar])?u.rar:"C",lf2=u.rar?(Number(u.lvf)||1):1;addUnit(u.c,u.col,u.r,r2,lf2)}}
+  if(snap){G.rec=null;G.gold=Number(snap.gold)||0;G.lives=Number(snap.lives)||G.maxLives;G.wave=Number(snap.wave)||1;G.summons=Number(snap.summons)||0;G.xp=Number(snap.xp)||0;G.seed=Number(snap.seed)||G.seed;rndSeed(G.seed);for(const u of snap.units||[])if(C[u.c]&&u.col>=0&&u.col<LANES&&u.r>=0&&u.r<FROWS&&!unitAt(u.col,u.r)){const r2=(u.rar&&RAR[u.rar])?u.rar:"C",lf2=u.rar?(Number(u.lvf)||1):1;addUnit(u.c,u.col,u.r,r2,lf2)}}
   else if(G.ph.presetUnits){
     for(const[cls,col,r]of G.ph.presetUnits)if(C[cls]&&!unitAt(col,r))addUnit(cls,col,r);
     if(G.ph.puzzle&&G.ph.puzzle.hint)toast("Quebra-cabeça #"+G.ph.puzzle.id,G.ph.puzzle.hint);

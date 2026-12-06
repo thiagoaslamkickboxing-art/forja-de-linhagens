@@ -35,6 +35,12 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
 6. **Balanceamento:** qualquer mudança em números de combate, inimigos, raridade ou economia passa pela simulação headless (bot, com `DET=1` para comparar antes/depois com as mesmas sementes) e reporta antes/depois. Metas no GDD (vitória por reino, Infinito ~14 ondas, níveis 4 dentro de ±15% da média). O `tools/econ-sim.js` lê `CHESTS` e `PITY_*` direto de `src/data/economy.js`; as recompensas de fase/calendário/missões ainda são cópia: se mudarem, atualize-o também.
 7. **Saves:** nunca mudar a estrutura de `P` sem migração e incremento de `SAVE_VER` (`src/data/realms.js`). A chave do localStorage é `forja-progresso-v2` (`src/core/state.js`). Não pode haver perda de progresso.
 8. **Robustez:** nenhum erro dentro de `tick`/`draw`/UI pode parar o laço do jogo; use fallback e `console.warn` uma única vez.
+8b. **Partida repetível (PvP):** a lógica da batalha (`src/battle/` e o que ela chama) precisa dar o mesmo resultado em qualquer aparelho. Detalhes no GDD §14.
+   - Sorteio da lógica: `rnd()`, nunca `Math.random` (este fica para efeitos só visuais: `puff`, `mote`, partículas).
+   - Matemática: `dpow`/`dhyp`/`dexp`/`dlog`, nunca `Math.pow/hypot/exp/log/sin/cos` na lógica.
+   - Nada da lógica pode depender de arte, animação, som, qualidade gráfica (`FXQ`), tamanho de tela, data ou relógio.
+   - Toda ação do jogador que muda a batalha passa por `act({t:...})` (`src/battle/replay.js`).
+   - Validar (com o preview no ar): `PW_CHANNEL=msedge GAME_URL=http://127.0.0.1:8765/index.html node tools/sim/test-replay.js` — 6 cenários gravados no navegador e repetidos no Node; todos precisam dar OK.
 9. **Recursos:** novos arquivos de arte, som ou vídeo exigem fallback se faltarem.
    - Coloque-os em `public/`.
    - O `asset-manifest.json` e o `CACHE_VERSION` do service worker são gerados no build; não há passo manual.

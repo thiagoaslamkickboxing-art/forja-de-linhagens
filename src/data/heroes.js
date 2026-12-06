@@ -202,7 +202,7 @@ for(const r of ROSTER){
   let d=d0,c=c0,a=a0;const sum=d+c+a;if(sum>9){const k=9/sum;d*=k;c*=k;a*=k}
   const p=lk.split(",");
   C[id]={id,tier,s,n,h,h2,fx,desc,rec:tier>1?rec:"",rar:tier===1?rec:(tier===5?"D":""),look:{r:p[0],c:p[1],a:p[2],b:p[3]==="1",t:tier},
-    dmg:10*(0.5+0.25*d)*Math.pow(2.3,tier-1),rate:0.5+0.3*c,range:1.2+0.35*a,fxm:Object.fromEntries(fx)};
+    dmg:10*(0.5+0.25*d)*dpow(2.3,tier-1),rate:0.5+0.3*c,range:1.2+0.35*a,fxm:Object.fromEntries(fx)};
   ORDER.push(id);
   if(tier>1)for(const k of rec.split(" "))RES[tier][k]=id;
 }
@@ -257,7 +257,7 @@ function rollFusionRar(ra,rb,boost){
     }
   }
   const tot=w[0]+w[1]+w[2]+w[3]+w[4];
-  let r=Math.random()*tot;
+  let r=rnd()*tot;
   for(let i=0;i<5;i++){r-=w[i];if(r<0)return RAR_ORD[i]}
   return RAR_ORD[4];
 }
