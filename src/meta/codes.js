@@ -6,8 +6,32 @@ const CODES=[
   {hash:"62e0f844e80e8278dc54a64b8cdb1aff82c50a3f5f729bea9fb247593f61efb7",reward:{testGod:"auto"},reuse:true},
   {hash:"47cf3b8de5edbae16dcea6ac28613dce746e87aab0e0a0ee7f4c213406ee9189",reward:{testGod:"drag"},reuse:true},
   {hash:"86f363a737be32707efc93aa1bf380138807372b3d02e98fdecf70041d5116c5",reward:{shopReroll:true},reuse:true}, // desenvolvedor: renova a loja e a Escola da Semana como se fosse uma semana nova
-  {hash:"0effa7331de3e5e3ba2b868c1618dcdae11c9483f93150508c3ded8a5d677e13",reward:{coins:99999,gems:99999},reuse:false} // desenvolvedor: 99999 moedas e gemas, uma vez por save
+  {hash:"0effa7331de3e5e3ba2b868c1618dcdae11c9483f93150508c3ded8a5d677e13",reward:{coins:99999,gems:99999},reuse:false}, // desenvolvedor: 99999 moedas e gemas, uma vez por save
+  {hash:"93409d8211b54aacd3e0006f6f96d8686e5f6909e7f3f8b6001e4ad0d9972158",reward:{maxCur:true},reuse:true},  // desenvolvedor: moedas e gemas no máximo
+  {hash:"5c324f368e2ea9a95f2ea712f944bc6e70742cb704e911106faf31a43828b24f",reward:{unlockAll:true},reuse:true}, // desenvolvedor: tudo liberado (guarda cópia do save antes)
+  {hash:"1e2b8c87125a30365add112c7ed3fca1a1b8d674bb22045f275501c185e1f7e1",reward:{restoreSave:true},reuse:true} // desenvolvedor: volta o save guardado antes do "tudo liberado"
 ];
+const DEV_MAX_CUR=9999999,DEV_BACKUP_KEY="forja-progresso-v2-backup-dev";
+// Guarda o save atual uma única vez (não sobrescreve um backup que já existe: aplicar duas vezes não perde o original)
+function devBackupSave(){
+  try{if(!localStorage.getItem(DEV_BACKUP_KEY))localStorage.setItem(DEV_BACKUP_KEY,JSON.stringify(P));return true}catch(e){console.warn("Backup do save falhou",e);return false}
+}
+function devUnlockAll(){
+  for(let r=0;r<REALMS.length;r++)for(let s=1;s<=10;s++){
+    const k=stageKey(r,s,false),kh=stageKey(r,s,true);
+    P.stars[k]=3;P.stars[kh]=3;
+  }
+  for(const id of BASES){
+    const h=P.heroes[id]||(P.heroes[id]={lv:1,cards:0});
+    h.lv=10;h.cards=Math.max(0,h.cards||0);updateBestRar(id,C[id].rar);
+  }
+  for(const id of ORDER){
+    const c=C[id];if(c.tier===1)continue;
+    P.found[id]=1;const o=P.foundR[id]||(P.foundR[id]={});
+    if(c.tier===5)o.D=1;else{for(const r of RAR_ORD)o[r]=1;updateBestRar(id,"S")}
+  }
+  P.coins=Math.max(P.coins,DEV_MAX_CUR);P.gems=Math.max(P.gems,DEV_MAX_CUR);
+}
 let testGodIdx=0;
 const TEST_GOD_PAIRS={
   solD:["serafim","fenixI"],
@@ -83,6 +107,24 @@ async function redeemCode(){
     if(typeof weekSchoolReset==="function")weekSchoolReset();
     const ws=weekSchool(),it=document.createElement("div");it.className="cit";
     it.textContent="Loja renovada como em uma semana nova"+(ws?" · Escola da Semana: "+SCH[ws].n:"")+".";its.appendChild(it);
+    box.append(tit,its);res.appendChild(box);inp.value="";persist();sfx("win");renderHome();return;
+  }
+  if(rw.restoreSave){
+    let raw=null;try{raw=localStorage.getItem(DEV_BACKUP_KEY)}catch(e){}
+    if(!raw){const b=document.createElement("div");b.className="cBox err";b.textContent="Nenhum save guardado";res.appendChild(b);sfx("no");return}
+    try{localStorage.setItem(LS,raw);localStorage.removeItem(DEV_BACKUP_KEY)}catch(e){}
+    try{const s=JSON.parse(raw);for(const k of Object.keys(P))delete P[k];Object.assign(P,s);P.v=SAVE_VER}catch(e){console.warn("Restaurar save falhou",e)}
+    persist(true);toast("Save restaurado","Recarregando…");setTimeout(()=>location.reload(),2500);return;
+  }
+  if(rw.unlockAll){
+    const bk=devBackupSave();devUnlockAll();
+    const it=document.createElement("div");it.className="cit";
+    it.textContent="Tudo liberado: reinos com 3 estrelas (normal e difícil), heróis de nível 1 no nível 10, todas as fusões e raridades, Deuses, "+DEV_MAX_CUR+" moedas e gemas."+(bk?" Seu save anterior foi guardado neste aparelho.":"");
+    its.appendChild(it);box.append(tit,its);res.appendChild(box);inp.value="";persist(true);sfx("win");renderHome();return;
+  }
+  if(rw.maxCur){
+    P.coins=Math.max(P.coins,DEV_MAX_CUR);P.gems=Math.max(P.gems,DEV_MAX_CUR);
+    const it=document.createElement("div");it.className="cit";it.style.color="var(--gold)";it.append(curIco("c"),DEV_MAX_CUR+" moedas e gemas");its.appendChild(it);
     box.append(tit,its);res.appendChild(box);inp.value="";persist();sfx("win");renderHome();return;
   }
   if(rw.coins){P.coins+=rw.coins;const it=document.createElement("div");it.className="cit";it.style.color="var(--gold)";it.append(curIco("c"),"+"+rw.coins+" moedas");its.appendChild(it)}
