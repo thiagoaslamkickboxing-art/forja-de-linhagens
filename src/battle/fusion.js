@@ -9,7 +9,8 @@ function fusionOf(a,b){
   const isTut=!!(G&&G.ph&&G.ph.mode==="tutorial")||!!(G&&G.testGod); // tutorial e teste de Deus não contam como progresso
   if(A.tier===4){
     if(!isTut&&!areGodsUnlocked())return{err:"Panteão bloqueado",errKind:"realm",why:"Deuses liberam no Reino 6."};
-    if(G&&G.units.some(u=>!u.minion&&C[u.cls]&&C[u.cls].tier===5))return{err:"Panteão cheio",errKind:"pantheon",why:"No máximo 1 Deus em campo por vez."};
+    const maxG=Math.max(1,BAL.maxGods||1);
+    if(G&&G.units.filter(u=>!u.minion&&C[u.cls]&&C[u.cls].tier===5).length>=maxG)return{err:"Panteão cheio",errKind:"pantheon",why:"No máximo "+maxG+(maxG===1?" Deus":" Deuses")+" em campo por vez."};
     if((ra!=="L"&&ra!=="S")||(rb!=="L"&&rb!=="S"))return{err:"Requer Lendário+",errKind:"rar",why:"Use dois Nível 4 Lendários ou Supremos."};
     if(!RES[5][key])return{err:"Escolas incompatíveis",errKind:"school",why:"Essas escolas não formam um Deus."};
     return{id:RES[5][key],ra,rb,sum:10,probs:[0,0,0,0,0],divine:true,same:ra===rb,pityReady:false};

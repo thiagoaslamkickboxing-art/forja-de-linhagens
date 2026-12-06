@@ -118,7 +118,12 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 
 - 36 duplas: as 21 antigas iguais; as 15 da Fase B acrescentadas. **ventosD:** ao invocar, vendaval global (115% + empurra 1,0 + Levitar); aliados com 15% de esquiva. **terraD:** ao invocar, Barreira em todas as colunas por 5 s + terremoto global (115% + stun 1 s); aliados com −15% de dano sofrido. Sem vídeo ainda (cai na revelação animada). Teste: `?god=ventosD` e `?god=terraD`.
 
-- Arte única e sem variantes de raridade (exibidos como “Divino”). Máximo de 1 Deus em campo.
+- Arte única e sem variantes de raridade (exibidos como “Divino”). Máximo de 2 Deuses em campo (`BAL.maxGods`, em `src/data/combat.js`; era 1 até 06/12/2026). As auras globais somam até o teto de `field.js` (velocidade 65%, dano 55%, redução de dano 40%, esquiva 30%); a cura global respeita o teto de cura.
+- **Simulação 1 × 2 Deuses** (06/12/2026; bot `DET=1`, 10 partidas por cenário, deck automático nível 7, Deuses colocados no início com `post`; vitória / onda média):
+  - Fenda Sem Fim: Sol 19,4 · Inferno 16,7 · Sol+Inferno 17,5 · Abismo+Gaia 22,8 · Sol+Sol 21,3 (nenhuma vitória; ganho de −1,9 a +3,4 ondas).
+  - 40 ondas a ×1,6 (teste de estresse): Sol 60%/32,3 · Inferno 50%/29,9 · dois Deuses 90–100%/40.
+  - Escalada (900 pontos): 90–100% de vitória em todos os casos (já no teto com 1 Deus).
+  - No bot normal, sem Deus forçado, o robô não chega a fundir Deus; o efeito real depende de o jogador montar dois pares de nível 4 Lendário.
 - **Surpresa:** no Grimório (seção Panteão), Deuses não descobertos aparecem como silhueta “???”. A prévia de fusão mostra apenas “✦ Fusão Divina ✦”.
 - **Sequência ao formar:** pausa → duas almas (cores das escolas) sobem em espiral → vídeo `videos/v_<id>.mp4` → revelação (pilar de luz + nome; “NOVO DEUS DESPERTOU!” na 1ª vez) → retoma.
 - **Configuração “Cenas dos Deuses”:** Sempre | Só na primeira vez (padrão) | Desativadas. No Panteão há o botão “Rever cena”.

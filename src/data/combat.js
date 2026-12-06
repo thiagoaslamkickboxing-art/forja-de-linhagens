@@ -2,6 +2,8 @@
    Movidas de src/battle/field.js sem alteração. Carregadas logo antes dele (ver src/game.order.json). */
 const PH_HP=[1,1.6,2.15,2.75,3.35,4.05,1];
 const BAL={hp:128,g:1.165,d:20.5,dg:1.09,eg:1.35};
+// Máximo de Deuses (nível 5) em campo ao mesmo tempo (era 1 até 06/12/2026). As auras globais deles somam com teto (field.js).
+BAL.maxGods=2;
 // Multiplicador editável de HP e dano dos inimigos por reino (R1..R6)
 const REALM_MULT=[
   {hp:0.45,d:0.45}, // R1 - Clareira dos Vaga-lumes
