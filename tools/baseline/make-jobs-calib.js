@@ -12,5 +12,6 @@ const N = +(process.env.N || 20);
 const jobs = [];
 const POL = process.env.POLICY || 'good', LVS = (process.env.LVS || '1,4,8').split(',').map(Number);
 for (const lv of LVS) for (let r = 1; r <= 6; r++) for (const s of [2, 5, 9, 10])
-  jobs.push({ id: `lv${lv}_R${r}s${s}`, r: process.env.OLD_R === "1" ? r : r - 1, s, n: N, // reino a partir de 0 (normSpec); OLD_R=1 = medição antiga owned: owned(r), deck: "auto", lv, plvl: 3 + 3 * r, gods: r >= 6, keep: +(process.env.KEEP || 8), policy: POL, seed0: 5000 + 100 * r + s });
+  // reino a partir de 0 (normSpec); OLD_R=1 = medição antiga
+  jobs.push({ id: `lv${lv}_R${r}s${s}`, r: process.env.OLD_R === "1" ? r : r - 1, s, n: N, owned: owned(r), deck: "auto", lv, plvl: 3 + 3 * r, gods: r >= 6, keep: +(process.env.KEEP || 8), policy: POL, seed0: 5000 + 100 * r + s });
 console.log(JSON.stringify({ jobs }));
