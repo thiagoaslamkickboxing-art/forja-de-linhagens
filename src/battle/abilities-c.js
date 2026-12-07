@@ -129,17 +129,25 @@ function targetC(u){
   if(f&&f.hunt){let best=null,bs=0;for(const e of G.enemies){if(e.dead||e.y<=-0.3)continue;const s=e.boss?3:e.k==="h"?2.5:e.k==="b"?2:0;if(s>bs||(s===bs&&s>0&&best&&e.y>best.y)){bs=s;best=e}}if(best)return best}
   return findTarget(u);
 }
-// Início de onda (startWave): brotos do Arquidruida
+// Brotos do Arquidruida (07/12/2026): 1 broto só quando o Arquidruida surge (fusão), e não mais a cada onda
+// (com 3 Arquidruidas eram 3 Druidas de graça por onda). Campo cheio: o broto fica pendente e nasce no início da próxima onda.
+const SPROUT_R5=["C","R","E","L","S"];
+function sproutPlace(q){
+  const cells=freeCells();if(!cells.length)return false;
+  cells.sort((a,b)=>(Math.abs(a[0]-q.col)+Math.abs(a[1]-q.r))-(Math.abs(b[0]-q.col)+Math.abs(b[1]-q.r)));
+  const[col,r]=cells[0],s=addUnit("druida",col,r,q.rar,q.lvf);s.sprout=1;
+  puff(s.x,s.y,12,"#86d957",1.5,0.45,0.055);G.floats.push({x:s.x,y:s.y-0.35,t:0.9,txt:"Broto!",col:"#86d957"});
+  return true;
+}
+function sproutOnFuse(b){
+  const f=FR(b);if(!f||!f.sprout)return;
+  const q={rar:SPROUT_R5[Math.max(0,SPROUT_R5.indexOf(b.rar)-1)],lvf:b.lvf||1,col:b.col,r:b.r};
+  if(!sproutPlace(q))(G.sproutQ||(G.sproutQ=[])).push(q);
+}
+// Início de onda (startWave): brotos pendentes
 function waveStartC(){
-  const R5=["C","R","E","L","S"];
-  for(const u of[...G.units]){
-    const f=FR(u);if(!f||!f.sprout)continue;
-    const cells=freeCells();if(!cells.length)break;
-    cells.sort((a,b)=>(Math.abs(a[0]-u.col)+Math.abs(a[1]-u.r))-(Math.abs(b[0]-u.col)+Math.abs(b[1]-u.r)));
-    const i=Math.max(0,R5.indexOf(u.rar)-1),[col,r]=cells[0];
-    const s=addUnit("druida",col,r,R5[i],u.lvf||1);s.sprout=1;
-    puff(s.x,s.y,12,"#86d957",1.5,0.45,0.055);G.floats.push({x:s.x,y:s.y-0.35,t:0.9,txt:"Broto!",col:"#86d957"});
-  }
+  const Q=G.sproutQ;if(!Q||!Q.length)return;
+  while(Q.length&&sproutPlace(Q[0]))Q.shift();
 }
 // Catalisadores na fusão. Valor do par: soma, mas o mesmo catalisador nos dois pais vale um.
 function frCatOf(a,b,key){const fa=FROLE[a.cls],fb=FROLE[b.cls],va=(fa&&fa[key])||0,vb=(fb&&fb[key])||0;return a.cls===b.cls?va:va+vb}

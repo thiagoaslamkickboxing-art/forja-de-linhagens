@@ -75,6 +75,7 @@ function fuse(a,b){
   if(hadCon&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col){e.stunT=Math.max(e.stunT,(ABIL.contrabandista.stunDur||0.6)*(e.boss?0.4:1)*durMult());tryReact(e,"stun",prevDmg,"R",b)}
   if(hadRel)for(const o of G.units)if(o!==b&&!o.down&&!o.minion&&Math.abs(o.col-b.col)+Math.abs(o.r-b.r)===1)healHero(o,o.mhp*(ABIL.relicario.healPct||0.2));
   fuseCatC(b,frCat,!!r.divine); // Mago do Vapor, Forjador de Obsidiana, Senhor do Eclipse
+  sproutOnFuse(b); // Arquidruida: 1 broto ao surgir (battle/abilities-c.js)
   if(hadTemp&&G.enemies.length){const ed=prevDmg*1.5*0.5;for(const e of[...G.enemies]){G.arcs.push({x1:b.x,y1:b.y,x2:e.x,y2:e.y,t:0.22});hurt(e,ed,b)}sfx("bolt")}
   const isTut=!!(G&&G.ph&&G.ph.mode==="tutorial")||!!(G&&G.testGod); // tutorial e teste de Deus não contam como progresso
   if(!isTut&&!spr){
