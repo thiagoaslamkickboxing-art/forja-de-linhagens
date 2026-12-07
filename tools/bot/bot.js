@@ -24,6 +24,11 @@ const PAGE_SIM = () => {
     let dk=cfg.deck; if(dk==='auto'){ P.decks=[{name:"A",cards:[]},{name:"B",cards:[]},{name:"C",cards:[]}];P.activeDeck=0;P.deck=[]; try{buildAutoDeck('strong')}catch(e){} syncActiveDeck(); dk=P.decks[0].cards.length?P.decks[0].cards:P.deck; }
     P.deck = dk.slice(); P.decks=[{name:"A",cards:dk.slice()},{name:"B",cards:[]},{name:"C",cards:[]}]; P.activeDeck=0; P.xp = need(cfg.plvl);
 if (cfg.arch) P.arch = { sel: cfg.arch, own: { [cfg.arch]: { lv: cfg.archLv || 1, xp: 0 } } }; // Arquiteto do job (padrão: Fogo nível 1)
+    // Coleção (Maestria, 07/12/2026): col = fração das versões C/R/E/L/S de cada fundido já descobertas (0..1); godsFound = os 8 Deuses descobertos.
+    // Sem col, o Grimório fica vazio (bônus de coleção = 1). As versões vão da Comum para cima.
+    P.foundR = {}; P.found = {}; const colF = Math.max(0, Math.min(1, +cfg.col || 0));
+    if (colF > 0) for (const id of FUSED) { const k = Math.round(colF * 5); if (!k) continue; P.foundR[id] = {}; for (const r of RAR_ORD.slice(0, k)) P.foundR[id][r] = 1; P.found[id] = 1; }
+    if (cfg.godsFound) for (const g of GODS) P.found[g] = 1;
     eval('areGodsUnlocked=function(){return ' + (!!cfg.gods) + '}');
     let res = null;
     eval('finish=function(w){G.over=true;window.__res={won:w,wave:G.wave,lives:G.lives,max:G.maxLives}}');

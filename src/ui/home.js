@@ -11,9 +11,9 @@ function renderHome(){
     }
   }
   _lastPlvl=lv;
-  $("hXpT").textContent="";const xb=document.createElement("b");xb.textContent=(P.xp-a)+"/"+(b-a)+" XP";$("hXpT").append(xb," · bônus de dano +"+Math.round(dmgBonus()*100)+"%");
+  $("hXpT").textContent="";const xb=document.createElement("b");xb.textContent=(P.xp-a)+"/"+(b-a)+" XP";$("hXpT").append(xb," · próximo nível: "+plvlNextRew());
   let nx="";for(let l=lv+1;l<=12&&!nx;l++){const u=unlocksAt(l);if(u.length)nx="Nível "+l+" libera: "+u.join(", ")+"."}
-  $("hNext").textContent=nx||"Todas as fusões liberadas. Cada nível ainda soma +4% de dano.";
+  $("hNext").textContent=nx||"Todas as fusões liberadas. Cada nível dá "+plvlNextRew()+".";
   {const ce=$("hCoins"),ge=$("hGems");
     if(ce.textContent!==""&&ce.textContent!==String(P.coins)){const p=ce.parentElement;if(p){p.classList.remove("val-pop");void p.offsetWidth;p.classList.add("val-pop")}}
     if(ge.textContent!==""&&ge.textContent!==String(P.gems)){const p=ge.parentElement;if(p){p.classList.remove("val-pop");void p.offsetWidth;p.classList.add("val-pop")}}

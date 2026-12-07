@@ -45,7 +45,7 @@ function renderProfile(){
   info.append(profEl("div","profName",profName()));
   if(typeof rankNickEditor==="function")rankNickEditor(info);
   const lv=plvl(),cur=P.xp-need(lv),nxt=need(lv+1)-need(lv);
-  info.append(profEl("div","profSub","Nível "+lv+" · bônus de dano +"+Math.round(dmgBonus()*100)+"%"));
+  info.append(profEl("div","profSub","Nível "+lv+" · próximo: "+plvlNextRew()));
   const pb=profEl("div","pb profXp"),fi=document.createElement("i");fi.style.width=Math.min(100,Math.round(cur/nxt*100))+"%";pb.appendChild(fi);
   info.append(pb,profEl("div","profXpT",cur+"/"+nxt+" XP"));
   if(typeof passState==="function"){const p=passState();info.append(profEl("div","profSub","Passe da Forja: nível "+passTierOf(p.xp)+"/"+PASS_TIERS+(p.prem?" · Trilha da Forja ativa":"")))}
@@ -113,7 +113,7 @@ function grimoireReport(){
   const e=escState(),lg=escLgOf(e.pts),unl=unlockedSchools();
   L.push("# Forja de Linhagens · Relatório do Grimório");
   L.push("Data: "+new Date().toLocaleString("pt-BR")+" · save v"+(P.v||SAVE_VER));
-  L.push("Jogador: nível "+plvl()+" (dano +"+Math.round(dmgBonus()*100)+"%) · moedas "+P.coins+" · gemas "+P.gems);
+  L.push("Jogador: nível "+plvl()+" · moedas "+P.coins+" · gemas "+P.gems);
   L.push("Reinos concluídos: "+REALMS.filter((_,r)=>realmDone(r)).length+"/"+REALMS.length+" · estrelas "+REALMS.reduce((a,_,r)=>a+realmStars(r),0)+" · Fenda: onda "+(P.best||0)+" · Escalada: "+ESC_LEAGUES[lg-1].n+" ("+e.pts+")");
   L.push("Escolas liberadas: "+[...unl].map(sn).join(", "));
   L.push("Baús guardados: "+Object.keys(CHESTS).filter(k=>P.chests&&P.chests[k]!=null).map(k=>CHESTS[k].n+" "+(P.chests[k]||0)).join(", "));

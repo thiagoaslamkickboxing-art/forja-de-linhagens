@@ -5,6 +5,7 @@
   "src/data/fusion-roles.js",
   "src/data/architects.js",
   "src/data/economy.js",
+  "src/data/mastery.js",
   "src/data/realms.js",
   "src/data/stages.js",
   "src/meta/stages.js",

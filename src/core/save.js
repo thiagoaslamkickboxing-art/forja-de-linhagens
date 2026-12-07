@@ -120,7 +120,19 @@ window.addEventListener("offline",()=>{setCloudBadge("off")});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&cloudDirty)syncCloudNow(false)});
 const need=l=>25*(l-1)*l;                       // XP acumulado para chegar ao nível l
 function plvl(){let l=1;while(P.xp>=need(l+1))l++;return l}
-const dmgBonus=()=>0.04*(plvl()-1);
+// Maestria (07/12/2026): o nível do jogador não dá mais dano nem vida (era +4%/nível). Fica 0 para textos antigos.
+const dmgBonus=()=>0;
+// Recompensa por nível (PLV_REWARD em src/data/mastery.js). Paga os níveis acima de P.plvRew; sem retroativo (migração v11).
+function plvlNextRew(){const l=plvl()+1;return"+"+PLV_REWARD.gems+" gemas"+(l%PLV_REWARD.goldEvery===0?" + "+CHESTS.o.n:l%PLV_REWARD.silverEvery===0?" + "+CHESTS.p.n:"")}
+function plvlReward(){
+  const lv=plvl();if(P.plvRew==null){P.plvRew=lv;return""} // save restaurado sem o campo: sem retroativo
+  const from=Math.max(1,Math.floor(Number(P.plvRew)||0));
+  if(lv<=from){P.plvRew=from;return""}
+  let gems=0;const ch=[];
+  for(let l=from+1;l<=lv;l++){gems+=PLV_REWARD.gems;if(l%PLV_REWARD.goldEvery===0)ch.push("o");else if(l%PLV_REWARD.silverEvery===0)ch.push("p")}
+  P.gems+=gems;for(const k of ch)grantChest(k);P.plvRew=lv;
+  return" Recompensa: +"+gems+" gemas"+(ch.length?" · "+ch.map(k=>CHESTS[k].n).join(", "):"")+".";
+}
 function unlocksAt(l){
   const out=[];
   for(const t in FUSE_LV)if(FUSE_LV[t]===l)out.push("fusão de nível "+t);

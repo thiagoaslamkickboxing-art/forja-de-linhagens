@@ -32,6 +32,7 @@ function fresh(spec){
     if(ck==="block15")g.blocked=new Set([0,4]);
   }
   if(spec&&spec.pvp){g.pvp=spec.pvp;g.fixedLv=PVP.lv;g.ph.n=g.ph.rn=spec.pvp.mode==="race"?"Corrida da semana":"Duelo"} // PvP (teste): nível nivelado, ver battle/pvp.js
+  g.colMul=colMulTable(!!g.pvp); // bônus de coleção congelado (src/data/mastery.js)
   g.arch=archFor(spec); // Arquiteto da partida (battle/architect.js)
   rndSeed(g.seed);g.stepN=0;recStart(g); // sorteio da partida (rnd), passos fixos e gravação das ações (battle/replay.js)
   return g;
@@ -49,7 +50,7 @@ function heroMaxHp(u){
   if(u.minion)return u.mhpBase||60;
   const c=C[u.cls],R=safeEntry(ROLE,c&&c.role,"ROLE",ROLE.V),gMul=hasTag(u,"GUERREIRO")?(1+linVal("GUERREIRO")):1;
   const hpM=((ABIL[u.cls]&&ABIL[u.cls].hpMul)?1+ABIL[u.cls].hpMul:1)*((FROLE[u.cls]&&FROLE[u.cls].hpMul)?1+FROLE[u.cls].hpMul:1); // Fase B: +X% de vida (guardiaoP, rochedo, behemoth...)
-  return 70*dpow(2,(c?c.tier:1)-1)*R.hp*u.pw*(1+dmgBonus())*gMul*hpM;
+  return 70*dpow(2,(c?c.tier:1)-1)*R.hp*u.pw*colMul(u.cls)*gMul*hpM; // colMul: maestria/afinidade/Deus (era 1+dmgBonus do nível do jogador)
 }
 function healHero(u,amt){
   if(!u||u.down||amt<=0)return 0;
@@ -142,7 +143,7 @@ function st(u){
   const arcMul=(hasTag(u,"ARCANO")&&(c.role==="M"||shotStyle(c).form==="magic"))?(1+linVal("ARCANO")):1;
   const feraMul=hasTag(u,"FERA")?(1+linVal("FERA")):1;
   return{
-    dmg:c.dmg*R.dmg*u.pw*(1+dmgBonus())*(1+(G.syn[c.s]||0))*(schLegDone(c.s)?1.05:1)*weekSchoolDmgMul(c.s)*arcMul*(1+(u.auraDmg||0)),
+    dmg:c.dmg*R.dmg*u.pw*colMul(u.cls)*(1+(G.syn[c.s]||0))*weekSchoolDmgMul(c.s)*arcMul*(1+(u.auraDmg||0)),
     rate:c.rate*(1+u.buff+(u.auraSpd||0))*feraMul*archRateMul(c.role)*(1+(u.spdBonus||0))*((FROLE[u.cls]&&FROLE[u.cls].fury&&u.hp<u.mhp*0.5)?1+FROLE[u.cls].fury:1),
     range:R.rng
   };

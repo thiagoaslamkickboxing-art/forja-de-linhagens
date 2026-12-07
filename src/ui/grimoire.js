@@ -2,7 +2,7 @@ function openGrim(){
   const list=$("gList");list.textContent="";
   syncBestRar();
   const nf=ORDER.filter(id=>C[id].tier===1?P.heroes[id]:P.found[id]).length,nv=foundVerCount(),totV=FUSED.length*RAR_ORD.length;
-  const sub=$("gSub");sub.textContent="Versões descobertas: "+nv+"/"+totV+" · "+nf+" de "+ORDER.length+" guerreiros. Completar todos os fundidos de uma escola em Lendário+ dá +5% de dano à escola.";
+  const sub=$("gSub");sub.textContent="Versões descobertas: "+nv+"/"+totV+" · "+nf+" de "+ORDER.length+" guerreiros. Maestria: cada versão de um fundido dá +"+Math.round(MAST.ver*100)+"% de vida e dano a ele (as 5: +"+Math.round(MAST.full*100)+"% extra). Afinidade: versões da escola descobertas dão até +"+Math.round(AFFIN[AFFIN.length-1][1]*100)+"% à escola. Deus da escola: +"+Math.round(GODB.sch*100)+"%; os 8 Deuses: +"+Math.round(GODB.all*100)+"% a todos.";
   const pityUsed=Math.max(0,Math.floor(Number(P.pityL)||0)),pityLeft=Math.max(0,FUSION_PITY_MAX-pityUsed);
   const gp=document.createElement("div");gp.className="gPity";
   const gpt=document.createElement("div");gpt.className="gPityTop";
@@ -12,7 +12,7 @@ function openGrim(){
   const gpb=document.createElement("div");gpb.className="pb";const gpi=document.createElement("i");gpi.style.width=Math.min(100,pityUsed/FUSION_PITY_MAX*100)+"%";gpb.appendChild(gpi);
   gpt.append(gpl,gpr);gp.append(gpt,gpb);sub.appendChild(gp);
   const sb=document.createElement("div");sb.className="sbon";
-  for(const s in SCH){const arr=FUSED_BY_SCH[s];if(!arr||!arr.length)continue;const got=arr.filter(id=>P.foundR[id]&&(P.foundR[id].L||P.foundR[id].S)).length,done=got===arr.length;const ch=document.createElement("span");ch.className="chip"+(done?" on":"");ch.style.borderColor=done?"#ffb83d":SCH[s].c;ch.textContent=SCH[s].n+" ★ "+got+"/"+arr.length+(done?" (+5%)":"");sb.appendChild(ch)}
+  for(const s in SCH){const arr=FUSED_BY_SCH[s];if(!arr||!arr.length)continue;const pct=schAffinPct(s),b=schAffinBonus(s),nx=schAffinNext(s),gb=godFound(godOfSch(s));const ch=document.createElement("span");ch.className="chip"+(b>0?" on":"");ch.style.borderColor=b>0?"#ffb83d":SCH[s].c;ch.textContent=SCH[s].n+" "+Math.round(pct*100)+"%"+(b>0?" (+"+Math.round(b*100)+"%)":"")+(gb?" ✦":"");ch.title="Afinidade "+SCH[s].n+": "+Math.round(pct*100)+"% das versões"+(nx?" · próxima faixa em "+Math.round(nx.at*100)+"%: +"+Math.round(nx.b*100)+"%":" · completa")+(gb?" · Deus descoberto: +"+Math.round(GODB.sch*100)+"%":"");sb.appendChild(ch)}
   sub.appendChild(sb);
   grimModeBar(list);
   if(grimMode==="cards"){renderGrimCards(list);$("grim").classList.add("on");return}
@@ -62,7 +62,9 @@ function openGrim(){
       else{
         const rs=document.createElement("div");rs.className="rslots";
         for(const r of RAR_ORD){const got=!!fr[r],isS=r==="S",sl=document.createElement("div");sl.className="rslot"+(got?(isS?" sup":""):" off");sl.style.borderColor=got?RAR[r].c:"var(--line)";sl.appendChild(icon(c,40,!got,r));const lb=document.createElement("span");lb.textContent=isS?"Supremo":RAR[r].n;lb.style.color=got?RAR[r].c:"var(--dim)";if(got&&isS)lb.className="supName";sl.appendChild(lb);rs.appendChild(sl)}
-        body.appendChild(rs);row.appendChild(body);
+        body.appendChild(rs);
+        {const mb=heroMastBonus(id),nv=mastVers(id);if(nv){const m=document.createElement("div");m.className="p";m.textContent=(nv>=5?"👑 Domínio · ":"")+"Maestria "+nv+"/5: +"+Math.round(mb*100)+"% de vida e dano";if(nv>=5)m.style.color="#ffd36b";body.appendChild(m)}}
+        row.appendChild(body);
       }
       list.appendChild(row)}
   }

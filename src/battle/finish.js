@@ -94,7 +94,7 @@ function finishChallenge(won){
   if(passG<0)passG=typeof passAddXp==="function"?passAddXp(won?PASS_XP.win:PASS_XP.loss,"match"):0;
   P.coins+=coins;P.gems+=gems;const chRes=chests.map(k=>({t:k,...grantChest(k)}));
   const archNote=m==="tutorial"?"":archAddXp(won);
-  P.xp+=gain;persist(true);
+  P.xp+=gain;const lvRew=plvlReward();persist(true);
   renderOverChest(chRes,m==="esc");
   const after=plvl(),unl=[];for(let l=before+1;l<=after;l++)unl.push(...unlocksAt(l));
   sfx(won?"win":"over");
@@ -109,7 +109,7 @@ function finishChallenge(won){
   if(gems)rParts.push("+"+gems+" gemas");
   if(chests.length)rParts.push(chests.map(k=>CHESTS[k].n).join(", "));
   $("oRew").textContent=(rParts.length?rParts.join(" · ")+".":(won?"Treino concluído (sem recompensa pendente).":"Tente novamente!"))+passXpNote(passG)+archNote;
-  $("oUnl").textContent=after>before?"Nível "+after+" alcançado"+(unl.length?". Desbloqueado: "+unl.join(", ")+".":". Dano +"+Math.round(dmgBonus()*100)+"%."):"";
+  $("oUnl").textContent=after>before?"Nível "+after+" alcançado"+(unl.length?". Desbloqueado: "+unl.join(", ")+"."+lvRew:"."+lvRew):"";
   $("oGo").textContent=goLabel;
   $("oGo").onclick=()=>{$("over").classList.remove("on");startPhase(nextSpec||G.spec)};
   $("tipc").classList.remove("on");$("over").classList.add("on");
@@ -169,7 +169,7 @@ function finish(won){
   P.coins+=coins;const chRes=ch.map(k=>({t:k,...grantChest(k)}));
   const passG=typeof passAddXp==="function"?passAddXp(won?PASS_XP.win:PASS_XP.loss,"match"):0;
   $("oRew").textContent="+"+coins+" moedas"+(replayCut<1?" (fase já dominada: "+Math.round(replayCut*100)+"%)":"")+(gemsGain?" · +"+gemsGain+" gemas":"")+(ch.length?" · "+ch.map(k=>CHESTS[k].n).join(", "):"")+"."+passXpNote(passG)+archAddXp(won);
-  P.xp+=gain;persist(true);
+  P.xp+=gain;const lvRew=plvlReward();persist(true);
   renderOverChest(chRes,won&&!endless);
   const after=plvl(),unl=[];for(let l=before+1;l<=after;l++)unl.push(...unlocksAt(l));
   sfx(won?"win":"over");
@@ -185,7 +185,7 @@ function finish(won){
       row.append(ic,txt);ob.appendChild(row);
     }
   }
-  $("oUnl").textContent=after>before?"Nível "+after+" alcançado"+(unl.length?". Desbloqueado: "+unl.join(", ")+".":". Dano +"+Math.round(dmgBonus()*100)+"%."):"";
+  $("oUnl").textContent=after>before?"Nível "+after+" alcançado"+(unl.length?". Desbloqueado: "+unl.join(", ")+"."+lvRew:"."+lvRew):"";
   let nextSpec=null;
   if(won&&!endless){
     if(ph.s<10)nextSpec={r:ph.r,s:ph.s+1,hard:ph.hard,endless:false};

@@ -12,17 +12,20 @@ BAL.maxGods=2;
 // então o dano mudava se a animação carregasse ou não; agora é fixo (06/12/2026). g = goblin: frame 3 a 12 qps = 0,25 s.
 // Ao animar outro tipo, copie aqui impactFrame/fps do json dele (tools/anim_worker.py) — sem isso o golpe é imediato.
 const ENEMY_HIT_DELAY={g:0.25};
-const ENDLESS={hp0:2.06,g1:1.35,e1:30,g2:1.16,e2:Infinity,g3:1.16,d0:1.54,dg:1.15,bossHp:0.42};
+// Maestria (07/12/2026): hp0 e d0 ×0,67 (o bot de referência, nível 18, tinha +68% do nível do jogador; perfil novo: coleção 60%).
+const ENDLESS={hp0:1.38,g1:1.35,e1:30,g2:1.16,e2:Infinity,g3:1.16,d0:1.03,dg:1.15,bossHp:0.42};
 // Multiplicador editável de HP e dano dos inimigos por reino (R1..R6)
 // 07/12/2026 (etapa 6): o bot media o reino errado (índice 1..6 em vez de 0..5). Recalibrado com o índice certo:
 // era 0,45/0,64/0,83/1,30/1,22/2,35. R1 calibrado para cartas no nível 1 (chefe ~70%), não para o bot (nível 4).
+// Maestria (07/12/2026): sem o bônus de nível do jogador, cada valor foi dividido pelo bônus que o bot de referência tinha
+// (nível 4+3r: +24%..+84%). Etapa 6 era 0,60/1,04/0,83/1,80/1,80/2,35.
 const REALM_MULT=[
-  {hp:0.60,d:0.60}, // R1 - Clareira dos Vaga-lumes
-  {hp:1.04,d:1.04}, // R2 - Pântano Sussurrante
-  {hp:0.83,d:0.83}, // R3 - Ruínas de Areia
-  {hp:1.80,d:1.80}, // R4 - Passo Gelado
-  {hp:1.80,d:1.80}, // R5 - Forja Vulcânica
-  {hp:2.35,d:2.35}  // R6 - Portões do Abismo
+  {hp:0.48,d:0.48}, // R1 - Clareira dos Vaga-lumes
+  {hp:0.76,d:0.76}, // R2 - Pântano Sussurrante
+  {hp:0.56,d:0.56}, // R3 - Ruínas de Areia
+  {hp:1.13,d:1.13}, // R4 - Passo Gelado
+  {hp:1.05,d:1.05}, // R5 - Forja Vulcânica
+  {hp:1.28,d:1.28}  // R6 - Portões do Abismo
 ];
 // Fase de chefe da campanha (10/10): ramp = multiplica a fase inteira; hp/dps = só o chefe (src/meta/stages.js)
 // ramp 1,38→1,05 em 07/12/2026: o bot morria nas ondas 6–7 da fase 10, antes do chefe (R4–R6 em 0%).

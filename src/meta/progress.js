@@ -112,3 +112,17 @@ const heroPw=id=>RAR[C[id].rar].m*heroLvf(id);
 const heroShowLv=id=>((P.heroes[id]||{}).lv||1)+((C[id]&&RAR_LV_OFF[C[id].rar])||0);
 function foundVerCount(){let n=0;for(const id of FUSED){const f=P.foundR[id];if(f)for(const r of RAR_ORD)if(f[r])n++}return n}
 function schLegDone(s){const list=FUSED_BY_SCH[s];return list&&list.length>0&&list.every(id=>P.foundR[id]&&(P.foundR[id].L||P.foundR[id].S))}
+// ---- Maestria (src/data/mastery.js): poder vem da coleção ----
+function mastVers(id){const f=P.foundR&&P.foundR[id];if(!f)return 0;let n=0;for(const r of RAR_ORD)if(f[r])n++;return n}
+function heroMastBonus(id){const c=C[id];if(!c||c.tier<2||c.tier>4)return 0;const n=mastVers(id);return MAST.ver*n+(n>=5?MAST.full:0)}
+function schAffinPct(s){const L=FUSED_BY_SCH[s]||[];if(!L.length)return 0;let t=0;for(const id of L)t+=mastVers(id);return t/(L.length*5)}
+function schAffinBonus(s){const p=schAffinPct(s);let b=0;for(const[k,v]of AFFIN)if(p>=k-1e-9)b=v;return b}
+function schAffinNext(s){const p=schAffinPct(s);for(const[k,v]of AFFIN)if(p<k-1e-9)return{at:k,b:v};return null}
+const godOfSch=s=>GODS.find(g=>C[g].s===s);
+function godFound(g){return !!(g&&P.found&&P.found[g])}
+function godSchBonus(s){return(godFound(godOfSch(s))?GODB.sch:0)+(GODS.length&&GODS.every(godFound)?GODB.all:0)}
+// Multiplicador de vida e dano de um herói pela coleção (maestria × afinidade × Deus)
+function colMulOf(id){const c=C[id];if(!c)return 1;return(1+heroMastBonus(id))*(1+schAffinBonus(c.s))*(1+godSchBonus(c.s))}
+// Tabela congelada no início da partida (repetível; descobrir uma versão no meio da partida só vale na próxima). PvP: sem bônus.
+function colMulTable(pvp){const t={};if(pvp)return t;for(const id in C){const m=colMulOf(id);if(m!==1)t[id]=m}return t}
+const colMul=id=>(G&&G.colMul&&G.colMul[id])||1;

@@ -15,7 +15,8 @@ const ESC_BANDS=[ // r: reino usado para tema, chefe e composição da horda · 
   {n:"Ouro",ico:"♛",c:"#f2c14e",r:4,aff:[0,1,2]},
   {n:"Astral",ico:"✦",c:"#b58cff",r:5,aff:[0,1,2,3]}
 ];
-const ESC_MULT=[1.0,1.3,1.6,1.9,2.2,2.5,2.8,3.1,3.4,3.7,4.0,4.3,4.6,4.9,5.2]; // vida efetiva dos inimigos por liga (dano = mult^0,85)
+// Maestria (07/12/2026): ×0,67 (sem o +68% do nível do jogador do bot de referência). Antes: 1,0 … 5,2 (+0,3 por liga).
+const ESC_MULT=[0.67,0.87,1.07,1.27,1.47,1.68,1.88,2.08,2.28,2.48,2.68,2.88,3.08,3.28,3.48]; // vida efetiva dos inimigos por liga (dano = mult^0,85)
 const ESC_WIN=30,ESC_WALL_BONUS=10,ESC_LOSS=20; // Brasões: vitória +30 (+até 10 pela muralha), derrota −20
 const ESC_FLOOR_MAX=3;       // nas ligas 1..3 não se cai abaixo da entrada da liga
 const ESC_COINS=100;         // moedas por vitória (menos que a campanha: excesso de moedas, GDD §13)
