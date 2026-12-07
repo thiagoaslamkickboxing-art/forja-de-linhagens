@@ -219,7 +219,8 @@ function setupBattle() {
 
       if (G.seed !== crackSeed) { crackSeed = G.seed || 1; crackBuild(); crackLv = -1; }
       const ml = G.maxLives || 100, dmg = Math.max(0, 1 - G.lives / ml), wy = eH + FROWS * fh, wh2 = Math.max(10, H - wy);
-      const lv = Math.min(8, Math.floor(dmg * 10));
+      // com as artes do HUD (render/hud-art.js) a muralha já mostra o dano por trecho: sem rachaduras desenhadas por cima
+      const lv = (typeof HUDA !== 'undefined' && HUDA.ok) ? 0 : Math.min(8, Math.floor(dmg * 10));
       if (lv !== crackLv) {
         crackLv = lv; wallG.clear();
         for (let i = 0; i < lv; i++) {
