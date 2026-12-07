@@ -96,6 +96,29 @@ function renderProfile(){
     const manual=()=>{ta.focus();ta.select();let c=false;try{c=document.execCommand("copy")}catch(e){}if(c)ok();else hToast("Selecione o texto abaixo e copie.")};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,manual);else manual();
   };
+  // Partidas recentes (localStorage deste aparelho): exportar uma gravação completa para análise
+  host.appendChild(profEl("h3","profH","Partidas recentes"));
+  const ml=matchLogGet();
+  if(!ml.length)host.appendChild(profEl("div","profHint","Nenhuma partida registrada neste aparelho ainda."));
+  else{
+    host.appendChild(profEl("div","profHint","Toque em Exportar para baixar a gravação da partida (arquivo .json) e mande no chat."));
+    ml.forEach((e,i)=>{
+      const row=profEl("div","profActs");row.style.alignItems="center";row.style.flexWrap="wrap";
+      const tx=profEl("div","profHint",matchLine(e,i));tx.style.flex="1 1 100%";tx.style.margin="0";
+      const b=profEl("button","btn","Exportar");b.type="button";
+      b.onclick=()=>{
+        const txt=JSON.stringify(e);
+        try{
+          const url=URL.createObjectURL(new Blob([txt],{type:"application/json"}));
+          const a=document.createElement("a");a.href=url;a.download="partida-"+new Date(e.t).toISOString().slice(0,16).replace(/[:T]/g,"-")+".json";
+          document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);hToast("Partida exportada.");
+        }catch(err){
+          if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>hToast("Partida copiada! Cole no chat."),()=>hToast("Não deu para exportar."));
+        }
+      };
+      row.append(tx,b);host.appendChild(row);
+    });
+  }
   bDl.onclick=()=>{
     const txt=grimoireReport();
     try{
@@ -149,6 +172,15 @@ function grimoireReport(){
   const g=GODS.filter(id=>P.found[id]);
   L.push("");
   L.push("## Deuses descobertos ("+g.length+"/"+GODS.length+"): "+(g.length?g.map(nm).join(", "):"nenhum"));
+  L.push("");
+  L.push("## Maestria (bônus de vida e dano da coleção)");
+  L.push("Afinidade por escola: "+Object.keys(SCH).filter(s=>(FUSED_BY_SCH[s]||[]).length).map(s=>sn(s)+" "+Math.round(schAffinPct(s)*100)+"% (+"+Math.round(schAffinBonus(s)*100)+"%"+(godFound(godOfSch(s))?" +Deus":"")+")").join(" · "));
+  L.push("Fundidos com Domínio (5/5): "+FUSED.filter(id=>mastVers(id)>=5).length+"/"+FUSED.length);
+  const ml=matchLogGet();
+  L.push("");
+  L.push("## Partidas recentes ("+ml.length+")");
+  if(!ml.length)L.push("nenhuma neste aparelho");
+  ml.forEach((e,i)=>L.push("- "+matchLine(e,i)+" · deck "+e.deck.join(" ")));
   return L.join("\n");
 }
 

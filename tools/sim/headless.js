@@ -157,6 +157,6 @@ if (require.main === module) {
   const t1 = process.hrtime.bigint();
   const res = g.replay(rec.rec || rec);
   const t2 = process.hrtime.bigint(), c1 = process.cpuUsage(c0);
-  console.log(JSON.stringify({ result: res, claimed: rec.result || null, match: rec.result ? JSON.stringify(rec.result) === JSON.stringify(res) : null,
+  console.log(JSON.stringify({ result: res, claimed: rec.result || null, match: rec.result ? (({ over, actsUsed, actsTotal, ...rr }) => JSON.stringify(rec.result) === JSON.stringify(rr))(res) : null, // over/acts* não entram no resumo gravado
     ms: { load: Number(t1 - t0) / 1e6, replay: Number(t2 - t1) / 1e6, cpu: (c1.user + c1.system) / 1000 } }, null, 1));
 }

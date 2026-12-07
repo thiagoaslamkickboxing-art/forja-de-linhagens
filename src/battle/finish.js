@@ -116,6 +116,7 @@ function finishChallenge(won){
 }
 function finish(won){
   G.over=true;
+  matchLogAdd(won); // últimas partidas (exportáveis no perfil)
   if(G.pvp){if(!G.pvp.bot&&typeof pvpPlayerDown==="function")pvpPlayerDown();return} // PvP (teste): sem recompensas
   if(G.ph.mode){finishChallenge(won);return}
   const before=plvl(),ph=G.ph,endless=!!ph.endless,castle=Math.ceil(G.lives);

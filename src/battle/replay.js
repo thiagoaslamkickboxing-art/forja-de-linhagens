@@ -41,5 +41,28 @@ function recResult(){
   return{steps:G.stepN||0,wave:G.wave,lives:Math.round(G.lives*100)/100,kills:G.kills||0,summons:G.summons||0,
     units:G.units.filter(u=>!u.minion).map(u=>u.cls+":"+u.rar+":"+u.col+":"+u.r).sort().join(",")};
 }
+// Registro das últimas partidas (07/12/2026): só neste aparelho (localStorage, fora do save e da nuvem).
+// Guarda o resumo e a gravação completa (G.rec) para exportar e repetir no Node (tools/sim/headless.js).
+const MATCH_LS="forja-partidas",MATCH_MAX=8;
+function matchLogGet(){try{const a=JSON.parse(localStorage.getItem(MATCH_LS)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function matchLogAdd(won){
+  try{
+    if(!G||!G.ph||G.ph.mode==="tutorial"||!G.rec)return;
+    const ph=G.ph,cm=G.colMul||{},dk=(G.deck||[]).filter(id=>C[id]);
+    const e={t:Date.now(),ver:(typeof SAVE_VER!=="undefined"?SAVE_VER:0),n:ph.pvp?"PvP":ph.n||"?",mode:ph.mode||(ph.endless?"endless":"stage"),r:ph.r,s:ph.s,won:!!won,
+      wave:G.wave,waves:ph.waves||0,castle:Math.ceil(G.lives),dur:Math.round(G.battleT||0),plvl:plvl(),arch:G.arch?G.arch.k+(G.arch.lv?"/"+G.arch.lv:""):"",
+      deck:dk.map(id=>id+":"+((P.heroes[id]||{}).lv||1)+(cm[id]?"x"+cm[id].toFixed(2):"")),
+      maxTier:Math.max(0,...G.units.filter(u=>!u.minion).map(u=>C[u.cls].tier)),kills:G.kills||0,summons:G.summons||0,
+      result:recResult(),rec:G.rec};
+    const a=matchLogGet();a.unshift(e);
+    let s=JSON.stringify(a.slice(0,MATCH_MAX));
+    while(s.length>1.5e6&&a.length>1){a.pop();s=JSON.stringify(a.slice(0,MATCH_MAX))} // não estourar o localStorage
+    localStorage.setItem(MATCH_LS,s);
+  }catch(err){if(typeof warnOnce==="function")warnOnce("matchlog","Registro de partidas falhou",err)}
+}
+function matchLine(e,i){
+  const d=new Date(e.t),hh=d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  return(i+1)+". "+hh+" · "+e.n+" · "+(e.won?"vitória":"derrota")+" · onda "+e.wave+(e.waves?"/"+e.waves:"")+" · muralha "+e.castle+"% · "+Math.floor(e.dur/60)+":"+String(e.dur%60).padStart(2,"0")+" · nível máx. "+e.maxTier+" · Arquiteto "+(e.arch||"-");
+}
 // Marco de depuração: compara navegador × repetição passo a passo (só ferramentas usam).
 function recCheck(){return[G.stepN,MRNG_S,Math.round(G.gold*1000),G.enemies.length,Math.round(G.enemies.reduce((a,e)=>a+e.hp,0)),G.units.length,Math.round(G.lives*1000),G.shots.length].join(",")}
