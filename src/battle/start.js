@@ -12,7 +12,10 @@ function startPhase(spec,snap){
   }
   stopMenuMusic();
   if(!(spec&&spec.pvp)&&typeof PVPS!=="undefined")PVPS=null;
-  G=fresh(spec&&(spec.seed!=null||spec.pvp)?{...sp,seed:spec.seed,pvp:spec.pvp}:sp);sel=null;drag=null;SPR.clear(); // semente explícita (PvP/repetição) atravessa normSpec
+  // semente explícita (PvP/repetição) e Arquiteto escolhido (testes/desafios) atravessam normSpec
+  const sx=spec&&typeof spec==="object"?spec:{},keep={};
+  if(sx.seed!=null)keep.seed=sx.seed;if(sx.pvp)keep.pvp=sx.pvp;if(sx.arch)keep.arch=sx.arch;if(sx.archLv)keep.archLv=sx.archLv;
+  G=fresh(Object.keys(keep).length?{...sp,...keep}:sp);sel=null;drag=null;SPR.clear();
   if(window.AUDIO)window.AUDIO.playMusic(battleMusicId(),1.2);
   $("menuBg").classList.remove("in");
   document.body.className="game";

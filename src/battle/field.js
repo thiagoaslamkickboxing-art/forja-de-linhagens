@@ -17,20 +17,22 @@ let G=null,sel=null,drag=null;
 function fresh(spec){
   if(typeof fxClear==="function")fxClear();
   const sp=normSpec(spec),ph=sp.mode?makeChallengeStage(sp):sp.endless?makeEndless():makeStage(sp.r,sp.s,sp.hard);
+  if(spec&&typeof spec==="object"&&ARCH[spec.arch]){sp.arch=spec.arch;if(spec.archLv)sp.archLv=spec.archLv} // Arquiteto explícito fica no G.spec (gravação/replay)
   let gold=ph.startGold!=null?ph.startGold:(120+30*Math.min(ph.r,5));
   if(ph.chal&&ph.chal.k==="halfGold")gold=Math.floor(gold/2);
   const maxLives=ph.maxLives||100,lives=ph.startLives!=null?ph.startLives:maxLives;
   const deck=ph.deck&&ph.deck.length?[...ph.deck]:[...P.deck];
-  const g={spec:sp,idx:ph.r,ph,gold,lives,maxLives,deck,fixedLv:ph.fixedLv||0,noSummon:!!ph.noSummon,wave:1,summons:0,xp:0,gems:0,units:[],enemies:[],shots:[],floats:[],arcs:[],queue:[],parts:[],decals:[],traps:[],pools:[],barriers:[],mFade:[],flash:0,supDim:0,godFx:null,shake:0,waveT:0,battleT:0,speedT:0,maxUnits:0,madeT3:false,meteors:0,inWave:false,over:false,speed:1,paused:false,mana:0,aim:false,started:false,next:null,nextT:0,banner:null,syn:{},cnt:{},lin:{},linTier:{},linPrev:{},linFlash:{},celRev:0,celT:1,tip:0,kills:0,cdG:0,cdR:0,cdH:0,gritoT:0,rajadaT:0,aff:[],affHp:1,affD:1,affS:1,affFly:0,affSh:0,noMeteor:false,blocked:new Set(),seed:(spec&&spec.seed!=null)?((Number(spec.seed)||0)|0):ph.seed!=null?ph.seed:Math.floor(Math.random()*1e6),wallT:0};
+  const g={spec:sp,idx:ph.r,ph,gold,lives,maxLives,deck,fixedLv:ph.fixedLv||0,noSummon:!!ph.noSummon,wave:1,summons:0,xp:0,gems:0,units:[],enemies:[],shots:[],floats:[],arcs:[],queue:[],parts:[],decals:[],traps:[],pools:[],barriers:[],mFade:[],flash:0,supDim:0,godFx:null,shake:0,waveT:0,battleT:0,speedT:0,maxUnits:0,madeT3:false,archUses:0,inWave:false,over:false,speed:1,paused:false,mana:0,aim:false,started:false,next:null,nextT:0,banner:null,syn:{},cnt:{},lin:{},linTier:{},linPrev:{},linFlash:{},celRev:0,celT:1,tip:0,kills:0,sancT:0,surgeT:0,nightT:0,gustT:0,aff:[],affHp:1,affD:1,affS:1,affFly:0,affSh:0,noArch:false,blocked:new Set(),seed:(spec&&spec.seed!=null)?((Number(spec.seed)||0)|0):ph.seed!=null?ph.seed:Math.floor(Math.random()*1e6),wallT:0};
   if(Array.isArray(ph.affixes))for(const a of ph.affixes){if(!a)continue;g.aff.push(a.n);if(a.hp)g.affHp*=a.hp;if(a.d)g.affD*=a.d;if(a.s)g.affS*=a.s;if(a.fly)g.affFly+=a.fly;if(a.shield)g.affSh+=a.shield}
   if(ph.affix){const a=ph.affix;g.aff.push(a.n);if(a.hp)g.affHp*=a.hp;if(a.d)g.affD*=a.d;if(a.s)g.affS*=a.s;if(a.fly)g.affFly+=a.fly;if(a.shield)g.affSh+=a.shield}
   if(ph.chal){
     const ck=ph.chal.k;g.aff.push(ph.chal.n);
-    if(ck==="noMeteor"||ck==="fastNoMet")g.noMeteor=true;
+    if(ck==="noMeteor"||ck==="fastNoMet")g.noArch=true; // chaves antigas mantidas: bloqueiam o Arquiteto
     if(ck==="fast30"||ck==="fastNoMet")g.affS*=1.3;
     if(ck==="block15")g.blocked=new Set([0,4]);
   }
   if(spec&&spec.pvp){g.pvp=spec.pvp;g.fixedLv=PVP.lv;g.ph.n=g.ph.rn=spec.pvp.mode==="race"?"Corrida da semana":"Duelo"} // PvP (teste): nível nivelado, ver battle/pvp.js
+  g.arch=archFor(spec); // Arquiteto da partida (battle/architect.js)
   rndSeed(g.seed);g.stepN=0;recStart(g); // sorteio da partida (rnd), passos fixos e gravação das ações (battle/replay.js)
   return g;
 }
@@ -141,7 +143,7 @@ function st(u){
   const feraMul=hasTag(u,"FERA")?(1+linVal("FERA")):1;
   return{
     dmg:c.dmg*R.dmg*u.pw*(1+dmgBonus())*(1+(G.syn[c.s]||0))*(schLegDone(c.s)?1.05:1)*weekSchoolDmgMul(c.s)*arcMul*(1+(u.auraDmg||0)),
-    rate:c.rate*(1+u.buff+(u.auraSpd||0))*feraMul*(G.rajadaT>0&&c.role!=="V"?2:1)*(1+(u.spdBonus||0)),
+    rate:c.rate*(1+u.buff+(u.auraSpd||0))*feraMul*archRateMul(c.role)*(1+(u.spdBonus||0)),
     range:R.rng
   };
 }

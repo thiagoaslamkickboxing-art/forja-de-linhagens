@@ -4,12 +4,14 @@
 const { chromium } = require('playwright');
 const {loadGame}=require('./headless.js');
 const SC=[
- {nm:"campanha R3s5",spec:{r:2,s:5,hard:false,seed:111},deck:["xama","gnoma","monge","grifo","tempestade","runas"],lv:6},
- {nm:"campanha R5s10 chefe",spec:{r:4,s:10,hard:false,seed:222},deck:["piro","alquimista","anao","brasa","dragonesa","crio"],lv:9},
- {nm:"Fenda Ar/Terra",spec:{endless:true,seed:333},deck:null,lv:10,schools:["W","T"]},
- {nm:"Fenda com Deuses",spec:{endless:true,seed:444},deck:["sombra","runas","arcanjo","paladino","monge","lanceira"],lv:12,gods:true},
- {nm:"Escalada",spec:{mode:"esc",seed:555},deck:["druida","domadora","elfa","cleriga","novica","cacadora"],lv:8},
- {nm:"campanha difícil R2s8",spec:{r:1,s:8,hard:true,seed:666},deck:["ladino","mercador","necro","corvos","lanterna","sombra"],lv:7},
+ {nm:"campanha R3s5",spec:{r:2,s:5,hard:false,seed:111,arch:"F",archLv:10},deck:["xama","gnoma","monge","grifo","tempestade","runas"],lv:6},
+ {nm:"campanha R5s10 chefe",spec:{r:4,s:10,hard:false,seed:222,arch:"G",archLv:10},deck:["piro","alquimista","anao","brasa","dragonesa","crio"],lv:9},
+ {nm:"Fenda Ar/Terra",spec:{endless:true,seed:333,arch:"W",archLv:10},deck:null,lv:10,schools:["W","T"]},
+ {nm:"Fenda com Deuses",spec:{endless:true,seed:444,arch:"L",archLv:10},deck:["sombra","runas","arcanjo","paladino","monge","lanceira"],lv:12,gods:true},
+ {nm:"Escalada",spec:{mode:"esc",seed:555,arch:"N",archLv:10},deck:["druida","domadora","elfa","cleriga","novica","cacadora"],lv:8},
+ {nm:"campanha difícil R2s8",spec:{r:1,s:8,hard:true,seed:666,arch:"S",archLv:10},deck:["ladino","mercador","necro","corvos","lanterna","sombra"],lv:7},
+  {nm:"Arquiteto Terra R4s6",spec:{r:3,s:6,hard:false,seed:777,arch:"T",archLv:10},deck:["yeti","anao","sentinela","geomante","xamaP","monge"],lv:8},
+  {nm:"Arquiteto Raio R3s9",spec:{r:2,s:9,hard:false,seed:888,arch:"R",archLv:10},deck:["xama","tempestade","elfa","besteira","mosqueteira","runas"],lv:8},
 ];
 (async()=>{const b=await chromium.launch(process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{});const g=loadGame();let ok=0;
 for(const sc of SC){const p=await b.newPage();await p.route(/gstatic|googleapis|firebase|google/,r=>r.abort());const errs=[];p.on('pageerror',e=>errs.push(String(e)));
@@ -27,7 +29,7 @@ for(const sc of SC){const p=await b.newPage();await p.route(/gstatic|googleapis|
    if(G.stepN%13===0){
     while(G.gold>=cost()&&freeCells().length)act({t:"sum"});
     const us=real().filter(u=>C[u.cls].tier<5);outer:for(let i=0;i<us.length;i++)for(let j=i+1;j<us.length;j++){if(C[us[i].cls].tier===C[us[j].cls].tier&&!fusionOf(us[i],us[j]).err&&(!freeCells().length||C[us[i].cls].tier>=3)){act({t:"fz",c:us[i].col,r:us[i].r,c2:us[j].col,r2:us[j].r});break outer}}
-    if(G.inWave&&G.enemies.length){if(G.cdG<=0)act({t:"ord",k:"g"});if(G.cdR<=0)act({t:"ord",k:"r"});if(G.cdH<=0&&real().some(u=>u.hp<u.mhp*0.5))act({t:"ord",k:"h"});if(G.mana>=100){const e=G.enemies[G.enemies.length-1];act({t:"cast",x:e.x,y:e.y})}}
+    if(G.inWave&&G.enemies.length){if(G.mana>=100){const e=G.enemies[G.enemies.length-1];act({t:"arch",x:e.x,y:e.y})}}
     if(!G.inWave&&G.stepN%390===0&&real().length>2){const a=real()[0],c=real()[1];act({t:"sw",c:a.col,r:a.r,c2:c.col,r2:c.r})}
     if(!G.inWave&&G.stepN%1300===0&&real().length>7){const a=real().sort((x,y)=>C[x.cls].tier-C[y.cls].tier)[0];act({t:"sell",c:a.col,r:a.r})}
     if(!G.inWave&&G.nextT>2&&G.stepN%7===0)act({t:"wave"});

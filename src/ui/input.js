@@ -4,7 +4,7 @@ cv.addEventListener("pointerdown",e=>{
   if(!G||G.over||G.paused)return;
   if(openLinTip)showLinTip(null);
   const[px,py]=ptr(e);
-  if(G.aim){const y=unSY(py),x=(px-W/2)/(cw*sc(y))+2;act({t:"cast",x,y});ui();return}
+  if(G.aim){const y=unSY(py),x=(px-W/2)/(cw*sc(y))+2;act({t:"arch",x,y});ui();return}
   const cc=cellOf(px,py),u=cc&&unitAt(cc[0],cc[1]);
   if(!u){sel=null;selAutoHide=0;ui();return}
   sel=u;selAutoHide=0;ui();

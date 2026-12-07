@@ -59,8 +59,8 @@
       action: "ack", target: "board"
     },
     {
-      id: 10, title: "10/13 · Meteoro",
-      text: "Abates enchem o meteoro. Toque em Meteoro e escolha onde cair.",
+      id: 10, title: "10/13 · Arquiteto",
+      text: "Abates enchem a carga do seu Arquiteto. Toque no botão dele (Meteoro) e escolha onde cair.",
       action: "meteor", target: "#bSpell"
     },
     {

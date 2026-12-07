@@ -204,7 +204,7 @@ function drawUnit(u,x,y,ghost){
   }
   ctx.globalAlpha=ghost?0.9:1;
   if(u.stun>0){ctx.fillStyle="#ffe55c";for(let i=0;i<3;i++){const a2=now*6+i*2.094;ctx.beginPath();ctx.arc(x+Math.cos(a2)*cw*0.22,y-fh*0.62+Math.sin(a2)*fh*0.06,2.5,0,7);ctx.fill()}}
-  if(G.gritoT>0){ctx.strokeStyle="#9fd3ff99";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-fh*0.1,fh*0.5,0,7);ctx.stroke()}
+  if(G.sancT>0){ctx.strokeStyle="#ffe9a399";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-fh*0.1,fh*0.5,0,7);ctx.stroke()}
   // marca ✦ sobre o herói Supremo
   if(sup&&!u.down){
     const sy=y-fh*0.92+Math.sin(now*Math.PI*2/1.5)*2.5;

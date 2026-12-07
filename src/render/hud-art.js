@@ -38,8 +38,7 @@ if(typeof ResizeObserver!=="undefined"){const ro=new ResizeObserver(()=>{if(HUDA
 function hudIco(k,cls){const im=document.createElement("img");im.className="hIco"+(cls?" "+cls:"");im.alt="";im.src=HUDA.base+"ico_"+k+".webp";im.draggable=false;return im}
 function hudSwapText(el,k,cls){if(!el)return;for(const n of[...el.childNodes])if(n.nodeType===3&&n.textContent.trim()){n.replaceWith(hudIco(k,cls));return}}
 function hudIcons(){
-  hudSwapText($("oG"),"shield");hudSwapText($("oR"),"bolt");hudSwapText($("oH"),"heal");
-  const sb=$("bSpell")&&$("bSpell").querySelector("b");if(sb){sb.textContent="";sb.appendChild(hudIco("meteor"))}
+  const sp=$("bSpell");if(sp)delete sp.dataset.arch; // o ícone do Arquiteto é refeito por archHudSync (ui/hud.js)
   const pc=$("pCastle")&&$("pCastle").querySelector("i"),pg=$("pGold")&&$("pGold").querySelector("i");
   if(pc){pc.textContent="";pc.appendChild(hudIco("heart","sm"))}if(pg){pg.textContent="";pg.appendChild(hudIco("coin","sm"))}
   const bm=$("bMap");if(bm){bm.textContent="";bm.appendChild(hudIco("pause"))}

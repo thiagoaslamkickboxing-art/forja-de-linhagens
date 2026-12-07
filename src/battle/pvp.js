@@ -12,9 +12,9 @@ const PVP_FLAG="forja-pvp-teste-on",PVP_LS="forja-pvp-teste";
 const PVP={lv:10,raceBots:5,sendEvery:5,sendHp:0.7,sendGap:24,brute:4,maxSteps:60*60*45,trophyWin:30,trophyLoss:20};
 const PVP_NAMES=["Lâmina de Quartzo","Corvo do Norte","Maré Rubra","Ferreiro Cego","Dama do Vento","Sentinela 77","Brasa Velha","Runa Torta","Garra de Gelo","Juiz Errante","Monge Calado","Arqueira Sem Nome","Pedra Lenta","Fagulha","Sombra Mansa"];
 const PVP_SKILL={
-  facil:{n:"Fácil",think:40,arrange:false,meteor:false,orders:false,keep:14},
-  medio:{n:"Médio",think:20,arrange:true,meteor:true,orders:true,keep:12},
-  dificil:{n:"Difícil",think:12,arrange:true,meteor:true,orders:true,keep:10}
+  facil:{n:"Fácil",think:40,arrange:false,meteor:false,keep:14},
+  medio:{n:"Médio",think:20,arrange:true,meteor:true,keep:12},
+  dificil:{n:"Difícil",think:12,arrange:true,meteor:true,keep:10}
 };
 let PVPS=null; // estado da partida PvP em andamento (G do jogador fica em G.pvp)
 
@@ -72,7 +72,7 @@ function pvpNewBot(name,skill,deck,seed,mode,sandboxP){
 }
 
 // Política do robô (mesma ideia do tools/bot/bot.js): funde com a grade cheia, invoca com ouro, arruma a frente
-// na preparação, usa ordens e meteoro no maior aglomerado.
+// na preparação, usa o Arquiteto (os de alvo no maior aglomerado).
 function pvpBotThink(o){
   const S=PVP_SKILL[o.skill]||PVP_SKILL.medio,real=()=>G.units.filter(u=>!u.minion);
   const tryFuse=()=>{for(let k=0;k<20;k++){
@@ -90,12 +90,13 @@ function pvpBotThink(o){
     us.forEach((u,i)=>{if(cells[i])place(u,cells[i][0],cells[i][1])});recalc();
   }
   if(G.inWave&&G.enemies.length){
-    if(S.orders){if(G.cdG<=0)order("g");if(G.cdR<=0)order("r");if(G.cdH<=0&&real().some(u=>u.down||u.hp<u.mhp*0.5))order("h")}
-    if(!G.noMeteor&&G.mana>=100){
-      let best=null,bn=-1;
-      if(S.meteor){for(const e of G.enemies){const n=G.enemies.filter(q=>dhyp(q.x-e.x,q.y-e.y)<=1.4).length+(e.boss?2:0);if(n>bn){bn=n;best=e}}}
-      else best=G.enemies[0];
-      if(best)cast(best.x,best.y);
+    if(!G.noArch&&G.mana>=100&&G.arch){
+      const A=ARCH[G.arch.k];
+      if(A&&!A.aim){if(G.arch.k!=="L"||real().some(u=>u.down||u.hp<u.mhp*0.5))archCast(0,0)}
+      else{let best=null,bn=-1;
+        if(S.meteor){for(const e of G.enemies){const n=G.enemies.filter(q=>dhyp(q.x-e.x,q.y-e.y)<=1.4).length+(e.boss?2:0);if(n>bn){bn=n;best=e}}}
+        else best=G.enemies[0];
+        if(best)archCast(best.x,best.y);}
     }
   }
 }

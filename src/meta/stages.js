@@ -15,14 +15,14 @@ function star3For(r,s,waves,chal){
   const mins=waves<=7?3:waves<=9?4:5;
   const opts=[{k:"max8",t:"Vencer com até 8 heróis no campo"},{k:"time",lim:mins*60,t:"Vencer antes de "+mins+" minutos"}];
   if(!(r===0&&s<=4))opts.push({k:"makeT3",t:"Criar um guerreiro de nível 3"});
-  if(!(chal&&(chal.k==="noMeteor"||chal.k==="fastNoMet")))opts.push({k:"noMeteor",t:"Não usar Meteoro"});
+  if(!(chal&&(chal.k==="noMeteor"||chal.k==="fastNoMet")))opts.push({k:"noMeteor",t:"Não usar o Arquiteto"});
   return opts[(r*7+s*3)%opts.length];
 }
 function checkStar3(o,g){
   if(!o)return true;
   if(o.k==="max8")return g.maxUnits<=8;
   if(o.k==="makeT3")return !!g.madeT3;
-  if(o.k==="noMeteor")return g.meteors===0;
+  if(o.k==="noMeteor")return !(g.archUses>0);
   if(o.k==="time")return g.battleT<=o.lim;
   return true;
 }

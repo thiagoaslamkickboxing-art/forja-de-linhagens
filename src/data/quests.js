@@ -1,7 +1,7 @@
 const QUESTS=[
  // moedas dobradas em 30/11/2026 (compensa o casual pela evolução mais cara nos níveis 7–10 e pela fase repetida a 50%)
  {k:"wins",n:3,t:"Vença 3 fases",c:240},{k:"kills",n:150,t:"Derrote 150 inimigos",c:200},{k:"fuses",n:15,t:"Faça 15 fusões",c:200},
- {k:"stars",n:1,t:"Conclua uma fase com 3 estrelas",c:300},{k:"spells",n:3,t:"Lance 3 meteoros",c:180},{k:"chests",n:2,t:"Abra 2 baús",c:160},
+ {k:"stars",n:1,t:"Conclua uma fase com 3 estrelas",c:300},{k:"spells",n:3,t:"Use o Arquiteto 3 vezes",c:180},{k:"chests",n:2,t:"Abra 2 baús",c:160},
  {k:"waves",n:15,t:"Vença 15 ondas",c:200},{k:"t3",n:2,t:"Crie 2 guerreiros de nível 3",c:280}
 ];
 const WEEKLY_Q=[
@@ -30,8 +30,8 @@ const ACH=[
  {id:"a_waves",cat:"bat",n:"Muralha de Aço",d:"Vença ondas de inimigos",g:[50,300,1000],r:[10,20,35],v:()=>P.st.waves||0},
  {id:"a_boss",cat:"bat",n:"Caçador de Gigantes",d:"Derrote chefes em batalha",g:[5,25,100],r:[15,30,50],v:()=>P.st.bossKills||0},
  {id:"a_sum",cat:"bat",n:"Chamado às Armas",d:"Invoque heróis durante batalhas",g:[50,300,1500],r:[10,20,35],v:()=>P.st.summons||0},
- {id:"a_met",cat:"bat",n:"Chuva de Fogo",d:"Lance o feitiço Meteoro",g:[15,75,250],r:[10,20,35],v:()=>P.st.spells||0},
- {id:"a_ord",cat:"bat",n:"Voz de Comando",d:"Use ordens de batalha",g:[20,100,400],r:[10,20,35],v:()=>P.st.orders||0},
+ {id:"a_met",cat:"bat",n:"Mão do Arquiteto",d:"Use a habilidade do Arquiteto",g:[15,75,250],r:[10,20,35],v:()=>P.st.spells||0},
+ {id:"a_ord",cat:"bat",n:"Mestre Arquiteto",d:"Some níveis nos seus Arquitetos",g:[8,30,60],r:[10,20,35],v:()=>{const o=P.arch&&P.arch.own;let s=0;if(o)for(const k in o)s+=(o[k]&&o[k].lv)||0;return s}},
  {id:"a_perf",cat:"bat",n:"Muralha Intacta",d:"Vença fases com 100% da muralha",g:[5,25,100],r:[15,30,45],v:()=>P.st.perfectWins||0},
  {id:"a_lvl",cat:"bat",n:"Comandante Experiente",d:"Alcance níveis de jogador",g:[5,12,25],r:[15,30,50],v:()=>plvl()},
  // Fusões (9)

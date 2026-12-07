@@ -53,7 +53,7 @@ const REACT_CFG2={
 // Fase B: Barreira de pedra (bloqueia a passagem na coluna; voadores passam por cima; máx. 1 por coluna)
 // Tem vida: o inimigo travado bate nela (mesmo dano que daria num herói; chefe × bossMul) até quebrar. Some no fim da onda.
 // hpMul: vida = hpMul × PV máx. de quem criou (totem: PV do herói dono). bone: ossos = bone × PV máx. do inimigo morto.
-const BARRIER_CFG={ahead:1.0,bossMul:2,bone:0.3,
+const BARRIER_CFG={ahead:0.35,bossMul:2,bone:0.3,
   hpMul:{montanha:0.8,behemoth:1.0,guardiaoM:0.6,xamaP:1.6,terraD:1.5}}; // ahead: fileiras à frente da formação (y = EROWS − ahead)
 // Habilidades editáveis dos 48 heróis-base (role: SUP/ARM/INV/CAT/V/A/M)
 const ABIL={

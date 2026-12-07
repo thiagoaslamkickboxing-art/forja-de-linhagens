@@ -61,7 +61,7 @@ Status: **rascunho para o Thiago revisar**. Nada foi implementado.
   - cada nível aumenta a força da ativa (cerca de +6% por nível) e libera marcos nos níveis 4, 7 e 10 (efeito extra);
   - a força **não** depende do nível do jogador (`dmgBonus`), para não somar dois bônus.
 - **Evolução:** XP do Arquiteto (vitória 30, derrota 10; só com ele equipado) + moedas no mesmo custo dos heróis comuns (`UPG`).
-- **PvP/Escalada:** os dois lados levam Arquiteto. Para não decidir a partida só pelo nível, a Escalada pode **nivelar os Arquitetos em 5**. Decisão sua.
+- **PvP/Escalada:** os dois lados levam Arquiteto, **cada um no nível que o jogador evoluiu** (decisão do Thiago: evoluir é a recompensa; sem nivelamento).
 
 ### 2.2 Os 8 Arquitetos (proposta; números a calibrar no bot)
 
@@ -77,6 +77,16 @@ Status: **rascunho para o Thiago revisar**. Nada foi implementado.
 | W | **Arquiteta dos Ventos** | **Vendaval**: empurra todos 1,2 fileira para trás e faz levitar 1,5 s | 4: voadores levam +40% de dano por 4 s · 7: empurrão 1,6 · 10: o vendaval também derruba projéteis/curas inimigas | 6% de esquiva para todos |
 
 *Nota 1: a ideia de invocados que duram mais de uma onda foi descartada, porque quebra a regra atual (somem no fim da onda).*
+
+**Ajustes feitos na etapa 3 (bot `DET=1`, valores em `src/data/architects.js`):**
+- **Ativas que eram só utilidade perdiam muito para o Meteoro**, então ganharam dano:
+  - **Santuário:** a luz fere e aplica Lumen nos inimigos a até 2,5 fileiras da linha; o −40% de dano dura 6 s (não 4).
+  - **Noite Sem Lua:** fere todos (0,45× o PV de um comum) e executa abaixo de 20% (25% no marco 4), em vez de 12%/15%.
+  - **Bastião:** tremor com Fratura (0,9×) nos inimigos de chão; a barreira tem 2× o PV de um inimigo comum, em vez de 3×.
+  - **Raízes:** raio 1,8 (2,2 no marco 7) e mais dano.
+- **Passiva do Raio:** virou +5% de velocidade de ataque. A proposta original ("+1 salto a cada 10 ataques") exigiria um contador por herói.
+- **Barreira mais próxima** (`BARRIER_CFG.ahead` 1,0 → 0,35): com a vida, o inimigo parado a 1 fileira ficava fora do alcance da Vanguarda e a onda travava.
+- **Pendente para a etapa 6:** Terra, Natureza e Raio quase não melhoram do nível 1 para o 10 no bot. No nível 1, a vitória média dos 8 fica entre 40% e 66%.
 
 ### 2.3 Save (v10)
 - **Campos novos:** `P.arch = {own:{F:{lv:1,xp:0}}, sel:"F"}` e `P.decks[i].arch` (padrão: `P.arch.sel`).

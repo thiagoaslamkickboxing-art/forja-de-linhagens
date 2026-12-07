@@ -6,12 +6,12 @@ const ST_INFO={
   boss:{n:"Chefe",c:"#ff6b57",ico:"☠"}
 };
 const CHALLENGES=[
-  {k:"noMeteor",n:"Sem Meteoro",d:"O feitiço Meteoro está bloqueado nesta fase."},
+  {k:"noMeteor",n:"Sem Arquiteto",d:"A habilidade do Arquiteto está bloqueada nesta fase."},
   {k:"twoSch",n:"Só 2 escolas no deck",d:"Monte um deck com no máximo 2 escolas diferentes."},
   {k:"fast30",n:"Inimigos 30% mais rápidos",d:"Todos os inimigos avançam 30% mais rápido."},
   {k:"halfGold",n:"Ouro inicial pela metade",d:"Você começa a batalha com metade do ouro inicial."},
   {k:"block15",n:"Colunas 1 e 5 bloqueadas",d:"Não é possível invocar nem mover heróis para as colunas 1 e 5."},
-  {k:"fastNoMet",n:"Sem Meteoro e +30% velocidade",d:"Meteoro bloqueado e inimigos 30% mais rápidos."}
+  {k:"fastNoMet",n:"Sem Arquiteto e +30% velocidade",d:"Arquiteto bloqueado e inimigos 30% mais rápidos."}
 ];
 const NODES=[[18,86],[47,83],[77,76],[81,61],[51,57],[20,51],[19,35],[49,30],[78,24],[50,11]];
 // Coordenadas relativas (x, y em 0..1) dos 10 nós de cada reino sobre map_<reino>.jpg (1088x3904)

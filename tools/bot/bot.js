@@ -23,6 +23,7 @@ const PAGE_SIM = () => {
     if (cfg.heroes) for (const id in cfg.heroes) P.heroes[id] = { lv: cfg.heroes[id], cards: 0 }; // níveis reais de um save
     let dk=cfg.deck; if(dk==='auto'){ P.decks=[{name:"A",cards:[]},{name:"B",cards:[]},{name:"C",cards:[]}];P.activeDeck=0;P.deck=[]; try{buildAutoDeck('strong')}catch(e){} syncActiveDeck(); dk=P.decks[0].cards.length?P.decks[0].cards:P.deck; }
     P.deck = dk.slice(); P.decks=[{name:"A",cards:dk.slice()},{name:"B",cards:[]},{name:"C",cards:[]}]; P.activeDeck=0; P.xp = need(cfg.plvl);
+if (cfg.arch) P.arch = { sel: cfg.arch, own: { [cfg.arch]: { lv: cfg.archLv || 1, xp: 0 } } }; // Arquiteto do job (padrão: Fogo nível 1)
     eval('areGodsUnlocked=function(){return ' + (!!cfg.gods) + '}');
     let res = null;
     eval('finish=function(w){G.over=true;window.__res={won:w,wave:G.wave,lives:G.lives,max:G.maxLives}}');
@@ -91,12 +92,18 @@ const PAGE_SIM = () => {
         while (G.gold >= cost() && freeCells().length) { summon(); tryFuse(); }
         if (!G.inWave) arrange();
         if (G.inWave && G.enemies.length) {
-          if (G.cdG <= 0) order('g'); if (G.cdR <= 0) order('r');
-          if (G.cdH <= 0 && real().some(u => u.down || u.hp < u.mhp * 0.5)) order('h');
-          if (!G.noMeteor && G.mana >= 100) { // meteoro no inimigo com mais vizinhos
-            let best = null, bn = -1;
-            for (const e of G.enemies) { const n = G.enemies.filter(o => Math.hypot(o.x - e.x, o.y - e.y) <= 1.4).length + (e.boss ? 2 : 0); if (n > bn) { bn = n; best = e; } }
-            if (best) cast(best.x, best.y);
+          if (typeof archCast === 'function' ? (!G.noArch && G.mana >= 100) : (!G.noMeteor && G.mana >= 100)) { // Arquiteto: os de alvo no inimigo com mais vizinhos
+            const A = typeof ARCH !== 'undefined' && G.arch ? ARCH[G.arch.k] : null;
+            if (A && !A.aim) { if (G.arch.k !== 'L' || real().some(u => u.down || u.hp < u.mhp * 0.5)) archCast(0, 0); }
+            else {
+              let best = null, bn = -1;
+              for (const e of G.enemies) { const n = G.enemies.filter(o => Math.hypot(o.x - e.x, o.y - e.y) <= 1.4).length + (e.boss ? 2 : 0); if (n > bn) { bn = n; best = e; } }
+              if (best) cast(best.x, best.y);
+            }
+          }
+          if (typeof order === 'function') { // build antigo (antes dos Arquitetos): mantém as ordens para o antes/depois
+            if (G.cdG <= 0) order('g'); if (G.cdR <= 0) order('r');
+            if (G.cdH <= 0 && real().some(u => u.down || u.hp < u.mhp * 0.5)) order('h');
           }
         }
       }

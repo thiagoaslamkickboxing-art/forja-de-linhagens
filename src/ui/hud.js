@@ -34,9 +34,8 @@ function tick(){
         $("prepStart").textContent=isTutM?"Iniciar onda ▸":("Iniciar onda ▸"+(prepBonus>0?" (+"+prepBonus+"🪙)":""));
       }
     }
-    const sp=$("bSpell");sp.disabled=!!G.noMeteor;sp.classList.toggle("ready",!G.noMeteor&&G.mana>=100);sp.setAttribute("aria-pressed",!G.noMeteor&&G.aim);
-    sp.querySelector("em").style.background=G.noMeteor?"none":`conic-gradient(#ff8a3c ${G.mana*3.6}deg,transparent 0)`;sp.querySelector("em").style.webkitMask=sp.querySelector("em").style.mask="radial-gradient(circle,transparent 62%,#000 64%)";
-    for(const[id,k,max,on]of[["oG","cdG",25,"gritoT"],["oR","cdR",30,"rajadaT"],["oH","cdH",40,""]]){const b=$(id),cd=G[k];b.classList.toggle("ready",cd<=0);b.classList.toggle("on",!!(on&&G[on]>0));const em=b.querySelector("em");em.style.background=cd>0?`conic-gradient(#0009 ${cd/max*360}deg,transparent 0)`:"none"}
+    const sp=$("bSpell");archHudSync(sp);sp.disabled=!!G.noArch;sp.classList.toggle("ready",!G.noArch&&G.mana>=100);sp.setAttribute("aria-pressed",!G.noArch&&G.aim);
+    sp.querySelector("em").style.background=G.noArch?"none":`conic-gradient(${archHudCol()} ${G.mana*3.6}deg,transparent 0)`;sp.querySelector("em").style.webkitMask=sp.querySelector("em").style.mask="radial-gradient(circle,transparent 62%,#000 64%)";
     placeTip();
   }catch(err){warnOnce("tick:"+(err&&err.message||err),"Erro em tick: "+err)}
 }
@@ -162,5 +161,18 @@ function placeTip0(){
 }
 $("bSell").onclick=()=>{if(!G||!sel||!G.units.includes(sel)||G.noSummon||sel.minion)return;act({t:"sell",c:sel.col,r:sel.r})};
 $("bSummon").onclick=()=>act({t:"sum"});
-$("bSpell").onclick=()=>{if(!G||G.over)return;if(G.noMeteor){sfx("no");toast("Meteoro bloqueado","Regra especial deste desafio.");return}if(G.mana<100){sfx("no");toast("Meteoro carregando","Abates enchem o anel.");return}G.aim=!G.aim;if(G.aim)toast("Toque no campo","O meteoro cai onde você tocar.");tick()};
-$("oG").onclick=()=>act({t:"ord",k:"g"});$("oR").onclick=()=>act({t:"ord",k:"r"});$("oH").onclick=()=>act({t:"ord",k:"h"});
+// Botão do Arquiteto: os de alvo (aim) esperam o toque no campo (ui/input.js); os globais disparam na hora.
+$("bSpell").onclick=()=>{if(!G||G.over)return;const A=ARCH[archK()]||ARCH.F;
+  if(G.noArch){sfx("no");toast("Arquiteto bloqueado","Regra especial deste desafio.");return}
+  if(G.mana<100){sfx("no");toast(A.sk+" carregando","Abates enchem o anel.");return}
+  if(!A.aim){act({t:"arch",x:0,y:0});tick();return}
+  G.aim=!G.aim;if(G.aim)toast("Toque no campo",A.sk+": escolha onde usar.");tick()};
+// Ícone, nome e cor do botão conforme o Arquiteto da partida (ícone img/ui/ico_arch_<k>.png; sem ele, o emoji)
+function archHudCol(){const A=ARCH[archK()];return A?A.col:"#ff8a3c"}
+function archHudSync(sp){
+  const k=archK()||"F";if(sp.dataset.arch===k)return;sp.dataset.arch=k;const A=ARCH[k];
+  const b=sp.querySelector("b");if(b){b.textContent="";
+    if(k==="F"&&typeof hudIco==="function"&&HUDA&&HUDA.ok)b.appendChild(hudIco("meteor"));
+    else{const im=document.createElement("img");im.className="hIco";im.alt="";im.draggable=false;im.src="img/ui/ico_arch_"+k+".png";im.onerror=()=>{b.textContent=A.emo};b.appendChild(im)}}
+  for(const n of[...sp.childNodes])if(n.nodeType===3)n.remove();
+  sp.appendChild(document.createTextNode(A.sk));sp.setAttribute("aria-label",A.n+": "+A.sk+". "+A.d)}

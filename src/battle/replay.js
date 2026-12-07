@@ -2,7 +2,7 @@
    Toda ação do jogador que muda a batalha passa por act(): ela é gravada em G.rec.a com o número do passo
    (G.stepN = passos de step() já dados) e executada pelo mesmo caminho que a repetição usa (actRun).
    Repetir = mesma fase + mesma semente + mesmo contexto do jogador (níveis etc.) + as mesmas ações nos mesmos passos.
-   Heróis são identificados pela casa (coluna, linha) no momento da ação; coordenadas do meteoro, arredondadas. */
+   Heróis são identificados pela casa (coluna, linha) no momento da ação; coordenadas do toque do Arquiteto, arredondadas. */
 const REC_V=1;
 // ctx: cópia do save no início (níveis, deck, pity de fusão, descobertas, reinos) e a Escola da Semana (depende da data).
 function recStart(g){
@@ -13,7 +13,7 @@ function recStart(g){
 const rq=v=>Math.round((Number(v)||0)*1000)/1000;
 function act(a){
   if(!G||G.over)return;
-  if(a.t==="cast"){a.x=rq(a.x);a.y=rq(a.y)}
+  if(a.t==="arch"||a.t==="cast"){a.x=rq(a.x);a.y=rq(a.y)}
   if(G.rec)G.rec.a.push(Object.assign({s:G.stepN||0},a));
   return actRun(a);
 }
@@ -22,8 +22,8 @@ function actRun(a){
   switch(a.t){
     case "sum":return summon();
     case "wave":return startWave(true);
-    case "ord":return order(a.k);
-    case "cast":return cast(a.x,a.y);
+    case "arch":case "cast":return archCast(a.x,a.y); // "cast" = replays antigos (Meteoro)
+    case "ord":return; // ordens removidas (Arquitetos)
     case "sell":{const u=unitAt(a.c,a.r);if(!u||u.minion||G.noSummon)return;return sellUnit(u)}
     case "mv":{const u=unitAt(a.c,a.r);if(!u||u.minion||G.inWave||unitAt(a.c2,a.r2)||(G.blocked&&G.blocked.has(a.c2)))return;place(u,a.c2,a.r2);recalc();return}
     case "fz":{const u=unitAt(a.c,a.r),t=unitAt(a.c2,a.r2);if(!u||!t||u===t||u.minion||t.minion||fusionOf(u,t).err)return;return fuse(u,t)}

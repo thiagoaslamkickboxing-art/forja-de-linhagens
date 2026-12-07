@@ -4,7 +4,7 @@ function step(dt){
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
   if(selAutoHide>0){selAutoHide-=dt;if(selAutoHide<=0){selAutoHide=0;sel=null;const t=$("tipc");if(t)t.classList.remove("on")}}
   for(const u of G.units)if(u.shakeT>0)u.shakeT=Math.max(0,u.shakeT-dt);
-  for(const k of["cdG","cdR","cdH","gritoT","rajadaT"])if(G[k]>0)G[k]=Math.max(0,G[k]-dt);
+  archStep(dt); // timers do Arquiteto (Santuário, Sobrecarga, Noite, Vendaval)
   if(G.started)G.speedT+=dt;
   if(G.ph&&G.ph.mode==="tutorial"&&G.lives<10)G.lives=10;
   if(G.inWave){

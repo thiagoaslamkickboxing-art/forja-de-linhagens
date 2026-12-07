@@ -147,7 +147,9 @@ function hitBarrier(b,e){
   if(!b||!(b.hp>0))return; // já quebrou (golpe atrasado por ENEMY_HIT_DELAY)
   const d=(e.dps||0)*(e.boss?BARRIER_CFG.bossMul:1);
   b.hp-=d;b.hitT=0.18;
-  if(b.hp<=0){b.hp=0;puff(b.col,b.y,14,b.kind==="ossos"?"#e8e0cc":"#c9a06a",1.5,0.55,0.07);sfx("barrier_down");G.shake=Math.max(G.shake,0.1)}
+  if(b.hp<=0)b.hp=0;
+  archBarrierHit(b,e); // Bastião: Fratura / tremor
+  if(b.hp<=0){puff(b.col,b.y,14,b.kind==="ossos"?"#e8e0cc":"#c9a06a",1.5,0.55,0.07);sfx("barrier_down");G.shake=Math.max(G.shake,0.1)}
   else sfx("barrier_hit");
 }
 // Cegueira (TEMPESTADE DE AREIA): chance de errar o ataque em herói e muralha
@@ -162,6 +164,7 @@ function hurt(e,amt,srcU,noExp){
   if(e.markT>0)amt*=1+REACT_CFG.markAmp;
   if(e.eclipseT>0)amt*=1+REACT_CFG.eclipseArm;
   if(e.fractT>0)amt*=1+STATUS_CFG.fractArm;
+  amt*=archEnemyAmp(e); // Vendaval nível 4: voadores
   if(e.slowT>0&&G&&G.units.some(x=>!x.minion&&!x.down&&x.cls==="invernoD"))amt*=1+(ABIL.invernoD.frostVuln||0.25);
   const wasMarked=e.markT>0;
   const dealt=Math.min(e.hp,Math.max(0,amt));
@@ -180,6 +183,7 @@ function hurt(e,amt,srcU,noExp){
     G.mana=Math.min(100,G.mana+(e.boss?30:e.k==="m"?1.5:4));G.kills++;if(e.sent)G.pvpSentK=(G.pvpSentK||0)+1;
     if(e.split)for(const o of[0.15,0.45]){const sp=spawn("m",e.col,Math.max(-0.5,e.y-o));if(sp)sp.fromSplit=true}
     onEnemyDeathB(e); // Fase B: Rainha Sílfide e Senhor da Cripta
+    archOnKill(e,noExp); // passivas do Arquiteto (Fogo, Sombra)
     if(e.poisT>0&&G.units.some(u=>!u.minion&&u.cls==="cogumelos"&&!u.down)){for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<1.3){o.poisS=Math.min(5,o.poisS+2);o.poisD=Math.max(o.poisD,e.poisD);o.poisT=4*durMult()}puff(e.x,e.y,10,"#a6e36a",1.4,0.6,0.06)}
     // SOMBRIO 2/3/4: inimigo morto explode 5/10/15% HP máx. (teto de chefe para não quebrar Infinito)
     const somV=linVal("SOMBRIO");
@@ -199,12 +203,12 @@ function hurt(e,amt,srcU,noExp){
 }
 function hitHero(u,amt){
   if(u.down)return;
-  if(G.gritoT>0)amt*=0.5;
+  amt=archHeroDmg(u,amt); // Santuário (Arquiteto da Luz) e passiva do Arquiteto da Terra
   if(u.auraDr>0)amt*=1-u.auraDr;
   // Fase B: invisível (Ceifador do Vento Negro), esquiva (própria + aura/global, teto 50%) e escudo de pedra
   if(u.invisT>0)return;
   if(!u.minion){
-    const dg=Math.min(0.5,((ABIL[u.cls]&&ABIL[u.cls].dodge)||0)+(u.auraDodge||0));
+    const dg=Math.min(0.5,((ABIL[u.cls]&&ABIL[u.cls].dodge)||0)+(u.auraDodge||0)+archDodge(u));
     if(dg>0&&rnd()<dg){G.floats.push({x:u.x,y:u.y-0.35,t:0.6,txt:"ESQUIVA!",col:"#bff6ea"});return}
   }
   if(u.shield>0){const ab2=Math.min(u.shield,amt);u.shield-=ab2;amt-=ab2;if(amt<=0)return}
@@ -245,33 +249,14 @@ function hitHero(u,amt){
     recalc();
   }
 }
-function cast(cx,cy){
-  if(G.noMeteor)return;
-  G.mana=0;G.aim=false;G.meteors++;const base=hpBase(G.wave);
-  for(const e of[...G.enemies])if(dhyp(e.x-cx,e.y-cy)<=1.4){hurt(e,base*(e.boss?2:1.6));if(!e.dead){e.burnT=3;e.burnD=Math.max(e.burnD,base*0.15);e.burnG=1;e.stunT=Math.max(e.stunT,e.boss?0.4:1)}}
-  if(window.GPUFX&&window.GPUFX.on)window.GPUFX.boom(cx,cy); // só visual (beta, ?pixi=1)
-  if(FXIMG.meteoro){
-    fxSpawn("meteoro",cx+2.2,Math.max(-2.2,cy-3.6),{kind:"meteor",ex:cx,ey:cy,t:0.26,size:1.75,trail:true,onEnd:()=>{fxImpact("F",cx,cy,2.35);fxSpawn("onda",cx,cy,{kind:"wave",t:0.45,s0:0.4,s1:1.9,size:1.5})}});
-  }else{
-    G.arcs.push({ring:1,x:cx,y:cy,r:1.4,t:0.25,h:20});
-  }
-  puff(cx,cy,40,"#ff8a3c",3,0.7,0.09);puff(cx,cy,20,"#ffd24a",2,0.6,0.07);
-  if(G.decals.length<40)G.decals.push({x:cx,y:cy,t:4,el:"fire",r:0.9});G.shake=0.35;sfx("meteor");
-  if(!(G.ph&&G.ph.mode==="tutorial"))track("spells");
-  if(window.TUT&&window.TUT.isActive())window.TUT.onAction("meteor");
-}
-function order(k){
-  if(!G||G.over)return;
-  if(k==="g"){if(G.cdG>0)return;G.cdG=25;G.gritoT=5;G.banner={txt:"Grito de Guerra!",t:1,col:"#9fd3ff"};sfx("roar");track("orders")}
-  if(k==="r"){if(G.cdR>0)return;G.cdR=30;G.rajadaT=4;G.banner={txt:"Rajada!",t:1,col:"#ffe55c"};sfx("bolt");track("orders")}
-  if(k==="h"){if(G.cdH>0)return;G.cdH=40;for(const u of G.units){if(u.down){u.down=false;u.hp=u.mhp*0.3}else u.hp=Math.min(u.mhp,u.hp+u.mhp*0.3);u.hpT=1.5;puff(u.x,u.y,6,"#7bffb0",1,0.5,0.05)}recalc();sfx("discover");track("orders")}
-  tick();
-}
+// Meteoro e ordens (Grito/Rajada/Reagrupar) saíram: a ação do jogador é a do Arquiteto (battle/architect.js).
+// cast() fica como apelido para replays e ferramentas antigas.
+function cast(cx,cy){return archCast(cx,cy)}
 function status(e,m,dmg,srcSch,srcU){
   const dm=durMult();
   if(m.burn)sfx("fx_burn");if(m.slow)sfx(srcSch==="G"?"fx_frost":"fx_slow");if(m.poison)sfx("fx_poison");if(m.weaken)sfx("fx_weaken");
   if(m.burn){const react=tryReact(e,"burn",dmg,srcSch,srcU);if(!react){e.burnT=3*dm;e.burnD=Math.max(e.burnD,dmg*0.2*m.burn);e.burnG=2}}
-  if(m.slow){const react=tryReact(e,"slow",dmg,srcSch,srcU);if(!react){e.slowT=1.8*dm;e.slowF=Math.max(e.slowF,Math.min(0.7,0.25+0.09*m.slow))}}
+  if(m.slow){const react=tryReact(e,"slow",dmg,srcSch,srcU);if(!react){e.slowT=1.8*dm*(archK()==="G"?1+ARCH.G.slowPass:1);e.slowF=Math.max(e.slowF,Math.min(0.7,0.25+0.09*m.slow))}}
   if(m.stun&&e.stunCd<=0&&rnd()<Math.min(0.3,0.12+0.05*m.stun)){e.stunT=Math.min(0.9,0.45+0.12*m.stun)*(e.boss?0.4:1)*dm;e.stunCd=e.stunT+1.2;sfx("fx_stun");tryReact(e,"stun",dmg,srcSch,srcU)}
   if(m.poison){e.poisS=Math.min(5,e.poisS+1);e.poisD=Math.max(e.poisD,dmg*0.09*m.poison);e.poisT=4*dm;tryReact(e,"poison",dmg,srcSch,srcU)}
   if(m.weaken){e.weakT=3*dm;e.weakA=Math.max(e.weakA,0.15+0.07*m.weaken)}
