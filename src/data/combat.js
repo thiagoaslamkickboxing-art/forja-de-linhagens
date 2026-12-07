@@ -22,7 +22,7 @@ const ENDLESS={hp0:1.38,g1:1.35,e1:30,g2:1.16,e2:Infinity,g3:1.16,d0:1.03,dg:1.1
 const REALM_MULT=[
   {hp:0.48,d:0.48}, // R1 - Clareira dos Vaga-lumes
   {hp:0.76,d:0.76}, // R2 - Pântano Sussurrante
-  {hp:0.56,d:0.56}, // R3 - Ruínas de Areia
+  {hp:0.90,d:0.90}, // R3 - Ruínas de Areia (07/12/2026: era 0,56, abaixo do R2; teste do dono com conta nova passou R3 8/8. Bot iniciante R3s5: 85% → 60%, entre R2 68% e R4 53%)
   {hp:1.13,d:1.13}, // R4 - Passo Gelado
   {hp:1.05,d:1.05}, // R5 - Forja Vulcânica
   {hp:1.28,d:1.28}  // R6 - Portões do Abismo
