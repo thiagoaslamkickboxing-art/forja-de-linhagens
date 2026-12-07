@@ -55,7 +55,7 @@ function frTimed(u,f){
   if(f.sand){for(const e of G.enemies)if(!e.dead&&Math.abs(e.col-u.col)<=1){e.sandT=Math.max(e.sandT||0,f.sand*dm);e.sandP=Math.max(e.sandT>0?(e.sandP||0):0,f.sandMiss);e.slowT=Math.max(e.slowT,f.sand*dm);e.slowF=Math.max(e.slowF,f.sandSlow)}
     puff(u.col,EROWS-2,16,"#e6c98f",2.0,0.6,0.06);G.floats.push({x:u.x,y:u.y-0.5,t:0.9,txt:"TEMPESTADE DE AREIA!",col:"#e6c98f"})}
   if(f.blindCol){let n=0;for(const e of G.enemies)if(!e.dead&&e.col===u.col){e.sandT=Math.max(e.sandT||0,f.blindCol*dm);e.sandP=Math.max(e.sandP||0,f.blindMiss);n++}if(n)puff(u.col,EROWS-2,10,"#e6c98f",1.6,0.5,0.06)}
-  if(f.boar){const bd=d*f.boar;G.arcs.push({beam:1,x:u.col,y:EROWS,t:0.35,max:0.35});
+  if(f.boar){const bd=d*f.boar;G.arcs.push({beam:1,boar:1,x:u.col,y:EROWS,t:0.6,max:0.6}); // t só visual (G.arcs não entra na lógica)
     for(const e of[...G.enemies])if(!e.dead&&!e.fly&&e.col===u.col){e.stunT=Math.max(e.stunT,f.boarStun*(e.boss?0.4:1)*dm);tryReact(e,"stun",bd,"N",u);hurt(e,bd,u)}
     G.floats.push({x:u.x,y:u.y-0.5,t:0.9,txt:"Javali!",col:"#86d957"});sfx("fx_knock")}
   if(f.pool){const lead=leadInColB(u.col);addMagmaPool(u.col,lead?Math.max(0.3,lead.y):EROWS-0.8,d*REACT_CFG2.magmaDps,REACT_CFG2.magmaDur,u,null)}

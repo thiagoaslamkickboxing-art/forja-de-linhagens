@@ -92,6 +92,10 @@ function draw(){
       const bg2=ctx.createLinearGradient(x-bw/2,0,x+bw/2,0);
       bg2.addColorStop(0,"rgba(255,220,120,0)");bg2.addColorStop(0.32,`rgba(255,226,130,${0.55*f})`);bg2.addColorStop(0.5,`rgba(255,255,240,${0.95*f})`);bg2.addColorStop(0.68,`rgba(255,226,130,${0.55*f})`);bg2.addColorStop(1,"rgba(255,220,120,0)");
       ctx.fillStyle=bg2;ctx.fillRect(x-bw/2,0,bw,y+fh*0.2);
+      if(a.boar&&MIMG.javali){ // javali do Senhor das Feras: sai da linha dos heróis e corre até o topo da coluna
+        const im=MIMG.javali,k=1-f,yy=a.y+0.3-(a.y+1.2)*k,[bx,by]=P2(a.x,yy),s=sc(Math.max(0,yy)),h=fh*1.05*s,w=h*im.width/im.height;
+        ctx.globalAlpha=Math.min(1,a.t*5);ctx.drawImage(im,bx-w/2,by-h*0.85,w,h);
+      }
     }
     else if(a.glow){const[x,y]=P2(a.x,a.y),s=sc(a.y),rad=Math.max(10,a.r*fh*s*(1.25-0.4*(a.t/(a.max||0.65)))),al=Math.max(0,Math.min(1,a.t/(a.max||0.65)));const gr=ctx.createRadialGradient(x,y,2,x,y,rad);gr.addColorStop(0,`hsla(${a.h},95%,86%,${0.82*al})`);gr.addColorStop(0.45,`hsla(${a.h},90%,60%,${0.42*al})`);gr.addColorStop(1,`hsla(${a.h},90%,50%,0)`);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill()}
     else if(a.ring){const[x,y]=P2(a.x,a.y),s=sc(a.y);ctx.fillStyle=`hsl(${a.h} 85% 70% / .18)`;ctx.strokeStyle=`hsl(${a.h} 85% 75%)`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,Math.max(1,a.r*cw*s*(1-a.t*2)),Math.max(1,a.r*fh*0.55*s*(1-a.t*2)),0,0,7);ctx.fill();ctx.stroke()}
