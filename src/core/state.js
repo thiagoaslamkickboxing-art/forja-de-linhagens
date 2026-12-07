@@ -1,7 +1,7 @@
 /* ================= progresso ================= */
 const LS="forja-progresso-v2";
 function defaultGyro(){try{return !(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return true}}
-let P={v:SAVE_VER,legacySchools:[],xp:0,stars:{},rChests:{},chal:{medals:{},dailyDay:0,weeklyWk:0,weeklyStep:0,weeklyHp:100,weeklyDone:0,puzzles:{},bossWk:0,bossWkGot:{},bossBest:{},oneHpDay:0,speedTop:[]},found:{},foundR:{},bestRar:{},best:0,coins:0,gems:0,bosses:{},heroes:{},deck:[],decks:[{name:"Deck 1",cards:[]},{name:"Deck 2",cards:[]},{name:"Deck 3",cards:[]}],activeDeck:0,chests:{m:0,p:0,o:0,l:0},altar:[],altarLast:0,altarWait:null,bag:null,legCtr:0,devSeed:0,nick:"",devUsed:0,esc:null,pass:null,cos:{back:"padrao",lvlFrame:"padrao",own:[]},tut:0,pity:0,pityL:0,q:null,wq:null,cal:{step:0,last:0,cycles:0},st:{},ach:{},shop:null,codes:[],cfg:{godVid:"first",introVid:"first",sfxVol:1,fxq:"alto",gyro:defaultGyro()}};
+let P={v:SAVE_VER,legacySchools:[],xp:0,stars:{},rChests:{},chal:{medals:{},dailyDay:0,weeklyWk:0,weeklyStep:0,weeklyHp:100,weeklyDone:0,puzzles:{},bossWk:0,bossWkGot:{},bossBest:{},oneHpDay:0,speedTop:[]},found:{},foundR:{},bestRar:{},best:0,coins:0,gems:0,bosses:{},heroes:{},deck:[],decks:[{name:"Deck 1",cards:[]},{name:"Deck 2",cards:[]},{name:"Deck 3",cards:[]}],activeDeck:0,chests:{m:0,p:0,o:0,l:0},altar:[],altarLast:0,altarWait:null,bag:null,legCtr:0,devSeed:0,nick:"",devUsed:0,arch:{own:{F:{lv:1,xp:0}},sel:"F"},esc:null,pass:null,cos:{back:"padrao",lvlFrame:"padrao",own:[]},tut:0,pity:0,pityL:0,q:null,wq:null,cal:{step:0,last:0,cycles:0},st:{},ach:{},shop:null,codes:[],cfg:{godVid:"first",introVid:"first",sfxVol:1,fxq:"alto",gyro:defaultGyro()}};
 let docRef=null,saving=false,dirty=false;
 function mergeP(s){
   if(!s||typeof s!=="object")return;
@@ -70,7 +70,8 @@ function mergeP(s){
       if(d&&typeof d==="object"){
         const nm=String(d.name||("Deck "+(i+1))).trim().slice(0,20)||("Deck "+(i+1));
         const cards=Array.isArray(d.cards)?d.cards.map(String):[];
-        return{name:nm,cards};
+        const o={name:nm,cards};if(ARCH[d.arch])o.arch=d.arch; // v10: Arquiteto do deck
+        return o;
       }
       return{name:"Deck "+(i+1),cards:[]};
     });
@@ -78,6 +79,17 @@ function mergeP(s){
   }else if(Array.isArray(s.deck)&&s.deck.length){
     P.decks[0]={name:(P.decks[0]&&P.decks[0].name)||"Deck 1",cards:s.deck.map(String)};
     P.activeDeck=0;
+  }
+  // Arquitetos (v10): own por união; por Arquiteto fica o maior nível (e o XP desse nível; empate = maior XP)
+  if(!P.arch||typeof P.arch!=="object")P.arch={own:{F:{lv:1,xp:0}},sel:"F"};
+  if(!P.arch.own||typeof P.arch.own!=="object")P.arch.own={};
+  if(s.arch&&typeof s.arch==="object"){
+    for(const k in (s.arch.own||{})){
+      if(!ARCH[k])continue;const h=s.arch.own[k]||{},o=P.arch.own[k];
+      const lv=Math.max(1,Math.min(ARCH_LV.max,Math.floor(Number(h.lv)||1))),xp=Math.max(0,Math.floor(Number(h.xp)||0));
+      if(!o||lv>o.lv)P.arch.own[k]={lv,xp};else if(lv===o.lv)o.xp=Math.max(o.xp||0,xp);
+    }
+    if(ARCH[s.arch.sel])P.arch.sel=s.arch.sel;
   }
   if(s.tut)P.tut=1;P.pity=Math.max(P.pity,Math.floor(Number(s.pity)||0));
   P.pityL=Math.max(P.pityL||0,Math.min(FUSION_PITY_MAX,Math.max(0,Math.floor(Number(s.pityL)||0))));

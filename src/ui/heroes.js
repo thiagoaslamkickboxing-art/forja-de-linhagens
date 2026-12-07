@@ -284,7 +284,7 @@ function renderHeroes(){
     const sp=document.createElement("span");sp.textContent=d.name;
     const sm=document.createElement("small");sm.textContent=d.cards.length+"/6";
     b.append(sp,sm);
-    b.onclick=()=>{if(P.activeDeck===i)return;pendingSwap=null;setActiveDeck(i);persist();sfx("summon");renderHeroes()};
+    b.onclick=()=>{if(P.activeDeck===i)return;pendingSwap=null;setActiveDeck(i);archView=null;persist();sfx("summon");renderHeroes()};
     tabs.appendChild(b);
   }
   const dkName=$("dkName");
@@ -358,6 +358,7 @@ function renderHeroes(){
     dk.appendChild(b);
   }
   renderDeckAnalysis();
+  archDeckSeal();if(hView==="A")renderArchPane(); // src/ui/architects.js
   // Coleção com busca, filtros e ordenação
   const ownTotal=BASES.filter(id=>P.heroes[id]).length;
   const qNorm=normTxt(hFilters.q.trim());

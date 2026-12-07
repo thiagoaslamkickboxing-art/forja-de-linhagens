@@ -174,6 +174,11 @@
     </div>
   </div>
   <div id="tabH">
+    <div class="cfgSeg hSeg" id="hSeg" role="tablist" aria-label="Heróis ou Arquitetos">
+      <button type="button" data-hv="H" aria-pressed="true">Heróis</button>
+      <button type="button" data-hv="A" aria-pressed="false">Arquitetos</button>
+    </div>
+    <div id="archPane"></div>
     <button class="btn botao secundario" id="hGrim">Abrir grimório de fusões</button>
     <div class="wsBanner" id="wsBanner" hidden></div>
     <div class="secT titulo-sec"><span>Decks salvos</span><span id="deckN"></span></div>
@@ -190,7 +195,7 @@
       <button class="btn sm botao secundario" data-auto="lin">✧ Sinergia de linhagem</button>
     </div>
     <div class="dkSwap" id="dkSwap" hidden><span id="dkSwapTxt"></span><button class="btn sm botao secundario" id="dkSwapCancel">Cancelar</button></div>
-    <div id="deck"></div>
+    <div class="dkRow"><button type="button" class="dkArch" id="dkArch"></button><div id="deck"></div></div>
     <div id="deckAnalysis" class="painel"></div>
     <div class="secT titulo-sec"><span>Coleção</span><span id="collN"></span></div>
     <div class="colTools">

@@ -31,7 +31,7 @@ const ACH=[
  {id:"a_boss",cat:"bat",n:"Caçador de Gigantes",d:"Derrote chefes em batalha",g:[5,25,100],r:[15,30,50],v:()=>P.st.bossKills||0},
  {id:"a_sum",cat:"bat",n:"Chamado às Armas",d:"Invoque heróis durante batalhas",g:[50,300,1500],r:[10,20,35],v:()=>P.st.summons||0},
  {id:"a_met",cat:"bat",n:"Mão do Arquiteto",d:"Use a habilidade do Arquiteto",g:[15,75,250],r:[10,20,35],v:()=>P.st.spells||0},
- {id:"a_ord",cat:"bat",n:"Mestre Arquiteto",d:"Some níveis nos seus Arquitetos",g:[8,30,60],r:[10,20,35],v:()=>{const o=P.arch&&P.arch.own;let s=0;if(o)for(const k in o)s+=(o[k]&&o[k].lv)||0;return s}},
+ {id:"a_ord",cat:"bat",n:"Mestre Arquiteto",d:"Evolua seus Arquitetos (níveis ganhos, somados)",g:[8,30,60],r:[10,20,35],v:()=>{const o=P.arch&&P.arch.own;let s=0;if(o)for(const k in o)s+=Math.max(0,((o[k]&&o[k].lv)||1)-1);return s}},
  {id:"a_perf",cat:"bat",n:"Muralha Intacta",d:"Vença fases com 100% da muralha",g:[5,25,100],r:[15,30,45],v:()=>P.st.perfectWins||0},
  {id:"a_lvl",cat:"bat",n:"Comandante Experiente",d:"Alcance níveis de jogador",g:[5,12,25],r:[15,30,50],v:()=>plvl()},
  // Fusões (9)

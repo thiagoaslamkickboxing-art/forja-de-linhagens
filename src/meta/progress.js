@@ -72,7 +72,38 @@ function ensureStart(){
   syncActiveDeck();
   if(!P.deck.length){P.decks[P.activeDeck].cards=Object.keys(P.heroes).slice(0,6);syncActiveDeck()}
   syncBestRar();
+  ensureArch();
 }
+// Arquitetos (save v10): Fogo sempre; escolas liberadas entram no nível 1; sel e deck.arch só com Arquiteto possuído
+function ensureArch(){
+  try{
+    if(!P.arch||typeof P.arch!=="object")P.arch={own:{},sel:"F"};
+    if(!P.arch.own||typeof P.arch.own!=="object")P.arch.own={};
+    for(const k of ARCH_ORD)if(!P.arch.own[k]&&archOwned(k))P.arch.own[k]={lv:1,xp:0};
+    if(!P.arch.own[P.arch.sel])P.arch.sel="F";
+    for(const d of P.decks||[])if(d&&d.arch&&!P.arch.own[d.arch])delete d.arch;
+  }catch(e){warnOnce("ensureArch","Arquitetos: save sem P.arch válido ("+e+")")}
+}
+// XP do Arquiteto que jogou a partida (fim de fase/desafio). Não vale com Arquiteto forçado (spec.arch), nem sem Arquiteto.
+// Devolve o texto para a tela de resultado ("" se não ganhou nada).
+function archAddXp(won){
+  try{
+    if(!G||!G.arch||G.noArch||(G.spec&&G.spec.arch))return"";
+    const k=G.arch.k,o=P.arch&&P.arch.own&&P.arch.own[k];if(!o||o.lv>=ARCH_LV.max)return"";
+    const n=won?ARCH_XP.win:ARCH_XP.loss;o.xp=(o.xp||0)+n;
+    const rdy=o.xp>=archNeed(o.lv);
+    return" +"+n+" XP do "+ARCH[k].n+(rdy?" (pronto para evoluir!)":".");
+  }catch(e){warnOnce("archAddXp","XP do Arquiteto: "+e);return""}
+}
+// Evolui o Arquiteto k (gasta o XP do nível + moedas). true se evoluiu.
+function archLevelUp(k){
+  const o=P.arch.own[k];if(!o||o.lv>=ARCH_LV.max)return false;
+  const need=archNeed(o.lv),price=archCost(o.lv);
+  if((o.xp||0)<need||P.coins<price)return false;
+  o.xp-=need;P.coins-=price;o.lv++;track("upgrades");persist();return true;
+}
+// Arquiteto do deck ativo (o que vai para a batalha; ver archFor em src/battle/architect.js)
+function deckArch(i){const d=P.decks&&P.decks[i==null?P.activeDeck:i];return(d&&ARCH[d.arch]&&P.arch.own[d.arch])?d.arch:(P.arch&&P.arch.sel)||"F"}
 const cardsNeed=id=>{const h=P.heroes[id];return h.lv>=LV_HARD?0:Math.max(1,Math.ceil(upCardsBase(h.lv)*RAR[C[id].rar].k))};
 const heroLvfOf=(lv,rar)=>dpow(1.12,Math.min(lv,LV_SOFT)-1+((RAR_LV_OFF[rar])||0))*dpow(LV_TAIL.gain,Math.max(0,lv-LV_SOFT)); // até 10: +12%/nível; depois: +6%/nível
 const heroLvf=id=>heroLvfOf((P.heroes[id]||{}).lv||1,C[id]&&C[id].rar); // nível efetivo (RAR_LV_OFF)

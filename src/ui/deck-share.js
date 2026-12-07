@@ -1,6 +1,7 @@
 /* ================= compartilhar / importar deck por código ================= */
 // Formato: "FL1-" + base64url( nome + "|" + ids separados por "," ). Usa os ids dos heróis
 // (não posições na lista), então o código continua válido quando entram heróis novos.
+// v10: 3º campo opcional com o Arquiteto ("nome|ids|F"); códigos antigos (sem ele) continuam valendo.
 const DECK_CODE_PREFIX="FL1-";
 function b64urlEnc(str){
   const bytes=new TextEncoder().encode(str);let bin="";for(const b of bytes)bin+=String.fromCharCode(b);
@@ -11,9 +12,9 @@ function b64urlDec(s){
   const bin=atob(s),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   return new TextDecoder().decode(bytes);
 }
-function deckToCode(name,cards){
+function deckToCode(name,cards,arch){
   const nm=String(name||"Deck").replace(/[|,]/g," ").trim().slice(0,20)||"Deck";
-  return DECK_CODE_PREFIX+b64urlEnc(nm+"|"+cards.join(","));
+  return DECK_CODE_PREFIX+b64urlEnc(nm+"|"+cards.join(",")+(ARCH[arch]?"|"+arch:""));
 }
 // Devolve {name,ids,unknown} ou {err}
 function codeToDeck(raw){
@@ -22,10 +23,11 @@ function codeToDeck(raw){
   let txt;try{txt=b64urlDec(s.slice(DECK_CODE_PREFIX.length))}catch(e){return{err:"Código de deck corrompido."}}
   const bar=txt.indexOf("|");if(bar<0)return{err:"Código de deck corrompido."};
   const name=txt.slice(0,bar).trim().slice(0,20)||"Deck";
-  const all=[...new Set(txt.slice(bar+1).split(",").map(x=>x.trim()).filter(Boolean))].slice(0,6);
+  const rest=txt.slice(bar+1).split("|"),arch=ARCH[(rest[1]||"").trim()]?rest[1].trim():null;
+  const all=[...new Set(rest[0].split(",").map(x=>x.trim()).filter(Boolean))].slice(0,6);
   const ids=all.filter(id=>C[id]&&C[id].tier===1),unknown=all.filter(id=>!(C[id]&&C[id].tier===1));
   if(!ids.length)return{err:"O código não tem nenhum herói válido."};
-  return{name,ids,unknown};
+  return{name,ids,unknown,arch};
 }
 
 function dsEl(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -47,9 +49,9 @@ function openDeckShare(msg){
   s1.appendChild(dsEl("div","dsT","Compartilhar “"+d.name+"”"));
   if(!d.cards.length){s1.appendChild(dsEl("div","sub","Este deck está vazio. Adicione heróis para gerar um código."))}
   else{
-    const code=deckToCode(d.name,d.cards);
+    const code=deckToCode(d.name,d.cards,deckArch());
     const out=dsEl("textarea","dsCode");out.readOnly=true;out.rows=2;out.value=code;out.onclick=()=>out.select();
-    const names=dsEl("div","sub",d.cards.map(id=>C[id].n).join(" · "));
+    const names=dsEl("div","sub",ARCH[deckArch()].n+" · "+d.cards.map(id=>C[id].n).join(" · "));
     const row=dsEl("div","dsRow");
     const cp=dsEl("button","btn go","Copiar");cp.type="button";
     cp.onclick=()=>{
@@ -79,10 +81,12 @@ function openDeckShare(msg){
     if(!have.length){res.appendChild(dsEl("div","cBox err","Você ainda não tem nenhum herói desse deck."));sfx("no");return}
     pendingSwap=null;
     d.cards=have.slice(0,6);d.name=r.name;
+    const archOk=r.arch&&P.arch.own[r.arch];if(archOk)d.arch=r.arch;
     syncActiveDeck();persist();renderHeroes();
     const box=dsEl("div","cBox ok");
     box.appendChild(dsEl("div","ctit","Deck importado!"));
     box.appendChild(dsEl("div",null,"“"+r.name+"”: "+have.map(id=>C[id].n).join(", ")+"."));
+    if(r.arch)box.appendChild(dsEl("div",archOk?null:"dsWarn",archOk?"Arquiteto: "+ARCH[r.arch].n+".":ARCH[r.arch].n+" ainda está bloqueado: o deck ficou com o seu Arquiteto atual."));
     if(miss.length)box.appendChild(dsEl("div","dsWarn","Ficaram de fora (você ainda não tem): "+miss.map(id=>C[id].n).join(", ")+"."));
     if(r.unknown.length)box.appendChild(dsEl("div","dsWarn",r.unknown.length+" herói(s) do código não existem nesta versão do jogo."));
     sfx("summon");openDeckShare(box);return;

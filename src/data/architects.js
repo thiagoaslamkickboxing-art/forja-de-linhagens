@@ -5,6 +5,13 @@
    Passiva: pequena e sempre ligada. Lógica em src/battle/architect.js (repetível: só rnd()/dpow/dhyp). */
 const ARCH_LV={max:10,pw:0.06,marks:[4,7,10]};
 const ARCH_ORD=["F","G","L","N","R","S","T","W"];
+// Evolução (save v10, P.arch): XP só com o Arquiteto equipado, por partida com recompensa (fase, Fenda, desafio, Escalada).
+// Evoluir gasta o XP do nível (need[lv-1]) + moedas no custo dos heróis comuns (upGold, src/data/economy.js).
+const ARCH_XP={win:30,loss:10,need:[60,120,200,300,420,560,720,900,1100]};
+const archNeed=lv=>lv>=ARCH_LV.max?0:(ARCH_XP.need[lv-1]||ARCH_XP.need[ARCH_XP.need.length-1]);
+const archCost=lv=>lv>=ARCH_LV.max?0:upGold(lv);
+// Posse: Fogo desde o início; os outros com a escola (REALM_UNLOCK) ou se outro aparelho já tem (P.arch.own).
+function archOwned(k){return !!ARCH[k]&&(k==="F"||!!(P.arch&&P.arch.own&&P.arch.own[k])||isSchoolUnlocked(k))}
 const ARCH={
   F:{n:"Arquiteto da Brasa",sk:"Meteoro",emo:"☄",aim:true,col:"#ff8a3c",
      rad:1.4,rad7:1.7,dmg:1.6,bossDmg:2,burn:0.15,stun:1.0,poolDps:0.25,poolDur:3,second:0.6,

@@ -48,6 +48,7 @@
   "src/ui/missions.js",
   "src/ui/tabs.js",
   "src/ui/heroes.js",
+  "src/ui/architects.js",
   "src/ui/deck-share.js",
   "src/ui/shop.js",
   "src/meta/altar.js",

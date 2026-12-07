@@ -95,6 +95,11 @@ Status: **rascunho para o Thiago revisar**. Nada foi implementado.
   - Arquitetos de escolas já liberadas entram no nível 1.
 - **`mergeP`:** `lv`/`xp` pelo maior valor de cada um, `own` por união.
 - **Código de deck:** o `FL1-` continua válido. O Arquiteto entra como 3º campo opcional (`nome|ids|arch`); códigos antigos importam sem ele.
+- **Feito na etapa 4:**
+  - XP por nível em `ARCH_XP.need` (60 → 1100; 4380 XP do 1 ao 10, ~146 vitórias com o mesmo Arquiteto). Valores a revisar na etapa 6.
+  - O XP vale em fase, Fenda, desafio e Escalada. Não vale no tutorial, no PvP (que não dá recompensa), com `noArch` nem com Arquiteto forçado.
+  - No PvP, cada robô sorteia um Arquiteto no nível do Arquiteto do jogador.
+  - A conquista "Mestre Arquiteto" conta os **níveis ganhos** (nível − 1). Sem isso, as faixas sairiam de graça só por ter os 8 no nível 1.
 
 ### 2.4 Interface
 - **Aba nova:** dentro de **Heróis**, um botão segmentado "Heróis | Arquitetos", para não criar um 7º botão na barra (que já tem 6).

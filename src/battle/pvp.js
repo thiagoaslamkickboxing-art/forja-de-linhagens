@@ -59,10 +59,10 @@ function pvpWith(o,fn,muted){
   finally{o.r=MRNG_S;G=pg;MRNG_S=pr;P=pp;sel=ps;drag=pd;selAutoHide=pa;if(sv)pvpMute(false,sv)}
 }
 
-function pvpNewBot(name,skill,deck,seed,mode,sandboxP){
+function pvpNewBot(name,skill,deck,seed,mode,sandboxP,arch){
   const o={name,skill,deck,g:null,r:0,P:sandboxP,sentOut:0,recv:0,q:[],qT:0,kAcc:0,done:false};
   pvpWith(o,()=>{
-    G=fresh({endless:true,seed,pvp:{mode,bot:true}});G.rec=null;G.deck=deck.slice();
+    G=fresh({endless:true,seed,pvp:{mode,bot:true},...(arch||{})});G.rec=null;G.deck=deck.slice();
     addUnit(deck[0],1,0);if(deck[1])addUnit(deck[1],3,1);
     G.maxUnits=G.units.length;for(const u of G.units)u.pop=0;
     G.next=genWave(G.wave);G.nextT=prepDurationFor(G.wave);
@@ -126,10 +126,12 @@ function pvpStart(mode,skill){
   if(!G)return;
   const sandbox=JSON.parse(JSON.stringify(P));sandbox.tut=1;
   const r=pvpRng(seed*7+(mode==="race"?1:Date.now()%997));
-  const names=PVP_NAMES.slice();const nm=()=>names.splice(Math.floor(r()*names.length),1)[0];
+  const names=PVP_NAMES.slice(),myLv=G.arch?G.arch.lv:1;
+  // Arquiteto do robô: sorteado, no mesmo nível do Arquiteto do jogador (sem nivelar; decisão do Thiago)
+  const bA=()=>({arch:ARCH_ORD[Math.floor(r()*ARCH_ORD.length)],archLv:myLv});const nm=()=>names.splice(Math.floor(r()*names.length),1)[0];
   const bots=[];
-  if(mode==="race"){const sk=["facil","medio","medio","dificil","dificil"];for(let i=0;i<PVP.raceBots;i++){const s=sk[i%sk.length];bots.push(pvpNewBot(nm(),s,pvpDeck(r,s),seed,mode,sandbox))}}
-  else bots.push(pvpNewBot(nm(),skill||"medio",pvpDeck(r,skill||"medio"),seed,mode,sandbox));
+  if(mode==="race"){const sk=["facil","medio","medio","dificil","dificil"];for(let i=0;i<PVP.raceBots;i++){const s=sk[i%sk.length];{const dk=pvpDeck(r,s);bots.push(pvpNewBot(nm(),s,dk,seed,mode,sandbox,bA()))}}}
+  else{const dk=pvpDeck(r,skill||"medio");bots.push(pvpNewBot(nm(),skill||"medio",dk,seed,mode,sandbox,bA()))}
   PVPS={mode,seed,bots,me:{q:[],qT:0,kAcc:0,sentOut:0,recv:0},lastStep:G.stepN||0,hudT:0,ended:false,skill:skill||null};
   pvpHud(true);
   toast(mode==="race"?"Corrida da semana":"Duelo",mode==="race"?"Mesmas ondas para todos · nível "+PVP.lv:"Cada "+PVP.sendEvery+" abates mandam um monstro ao adversário");

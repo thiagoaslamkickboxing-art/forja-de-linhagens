@@ -4,7 +4,7 @@
 // Quem é o Arquiteto da partida: spec.arch (desafios, testes) > deck ativo > P.arch.sel > Fogo. Nível vem do save.
 function archFor(spec){
   let k=spec&&(spec.mode==="tutorial"?"F":spec.arch); // tutorial: sempre o Meteoro
-  if(!ARCH[k]){const d=P&&P.decks&&P.decks[P.activeDeck|0];k=d&&d.arch}
+  if(!ARCH[k]){const d=P&&P.decks&&P.decks[P.activeDeck|0],own=P&&P.arch&&P.arch.own;k=d&&own&&own[d.arch]?d.arch:null}
   if(!ARCH[k])k=P&&P.arch&&P.arch.sel;
   if(!ARCH[k])k="F";
   let lv=spec&&spec.archLv;

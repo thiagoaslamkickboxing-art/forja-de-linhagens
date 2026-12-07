@@ -34,7 +34,8 @@ const REALM_UNLOCK=[
   {realm:5,schools:["F"],gods:false,legChest:false},     // Reino 5 Vulcão
   {realm:6,schools:[],gods:true,legChest:true}           // Reino 6 Abismo (Deuses nível 5 + Baú Lendário)
 ];
-const SAVE_VER=9; // v9 (06/12/2026): P.nick (apelido do ranking) e P.devUsed (conta usou "tudo liberado": fora do ranking). Saves v8 migram com padrão.
+const SAVE_VER=10; // v10 (06/12/2026): P.arch {own:{k:{lv,xp}},sel} (Arquitetos) e P.decks[i].arch. Saves v9 migram: ganham o Arquiteto de Fogo e os das escolas já liberadas no nível 1.
+// v9 (06/12/2026): v9 (06/12/2026): P.nick (apelido do ranking) e P.devUsed (conta usou "tudo liberado": fora do ranking). Saves v8 migram com padrão.
 // // v8 (03/12/2026): P.pass (Passe da Forja) e P.cos (cosméticos: verso de carta e moldura do nível). Saves v7 migram com padrão.
 // v6 (Fase B): escolas Ar (W) e Terra (T). Sem campo novo em P: a liberação sai de REALM_UNLOCK, então quem já venceu o chefe do Reino 2 tem W e quem venceu o do Reino 3 tem T ao carregar; nada é apagado. v5: Escalada (P.esc). v3+: arenas (REALM_UNLOCK); v4: altar de baús (P.altar, P.bag, P.legCtr). Baús guardados em P.chests seguem abrindo na hora
 function schoolRealm(sch){

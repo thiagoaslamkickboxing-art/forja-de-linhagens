@@ -2457,3 +2457,64 @@ html.hudArt #bSpell b{margin:0}
 html.hudArt #bWave b{font-size:17px;line-height:1;color:#ffe08a;text-shadow:0 1px 2px #000}
 html.hudArt #bWave #vWaveSub{font-size:8.5px;line-height:1;margin-top:1px;color:#f3e6c4;text-shadow:0 1px 1px #000;max-width:40px;overflow:hidden;white-space:nowrap}
 html.hudArt #bWave b .hIco{width:26px;height:26px}
+
+/* ================= Arquitetos: aba dentro de Heróis + selo no deck (src/ui/architects.js) ================= */
+.hSeg{grid-template-columns:1fr 1fr;margin:0 0 10px}
+.hSeg button{font-family:var(--display);font-size:13px;min-height:44px}
+#archPane{display:none}
+#tabH.archView>*:not(#hSeg):not(#archPane):not(#dkTabs){display:none!important}
+#tabH.archView #archPane{display:block}
+#tabH.archView #dkTabs{margin-bottom:10px}
+.dkRow{display:flex;gap:6px;align-items:stretch}
+.dkRow #deck{flex:1;min-width:0}
+.dkArch{position:relative;flex:0 0 64px;min-height:64px;border:0;border-radius:50%;cursor:pointer;padding:0;align-self:center;height:64px;
+  background:radial-gradient(circle,#2a2016 0%,#120d09 70%) center/cover no-repeat;box-shadow:0 0 0 2px var(--ac,#e4b548),0 0 10px color-mix(in srgb,var(--ac,#e4b548) 45%,transparent)}
+.dkArchPor{position:absolute;inset:6px 6px 10px;width:calc(100% - 12px);height:calc(100% - 16px);object-fit:cover;object-position:50% 12%;border-radius:50%;background:#120d09cc}
+.dkArchLv{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-family:var(--display);font-size:9px;color:var(--gold-bright,#ffe08a);background:rgba(10,16,14,.92);border:1px solid rgba(230,184,76,.6);border-radius:3px;padding:0 4px;white-space:nowrap}
+.dkArchT{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:9px;color:var(--dim);white-space:nowrap}
+.dkRow{padding-top:12px}
+.archEmo{display:flex;align-items:center;justify-content:center;font-size:28px}
+.archCard{position:relative;padding:12px;border:22px solid #5a3d22;border-image-slice:60;border-image-width:22px;border-image-repeat:stretch;border-radius:4px;
+  background:radial-gradient(circle at 25% 35%,color-mix(in srgb,var(--ac) 28%,transparent) 0%,transparent 60%),linear-gradient(#1a140f,#0e0b08);margin-bottom:12px}
+.archTop{display:flex;gap:10px;align-items:flex-end}
+.archLeft{position:relative;flex:0 0 42%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.archPor{position:relative;z-index:1;width:100%;max-height:200px;object-fit:contain;transform:translate(calc(var(--gx,0)*4px),calc(var(--gy,0)*3px));filter:drop-shadow(0 4px 6px #000a)}
+.archPor.archEmo{height:140px;font-size:64px}
+.archPed{width:78%;aspect-ratio:165/200;max-height:44px;margin-top:-18px;background:center top/100% auto no-repeat}
+.archRight{flex:1;min-width:0;padding-bottom:6px}
+.archName{font-family:var(--display);color:var(--gold-bright,#ffe08a);font-size:17px;line-height:1.15;text-shadow:0 2px 3px #000}
+.archSch{display:flex;align-items:center;gap:6px;margin:6px 0 8px;color:var(--ac);font-size:12px;font-weight:700}
+.archSchIco{width:22px;height:22px}
+.archXp{height:10px;border-radius:5px;background:#0a0806;border:1px solid #8a6432;overflow:hidden}
+.archXp i{display:block;height:100%;background:linear-gradient(90deg,#ff8a1f,#ffd36a);box-shadow:0 0 8px #ffb83d88}
+.archXpT{font-size:11px;color:var(--dim);margin-top:4px}
+.archBoxes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.archBox{background:rgba(10,16,14,.72);border:1px solid rgba(138,100,50,.45);border-radius:var(--rad-sm,6px);padding:8px}
+.archBoxH{display:flex;align-items:center;gap:6px;margin-bottom:4px;color:var(--ac);font-size:12px}
+.archBoxIco{width:28px;height:28px;flex:0 0 28px;object-fit:contain}
+.archBoxIco.archEmo{font-size:18px}
+.archBoxD{font-size:11.5px;line-height:1.35;color:var(--parch-bright,#f3e6c4)}
+.archMarks{display:flex;justify-content:space-between;gap:6px;margin:14px 0 6px;position:relative}
+.archMarks::before{content:"";position:absolute;left:12%;right:12%;top:20px;height:3px;background:linear-gradient(90deg,#6b4a22,#b07a3a,#6b4a22);z-index:0}
+.archMark{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;z-index:1;text-align:center}
+.archNode{width:42px;height:44px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:13px;color:#d8c7a0;background:#2a2016 center/contain no-repeat;border-radius:8px;text-shadow:0 1px 2px #000}
+.archMark.on .archNode{color:#fff4b8;animation:archPulse 2.4s ease-in-out infinite}
+.archMarkT{font-size:10.5px;line-height:1.25;color:var(--dim)}
+.archMark.on .archMarkT{color:var(--parch-bright,#f3e6c4)}
+@keyframes archPulse{50%{filter:drop-shadow(0 0 6px #ffb83d)}}
+.archBtns{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.archBtns .btn{min-height:44px}
+.archCard.locked .archPor{filter:brightness(.25) grayscale(.6)}
+.archGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.archTh{position:relative;aspect-ratio:1;border-radius:50%;border:2px solid #8a6432;background:radial-gradient(circle,#2a2016,#0d0a07);padding:0;cursor:pointer;box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 55%,transparent);min-height:44px}
+.archTh.sel{border-color:var(--gold,#e4b548);box-shadow:0 0 0 3px var(--ac),0 0 12px var(--ac)}
+.archThPor{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;object-position:50% 10%;border-radius:50%}
+.archThPor.archEmo{font-size:24px}
+.archTh.locked .archThPor{filter:brightness(.2) grayscale(1)}
+.archThLv{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-family:var(--display);font-size:9.5px;color:var(--gold-bright,#ffe08a);background:rgba(10,16,14,.92);border:1px solid rgba(230,184,76,.6);border-radius:3px;padding:0 4px;white-space:nowrap}
+.archThEq{position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:#b07a3a center/cover no-repeat}
+.archThUp{position:absolute;left:-2px;top:-2px;width:18px;height:18px;border-radius:50%;background:#2f7a2f;color:#fff;font-size:11px;line-height:18px}
+.archFoot{margin:14px 2px 4px;font-size:11.5px;color:var(--dim);text-align:center}
+body.fx-low .archPor{transform:none}
+body.fx-low .archMark.on .archNode{animation:none}
+@media (prefers-reduced-motion:reduce){.archPor{transform:none}.archMark.on .archNode{animation:none}}
