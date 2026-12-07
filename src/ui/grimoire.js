@@ -51,10 +51,10 @@ function openGrim(){
         for(const ltg of heroTags(id)){const m=safeEntry(LINEAGE_META,ltg,"LINEAGE_META",{ico:"?",n:"?",c:"#fff",d:""}),sp=document.createElement("span");sp.className="chip";sp.style.borderColor=m.c;sp.style.color=m.c;sp.textContent=m.ico+" "+m.n;sp.title=m.d;f.appendChild(sp)}
         body.appendChild(f);
         const ab=ABIL[id];
-        if(ab){
-          const abEl=document.createElement("div");abEl.className="abBox";abEl.title=ab.trigs.map(k=>{const ti=safeEntry(TRIG,k,"TRIG",{n:"?",d:""});return ti.n+" — "+ti.d}).join(" | ");
-          for(const tk of ab.trigs){const ti=safeEntry(TRIG,tk,"TRIG",{ico:"?",n:"?",c:"#fff",d:""}),sp=document.createElement("span");sp.className="abTg";sp.style.borderColor=ti.c;sp.style.color=ti.c;sp.textContent=ti.ico+" "+ti.n;sp.title=ti.d;abEl.appendChild(sp)}
-          abEl.append(document.createTextNode(ab.desc));
+        if(ab||heroFroleDesc(id)){
+          const abEl=document.createElement("div");abEl.className="abBox";abEl.title=(ab?ab.trigs:[]).map(k=>{const ti=safeEntry(TRIG,k,"TRIG",{n:"?",d:""});return ti.n+" — "+ti.d}).join(" | ");
+          for(const tk of (ab?ab.trigs:[])){const ti=safeEntry(TRIG,tk,"TRIG",{ico:"?",n:"?",c:"#fff",d:""}),sp=document.createElement("span");sp.className="abTg";sp.style.borderColor=ti.c;sp.style.color=ti.c;sp.textContent=ti.ico+" "+ti.n;sp.title=ti.d;abEl.appendChild(sp)}
+          abEl.append(document.createTextNode([ab?ab.desc:"",heroFroleDesc(id)].filter(Boolean).join(" ◆ ")));
           body.appendChild(abEl);
         }
       }else{const f=document.createElement("div");f.className="fx";const si=safeEntry(SCH,c.s,"SCH",{n:"?",c:"#fff"}),s=document.createElement("span");s.className="chip";s.style.borderColor=si.c;s.textContent="Escola: "+si.n;f.appendChild(s);for(const ltg of heroTags(id)){const m=safeEntry(LINEAGE_META,ltg,"LINEAGE_META",{ico:"?",n:"?",c:"#fff"}),sp=document.createElement("span");sp.className="chip";sp.style.borderColor=m.c;sp.textContent=m.ico+" "+m.n;f.appendChild(sp)}body.appendChild(f)}
@@ -91,10 +91,10 @@ function openGrim(){
       for(const ltg of heroTags(id)){const m=safeEntry(LINEAGE_META,ltg,"LINEAGE_META",{ico:"?",n:"?",c:"#fff",d:""}),sp=document.createElement("span");sp.className="chip";sp.style.borderColor=m.c;sp.style.color=m.c;sp.textContent=m.ico+" "+m.n;sp.title=m.d;f.appendChild(sp)}
       body.appendChild(f);
       const ab=ABIL[id];
-      if(ab){
+      if(ab||heroFroleDesc(id)){
         const abEl=document.createElement("div");abEl.className="abBox";
-        for(const tk of ab.trigs){const ti=safeEntry(TRIG,tk,"TRIG",{ico:"?",n:"?",c:"#fff",d:""}),sp=document.createElement("span");sp.className="abTg";sp.style.borderColor=ti.c;sp.style.color=ti.c;sp.textContent=ti.ico+" "+ti.n;sp.title=ti.d;abEl.appendChild(sp)}
-        abEl.append(document.createTextNode(ab.desc));
+        for(const tk of (ab?ab.trigs:[])){const ti=safeEntry(TRIG,tk,"TRIG",{ico:"?",n:"?",c:"#fff",d:""}),sp=document.createElement("span");sp.className="abTg";sp.style.borderColor=ti.c;sp.style.color=ti.c;sp.textContent=ti.ico+" "+ti.n;sp.title=ti.d;abEl.appendChild(sp)}
+        abEl.append(document.createTextNode([ab?ab.desc:"",heroFroleDesc(id)].filter(Boolean).join(" ◆ ")));
         body.appendChild(abEl);
       }
     }else{

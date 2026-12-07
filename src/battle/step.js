@@ -5,6 +5,7 @@ function step(dt){
   if(selAutoHide>0){selAutoHide-=dt;if(selAutoHide<=0){selAutoHide=0;sel=null;const t=$("tipc");if(t)t.classList.remove("on")}}
   for(const u of G.units)if(u.shakeT>0)u.shakeT=Math.max(0,u.shakeT-dt);
   archStep(dt); // timers do Arquiteto (Santuário, Sobrecarga, Noite, Vendaval)
+  stepC(dt); // papéis das fusões: zona lenta, timers novos dos inimigos (battle/abilities-c.js)
   if(G.started)G.speedT+=dt;
   if(G.ph&&G.ph.mode==="tutorial"&&G.lives<10)G.lives=10;
   if(G.inWave){
@@ -113,7 +114,7 @@ function step(dt){
   const byCol=[[],[],[],[],[]];for(const e of G.enemies)if(!e.dead){if(e.fly)e.lim=WALLY-0.35;else byCol[e.col].push(e)}
   for(const L of byCol){L.sort((a,b)=>b.y-a.y);let prev=null;for(const e of L){const f=front[e.col];e.lim=f?EROWS+f.r-0.28:WALLY-0.35;{const bb=barrierAt(e.col);if(bb&&e.y<bb.y-0.2)e.lim=Math.min(e.lim,bb.y-0.45)}if(prev)e.lim=Math.min(e.lim,prev.y-(prev.boss?0.9:(e.k==="m"||prev.k==="m")?0.32:0.5));prev=e}}
   for(const e of G.enemies){
-    if(e.burnT>0){e.burnT-=dt;hurt(e,e.burnD*dt);e.burnK-=dt;if(e.burnK<=0){e.burnK=0.5;if(e.burnG>0)for(const o of G.enemies)if(o!==e&&!o.dead&&o.burnT<=0&&dhyp(o.x-e.x,o.y-e.y)<0.95){o.burnT=2.5*durMult();o.burnD=e.burnD*0.7;o.burnG=e.burnG-1;o.burnK=0.5}}if(e.burnT<=0)e.burnD=0}
+    if(e.burnT>0){e.burnT-=dt;hurt(e,e.burnD*dt*(e.sirBurn&&e.liftT>0?2:1));e.burnK-=dt;if(e.burnK<=0){e.burnK=0.5;if(e.burnG>0)for(const o of G.enemies)if(o!==e&&!o.dead&&o.burnT<=0&&dhyp(o.x-e.x,o.y-e.y)<0.95){o.burnT=2.5*durMult();o.burnD=e.burnD*0.7;o.burnG=e.burnG-1;o.burnK=0.5}}if(e.burnT<=0)e.burnD=0}
     if(e.poisT>0){e.poisT-=dt;hurt(e,e.poisD*e.poisS*dt);if(e.poisT<=0){e.poisS=0;e.poisD=0}}
     if(e.bleedT>0){e.bleedT-=dt;hurt(e,e.bleedD*dt);if(e.bleedT<=0)e.bleedD=0}
     if(e.weakT>0){e.weakT-=dt;if(e.weakT<=0)e.weakA=0}
@@ -127,7 +128,7 @@ function step(dt){
     if(e.blindT>0)e.blindT-=dt;
     if(e.dead)continue;
     if(e.hitT>0)e.hitT-=dt;if(e.stunCd>0)e.stunCd-=dt;if(e.fight>0)e.fight-=dt;
-    if(e.healK){e.healK-=dt;if(e.healK<=0){e.healK=1;let any=false;for(const o of G.enemies)if(o!==e&&!o.dead&&o.hp<o.max&&dhyp(o.x-e.x,o.y-e.y)<1.5){o.hp=Math.min(o.max,o.hp+o.max*0.05);any=true;mote(o.x,o.y-0.2,0,-0.7,0.5,"#7bffb0",0.05)}if(any){G.arcs.push({ring:1,x:e.x,y:e.y,r:1.5,t:0.25,h:140});sfx("heal")}}}
+    if(e.healK){e.healK-=dt;if(e.healK<=0){e.healK=1;let any=false;for(const o of G.enemies)if(o!==e&&!o.dead&&o.hp<o.max&&!(o.noHealT>0)&&dhyp(o.x-e.x,o.y-e.y)<1.5){o.hp=Math.min(o.max,o.hp+o.max*0.05);any=true;mote(o.x,o.y-0.2,0,-0.7,0.5,"#7bffb0",0.05)}if(any){G.arcs.push({ring:1,x:e.x,y:e.y,r:1.5,t:0.25,h:140});sfx("heal")}}}
     if(e.roar){e.roar-=dt;if(e.roar<=0){e.roar=7;let hit=0;for(const u of G.units)if(!u.down&&Math.abs(u.col-e.col)<=1&&u.r===0){u.stun=1.5;hit++}G.arcs.push({ring:1,x:e.x,y:e.y,r:1.8,t:0.25,h:0});G.shake=0.2;sfx("roar");if(hit)G.floats.push({x:e.x,y:e.y-0.6,t:1,txt:"rugido!",col:"#ff7a5c"})}}
     if(e.burnT>0&&Math.random()<dt*14)mote(e.x+(Math.random()-.5)*0.3,e.y,0,-1.1,0.4,Math.random()<0.5?"#ff8a3c":"#ffd24a",0.06);
     if(e.poisT>0&&Math.random()<dt*6)mote(e.x+(Math.random()-.5)*0.35,e.y,0,-0.5,0.6,"#86d957",0.045);
@@ -137,7 +138,7 @@ function step(dt){
     const ekA=e.k==="boss"?bossFor(G.wave)[0]:EART[e.k];
     const anPack=ENEMY_ANIM[ekA];
     const atkAn=anPack&&anPack.atk&&anPack.atk.ready?anPack.atk:null;
-    let v=e.spd;if(e.slowT>0){v*=1-e.slowF;e.slowT-=dt;if(e.slowT<=0)e.slowF=0}
+    let v=e.spd*(1-zoneSlowC(e));if(e.slowT>0){v*=1-e.slowF;e.slowT-=dt;if(e.slowT<=0)e.slowF=0}
     if(e.y<e.lim-0.001){
       e.y=Math.min(e.lim,e.y+v*dt);e.walk+=v*dt*9;
       e.animSt="walk";
@@ -155,7 +156,7 @@ function step(dt){
       const strike=()=>{
         if((canHitHero||canHitWall||canHitBar)&&blindMiss(e)){e.fight=0.25;return false}
         if(canHitBar){e.fight=0.25;hitBarrier(bar,e);return false}
-        if(canHitHero){e.fight=0.25;hitHero(taunt[e.col]||f,e.dps);return false}
+        if(canHitHero){e.fight=0.25;hitHero(taunt[e.col]||f,e.dps,e);return false}
         if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);if(typeof wallHitVis==="function")wallHitVis(e.col,e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return true}}
         return false;
       };
@@ -217,10 +218,11 @@ function step(dt){
     if(!u.minion&&(c.id==="corvos"||c.id==="banshee")&&G.enemies.length){u.mk=(u.mk||0)-dt;if(u.mk<=0){u.mk=(ab&&ab.markCd)||3.5;let big=null;for(const e of G.enemies)if(!e.dead&&e.y>-0.3&&(!big||e.hp>big.hp))big=e;if(big){big.weakT=3*durMult();big.weakA=Math.max(big.weakA,0.3);big.markT=Math.max(big.markT,((ab&&ab.markDur)||4)*durMult());applySchoolMark(big,"S",st(u).dmg,u);G.floats.push({x:big.x,y:big.y-0.5,t:0.8,txt:"MARCADO!",col:"#ff9ee0"})}}}
     if(!u.minion&&c.id==="lanterna"){if(!G.inWave)u.lp=6;else{u.lp=(u.lp==null?6:u.lp)-dt;if(u.lp<=0){u.lp=(ab&&ab.pulseCd)||6;const d=st(u).dmg;G.arcs.push({ring:1,x:u.x,y:u.y,r:2,t:0.45,h:280});puff(u.x,u.y,8,"#c06bd9",1.4,0.45,0.05);sfx("dark");for(const e of G.enemies)if(!e.dead&&dhyp(e.x-u.x,e.y-u.y)<=2){e.markT=Math.max(e.markT,((ab&&ab.markDur)||4)*durMult());applySchoolMark(e,"S",d,u);status(e,{weaken:um.weaken||2,burn:1},d,"S",u);G.floats.push({x:e.x,y:e.y-0.5,t:0.8,txt:"MARCA!",col:"#ff9ee0"})}}}}
     if(stepUnitB(u,dt))continue; // Fase B: provocação, escudo, barreiras, mergulho; o totem não ataca
+    stepUnitC(u,dt); // papéis das fusões (cura, escudo, controle, dreno...)
     if(u.stun>0){u.stun-=dt;continue}
     u.cd-=dt;if(u.cd>0)continue;
     const isFalc=u.minion&&u.mKind==="falcao";
-    const s=st(u),uRole=u.minion?((u.mKind==="torreta"||u.mKind==="querubim"||isFalc)?"A":"V"):c.role,tg=isFalc?leadEnemyAny():findTarget(u);
+    const s=st(u),uRole=u.minion?((u.mKind==="torreta"||u.mKind==="querubim"||isFalc)?"A":"V"):c.role,tg=isFalc?leadEnemyAny():targetC(u);
     if(tg){u.cd=1/s.rate;u.atk=0.3;u.atkN=(u.atkN||0)+1;u.face=tg.col>u.col?1:tg.col<u.col?-1:u.face;const ss=u.minion?(u.mKind==="torreta"?{form:"magic",el:"bolt"}:u.mKind==="querubim"?{form:"arrow",el:"holy"}:isFalc?{form:"arrow",el:"plain"}:{form:"slash",el:u.mKind==="esqueleto"?"dark":"plain"}):(c.shot||(c.shot=shotStyle(c)));
       sfx(ss.form==="arrow"?"arrow":ss.form==="slash"?"slash":ss.el);
       const isSup=!u.minion&&u.rar==="S";

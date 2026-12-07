@@ -169,7 +169,7 @@ Status: **rascunho para o Thiago revisar**. Nada foi implementado.
 | 2 | **Tabela das fusões** (seção 4): só o documento, para aprovação | — | nenhum |
 | 3 | **Sistema de Arquitetos na batalha**: `ARCH`, `archCast`, HUD, replay, PvP e remoção das ordens. Arquiteto de Fogo equipado por padrão, ainda sem aba | 1 (o de Terra usa a barreira) | alto: mexe na batalha toda |
 | 4 | **Save v10 + aba + evolução + deck**; missões, conquistas, desafios, tutorial, código de deck | 3 | alto: save |
-| 5 | **Habilidades das fusões** (aprovadas na etapa 2) | 2 | médio: balanceamento |
+| 5 | **Habilidades das fusões** (aprovadas na etapa 2) — feita: `FROLE` + `battle/abilities-c.js` | 2 | médio: balanceamento |
 | 6 | **Balanceamento geral no bot** (`DET=1`, antes/depois): vitória por reino, Infinito ~14 ondas, níveis 4 ±15%, Arquitetos entre si | 3–5 | — |
 | 7 | **GDD:** seção nova "Arquitetos", §11 (mapa), §14 (repetível), versão do save; prompts de arte dos 8 Arquitetos | 6 | — |
 

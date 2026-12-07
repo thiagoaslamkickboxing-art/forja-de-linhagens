@@ -16,7 +16,10 @@ const TROLE={
   CAT:{n:"Catalisador",c:"#d79bff"},
   V:{n:"Vanguarda",c:"#ff8a6b"},
   A:{n:"Atirador",c:"#ffe27a"},
-  M:{n:"Mago",c:"#b9a3ff"}
+  M:{n:"Mago",c:"#b9a3ff"},
+  CTRL:{n:"Controle",c:"#a8e4ff"}, // papéis das fusões (FROLE, src/data/fusion-roles.js)
+  UTIL:{n:"Utilidade",c:"#e0b27a"},
+  TANK:{n:"Tanque",c:"#c9a06a"}
 };
 // Reações elementais editáveis (cooldown de 1s por inimigo)
 const REACT_CFG={
@@ -260,7 +263,9 @@ const LINEAGES={
   ventosD:["CELESTIAL","FERA"], terraD:["GUERREIRO","ELEMENTAL"]
 };
 const heroTags=id=>LINEAGES[id]||[];
-const heroTRole=id=>(ABIL[id]&&ABIL[id].role)||(C[id]&&C[id].role)||"V";
+const heroTRole=id=>(typeof FROLE!=="undefined"&&FROLE[id]&&FROLE[id].tr)||(ABIL[id]&&ABIL[id].role)||(C[id]&&C[id].role)||"V"; // papel mostrado: FROLE > ABIL > classe
+// Texto da função da fusão (FROLE), ou ""
+const heroFroleDesc=id=>(typeof FROLE!=="undefined"&&FROLE[id]&&FROLE[id].d)||"";
 const FUSED_BY_SCH={};for(const s in SCH)FUSED_BY_SCH[s]=FUSED.filter(id=>C[id].s===s);
 function unitName(c,rar){if(c.tier<2||c.tier===5)return c.n;if(rar==="E")return c.n+" Veterano";if(rar==="L")return c.n+" Desperto";if(rar==="S")return c.n+" Supremo";return c.n}
 function unitFx(u){const c=C[u.cls];if(c.tier>=2&&(u.rar==="L"||u.rar==="S"||u.rar==="D")&&c.fx.length){const o=c.fx.map(f=>[f[0],f[1]]);o[0][1]=Math.min(6,o[0][1]+1);return o}return c.fx}

@@ -50,6 +50,7 @@ function startWave(early){
   if(G.ph.endless&&G.bgTh!==battleTheme())buildBg();
   G.started=true;G.angel=0;G.celRev=0;const w=G.next||genWave(G.wave);G.queue=w.list.map(e=>({...e}));G.next=null;G.waveT=0;G.waveN=G.queue.length;G.inWave=true;sfx("wave");
   for(const u of [...G.units])if(!u.minion&&!u.down){u.rebirth=0;u.revivedWave=0;u.healBudget=u.mhp*HEAL_CAP_PER_SEC;const ab=ABIL[u.cls];if(ab&&ab.minion)spawnMinion(u);else if(ab&&ab.trap&&!G.traps.some(t=>t.owner===u))plantTrap(u)}
+  waveStartC(); // brotos do Arquidruida (battle/abilities-c.js)
   const boss=G.queue.some(e=>e.k==="boss");
   if(window.AUDIO){
     if(boss)window.AUDIO.playMusic("m_chefe",1.5);

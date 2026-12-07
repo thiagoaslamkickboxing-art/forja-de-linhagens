@@ -28,7 +28,9 @@ function fuse(a,b){
   const r=fusionOf(a,b);
   if(r.err){sfx("no");toast(r.err,r.why);return}
   const sA=C[a.cls]?C[a.cls].s:"L",sB=C[b.cls]?C[b.cls].s:"L",ax0=a.x,ay0=a.y;const abA=ABIL[a.cls],abB=ABIL[b.cls];
-  const catLv=((abA&&abA.catLv)||0)+((abB&&abB.catLv)||0);
+  const catLv=((abA&&abA.catLv)||0)+((abB&&abB.catLv)||0)+frCatOf(a,b,"catLv"); // + Forjador Rúnico (FROLE)
+  // Papéis das fusões (src/battle/abilities-c.js); brotos do Arquidruida não dão progresso de conta
+  const frCat={vapor:frCatOf(a,b,"catVapor"),barrier:frCatOf(a,b,"catBarrier"),rarUp:frCatOf(a,b,"catRarUp"),god:frCatOf(a,b,"catGod")},spr=!!(a.sprout||b.sprout);
   const catRar=((abA&&abA.catRar)||0)+((abB&&abB.catRar)||0);
   const catGold=((abA&&abA.catGold)||0)+((abB&&abB.catGold)||0);
   // Fase B: Aprendiz do Vento (+vel. de ataque, herdada e acumulada até 30%) e Aprendiz Geomante (escudo inicial)
@@ -42,7 +44,9 @@ function fuse(a,b){
     rar="D";
   }else{
     rar=rollFusionRar(r.ra,r.rb,catRar);
-    if((P.pityL||0)>=FUSION_PITY_MAX){
+    if(frCat.rarUp&&C[r.id].tier===4){const o=["C","R","E","L"],i=o.indexOf(rar);if(i>=0&&i<3)rar=o[i+1]} // Arquimago: +1 raridade (até Lendário)
+    if(spr){} // broto: sem pity (progresso de conta)
+    else if((P.pityL||0)>=FUSION_PITY_MAX){
       if(RAR_V[rar]<RAR_V.L)rar="L";
       P.pityL=0;
     }else if(rar==="L"||rar==="S"){
@@ -58,6 +62,7 @@ function fuse(a,b){
   const newAb=ABIL[r.id];
   b.cls=r.id;b.rar=rar;b.lvf=(((a.lvf||1)+(b.lvf||1))/2)*dpow(1.12,catLv);b.pw=RAR[b.rar].m*b.lvf;b.pop=1;b.cd=0.2;b.down=false;b.rebirth=0;b.revivedWave=0;b.atkN=0;b.trapT=newAb&&newAb.trapCd?newAb.trapCd:0;b.echoT=newAb&&newAb.echoCd?newAb.echoCd:0;b.mhp=heroMaxHp(b);b.hp=b.mhp;b.healBudget=b.mhp*HEAL_CAP_PER_SEC;const c=C[r.id],nm=unitName(c,rar);
   b.tauntT=0;b.invisT=0;b.bt=b.dv=b.sd=b.sk=undefined;
+  b.sprout=spr?1:0;b.frT=b.frR=b.frD=undefined;b.comboE=null;b.comboN=0;
   if(catSpd||spdInh)b.spdBonus=Math.min(0.30,spdInh+catSpd);
   if(catShield){b.shield=b.mhp*catShield;G.floats.push({x:b.x,y:b.y-0.6,t:1.1,txt:"ESCUDO DE PEDRA!",col:"#e0b27a"})}else if(b.shield)b.shield=0;
   if(catSpd)G.floats.push({x:b.x,y:b.y-0.95,t:1.1,txt:"VENTO +"+Math.round(catSpd*100)+"% VEL.!",col:"#bff6ea"});
@@ -69,15 +74,16 @@ function fuse(a,b){
   if(hadEsp&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col)status(e,{poison:ABIL.esporeira.poisStacks||2},prevDmg,"N",b);
   if(hadCon&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col){e.stunT=Math.max(e.stunT,(ABIL.contrabandista.stunDur||0.6)*(e.boss?0.4:1)*durMult());tryReact(e,"stun",prevDmg,"R",b)}
   if(hadRel)for(const o of G.units)if(o!==b&&!o.down&&!o.minion&&Math.abs(o.col-b.col)+Math.abs(o.r-b.r)===1)healHero(o,o.mhp*(ABIL.relicario.healPct||0.2));
+  fuseCatC(b,frCat,!!r.divine); // Mago do Vapor, Forjador de Obsidiana, Senhor do Eclipse
   if(hadTemp&&G.enemies.length){const ed=prevDmg*1.5*0.5;for(const e of[...G.enemies]){G.arcs.push({x1:b.x,y1:b.y,x2:e.x,y2:e.y,t:0.22});hurt(e,ed,b)}sfx("bolt")}
   const isTut=!!(G&&G.ph&&G.ph.mode==="tutorial")||!!(G&&G.testGod); // tutorial e teste de Deus não contam como progresso
-  if(!isTut){
+  if(!isTut&&!spr){
     track("fuses");if(c.tier===2)track("t2");if(c.tier>=3)G.madeT3=true;if(c.tier===3)track("t3");if(c.tier===4)track("t4");
     if(rar==="R")track("rareFuse");else if(rar==="E")track("epicFuse");else if(rar==="L"||rar==="S")track("legFuse");
   }
   if(G.tip===1)G.tip=2;
-  const newLin=!isTut&&!P.found[r.id],newVer=!isTut&&!(P.foundR[r.id]&&P.foundR[r.id][rar]);
-  if(!isTut){
+  const newLin=!isTut&&!spr&&!P.found[r.id],newVer=!isTut&&!spr&&!(P.foundR[r.id]&&P.foundR[r.id][rar]);
+  if(!isTut&&!spr){
     P.found[r.id]=1;
     (P.foundR[r.id]||(P.foundR[r.id]={}))[rar]=1;
     if(!r.divine)updateBestRar(r.id,rar);

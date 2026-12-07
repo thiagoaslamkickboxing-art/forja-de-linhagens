@@ -58,6 +58,7 @@ function makeCard(id,rar,big){
     rib.textContent=tr.n+" · "+(rar==="D"?"Divino":rar==="S"?"Supremo":RAR[rar].n);
     const tx=cardZone(cardDiv("tcgTxt"),Z.txt),ab=ABIL[id];
     if(ab){const h=document.createElement("b");h.textContent=ab.trigs.map(k=>safeEntry(TRIG,k,"TRIG",{ico:"?"}).ico).join(" ")+" ";tx.append(h,document.createTextNode(ab.desc))}
+    {const frd=heroFroleDesc(id);if(frd){const ln=document.createElement("span"),b=document.createElement("b");b.textContent="◆ ";ln.append(b,document.createTextNode(frd));tx.appendChild(ln)}} // função da fusão (FROLE)
     if(!ab)for(const[t,pv]of c.fx){const fi=safeEntry(FX,t,"FX",{n:"?",d:""}),ln=document.createElement("span");const b=document.createElement("b");b.textContent=fi.n+" "+pv+" ";ln.append(b,document.createTextNode(fi.d));tx.appendChild(ln)}
     const fl=document.createElement("em");fl.textContent=c.desc;tx.appendChild(fl);
     const tl=tx.textContent.length;const tk=170*((Z.txt[2]-Z.txt[0])/70)*Math.sqrt((Z.txt[3]-Z.txt[1])/25);tx.style.fontSize=(3.9*Math.min(1,Math.sqrt(tk/Math.max(1,tl)))).toFixed(2)+"cqw";

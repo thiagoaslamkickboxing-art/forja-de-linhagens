@@ -48,7 +48,7 @@ const durMult=()=>1+linVal("ELEMENTAL");
 function heroMaxHp(u){
   if(u.minion)return u.mhpBase||60;
   const c=C[u.cls],R=safeEntry(ROLE,c&&c.role,"ROLE",ROLE.V),gMul=hasTag(u,"GUERREIRO")?(1+linVal("GUERREIRO")):1;
-  const hpM=(ABIL[u.cls]&&ABIL[u.cls].hpMul)?1+ABIL[u.cls].hpMul:1; // Fase B: +X% de vida (guardiaoP, rochedo, behemoth...)
+  const hpM=((ABIL[u.cls]&&ABIL[u.cls].hpMul)?1+ABIL[u.cls].hpMul:1)*((FROLE[u.cls]&&FROLE[u.cls].hpMul)?1+FROLE[u.cls].hpMul:1); // Fase B: +X% de vida (guardiaoP, rochedo, behemoth...)
   return 70*dpow(2,(c?c.tier:1)-1)*R.hp*u.pw*(1+dmgBonus())*gMul*hpM;
 }
 function healHero(u,amt){
@@ -143,7 +143,7 @@ function st(u){
   const feraMul=hasTag(u,"FERA")?(1+linVal("FERA")):1;
   return{
     dmg:c.dmg*R.dmg*u.pw*(1+dmgBonus())*(1+(G.syn[c.s]||0))*(schLegDone(c.s)?1.05:1)*weekSchoolDmgMul(c.s)*arcMul*(1+(u.auraDmg||0)),
-    rate:c.rate*(1+u.buff+(u.auraSpd||0))*feraMul*archRateMul(c.role)*(1+(u.spdBonus||0)),
+    rate:c.rate*(1+u.buff+(u.auraSpd||0))*feraMul*archRateMul(c.role)*(1+(u.spdBonus||0))*((FROLE[u.cls]&&FROLE[u.cls].fury&&u.hp<u.mhp*0.5)?1+FROLE[u.cls].fury:1),
     range:R.rng
   };
 }

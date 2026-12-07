@@ -6,7 +6,7 @@ function applySchoolMark(e,sch,dmg,u){
 function tryReact(e,kind,dmg,srcSch,u){
   if(!e||e.dead||e.reactCd>0)return false;
   const hasGod=id=>!!(G&&G.units.some(x=>!x.minion&&!x.down&&x.cls===id));
-  const rMult=(1+(linTier("ELEMENTAL")>=4?LINEAGE_META.ELEMENTAL.b4:0))*(hasGod("infernoD")&&(kind==="burn"||kind==="slow"||kind==="poison")?(1+(ABIL.infernoD.reactBonus||0.25)):1);
+  const rMult=(1+(linTier("ELEMENTAL")>=4?LINEAGE_META.ELEMENTAL.b4:0))*(1+(G&&G.frReactAmp||0))*(hasGod("infernoD")&&(kind==="burn"||kind==="slow"||kind==="poison")?(1+(ABIL.infernoD.reactBonus||0.25)):1);
   const dMul=durMult();
   // 1. VAPOR: burn + frost/slow
   if((kind==="burn"&&e.slowT>0)||(kind==="slow"&&e.burnT>0)){
@@ -149,12 +149,14 @@ function hitBarrier(b,e){
   b.hp-=d;b.hitT=0.18;
   if(b.hp<=0)b.hp=0;
   archBarrierHit(b,e); // Bastião: Fratura / tremor
+  if(b.kind==="obsidiana"&&!e.dead)status(e,{burn:2},b.burnD||10,"F",null); // Forjador de Obsidiana
   if(b.hp<=0){puff(b.col,b.y,14,b.kind==="ossos"?"#e8e0cc":"#c9a06a",1.5,0.55,0.07);sfx("barrier_down");G.shake=Math.max(G.shake,0.1)}
   else sfx("barrier_hit");
 }
 // Cegueira (TEMPESTADE DE AREIA): chance de errar o ataque em herói e muralha
 function blindMiss(e){
-  if(!(e.blindT>0)||!(rnd()<REACT_CFG2.areiaMiss))return false;
+  const p=Math.max(e.blindT>0?REACT_CFG2.areiaMiss:0,sandMissC(e)); // + tempestade/cegueira das fusões
+  if(!(p>0)||!(rnd()<p))return false;
   if(Math.random()<0.35)G.floats.push({x:e.x,y:e.y-0.4,t:0.6,txt:"errou",col:"#e6c98f"});
   return true;
 }
@@ -164,6 +166,7 @@ function hurt(e,amt,srcU,noExp){
   if(e.markT>0)amt*=1+REACT_CFG.markAmp;
   if(e.eclipseT>0)amt*=1+REACT_CFG.eclipseArm;
   if(e.fractT>0)amt*=1+STATUS_CFG.fractArm;
+  if(e.inqT>0&&srcU)amt*=1+FROLE.inquisidor.inqAmp; // Inquisidor: marcados recebem mais dano dos heróis
   amt*=archEnemyAmp(e); // Vendaval nível 4: voadores
   if(e.slowT>0&&G&&G.units.some(x=>!x.minion&&!x.down&&x.cls==="invernoD"))amt*=1+(ABIL.invernoD.frostVuln||0.25);
   const wasMarked=e.markT>0;
@@ -184,6 +187,7 @@ function hurt(e,amt,srcU,noExp){
     if(e.split)for(const o of[0.15,0.45]){const sp=spawn("m",e.col,Math.max(-0.5,e.y-o));if(sp)sp.fromSplit=true}
     onEnemyDeathB(e); // Fase B: Rainha Sílfide e Senhor da Cripta
     archOnKill(e,noExp); // passivas do Arquiteto (Fogo, Sombra)
+    killC(e,srcU); // papéis das fusões: carga/ouro por abate, queimada que alastra
     if(e.poisT>0&&G.units.some(u=>!u.minion&&u.cls==="cogumelos"&&!u.down)){for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<1.3){o.poisS=Math.min(5,o.poisS+2);o.poisD=Math.max(o.poisD,e.poisD);o.poisT=4*durMult()}puff(e.x,e.y,10,"#a6e36a",1.4,0.6,0.06)}
     // SOMBRIO 2/3/4: inimigo morto explode 5/10/15% HP máx. (teto de chefe para não quebrar Infinito)
     const somV=linVal("SOMBRIO");
@@ -201,7 +205,7 @@ function hurt(e,amt,srcU,noExp){
     }
   }
 }
-function hitHero(u,amt){
+function hitHero(u,amt,src){
   if(u.down)return;
   amt=archHeroDmg(u,amt); // Santuário (Arquiteto da Luz) e passiva do Arquiteto da Terra
   if(u.auraDr>0)amt*=1-u.auraDr;
@@ -217,8 +221,10 @@ function hitHero(u,amt){
     G.floats.push({x:u.x,y:u.y-0.35,t:0.7,txt:"BLOQUEIO!",col:"#ffe27a"});
     return;
   }
+  hitHeroC(u,amt,src); // espinhos do Colosso, corpo de lava do Titã
   u.hp-=amt;u.hpT=2;
   if(u.hp<=0){
+    if(!u.minion&&rebirthC(u))return; // Invocador da Fênix (fora do limite global)
     // Máx. 1 reviver por herói por onda (Fênix Imperial e CELESTIAL 4 NÃO acumulam: vale o primeiro)
     if(!u.minion&&!u.revivedWave){
       if(u.cls==="fenixI"&&!u.rebirth){
@@ -296,6 +302,7 @@ function impact(s){
   if(u&&!u.minion&&u.cls==="cacadora"&&e.markT>0&&e.hp/e.max<0.35)dmg*=1+(ABIL.cacadora.execBonus||0.25);
   if(u&&!u.minion&&u.cls==="elfa"&&e.markT>0)dmg*=1+(ABIL.elfa.markBonus||0.15);
   if(m.frost&&e.slowT>0)dmg*=1+0.5*m.frost;
+  if(u&&!u.minion)dmg*=hitMulC(u,e); // papéis das fusões (Juiz, Caçadora Boreal, Assassino Fantasma)
   if(e.shatter>0){
     e.shatter=0;
     const rMult=1+(linTier("ELEMENTAL")>=4?LINEAGE_META.ELEMENTAL.b4:0);
@@ -330,12 +337,14 @@ function impact(s){
   else if(u&&!u.minion&&ABIL[u.cls])preHitB(u,e,dmg,didCrit,ABIL[u.cls]);
   status(e,m,dmg,sch,u);hurt(e,dmg,u);
   if(u&&!u.minion&&ABIL[u.cls]){s.didCrit=didCrit;postHitB(s,u,e,dmg,m,sch,ABIL[u.cls])}
+  postHitC(s,u,e,dmg,m,sch); // papéis das fusões
   if(s.role==="M")for(const o of G.enemies)if(o!==e&&!o.dead&&Math.abs(o.col-e.col)===1&&Math.abs(o.y-e.y)<0.8){if(sch)applySchoolMark(o,sch,dmg*0.4,u);status(o,m,dmg*0.4,sch,u);hurt(o,dmg*0.4,u)}
   if(m.splash){const R=0.7+0.2*m.splash;G.arcs.push({ring:1,x:e.x,y:e.y,r:R,t:0.25,h:s.h});for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=R){if(sch)applySchoolMark(o,sch,dmg*0.5,u);status(o,m,dmg*0.5,sch,u);hurt(o,dmg*0.5,u)}}
   const extraChain=(u&&hasTag(u,"ARCANO")&&linTier("ARCANO")>=4)?1:0;
-  const chLeft=(m.chain?(m.chain+1):0)+extraChain;
+  const frc=(u&&!u.minion)?FROLE[u.cls]:null; // Arauto do Plasma: +1 salto e incendeia
+  const chLeft=(m.chain?(m.chain+1):0)+extraChain+((frc&&frc.chainPlus)||0);
   const abC=(u&&!u.minion)?ABIL[u.cls]:null; // Fase B: Caçador de Tempestades (último alvo) e Pássaro-Trovão (todos) fazem levitar na corrente
-  if(chLeft>0){let from=e,left=chLeft;const hit=new Set([e]);while(left-->0){let best=null,bd=1.9;for(const o of G.enemies){if(o.dead||hit.has(o))continue;const d=dhyp(o.x-from.x,o.y-from.y);if(d<bd){bd=d;best=o}}if(!best)break;hit.add(best);G.arcs.push({x1:from.x,y1:from.y,x2:best.x,y2:best.y,t:0.18});if(sch)applySchoolMark(best,sch,dmg*0.6,u);status(best,m,dmg*0.6,sch,u);hurt(best,dmg*0.6,u);if(abC&&abC.chainLiftAll)applyLift(best,1,dmg*0.6,sch,u,true);from=best}
+  if(chLeft>0){let from=e,left=chLeft;const hit=new Set([e]);while(left-->0){let best=null,bd=1.9;for(const o of G.enemies){if(o.dead||hit.has(o))continue;const d=dhyp(o.x-from.x,o.y-from.y);if(d<bd){bd=d;best=o}}if(!best)break;hit.add(best);G.arcs.push({x1:from.x,y1:from.y,x2:best.x,y2:best.y,t:0.18});if(sch)applySchoolMark(best,sch,dmg*0.6,u);status(best,m,dmg*0.6,sch,u);hurt(best,dmg*0.6,u);if(frc&&frc.chainBurn)status(best,{burn:1},dmg*0.6,"F",u);if(abC&&abC.chainLiftAll)applyLift(best,1,dmg*0.6,sch,u,true);from=best}
     if(abC&&abC.chainLift&&from!==e)applyLift(from,1,dmg*0.6,sch,u,true)}
   // ECO em ataques (T1 e T4)
   if(!s.isEcho&&u&&!u.minion){
