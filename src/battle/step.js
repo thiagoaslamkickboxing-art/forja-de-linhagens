@@ -104,8 +104,8 @@ function step(dt){
     G.pools=G.pools.filter(p=>p.t>0);
   }
   if(G.barriers&&G.barriers.length){
-    for(const b of G.barriers){b.t-=dt;if(b.pop>0)b.pop=Math.max(0,b.pop-dt*3);if(b.t<=0){puff(b.col,b.y,12,b.kind==="ossos"?"#e8e0cc":"#c9a06a",1.3,0.5,0.065);sfx("barrier_down")}}
-    G.barriers=G.barriers.filter(b=>b.t>0);
+    for(const b of G.barriers){if(b.pop>0)b.pop=Math.max(0,b.pop-dt*3);if(b.hitT>0)b.hitT=Math.max(0,b.hitT-dt)} // vida: quebra em hitBarrier (combat.js)
+    G.barriers=G.barriers.filter(b=>b.hp>0);
   }
   // quem bloqueia cada coluna
   // Fase B: o falcão (voador) não bloqueia; quem provoca (tauntT, totem, ABIL.taunt) recebe os golpes da coluna
@@ -148,18 +148,20 @@ function step(dt){
       e.acd-=dt;
       const canHitHero=!e.fly&&f&&e.y>=EROWS+f.r-0.3;
       const canHitWall=!canHitHero&&e.y>=WALLY-0.36;
+      const bar=!e.fly&&!canHitHero&&!canHitWall?barrierAt(e.col):null,canHitBar=!!bar&&e.y<bar.y&&e.y>=bar.y-0.55; // travado pela barreira: bate nela
       if(canHitWall&&!G.angel&&G.units.some(u=>u.cls==="arcanjo"&&!u.down)){G.angel=1;G.banner={txt:"Arcanjo!",t:1,col:"#ffe9a3"};puff(e.x,e.y,20,"#ffe9a3",2.4,0.6,0.07);hurt(e,e.hp+1);continue}
       // Golpe: a lógica não depende da animação (repetível em qualquer aparelho). O atraso até o dano vem de ENEMY_HIT_DELAY;
       // a animação (animSt/animT) é só visual.
       const strike=()=>{
-        if((canHitHero||canHitWall)&&blindMiss(e)){e.fight=0.25;return false}
+        if((canHitHero||canHitWall||canHitBar)&&blindMiss(e)){e.fight=0.25;return false}
+        if(canHitBar){e.fight=0.25;hitBarrier(bar,e);return false}
         if(canHitHero){e.fight=0.25;hitHero(taunt[e.col]||f,e.dps);return false}
         if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);if(typeof wallHitVis==="function")wallHitVis(e.col,e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return true}}
         return false;
       };
       if(e.animSt==="atk"){e.animT=(e.animT||0)+dt;if(e.animT>=(atkAn?atkAn.meta.frames.length/Math.max(1,atkAn.meta.fps):0.5)){e.animSt="walk";e.animT=0}}
       if(e.strikeT>0){e.strikeT-=dt;if(e.strikeT<=0&&strike())return}
-      else if((canHitHero||canHitWall)&&e.acd<=0){
+      else if((canHitHero||canHitWall||canHitBar)&&e.acd<=0){
         e.acd=1;e.animSt="atk";e.animT=0;
         const hd=ENEMY_HIT_DELAY[e.k]||0;
         if(hd>0)e.strikeT=hd;else if(strike())return;

@@ -51,7 +51,10 @@ const REACT_CFG2={
   areiaRad:1.5,areiaBlindDur:3.0,areiaMiss:0.35,areiaMult:0.8 // TEMPESTADE DE AREIA (lift+fract): raio 1,5, cego 3 s (35% de errar; plano: 50%, ajustado pela simulação) + 80%
 };
 // Fase B: Barreira de pedra (bloqueia a passagem na coluna; voadores passam por cima; máx. 1 por coluna)
-const BARRIER_CFG={dur:3.0,ahead:1.0}; // ahead: fileiras à frente da formação onde a barreira surge (y = EROWS − ahead)
+// Tem vida: o inimigo travado bate nela (mesmo dano que daria num herói; chefe × bossMul) até quebrar. Some no fim da onda.
+// hpMul: vida = hpMul × PV máx. de quem criou (totem: PV do herói dono). bone: ossos = bone × PV máx. do inimigo morto.
+const BARRIER_CFG={ahead:1.0,bossMul:2,bone:0.3,
+  hpMul:{montanha:0.8,behemoth:1.0,guardiaoM:0.6,xamaP:1.6,terraD:1.5}}; // ahead: fileiras à frente da formação (y = EROWS − ahead)
 // Habilidades editáveis dos 48 heróis-base (role: SUP/ARM/INV/CAT/V/A/M)
 const ABIL={
   // 6 SUPORTES (SUP)
@@ -122,7 +125,7 @@ const ABIL={
   sapadora:  {role:"ARM",trigs:["AO_INVOCAR"],trap:"areia_movedica",trapCd:8.0,trapMax:2,dmgPct:0.55,slowF:0.50,slowDur:2.5,rad:1.0,desc:"Planta areia movediça (máx. 2): lentidão 50% e Fratura em área."},
   geomante:  {role:"M",trigs:["PASSIVA"],everyN:4,nKind:"quake",dmgPct:1.1,rad:1.3,stunDur:0.6,desc:"A cada 4 ataques: terremoto em raio 1,3 (110% + stun 0,6 s)."},
   xamaP:     {role:"INV",trigs:["AO_INVOCAR"],minion:"totem",mHp:0.9,mDmg:0,mRate:0,barrierCd:10,desc:"Invoca 1 Totem parado até o fim da onda: provoca a coluna e ergue Barreira de pedra nela a cada 10 s."},
-  montanha:  {role:"SUP",trigs:["AURA","AO_INVOCAR"],auraShield:0.03,barrierAll:BARRIER_CFG.dur,desc:"Aura: escudo de 3% PV/s nos adjacentes (conta no teto de cura); ao invocar, Barreira de pedra em todas as colunas."},
+  montanha:  {role:"SUP",trigs:["AURA","AO_INVOCAR"],auraShield:0.03,barrierAll:1,desc:"Aura: escudo de 3% PV/s nos adjacentes (conta no teto de cura); ao invocar, Barreira de pedra em todas as colunas."},
   // 21 GUERREIROS DE NÍVEL 4 (habilidades únicas fortes, recalibradas)
   dragao:    {role:"V",trigs:["AO_INVOCAR","ECO"],dmgPct:0.95,targets:4,burnDur:3.0,echoEvery:5,echoPct:0.4,rad:1.2,desc:"Ao surgir: labareda queima 4 alvos (95%); a cada 5 ataques, Eco 40% em área."},
   glacial:   {role:"V",trigs:["AURA","ULTIMO_SUSPIRO"],auraDr:0.15,dmgPct:1.6,rad:1.8,slowF:0.55,slowDur:3.0,stunDur:1.0,desc:"Aura: -15% dano sofrido nos adjacentes; Suspiro: avalanche (160% + slow + stun)."},
@@ -162,7 +165,7 @@ const ABIL={
   guardiaoM: {role:"V",trigs:["PASSIVA"],hpMul:0.40,barrierCd:12,desc:"+40% de vida; Barreira de pedra na própria coluna a cada 12 s."},
   // Fase B — nível 4 (habilidades únicas fortes)
   roc:       {role:"V",trigs:["AO_INVOCAR","PASSIVA"],dmgPct:0.8,gust:0.8,diveCd:5,diveDmg:1.2,desc:"Ao invocar: rajada que empurra e faz levitar todos (80%); a cada 5 s, mergulho na coluna mais cheia (120% + Levitar)."},
-  behemoth:  {role:"V",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],hpMul:0.60,barrierAll:BARRIER_CFG.dur,deathQuake:1.0,dmgPct:1.2,desc:"+60% de vida; ao invocar, Barreira de pedra em todas as colunas; último suspiro: terremoto global (120% + stun 1 s)."},
+  behemoth:  {role:"V",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],hpMul:0.60,barrierAll:1,deathQuake:1.0,dmgPct:1.2,desc:"+60% de vida; ao invocar, Barreira de pedra em todas as colunas; último suspiro: terremoto global (120% + stun 1 s)."},
   farao:     {role:"M",trigs:["PASSIVA"],stormCd:6,stormDmg:1.0,desc:"A cada 6 s: Tempestade de Areia na coluna mais cheia, sem precisar dos dois status (100%)."},
   ifrit:     {role:"V",trigs:["PASSIVA"],forceLift:true,desc:"Os ataques aplicam Levitar e queimadura juntos (Tornado de Fogo frequente)."},
   wyrm:      {role:"M",trigs:["PASSIVA"],everyN:4,nKind:"nevasca",dmgPct:1.0,desc:"A cada 4 ataques: sopro com Nevasca garantida no alvo (100%)."},
@@ -175,7 +178,7 @@ const ABIL={
   colossoOuro:{role:"SUP",trigs:["AURA","AO_INVOCAR"],auraShield:0.03,purify:true,desc:"Aura: escudo de 3% PV/s nos adjacentes (teto de cura); ao invocar, purifica os aliados."},
   tartaruga: {role:"V",trigs:["AURA","PASSIVA"],hpMul:0.70,taunt:true,auraHeal:0.04,desc:"+70% de vida; provoca a coluna; a ilha nas costas cura 4% PV/s dos adjacentes (teto de cura)."},
   golemT:    {role:"V",trigs:["PASSIVA"],everyN:4,nKind:"stomp",dmgPct:1.0,rad:1.3,stunDur:0.6,desc:"A cada 4 ataques: pisada elétrica em área (100% + stun 0,6 s + Fratura)."},
-  cripta4:   {role:"V",trigs:["PASSIVA"],boneDur:2.0,desc:"Inimigos mortos viram Barreira de ossos por 2 s na coluna deles."},
+  cripta4:   {role:"V",trigs:["PASSIVA"],desc:"Inimigos mortos viram Barreira de ossos (30% do PV deles) na coluna deles."},
   // 6 DEUSES DE NÍVEL 5 (habilidade divina AO_INVOCAR global + 1 passiva forte; respeitam teto 8% PV/s e 1 reviver/onda)
   solD:      {role:"SUP",trigs:["AO_INVOCAR","AURA"],dmgPct:1.35,markDur:5.0,globalDmg:0.12,globalSpd:0.10,globalHeal:0.04,desc:"Ao invocar: Alvorada global (135% + Lumen + Marca 5 s + cura aliados). Passiva: todos aliados +12% dano, +10% vel. e cura 4% PV/s (teto 8%/s)."},
   infernoD:  {role:"V",trigs:["AO_INVOCAR","ECO"],dmgPct:1.55,burnDur:4.0,knock:0.6,echoEvery:4,echoPct:0.55,rad:2.1,reactBonus:0.25,desc:"Ao invocar: Cataclismo global (155% + burn + empurrão). Passiva: a cada 4 ataques, explosão flamejante (55%, raio 2,1) e +25% dano em VAPOR/PRAGA."},
@@ -185,7 +188,7 @@ const ABIL={
   abismoD:   {role:"V",trigs:["AO_INVOCAR","MARCA"],dmgPct:1.25,markDur:4.5,markChance:0.50,execTh:0.15,desc:"Ao invocar: Fenda do Vazio global (125% + Umbra + Marca 4,5 s + fraqueza em todos). Passiva: golpes aplicam Umbra + 50% Marca e executam inimigos comuns <15% PV."},
   // Fase B — Deuses de Ar e Terra
   ventosD:   {role:"M",trigs:["AO_INVOCAR","AURA"],dmgPct:1.15,gust:1.0,globalDodge:0.15,desc:"Ao invocar: vendaval global (115% + empurra 1,0 + Levitar em todos). Passiva: todos os aliados têm 15% de esquiva."},
-  terraD:    {role:"V",trigs:["AO_INVOCAR","AURA"],dmgPct:1.15,barrierAll:5.0,quakeAll:1.0,globalDr:0.15,desc:"Ao invocar: Barreira de pedra em todas as colunas por 5 s + terremoto global (115% + stun 1 s). Passiva: todos os aliados sofrem −15% de dano."}
+  terraD:    {role:"V",trigs:["AO_INVOCAR","AURA"],dmgPct:1.15,barrierAll:1,quakeAll:1.0,globalDr:0.15,desc:"Ao invocar: Barreira de pedra em todas as colunas (vida 1,5× a dele) + terremoto global (115% + stun 1 s). Passiva: todos os aliados sofrem −15% de dano."}
 };
 // Linhagens editáveis: limiares [2, 3, 4] heróis DIFERENTES em campo
 const LINEAGE_META={

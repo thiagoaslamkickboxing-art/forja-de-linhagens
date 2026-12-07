@@ -17,10 +17,10 @@ const SFX_FILE_VOL={
 const SFX_ALIAS={
   arrow:"atk_arrow",slash:"atk_melee",fire:"atk_fire",ice:"atk_ice",bolt:"atk_storm",venom:"atk_nature",dark:"atk_shadow",holy:"atk_light",plain:"atk_melee",
   fuse:"merge_t2",divine:"merge_god",discover:"discovery",wave:"wave_start",leak:"wall_hit",no:"deny",roar:"boss_in",heal:"fx_buff",
-  ui_tap:"click",ui_tab:"click",card_flip:"rarity_c",buy:"coin",lvup:"levelup"
+  barrier_hit:"fx_fract",ui_tap:"click",ui_tab:"click",card_flip:"rarity_c",buy:"coin",lvup:"levelup"
 };
 // Intervalo mínimo entre disparos iguais (ms) e limite de cópias simultâneas
-const SFX_GAP={fx_burn:220,fx_frost:220,fx_slow:220,fx_stun:200,fx_poison:220,fx_weaken:250,fx_knock:200,fx_crit:90,fx_mark:250,fx_lift:220,fx_fract:220,barrier_up:120,barrier_down:150,trap_set:150,trap_hit:90,prep_tick:300,click:50,wall_hit:120,hero_ko:150};
+const SFX_GAP={fx_burn:220,fx_frost:220,fx_slow:220,fx_stun:200,fx_poison:220,fx_weaken:250,fx_knock:200,fx_crit:90,fx_mark:250,fx_lift:220,fx_fract:220,barrier_up:120,barrier_down:150,barrier_hit:140,trap_set:150,trap_hit:90,prep_tick:300,click:50,wall_hit:120,hero_ko:150};
 const SFX_MAX_INST=4;
 // Sons grandes abaixam a música por um instante
 const SFX_DUCK={merge_t3:900,merge_t4:1300,merge_god:1800,boss_in:1100,meteor:1000,rarity_l:1100,rarity_s:1400};

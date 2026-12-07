@@ -116,7 +116,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 | ventosD | Deusa dos Ventos | W | WW, GW, LW, RW, SW |
 | terraD | Deus da Montanha | T | TT, FT, NT, TW |
 
-- 36 duplas: as 21 antigas iguais; as 15 da Fase B acrescentadas. **ventosD:** ao invocar, vendaval global (115% + empurra 1,0 + Levitar); aliados com 15% de esquiva. **terraD:** ao invocar, Barreira em todas as colunas por 5 s + terremoto global (115% + stun 1 s); aliados com −15% de dano sofrido. Sem vídeo ainda (cai na revelação animada). Teste: `?god=ventosD` e `?god=terraD`.
+- 36 duplas: as 21 antigas iguais; as 15 da Fase B acrescentadas. **ventosD:** ao invocar, vendaval global (115% + empurra 1,0 + Levitar); aliados com 15% de esquiva. **terraD:** ao invocar, Barreira em todas as colunas (vida 1,5× a dele) + terremoto global (115% + stun 1 s); aliados com −15% de dano sofrido. Sem vídeo ainda (cai na revelação animada). Teste: `?god=ventosD` e `?god=terraD`.
 
 - Arte única e sem variantes de raridade (exibidos como “Divino”). Máximo de 2 Deuses em campo (`BAL.maxGods`, em `src/data/combat.js`; era 1 até 06/12/2026). As auras globais somam até o teto de `field.js` (velocidade 65%, dano 55%, redução de dano 40%, esquiva 30%); a cura global respeita o teto de cura.
 - **Simulação 1 × 2 Deuses** (06/12/2026; bot `DET=1`, 10 partidas por cenário, deck automático nível 7, Deuses colocados no início com `post`; vitória / onda média):
@@ -161,7 +161,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
   - fract + burn → **MAGMA** (poça de lava por 3 s: 25% do dano por segundo a quem pisar; remove a fract)
   - lift + fract → **TEMPESTADE DE AREIA** (raio 1,5: cego por 3 s, 35% de errar em herói e muralha (plano: 50%) + 80%)
   - Som e efeito provisórios: os de VAPOR, ESTILHAÇAR, PRAGA e ECLIPSE.
-- **Barreira de pedra (`BARRIER_CFG`, `addBarrier`):** muro na coluna, 1 fileira à frente da formação, por 3 s; inimigos de chão param nela e não a atacam; voadores passam; no máximo 1 por coluna (a nova renova a duração). Criada por montanha, totem, guardiaoM, behemoth, terraD e (ossos, 2 s) cripta4.
+- **Barreira de pedra (`BARRIER_CFG`, `addBarrier`, `hitBarrier`):** muro na coluna, 1 fileira à frente da formação, **com vida**. Inimigos de chão param nela e batem (o mesmo `e.dps` que dariam num herói; chefe ×2) até quebrar; voadores passam. Some ao quebrar ou no fim da onda. No máximo 1 por coluna: a nova só substitui a de pé se tiver mais vida, e as fontes periódicas (totem, guardiaoM) só reconstroem coluna sem barreira. Vida = `BARRIER_CFG.hpMul` × PV máx. de quem criou: montanha 0,8 · behemoth 1,0 · guardiaoM 0,6 · totem do xamaP 1,6 (PV do dono) · terraD 1,5; ossos do cripta4 = 0,3 × PV do inimigo morto. Desenho: barra de vida curta e 3 estágios de rachadura; som `barrier_hit`.
 - **Esquiva, escudo e provocação (Fase B):** esquiva própria + aura/global, teto de 50%; escudo de pedra absorve dano, consome o orçamento do teto de cura e tem teto de 30% da vida; quem provoca (tauntT, totem, tartaruga) recebe os golpes da coluna, mas quem bloqueia a passagem continua sendo o herói da frente.
 - **Habilidades:** objeto `ABIL` (uma por herói-base; únicas e mais fortes nos níveis 4 e 5).
 - **Reações elementais** (cooldown 1 s por inimigo):

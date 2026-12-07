@@ -5,7 +5,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'data', 'heroes.js'), 'utf8') + ';ROSTER';
 const TIER = +(process.env.TIER || 4);
-const IDS_T = vm.runInNewContext(src, {}).filter(r => r[1] === TIER).map(r => r[0]);
+const IDS_T = vm.runInNewContext(src, { dpow: Math.pow }).filter(r => r[1] === TIER).map(r => r[0]);
 const N = +(process.env.N || 6), ids = process.env.IDS ? process.env.IDS.split(',') : IDS_T;
 const jobs = ids.map(id => ({ id, endless: true, n: N, owned: ['piro'], deck: ['piro'], lv: 1, plvl: 30, gods: false, keep: 99, policy: 'good', seed0: 4000,
   post: `G.units=[];for(let c=0;c<5;c++)addUnit(${JSON.stringify(id)},c,0,"L",1.5);G.gold=-1e12;` }));

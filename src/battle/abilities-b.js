@@ -88,7 +88,7 @@ function summonB(u,ab,d,dm){
   const c=u.cls;
   if(c==="djinn")sweepColumnB(u,u.col,d);
   else if(ab.tauntDur){u.tauntT=ab.tauntDur;G.floats.push({x:u.x,y:u.y-0.45,t:0.9,txt:"PROVOCAR!",col:"#c48a4a"})}
-  if(ab.barrierAll)addBarrierAll(ab.barrierAll);
+  if(ab.barrierAll)addBarrierAll(barrierHpOf(u));
   if(ab.gust){ // rajada global: empurra e faz levitar
     for(const e of[...G.enemies])if(!e.dead){if(!e.boss)e.y=Math.max(-0.5,e.y-ab.gust);applyLift(e,1,d,"W",u,true);hurt(e,d,u)}
     G.flash=0.12;sfx("fx_knock");
@@ -122,7 +122,7 @@ function onEnemyDeathB(e){
     const ab=ABIL.silfide,tg=G.enemies.filter(o=>o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=2.5).sort((a,b)=>dhyp(a.x-e.x,a.y-e.y)-dhyp(b.x-e.x,b.y-e.y)).slice(0,ab.jump||2);
     for(const o of tg){G.arcs.push({x1:e.x,y1:e.y,x2:o.x,y2:o.y,t:0.18});o.poisS=Math.min(5,Math.max(o.poisS,e.poisS||1));o.poisD=Math.max(o.poisD,e.poisD);o.poisT=Math.max(o.poisT,4*durMult())}
   }
-  if(crip&&!e.fly)addBarrier(e.col,(ABIL.cripta4.boneDur||2),Math.max(0.3,e.y),"ossos");
+  if(crip&&!e.fly)addBarrier(e.col,(e.max||0)*BARRIER_CFG.bone,Math.max(0.3,e.y),"ossos");
 }
 // Por quadro, para cada herói/lacaio vivo (step). Retorna true se o lacaio não ataca (totem).
 function stepUnitB(u,dt){
@@ -131,13 +131,13 @@ function stepUnitB(u,dt){
   if(u.minion){
     if(u.mKind!=="totem")return false;
     const ab=ABIL[u.cls];
-    if(G.inWave&&ab&&ab.barrierCd){u.bt=(u.bt==null?0:u.bt)-dt;if(u.bt<=0){u.bt=ab.barrierCd;addBarrier(u.col,BARRIER_CFG.dur)}}
+    if(G.inWave&&ab&&ab.barrierCd){u.bt=(u.bt==null?0:u.bt)-dt;if(u.bt<=0){u.bt=ab.barrierCd;if(!barrierAt(u.col))addBarrier(u.col,barrierHpOf(u))}}
     return true;
   }
   const ab=ABIL[u.cls];if(!ab)return false;
   if(ab.auraShield){u.sk=(u.sk==null?1:u.sk)-dt;if(u.sk<=0){u.sk=1;for(const o of G.units)if(!o.down&&!o.minion&&o!==u&&Math.abs(o.col-u.col)+Math.abs(o.r-u.r)===1){if(shieldHero(o,o.mhp*ab.auraShield)>0)mote(o.x,o.y-0.1,0,-0.5,0.45,"#e0b27a",0.04)}}}
   if(!G.inWave||!G.enemies.length)return false;
-  if(ab.barrierCd){u.bt=(u.bt==null?ab.barrierCd:u.bt)-dt;if(u.bt<=0){u.bt=ab.barrierCd;addBarrier(u.col,BARRIER_CFG.dur)}}
+  if(ab.barrierCd){u.bt=(u.bt==null?ab.barrierCd:u.bt)-dt;if(u.bt<=0){u.bt=ab.barrierCd;if(!barrierAt(u.col))addBarrier(u.col,barrierHpOf(u))}}
   if(ab.diveCd){u.dv=(u.dv==null?ab.diveCd:u.dv)-dt;if(u.dv<=0){u.dv=ab.diveCd;const col=fullestColB();if(col>=0){const d=st(u).dmg*(ab.diveDmg||1.2);G.arcs.push({beam:1,x:col,y:EROWS,t:0.35,max:0.35});for(const o of[...G.enemies])if(!o.dead&&o.col===col){applyLift(o,1,d,"W",u,true);hurt(o,d,u)}sfx("fx_knock")}}}
   if(ab.stormCd){u.sd=(u.sd==null?ab.stormCd:u.sd)-dt;if(u.sd<=0){u.sd=ab.stormCd;const col=fullestColB(),lead=col>=0?leadInColB(col):null;if(lead){lead.reactCd=REACT_CFG.cd;reactSandstorm(lead,st(u).dmg*(ab.stormDmg||1),u,reactMul())}}}
   return false;

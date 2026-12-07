@@ -55,13 +55,14 @@ function noise(dur,vol,freq,kind,delay){
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   n.connect(f);f.connect(g);g.connect(master);n.start(t);n.stop(t+dur+0.02);
 }
-const GAP={arrow:70,slash:70,fire:90,ice:80,bolt:80,venom:90,dark:90,holy:90,plain:90,death:60,ui_tap:60,ui_tab:60,card_flip:50,coin:40,chest_shake:70};
+const GAP={barrier_hit:140,arrow:70,slash:70,fire:90,ice:80,bolt:80,venom:90,dark:90,holy:90,plain:90,death:60,ui_tap:60,ui_tab:60,card_flip:50,coin:40,chest_shake:70};
 function sfx(k){
   if(!AC||muted||AC.state!=="running")return;
   const now=performance.now();if(now-(lastS[k]||0)<(GAP[k]||0))return;lastS[k]=now;
   if(window.AUDIO&&(k==="divine"||k==="rarity_s"||k==="rarity_l"||k==="roar"))window.AUDIO.duckPulse(k==="divine"?1600:950,0.22);
   if(sfxFilePlay(k))return; // arquivo em public/sfx/<k>.m4a tem prioridade (sfx-files.js)
   try{switch(k){
+    case"barrier_hit":noise(0.08,0.22,700,"lowpass");tone("triangle",160,90,0.07,0.06);break;
     case"arrow":noise(0.09,0.25,2600);tone("triangle",900,500,0.06,0.08);break;
     case"slash":noise(0.07,0.3,1700);break;
     case"fire":noise(0.2,0.3,500,"lowpass");tone("sawtooth",190,80,0.18,0.07);break;

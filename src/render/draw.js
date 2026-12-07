@@ -31,16 +31,30 @@ function draw(){
     ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(x,y,r,r*0.42,0,0,7);ctx.fill();ctx.restore();
   }
   if(G.barriers)for(const b of G.barriers){
-    const[x,y]=P2(b.col,b.y),s=sc(b.y),al=Math.min(1,b.t/0.45),w=cw*0.82*s*(1+b.pop*0.15),h=fh*0.42*s,bone=b.kind==="ossos";
-    if(!bone&&FXIMG.barreira){const im=FXIMG.barreira,k=(w*1.1)/im.width,iw=im.width*k,ih=im.height*k;ctx.save();ctx.globalAlpha=al;ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(x,y+h*0.1,w*0.55,h*0.22,0,0,7);ctx.fill();ctx.drawImage(im,x-iw/2,y-ih*0.85,iw,ih);ctx.restore();continue}
-    ctx.save();ctx.globalAlpha=al;
-    ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(x,y+h*0.12,w*0.55,h*0.22,0,0,7);ctx.fill();
-    ctx.fillStyle=bone?"#d9cfb4":"#a8743c";ctx.strokeStyle=bone?"#5a5040":"#3a2410";ctx.lineWidth=2;
-    rr(x-w/2,y-h,w,h,Math.min(6,h*0.25));ctx.fill();ctx.stroke();
-    ctx.fillStyle=bone?"#efe8d4":"#c48a4a";for(let i=0;i<3;i++){rr(x-w/2+3+i*(w-6)/3,y-h+3,(w-6)/3-3,h*0.38,3);ctx.fill()}
-    ctx.strokeStyle=bone?"#6a604c":"#4a2c12";ctx.lineWidth=1.3;ctx.beginPath();
-    ctx.moveTo(x-w*0.18,y-h*0.95);ctx.lineTo(x-w*0.08,y-h*0.55);ctx.lineTo(x-w*0.2,y-h*0.2);
-    ctx.moveTo(x+w*0.22,y-h*0.8);ctx.lineTo(x+w*0.12,y-h*0.45);ctx.lineTo(x+w*0.25,y-h*0.1);ctx.stroke();
+    const[x0,y]=P2(b.col,b.y),s=sc(b.y),w=cw*0.82*s*(1+b.pop*0.15),h=fh*0.42*s,bone=b.kind==="ossos";
+    const fr=b.max>0?Math.max(0,Math.min(1,b.hp/b.max)):1,stage=fr>0.66?0:fr>0.33?1:2; // 3 estágios de rachadura
+    const x=x0+(b.hitT>0?(Math.random()-0.5)*w*0.06:0); // tremida ao apanhar (só visual)
+    let top=y-h;
+    if(!bone&&FXIMG.barreira){const im=FXIMG.barreira,k=(w*1.1)/im.width,iw=im.width*k,ih=im.height*k;ctx.save();ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(x,y+h*0.1,w*0.55,h*0.22,0,0,7);ctx.fill();ctx.drawImage(im,x-iw/2,y-ih*0.85,iw,ih);ctx.restore();top=y-ih*0.85}
+    else{
+      ctx.save();
+      ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(x,y+h*0.12,w*0.55,h*0.22,0,0,7);ctx.fill();
+      ctx.fillStyle=bone?"#d9cfb4":"#a8743c";ctx.strokeStyle=bone?"#5a5040":"#3a2410";ctx.lineWidth=2;
+      rr(x-w/2,y-h,w,h,Math.min(6,h*0.25));ctx.fill();ctx.stroke();
+      ctx.fillStyle=bone?"#efe8d4":"#c48a4a";for(let i=0;i<3;i++){rr(x-w/2+3+i*(w-6)/3,y-h+3,(w-6)/3-3,h*0.38,3);ctx.fill()}
+      ctx.restore();
+    }
+    if(stage>0){ // rachaduras por cima (sprite ou desenho)
+      ctx.save();ctx.strokeStyle=bone?"#4a4234":"#2a1808";ctx.lineWidth=Math.max(1.2,1.6*s);ctx.lineCap="round";ctx.beginPath();
+      ctx.moveTo(x-w*0.18,y-h*0.95);ctx.lineTo(x-w*0.08,y-h*0.55);ctx.lineTo(x-w*0.2,y-h*0.2);
+      if(stage>1){ctx.moveTo(x+w*0.22,y-h*0.8);ctx.lineTo(x+w*0.12,y-h*0.45);ctx.lineTo(x+w*0.25,y-h*0.1);ctx.moveTo(x-w*0.08,y-h*0.55);ctx.lineTo(x+w*0.12,y-h*0.45)}
+      ctx.stroke();ctx.restore();
+    }
+    // barra de vida curta acima da pedra
+    const bw=w*0.62,bh=Math.max(3,4*s),bx=x0-bw/2,by=top-bh-3;
+    ctx.save();ctx.fillStyle="#000a";ctx.fillRect(bx-1,by-1,bw+2,bh+2);
+    ctx.fillStyle=bone?"#e8e0cc":fr>0.33?"#e0b27a":"#ff7a4a";ctx.fillRect(bx,by,bw*fr,bh);
+    if(b.hitT>0){ctx.fillStyle="#fff8";ctx.fillRect(bx,by,bw*fr,bh)}
     ctx.restore();
   }
   // prévia da próxima onda

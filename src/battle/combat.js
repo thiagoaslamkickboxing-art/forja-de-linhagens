@@ -123,19 +123,33 @@ function addMagmaPool(col,y,dps,dur,u,owner){
   if(G.decals.length<40)G.decals.push({x:col,y:y+0.1,t:dur,el:"fire",r:0.34});
   return p;
 }
-// Barreira de pedra: no máx. 1 por coluna (a nova renova a duração da existente)
-function addBarrier(col,dur,y,kind){
-  if(!G||col<0||col>=LANES||(G.blocked&&G.blocked.has(col)))return null;
+// Barreira de pedra com vida: no máx. 1 por coluna. Some ao quebrar ou no fim da onda.
+// Se já houver uma de pé na coluna, a nova só a substitui quando tem mais vida (nunca "cura" a existente).
+function addBarrier(col,hp,y,kind){
+  if(!G||col<0||col>=LANES||(G.blocked&&G.blocked.has(col))||!(hp>0))return null;
   const B=G.barriers||(G.barriers=[]);
-  const ex=B.find(b=>b.col===col);
-  if(ex){ex.t=Math.max(ex.t,dur);ex.max=Math.max(ex.max,ex.t);return ex}
-  const b={col,y:y!=null?y:EROWS-BARRIER_CFG.ahead,t:dur,max:dur,kind:kind||"pedra",pop:1};
+  const ex=B.find(b=>b.col===col&&b.hp>0);
+  if(ex){if(hp>ex.hp){ex.hp=hp;ex.max=hp;ex.kind=kind||"pedra";ex.pop=1}return ex}
+  const b={col,y:y!=null?y:EROWS-BARRIER_CFG.ahead,hp,max:hp,kind:kind||"pedra",pop:1,hitT:0};
   B.push(b);
   puff(col,b.y,10,kind==="ossos"?"#e8e0cc":"#c48a4a",1.4,0.45,0.06);sfx("barrier_up");
   return b;
 }
-function addBarrierAll(dur){for(let c=0;c<LANES;c++)addBarrier(c,dur)}
-function barrierAt(col){const B=G&&G.barriers;if(!B||!B.length)return null;for(const b of B)if(b.col===col&&b.t>0)return b;return null}
+function addBarrierAll(hp){for(let c=0;c<LANES;c++)addBarrier(c,hp)}
+function barrierAt(col){const B=G&&G.barriers;if(!B||!B.length)return null;for(const b of B)if(b.col===col&&b.hp>0)return b;return null}
+// Vida da barreira criada por um herói (BARRIER_CFG.hpMul por classe; totem usa o PV do dono)
+function barrierHpOf(u){
+  if(!u)return 0;const src=u.minion&&u.owner?u.owner:u;
+  const k=BARRIER_CFG.hpMul[src.cls];return (k==null?0.6:k)*(src.mhp||0);
+}
+// Inimigo travado bate na barreira (dano = o que daria num herói; chefe × bossMul)
+function hitBarrier(b,e){
+  if(!b||!(b.hp>0))return; // já quebrou (golpe atrasado por ENEMY_HIT_DELAY)
+  const d=(e.dps||0)*(e.boss?BARRIER_CFG.bossMul:1);
+  b.hp-=d;b.hitT=0.18;
+  if(b.hp<=0){b.hp=0;puff(b.col,b.y,14,b.kind==="ossos"?"#e8e0cc":"#c9a06a",1.5,0.55,0.07);sfx("barrier_down");G.shake=Math.max(G.shake,0.1)}
+  else sfx("barrier_hit");
+}
 // Cegueira (TEMPESTADE DE AREIA): chance de errar o ataque em herói e muralha
 function blindMiss(e){
   if(!(e.blindT>0)||!(rnd()<REACT_CFG2.areiaMiss))return false;
