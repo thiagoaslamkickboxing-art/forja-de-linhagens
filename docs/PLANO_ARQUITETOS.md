@@ -88,6 +88,25 @@ Status: **rascunho para o Thiago revisar**. Nada foi implementado.
 - **Barreira mais próxima** (`BARRIER_CFG.ahead` 1,0 → 0,35): com a vida, o inimigo parado a 1 fileira ficava fora do alcance da Vanguarda e a onda travava.
 - **Pendente para a etapa 6:** Terra, Natureza e Raio quase não melhoram do nível 1 para o 10 no bot. No nível 1, a vitória média dos 8 fica entre 40% e 66%.
 
+**Ajustes feitos na etapa 6 (07/12/2026, bot `DET=1`):**
+- **Sobrecarga:** velocidade de ataque ×2 → ×1,6. Raio em cadeia 0,7× → 0,4× a vida-base. Passiva +5% → +3%.
+  - O dano do raio em cadeia é o que mais pesava: sem ele, a Fenda cai de 18,3 para 14,3 ondas.
+  - Fenda, nível 1 / 10: 18,3/18,3 → 17,1/15,3 ondas. Média dos 8 Arquitetos: ~14,9 no nível 1 e ~16,5 no nível 10.
+- **Bastião:** vida da barreira 2× → 2,5× um inimigo comum; tremor 0,9× → 1,2×.
+- **Santuário:** cura 30% → 35% (40% no marco 4).
+- **Fenda por Arquiteto, nível 1 / 10, em ondas:**
+
+  | Arquiteto | F | G | L | N | R | S | T | W |
+  |---|---|---|---|---|---|---|---|---|
+  | Nível 1 | 15,3 | 13,4 | 13,1 | 13,2 | 17,1 | 16,7 | 14,3 | 14,7 |
+  | Nível 10 | 16,8 | 16,8 | 13,7 | 14,2 | 15,3 | 17,7 | 15,4 | 18,8 |
+
+- **Restos:**
+  - A Aurora (L) é a mais fraca e quase não cresce com o nível. O bot só a usa com alguém abatido ou abaixo de 50% da vida, então a medida subestima a Aurora.
+  - O Raio ainda fica cerca de 15% acima no nível 1.
+- **Campanha:** recalibrada junto, com `REALM_MULT` e `BOSS_STAGE` (ver GDD §6).
+- **`ARCH_XP`:** mantido.
+
 ### 2.3 Save (v10)
 - **Campos novos:** `P.arch = {own:{F:{lv:1,xp:0}}, sel:"F"}` e `P.decks[i].arch` (padrão: `P.arch.sel`).
 - **Migração v9→v10:**
@@ -170,7 +189,7 @@ Status: **rascunho para o Thiago revisar**. Nada foi implementado.
 | 3 | **Sistema de Arquitetos na batalha**: `ARCH`, `archCast`, HUD, replay, PvP e remoção das ordens. Arquiteto de Fogo equipado por padrão, ainda sem aba | 1 (o de Terra usa a barreira) | alto: mexe na batalha toda |
 | 4 | **Save v10 + aba + evolução + deck**; missões, conquistas, desafios, tutorial, código de deck | 3 | alto: save |
 | 5 | **Habilidades das fusões** (aprovadas na etapa 2) — feita: `FROLE` + `battle/abilities-c.js` | 2 | médio: balanceamento |
-| 6 | **Balanceamento geral no bot** (`DET=1`, antes/depois): vitória por reino, Infinito ~14 ondas, níveis 4 ±15%, Arquitetos entre si | 3–5 | — |
+| 6 | **Balanceamento geral no bot** (`DET=1`, antes/depois): vitória por reino, Infinito ~14 ondas, níveis 4 ±15%, Arquitetos entre si — feita: `REALM_MULT`, `BOSS_STAGE` e Arquitetos (ver 2.2 e GDD §6) | 3–5 | — |
 | 7 | **GDD:** seção nova "Arquitetos", §11 (mapa), §14 (repetível), versão do save; prompts de arte dos 8 Arquitetos | 6 | — |
 
 ## 6. Verificação

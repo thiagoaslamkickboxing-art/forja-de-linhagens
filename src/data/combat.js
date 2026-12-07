@@ -14,14 +14,19 @@ BAL.maxGods=2;
 const ENEMY_HIT_DELAY={g:0.25};
 const ENDLESS={hp0:2.06,g1:1.35,e1:30,g2:1.16,e2:Infinity,g3:1.16,d0:1.54,dg:1.15,bossHp:0.42};
 // Multiplicador editável de HP e dano dos inimigos por reino (R1..R6)
+// 07/12/2026 (etapa 6): o bot media o reino errado (índice 1..6 em vez de 0..5). Recalibrado com o índice certo:
+// era 0,45/0,64/0,83/1,30/1,22/2,35. R1 calibrado para cartas no nível 1 (chefe ~70%), não para o bot (nível 4).
 const REALM_MULT=[
-  {hp:0.45,d:0.45}, // R1 - Clareira dos Vaga-lumes
-  {hp:0.64,d:0.64}, // R2 - Pântano Sussurrante
+  {hp:0.60,d:0.60}, // R1 - Clareira dos Vaga-lumes
+  {hp:1.04,d:1.04}, // R2 - Pântano Sussurrante
   {hp:0.83,d:0.83}, // R3 - Ruínas de Areia
-  {hp:1.30,d:1.30}, // R4 - Passo Gelado
-  {hp:1.22,d:1.22}, // R5 - Forja Vulcânica
+  {hp:1.80,d:1.80}, // R4 - Passo Gelado
+  {hp:1.80,d:1.80}, // R5 - Forja Vulcânica
   {hp:2.35,d:2.35}  // R6 - Portões do Abismo
 ];
+// Fase de chefe da campanha (10/10): ramp = multiplica a fase inteira; hp/dps = só o chefe (src/meta/stages.js)
+// ramp 1,38→1,05 em 07/12/2026: o bot morria nas ondas 6–7 da fase 10, antes do chefe (R4–R6 em 0%).
+const BOSS_STAGE={ramp:1.05,hp:1.65,dps:1.45};
 const ET={
  g:{n:"soldado",hp:1,dps:1,spd:0.55,sz:1,wall:5,gold:1},
  r:{n:"batedor",hp:0.55,dps:0.7,spd:1.0,sz:0.88,wall:3,gold:1},

@@ -29,10 +29,10 @@ function checkStar3(o,g){
 function deckSchools(){return new Set(P.deck.map(id=>C[id]&&C[id].s).filter(Boolean)).size}
 function makeStage(r,s,hard){
   const rm=REALMS[r],type=stageType(s),waves=stageWaves(s);
-  const stageRamp=Math.pow(1.09,s-5.5)*1.193*(type==="elite"?0.93:type==="treasure"?1.12:type==="boss"?1.38:1);
+  const stageRamp=Math.pow(1.09,s-5.5)*1.193*(type==="elite"?0.93:type==="treasure"?1.12:type==="boss"?BOSS_STAGE.ramp:1);
   const factor=PH_HP[r]*stageRamp;
   const affix=type==="elite"?AFF[(r*3+(s===4?0:2))%AFF.length]:null;
   const chal=type==="challenge"?CHALLENGES[r%CHALLENGES.length]:null;
-  return{r,s,hard:!!hard,endless:false,key:stageKey(r,s,hard),n:rm.n+" "+s+"/10"+(hard?" (Difícil)":""),rn:rm.n,th:rm.th,type,waves,factor,hpFactor:factor*(hard?1.8:1),bossHpMult:type==="boss"?1.65:1,bossDpsMult:type==="boss"?1.45:1,affix,chal,star3:star3For(r,s,waves,chal)};
+  return{r,s,hard:!!hard,endless:false,key:stageKey(r,s,hard),n:rm.n+" "+s+"/10"+(hard?" (Difícil)":""),rn:rm.n,th:rm.th,type,waves,factor,hpFactor:factor*(hard?1.8:1),bossHpMult:type==="boss"?BOSS_STAGE.hp:1,bossDpsMult:type==="boss"?BOSS_STAGE.dps:1,affix,chal,star3:star3For(r,s,waves,chal)};
 }
 function makeEndless(){return{r:6,s:0,hard:false,endless:true,key:"endless",n:"Fenda Sem Fim",rn:"Fenda Sem Fim",th:"abyss",type:"endless",waves:0,factor:1,hpFactor:1,affix:null,chal:null,star3:null}}

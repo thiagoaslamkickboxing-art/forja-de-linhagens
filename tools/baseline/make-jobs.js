@@ -8,7 +8,9 @@ const owned = r => order.slice(0, Math.min(6, r + 1)).flatMap(k => S[k]); // R1 
 const N = +(process.env.N || 20);
 const jobs = [];
 for (let r = 1; r <= 6; r++) for (const s of [5, 10])
-  jobs.push({ id: `R${r}s${s}`, r, s, n: N, owned: owned(r), deck: "auto", lv: 3 + r, plvl: 4 + 3 * r, gods: r >= 6, keep: 12, seed0: 1000 * r + s });
+  // startPhase usa o reino a partir de 0 (normSpec: 0..5). Até 07/12/2026 aqui ia `r` (1..6): "R1" media o Reino 2 e "R5"/"R6" o Reino 6.
+  // OLD_R=1 refaz a medição antiga, para comparar com saídas anteriores.
+  jobs.push({ id: `R${r}s${s}`, r: process.env.OLD_R === "1" ? r : r - 1, s, n: N, owned: owned(r), deck: "auto", lv: 3 + r, plvl: 4 + 3 * r, gods: r >= 6, keep: 12, seed0: 1000 * r + s });
 // Partida longa (30 ondas, estilo Infinito) montada por cima de uma fase de campanha via esc (REALM_MULT só aceita r<=5 aqui)
 jobs.push({ id: "INF", r: 5, s: 5, n: Math.max(4, N / 4), owned: owned(6), deck: "auto", lv: 7, plvl: 18, gods: true, keep: 12, seed0: 9000,
   esc: { mult: 1.0, waves: 30, aff: [] } });
