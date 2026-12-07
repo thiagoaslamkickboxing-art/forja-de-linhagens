@@ -41,6 +41,7 @@
   "src/render/scene.js",
   "src/render/reach.js",
   "src/render/draw.js",
+  "src/render/hud-art.js",
   "src/ui/hud.js",
   "src/ui/missions.js",
   "src/ui/tabs.js",

@@ -2436,3 +2436,24 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
 .rkNick .rkNickIn{flex:1;min-width:120px;margin:0}
 .rkNick .btn{padding:4px 10px;min-height:0;font-size:13px}
 .rkNickTx{opacity:.85}
+
+/* ===== HUD de batalha "dourado heroico" (render/hud-art.js; só com html.hudArt, quando as artes carregam) ===== */
+html.hudArt #hud{background-color:#141a2e;border-bottom:0;box-shadow:0 3px 10px rgba(0,0,0,.6)}
+html.hudArt #bar{background-color:#141a2e;border-top:0;box-shadow:0 -3px 10px rgba(0,0,0,.55)}
+html.hudArt .hIco{width:26px;height:26px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+html.hudArt .hIco.sm{width:18px;height:18px;vertical-align:-3px}
+html.hudArt #hud .rbtn{border:0;background:url("../img/hud/round.webp") center/contain no-repeat;box-shadow:none}
+html.hudArt #hud .rbtn .hIco{width:20px;height:20px}
+html.hudArt #hud .pill{border:1.5px solid #c9a24a;background:linear-gradient(180deg,#1d2440,#0f1424);box-shadow:inset 0 1px 0 rgba(255,236,170,.25)}
+html.hudArt .ord{border:0;background:url("../img/hud/round.webp") center/contain no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+html.hudArt .ord .hIco{width:24px;height:24px}
+html.hudArt #bar .round{border:0;background:url("../img/hud/round.webp") center/contain no-repeat;box-shadow:0 3px 8px rgba(0,0,0,.55)}
+html.hudArt #bar .round b{display:flex;align-items:center;justify-content:center;min-height:24px}
+html.hudArt #bar .round .hIco{width:28px;height:28px}
+html.hudArt #bSummon{border:0;border-radius:40px;background:url("../img/hud/pill.webp") center/100% 100% no-repeat,linear-gradient(#ffe189,#e4b548 55%,#c08e25) center/88% 64% no-repeat;box-shadow:0 4px 10px rgba(0,0,0,.55);text-shadow:0 1px 0 rgba(255,245,210,.6)}
+html.hudArt #bSummon:active{transform:translateY(2px);box-shadow:0 2px 6px rgba(0,0,0,.55)}
+html.hudArt #bar .round{font-size:0;justify-content:center;padding-bottom:2px}
+html.hudArt #bSpell b{margin:0}
+html.hudArt #bWave b{font-size:17px;line-height:1;color:#ffe08a;text-shadow:0 1px 2px #000}
+html.hudArt #bWave #vWaveSub{font-size:8.5px;line-height:1;margin-top:1px;color:#f3e6c4;text-shadow:0 1px 1px #000;max-width:40px;overflow:hidden;white-space:nowrap}
+html.hudArt #bWave b .hIco{width:26px;height:26px}

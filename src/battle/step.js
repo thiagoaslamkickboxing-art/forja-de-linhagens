@@ -154,7 +154,7 @@ function step(dt){
       const strike=()=>{
         if((canHitHero||canHitWall)&&blindMiss(e)){e.fight=0.25;return false}
         if(canHitHero){e.fight=0.25;hitHero(taunt[e.col]||f,e.dps);return false}
-        if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return true}}
+        if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);if(typeof wallHitVis==="function")wallHitVis(e.col,e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return true}}
         return false;
       };
       if(e.animSt==="atk"){e.animT=(e.animT||0)+dt;if(e.animT>=(atkAn?atkAn.meta.frames.length/Math.max(1,atkAn.meta.fps):0.5)){e.animSt="walk";e.animT=0}}

@@ -333,6 +333,12 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
   - `fx_ui_*` — texturas/brilhos aditivos de interface (metal derretido, brilho radial, holo).
   - `pas_*` — artes exclusivas do Passe da Forja (banner, selo, nós da trilha, corrente, cadeado, check, pedestais e verso de carta da temporada).
 
+### 10.2 HUD de batalha "dourado heroico" (06/12/2026)
+
+- **Artes:** `public/img/hud/` (`wall_0..3`, `bar_top_*`/`bar_bot_*` em 3 fatias L/M/C/R, `round`, `pill`, `ico_*`, `fx_fire/smoke/chips/sparkle`), recortadas de 4 folhas magenta 2048 px (`tools/hud/fonte/`) por `python tools/hud/cut_hud.py`. A regra de chave usa a razão B/R para não apagar rubis.
+- **Código:** `src/render/hud-art.js` (`HUDA`, `drawWallArt`, `wallBgArt`, `wallHitVis`, `hudBars`, `hudIcons`, `hudWaveBtn`). Quando as 27 artes carregam, o `<html>` recebe a classe `hudArt` e o CSS (fim de `theme.css`) troca molduras e ícones. Se alguma falhar, fica o visual antigo (muralha cinza + barra "Muralha X%"), com um único `console.warn`.
+- **Muralha em 5 trechos (só visual):** altura `wh = min(fh·0,62; cw/1,75)` (antes `fh·0,34`; o campo inimigo encolhe ~4% e os heróis não mudam). Cada golpe na muralha soma o dano em `G.wallSeg.d[coluna]` (`step.js`, fora da lógica e do replay). Estado do trecho por dano/(vida máx./5): <0,2 inteiro, <0,55 rachado (fumaça), <1 danificado, ≥1 ruína (fogo). Se a muralha for curada, o dano visual cai na mesma proporção. Trechos ímpares são espelhados. A vida continua uma só (`G.lives`), mostrada no topo com o coração de rubi.
+
 ---
 
 ## 14. Partida repetível e PvP (etapa 2a, 06/12/2026)

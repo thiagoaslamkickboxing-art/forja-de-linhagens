@@ -1,0 +1,69 @@
+{
+ "wall": {
+  "w": 480,
+  "h": 253,
+  "states": 4
+ },
+ "bar_top": {
+  "L": [
+   49,
+   160
+  ],
+  "M": [
+   2,
+   160
+  ],
+  "C": [
+   97,
+   160
+  ],
+  "R": [
+   49,
+   160
+  ]
+ },
+ "bar_bot": {
+  "L": [
+   48,
+   160
+  ],
+  "M": [
+   2,
+   160
+  ],
+  "C": [
+   95,
+   160
+  ],
+  "R": [
+   48,
+   160
+  ]
+ },
+ "round": [
+  192,
+  195
+ ],
+ "pill": [
+  512,
+  214
+ ],
+ "pill_holes_filled": 1406,
+ "icons": [
+  "shield",
+  "bolt",
+  "heal",
+  "meteor",
+  "coin",
+  "heart",
+  "swords",
+  "pause",
+  "hourglass"
+ ],
+ "fx": [
+  "fire",
+  "smoke",
+  "chips",
+  "sparkle"
+ ]
+}

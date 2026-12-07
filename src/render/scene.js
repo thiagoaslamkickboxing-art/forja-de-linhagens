@@ -1,7 +1,7 @@
 /* ================= cenário ================= */
 const cv=$("cv"),ctx=cv.getContext("2d");
 let W=0,H=0,cw=60,fh=60,wh=20,eH=200,bg=null;
-function resize(){const r=$("stage").getBoundingClientRect();if(r.width<10||r.height<10)return;dpr=Math.min(3,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cw=W/LANES;fh=Math.min(cw*0.95,H*0.165);wh=Math.max(20,fh*0.34);eH=H-FROWS*fh-wh;if(G)buildBg()}
+function resize(){const r=$("stage").getBoundingClientRect();if(r.width<10||r.height<10)return;dpr=Math.min(3,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cw=W/LANES;fh=Math.min(cw*0.95,H*0.165);wh=(typeof HUDA!=="undefined"&&HUDA.ok)?Math.max(20,Math.min(fh*0.62,cw/1.75)):Math.max(20,fh*0.34);eH=H-FROWS*fh-wh;if(G)buildBg()}
 new ResizeObserver(resize).observe($("stage"));
 const sc=y=>y>=EROWS?1:0.6+0.4*Math.max(0,Math.min(1,y/EROWS));
 function SY(y){if(y>=EROWS)return eH+(y-EROWS)*fh;const t=y/EROWS;return eH*t*(0.5+0.5*t)}
@@ -73,10 +73,13 @@ function buildBg(){
     }
   }
   // muralha
-  const wy=eH+FROWS*fh;g=b.createLinearGradient(0,wy,0,H);g.addColorStop(0,"#9aa29b");g.addColorStop(1,"#596159");b.fillStyle=g;b.fillRect(0,wy,W,H-wy);
+  const wy=eH+FROWS*fh;
+  if(typeof wallBgArt==="function"&&wallBgArt(b,wy)){}else{
+  g=b.createLinearGradient(0,wy,0,H);g.addColorStop(0,"#9aa29b");g.addColorStop(1,"#596159");b.fillStyle=g;b.fillRect(0,wy,W,H-wy);
   b.strokeStyle="#00000035";b.lineWidth=1;for(let row=0;row<2;row++){const yy=wy+(row+1)*(H-wy)/2;b.beginPath();b.moveTo(0,yy);b.lineTo(W,yy);b.stroke();for(let x=(row%2)*14;x<W;x+=28){b.beginPath();b.moveTo(x,yy-(H-wy)/2);b.lineTo(x,yy);b.stroke()}}
   b.fillStyle="#b9c1ba";b.strokeStyle="#2b302c";b.lineWidth=1.5;const mw=cw*0.22;for(let x=mw*0.3;x<W;x+=mw*1.9){b.beginPath();b.rect(x,wy-wh*0.42,mw,wh*0.42);b.fill();b.stroke()}
   b.fillStyle="#2b302c";b.fillRect(0,wy-1,W,2);
+  }
   // vinheta
   const v=b.createRadialGradient(W/2,H*0.55,Math.min(W,H)*0.35,W/2,H*0.55,Math.max(W,H)*0.8);v.addColorStop(0,"#0000");v.addColorStop(1,"#0009");b.fillStyle=v;b.fillRect(0,0,W,H);
 }

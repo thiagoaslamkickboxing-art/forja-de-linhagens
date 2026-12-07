@@ -96,8 +96,8 @@ function draw(){
   ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
   {const[col,vx,vy,n]=th.amb;ctx.fillStyle=col;for(let i=0;i<n;i++){const sx0=(Math.sin(i*91.7)*0.5+0.5)*W,sy0=(Math.sin(i*47.3)*0.5+0.5)*eH;const x=((sx0+vx*now*22+Math.sin(now*0.4+i)*14)%W+W)%W,y=((sy0+vy*now*22+Math.cos(now*0.5+i*2)*10)%eH+eH)%eH;ctx.globalAlpha=0.3+0.3*Math.sin(now*2+i*1.7);ctx.beginPath();ctx.arc(x,y,1.2+(i%3)*0.6,0,7);ctx.fill()}}
   ctx.globalAlpha=1;
-  // barra da muralha
-  {const wy=eH+FROWS*fh,bw=W*0.56,bx=(W-bw)/2,by=wy+(H-wy)/2-6,ml=G.maxLives||100,f=Math.max(0,G.lives/ml);rr(bx-2,by-2,bw+4,16,8);ctx.fillStyle=G.wallT>0?"#5a1d0e":"#1b1f1c";ctx.fill();rr(bx,by,bw*f,12,6);ctx.fillStyle=f>0.5?"#7bd957":f>0.25?"#f2c14e":"#e0604a";ctx.fill();ctx.font=`700 11px "Alegreya Sans",sans-serif`;ctx.textAlign="center";ctx.fillStyle="#fff";ctx.fillText(ml===1?("Muralha "+Math.ceil(G.lives)+"/1"):("Muralha "+Math.ceil(G.lives)+"%"),W/2,by+10)}
+  // muralha (artes do HUD: battle visual em render/hud-art.js); sem artes, a barra antiga
+  if(!(typeof drawWallArt==="function"&&drawWallArt())){const wy=eH+FROWS*fh,bw=W*0.56,bx=(W-bw)/2,by=wy+(H-wy)/2-6,ml=G.maxLives||100,f=Math.max(0,G.lives/ml);rr(bx-2,by-2,bw+4,16,8);ctx.fillStyle=G.wallT>0?"#5a1d0e":"#1b1f1c";ctx.fill();rr(bx,by,bw*f,12,6);ctx.fillStyle=f>0.5?"#7bd957":f>0.25?"#f2c14e":"#e0604a";ctx.fill();ctx.font=`700 11px "Alegreya Sans",sans-serif`;ctx.textAlign="center";ctx.fillStyle="#fff";ctx.fillText(ml===1?("Muralha "+Math.ceil(G.lives)+"/1"):("Muralha "+Math.ceil(G.lives)+"%"),W/2,by+10)}
   for(const f of G.floats){const[x,y]=P2(f.x,f.y);ctx.globalAlpha=Math.min(1,f.t*2);ctx.font=`700 ${Math.max(13,fh*0.24)}px "Alegreya Sans",sans-serif`;ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#000a";ctx.strokeText(f.txt,x,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,x,y);ctx.globalAlpha=1}
   if(moving){
     const cc=cellOf(drag.px,drag.py),t=cc&&unitAt(cc[0],cc[1]);
