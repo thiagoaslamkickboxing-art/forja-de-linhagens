@@ -65,6 +65,26 @@ function initHeroControls(){
   });
 }
 function buildAutoDeck(mode){
+  try{
+    if(typeof autoDeckBuild==="function"){
+      const goal=mode==="grim"?"grim":mode==="lin"?"lin":"fase";
+      const res=autoDeckBuild({goal});
+      if(res&&!res.err&&res.cards&&res.cards.length){
+        pendingSwap=null;
+        P.decks[P.activeDeck].cards=[...res.cards];
+        syncActiveDeck();persist();sfx("discover");
+        const lb=mode==="grim"?"Caçar versões do Grimório":mode==="lin"?"Sinergia de linhagem":"Mais forte";
+        hToast("Deck automático: "+lb);
+        renderHeroes();
+        return;
+      }
+    }
+  }catch(err){
+    if(typeof warnOnce==="function")warnOnce("autodeck","[forja] erro no montador, usando fallback: "+(err&&err.message||err));
+  }
+  buildAutoDeckOld(mode);
+}
+function buildAutoDeckOld(mode){
   const owned=BASES.filter(id=>P.heroes[id]);
   if(!owned.length){sfx("no");hToast("Nenhum herói disponível");return}
   let pick=[],label="";
