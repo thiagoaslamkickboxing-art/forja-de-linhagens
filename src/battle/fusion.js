@@ -30,7 +30,10 @@ function fuse(a,b){
   const sA=C[a.cls]?C[a.cls].s:"L",sB=C[b.cls]?C[b.cls].s:"L",ax0=a.x,ay0=a.y;const abA=ABIL[a.cls],abB=ABIL[b.cls];
   const catLv=((abA&&abA.catLv)||0)+((abB&&abB.catLv)||0)+frCatOf(a,b,"catLv"); // + Forjador Rúnico (FROLE)
   // Papéis das fusões (src/battle/abilities-c.js); brotos do Arquidruida não dão progresso de conta
-  const frCat={vapor:frCatOf(a,b,"catVapor"),barrier:frCatOf(a,b,"catBarrier"),rarUp:frCatOf(a,b,"catRarUp"),god:frCatOf(a,b,"catGod")},spr=!!(a.sprout||b.sprout);
+  const frCat={vapor:frCatOf(a,b,"catVapor"),barrier:frCatOf(a,b,"catBarrier"),rarUp:frCatOf(a,b,"catRarUp"),god:frCatOf(a,b,"catGod")};
+  // Brotos do Arquidruida (08/12/2026): o broto em si (um Druida criado de graça) não conta, mas o resultado de fundi-lo
+  // conta como qualquer fusão (Grimório, Deus, missões, garantia de Lendário). Antes a marca de broto passava para a linha toda.
+  const spr=false;
   const catRar=((abA&&abA.catRar)||0)+((abB&&abB.catRar)||0);
   const catGold=((abA&&abA.catGold)||0)+((abB&&abB.catGold)||0);
   // Fase B: Aprendiz do Vento (+vel. de ataque, herdada e acumulada até 30%) e Aprendiz Geomante (escudo inicial)

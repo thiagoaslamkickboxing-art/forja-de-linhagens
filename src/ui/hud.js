@@ -153,7 +153,7 @@ function placeTip0(){
       $("tName").classList.toggle("supName",isSup||isDiv);
       $("tName").textContent=unitName(c,r);$("tName").style.color=(isSup||isDiv)?"":((c.tier>=2&&r==="L")?"#ffb83d":"");
       $("tSub").textContent="Nível "+c.tier+" · "+(isDiv?"✦ DIVINO":isSup?"✦ SUPREMO":ri.n)+" · "+tr.n+" · "+si.n+(tgs?" · "+tgs:"");
-      $("tStat").textContent="Vida "+Math.ceil(sel.hp)+"/"+Math.ceil(sel.mhp)+" · Dano "+s.dmg.toFixed(0)+" · "+s.rate.toFixed(2)+"/s."+(ab?" "+ab.trigs.map(k=>safeEntry(TRIG,k,"TRIG",{ico:"?"}).ico).join("")+" "+ab.desc:" "+unitFx(sel).map(f=>safeEntry(FX,f[0],"FX",{n:"?"}).n+" "+f[1]).join(", ")+".")+(!sel.minion&&heroFroleDesc(sel.cls)?" ◆ "+heroFroleDesc(sel.cls):"")+(sel.sprout?" (broto: sem progresso de conta)":"");
+      $("tStat").textContent="Vida "+Math.ceil(sel.hp)+"/"+Math.ceil(sel.mhp)+" · Dano "+s.dmg.toFixed(0)+" · "+s.rate.toFixed(2)+"/s."+(ab?" "+ab.trigs.map(k=>safeEntry(TRIG,k,"TRIG",{ico:"?"}).ico).join("")+" "+ab.desc:" "+unitFx(sel).map(f=>safeEntry(FX,f[0],"FX",{n:"?"}).n+" "+f[1]).join(", ")+".")+(!sel.minion&&heroFroleDesc(sel.cls)?" ◆ "+heroFroleDesc(sel.cls):"")+(sel.sprout?" (broto: a fusão dele conta normalmente)":"");
       $("bSell").hidden=!!G.noSummon;$("bSell").textContent="Vender +"+refund(sel);
     }
   }

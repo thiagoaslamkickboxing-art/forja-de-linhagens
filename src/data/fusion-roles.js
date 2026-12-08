@@ -34,7 +34,7 @@ const FROLE={
   eclipse:{tr:"CAT",bridge:1,d:"Golpes contam como Luz e Sombra, disparando as reações das duas."},
   // ---- Invocadores
   feras:{tr:"INV",boar:1.2,boarStun:0.6,cd:12,d:"A cada 12 s, solta um javali na coluna dele, que fere e derruba (0,6 s)."},
-  anciao:{tr:"INV",sprout:1,d:"Ao surgir, brota um Druida (1 raridade abaixo) numa casa livre; com o campo cheio, ele nasce no início da próxima onda. Brotos fundem, mas não dão progresso de conta."},
+  anciao:{tr:"INV",sprout:1,d:"Ao surgir, brota um Druida (1 raridade abaixo) numa casa livre; com o campo cheio, ele nasce no início da próxima onda. O broto não conta como descoberta, mas o que ele gerar numa fusão conta normalmente."},
   // ---- Ataque / tanque
   fenix:{tr:"V",selfRebirth:0.50,rebirthBlast:1.2,d:"Ao cair, renasce 1 vez por onda com 50% do PV e solta uma onda de fogo."},
   tita:{tr:"TANK",hpMul:0.40,burnBack:1,pool:1,cd:8,d:"+40% de PV; quem bate nele queima; a cada 8 s, poça de magma na coluna."},
