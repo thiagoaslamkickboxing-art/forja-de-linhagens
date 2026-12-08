@@ -1,18 +1,18 @@
 /* ================= montador de deck inteligente — tabelas editáveis ================= */
 // Pesos base da pontuação do montador (estimativas iniciais; calibrados na Etapa 4 pelo bot DET=1).
 const AUTODECK_W={
-  power:1.0,        // poder normalizado do deck (heroPower ajustado para catalisadores)
+  power:6.0,        // poder normalizado do deck (calibrado no bot DET=1, Etapa 4)
   catPowMul:0.45,   // fator de poder efetivo de catalisador quando catAsSupport está ligado
-  pairs:18,         // qualidade das duplas de escolas e fusões alcançáveis em RES
-  reactions:26,     // reações garantidas (dupla presente + efeitos necessários)
-  lineage:14,       // linhagens ativas (limiares 2/3/4)
-  covAoe:20,        // cobertura: dano em área
-  covAntiair:22,    // cobertura: resposta a voadores
-  covFront:18,      // cobertura: Vanguarda na linha de frente
-  covHeal:16,       // cobertura: cura / escudo / barreira
-  covBoss:14,       // cobertura: dano concentrado / execução / marca contra chefe
-  soloPen:22,       // penalidade por escola com apenas 1 herói no deck (sem par)
-  manySchPen:18,    // penalidade por escola extra a partir de 3 escolas
+  pairs:10,         // qualidade das duplas de escolas e fusões alcançáveis em RES
+  reactions:12,     // reações garantidas (dupla presente + efeitos necessários)
+  lineage:10,       // linhagens ativas (limiares 2/3/4)
+  covAoe:18,        // cobertura: dano em área
+  covAntiair:20,    // cobertura: resposta a voadores
+  covFront:16,      // cobertura: Vanguarda na linha de frente
+  covHeal:20,       // cobertura: cura / escudo / barreira
+  covBoss:16,       // cobertura: dano concentrado / execução / marca contra chefe
+  soloPen:6,        // penalidade por escola com apenas 1 herói no deck (sem par)
+  manySchPen:6,     // penalidade por escola extra a partir de 3 escolas
   resoBonus:110,    // bônus quando os 6 heróis são da mesma escola (Ressonância)
   grimTarget:32,    // valor de cada versão faltante do Grimório
   prioBonus:12      // bônus de prioridade ("evoluidos" ou "precisa")
@@ -23,7 +23,7 @@ const AUTODECK_GOALS={
   fase:{
     n:"Fase atual",
     d:"Equilibra poder, reações e cobertura para vencer a fase atual.",
-    mul:{power:1.15,pairs:1.0,reactions:1.1,lineage:0.9,covAoe:1.0,covAntiair:1.1,covFront:1.1,covHeal:1.0,covBoss:1.0,soloPen:1.0,manySchPen:1.0,resoBonus:0.6,grimTarget:0}
+    mul:{power:1.2,pairs:1.0,reactions:1.1,lineage:0.9,covAoe:1.0,covAntiair:1.1,covFront:1.1,covHeal:1.1,covBoss:1.1,soloPen:1.0,manySchPen:1.0,resoBonus:0.5,grimTarget:0}
   },
   fenda:{
     n:"Fenda / Escalada",
