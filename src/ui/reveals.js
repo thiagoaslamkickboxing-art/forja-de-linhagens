@@ -60,7 +60,10 @@ $("suOk").onclick=()=>{$("schUnlock").classList.remove("on");duckMusic(false)};
 $("schUnlock").onclick=e=>{if(e.target===$("schUnlock")){$("schUnlock").classList.remove("on");duckMusic(false)}};
 $("bWave").onclick=()=>act({t:"wave"});
 $("prepStart").onclick=()=>act({t:"wave"});
-$("bSpeed").onclick=e=>{if(!G)return;G.speed=G.speed===1?2:1;e.currentTarget.textContent="Velocidade "+G.speed+"×";e.currentTarget.setAttribute("aria-pressed",G.speed===2)};
+// Velocidade (08/12/2026): a escolha vale entre fases (antes a partida nova voltava a 1× com o botão ainda em 2×)
+// e só acelera as ondas; a preparação corre sempre em 1× (core/loop.js).
+let speedPref=1;
+$("bSpeed").onclick=e=>{if(!G)return;speedPref=speedPref===1?2:1;G.speed=speedPref;e.currentTarget.textContent="Velocidade "+speedPref+"×";e.currentTarget.setAttribute("aria-pressed",speedPref===2)};
 $("bMap").onclick=()=>{if(!G||G.over)return;G.paused=true;$("pause").classList.add("on")};
 $("bResume").onclick=()=>{$("pause").classList.remove("on");if(G)G.paused=false};
 $("bQuit").onclick=()=>{if(window.TUT&&window.TUT.isActive())window.TUT.stop();goHome()};

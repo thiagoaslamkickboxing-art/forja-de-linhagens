@@ -7,9 +7,11 @@ function frame(t){
   try{
     const dt=Math.min(0.05,(t-last)/1000||0);last=t;
     if(G){
-      stepAcc=Math.min(stepAcc+Math.min(0.25,dt)*(G.speed||1),STEP_DT*STEP_MAX*2);
+      const sp=(G.inWave&&!G.over)?speedPref:1; // 2× só durante a onda; a preparação fica em 1×
+      G.speed=speedPref;
+      stepAcc=Math.min(stepAcc+Math.min(0.25,dt)*sp,STEP_DT*STEP_MAX*2);
       let n=0;
-      while(G&&stepAcc>=STEP_DT&&n<STEP_MAX*(G.speed||1)){
+      while(G&&stepAcc>=STEP_DT&&n<STEP_MAX*sp){
         try{step(STEP_DT)}catch(err){warnOnce("step:"+(err&&err.message||err),"Erro em step: "+err)}
         stepAcc-=STEP_DT;n++;
       }

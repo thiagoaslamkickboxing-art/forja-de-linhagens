@@ -68,6 +68,7 @@
   "src/ui/chest-reveal.js",
   "src/ui/retrofit.js",
   "src/ui/input.js",
+  "src/ui/back-guard.js",
   "src/core/loop.js",
   "src/ui/account.js",
   "src/ui/profile.js",
