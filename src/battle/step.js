@@ -99,8 +99,11 @@ function step(dt){
   if(G.pools&&G.pools.length){
     for(const p of G.pools){
       p.t-=dt;if(p.pop>0)p.pop=Math.max(0,p.pop-dt*3);
-      for(const o of G.enemies)if(!o.dead&&!o.fly&&o.col===p.col&&Math.abs(o.y-p.y)<=p.r)hurt(o,p.dps*dt,p.u);
-      if(Math.random()<dt*6)mote(p.col+(Math.random()-.5)*0.4,p.y,0,-0.6,0.4,Math.random()<0.5?"#ff7a2a":"#ffcf6b",0.04);
+      for(const o of G.enemies)if(!o.dead&&!o.fly&&o.col===p.col&&Math.abs(o.y-p.y)<=p.r){
+        hurt(o,p.dps*dt,p.u);
+        if(p.kind==="espinho"&&!o.dead){o.slowT=Math.max(o.slowT||0,0.25);o.slowF=Math.max(o.slowF||0,p.slowF||0.3)}
+      }
+      if(Math.random()<dt*6)mote(p.col+(Math.random()-.5)*0.4,p.y,0,-0.6,0.4,p.kind==="espinho"?"#8fc46a":(Math.random()<0.5?"#ff7a2a":"#ffcf6b"),0.04);
     }
     G.pools=G.pools.filter(p=>p.t>0);
   }
@@ -125,6 +128,7 @@ function step(dt){
     if(e.reactCd>0)e.reactCd-=dt;
     if(e.prisImT>0)e.prisImT-=dt;
     if(e.prisWinT>0)e.prisWinT-=dt;
+    if(typeof stepPairTimers==="function")stepPairTimers(e,dt);
     if(e.liftCd>0)e.liftCd-=dt;
     if(e.fractT>0)e.fractT-=dt;
     if(e.blindT>0)e.blindT-=dt;
@@ -159,7 +163,7 @@ function step(dt){
       const strike=()=>{
         if((canHitHero||canHitWall||canHitBar)&&blindMiss(e)){e.fight=0.25;return false}
         if(canHitBar){e.fight=0.25;hitBarrier(bar,e);return false}
-        if(canHitHero){e.fight=0.25;hitHero(taunt[e.col]||f,e.dps,e);return false}
+        if(canHitHero){e.fight=0.25;const chillM=e.chillT>0?(1-(e.chillR||0)):1;hitHero(taunt[e.col]||f,e.dps*chillM,e);return false}
         if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);if(typeof wallHitVis==="function")wallHitVis(e.col,e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return true}}
         return false;
       };

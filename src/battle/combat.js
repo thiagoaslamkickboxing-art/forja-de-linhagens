@@ -1,9 +1,11 @@
-function applySchoolMark(e,sch,dmg,u){
+function applySchoolMark(e,sch,dmg,u,isMain){
   if(!e||e.dead)return;
+  if((isMain||REACT_PAIR_CFG.splashMarks)&&typeof pairMark==="function")pairMark(e,sch);
   if(sch==="L"){e.lumenT=REACT_CFG.markDur*durMult();tryReact(e,"lumen",dmg,sch,u)}
   else if(sch==="S"){e.umbraT=REACT_CFG.markDur*durMult();tryReact(e,"umbra",dmg,sch,u)}
 }
 function countReact(nm){if(G&&G.reactN)G.reactN[nm]=(G.reactN[nm]||0)+1}
+function markReact9(nm){countReact(nm);if(G)G._hitReact9=true}
 function tryReact(e,kind,dmg,srcSch,u){
   if(!e||e.dead||e.reactCd>0)return false;
   const hasGod=id=>!!(G&&G.units.some(x=>!x.minion&&!x.down&&x.cls===id));
@@ -11,7 +13,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   const dMul=durMult();
   // 1. VAPOR: burn + frost/slow
   if((kind==="burn"&&e.slowT>0)||(kind==="slow"&&e.burnT>0)){
-    countReact("vapor");
+    markReact9("vapor");
     e.reactCd=REACT_CFG.cd;
     e.burnT=0;e.burnD=0;e.slowT=0;e.slowF=0;
     const vd=Math.max(dmg||10,10)*REACT_CFG.vaporMult*rMult;
@@ -24,7 +26,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // 2. PRAGA: poison + burn
   if((kind==="poison"&&e.burnT>0)||(kind==="burn"&&e.poisT>0)){
-    countReact("praga");
+    markReact9("praga");
     e.reactCd=REACT_CFG.cd;
     const stks=Math.max(2,e.poisS||2),pd=Math.max(e.poisD||0,(dmg||10)*0.18*rMult);
     G.arcs.push({ring:1,x:e.x,y:e.y,r:REACT_CFG.pragaRad,t:0.32,h:105});
@@ -39,7 +41,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // 3. ESTILHAÇAR: frost/slow + stun de Raio
   if(kind==="stun"&&srcSch==="R"&&e.slowT>0){
-    countReact("estilhacar");
+    markReact9("estilhacar");
     e.reactCd=REACT_CFG.cd;
     e.shatter=1;
     G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.28,h:195});
@@ -49,7 +51,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // 4. ECLIPSE: lumen (L) + umbra (S)
   if(e.lumenT>0&&e.umbraT>0){
-    countReact("eclipse");
+    markReact9("eclipse");
     e.reactCd=REACT_CFG.cd;
     e.lumenT=0;e.umbraT=0;
     e.eclipseT=REACT_CFG.eclipseDur*dMul;
@@ -61,7 +63,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // 5. PRISÃO: slow + stun (não-Raio ou slow em alvo atordoado)
   if(!(e.prisImT>0)&&((kind==="stun"&&srcSch!=="R"&&e.slowT>0)||(kind==="slow"&&e.stunT>0))){
-    countReact("prisao");
+    markReact9("prisao");
     e.reactCd=REACT_CFG.cd;
     const pDur=(e.boss?REACT_CFG.prisaoBoss:REACT_CFG.prisaoDur)*dMul*(e.prisWinT>0?REACT_CFG.prisaoRepeatMul:1);
     e.stunT=Math.max(e.stunT,pDur);
@@ -74,13 +76,13 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // Fase B (REACT_CFG2), depois das 5 atuais
   // 6. TORNADO DE FOGO: lift + burn
-  if((kind==="lift"&&e.burnT>0)||(kind==="burn"&&e.liftT>0)){countReact("tornado");e.reactCd=REACT_CFG.cd;reactTornado(e,dmg,u,rMult);return true}
+  if((kind==="lift"&&e.burnT>0)||(kind==="burn"&&e.liftT>0)){markReact9("tornado");e.reactCd=REACT_CFG.cd;reactTornado(e,dmg,u,rMult);return true}
   // 7. NEVASCA: lift + slow
-  if((kind==="lift"&&e.slowT>0)||(kind==="slow"&&e.liftT>0)){countReact("nevasca");e.reactCd=REACT_CFG.cd;reactNevasca(e,dmg,u,rMult);return true}
+  if((kind==="lift"&&e.slowT>0)||(kind==="slow"&&e.liftT>0)){markReact9("nevasca");e.reactCd=REACT_CFG.cd;reactNevasca(e,dmg,u,rMult);return true}
   // 8. MAGMA: fract + burn
-  if((kind==="fract"&&e.burnT>0)||(kind==="burn"&&e.fractT>0)){countReact("magma");e.reactCd=REACT_CFG.cd;reactMagma(e,dmg,u,rMult);return true}
+  if((kind==="fract"&&e.burnT>0)||(kind==="burn"&&e.fractT>0)){markReact9("magma");e.reactCd=REACT_CFG.cd;reactMagma(e,dmg,u,rMult);return true}
   // 9. TEMPESTADE DE AREIA: lift + fract
-  if((kind==="lift"&&e.fractT>0)||(kind==="fract"&&e.liftT>0)){countReact("areia");e.reactCd=REACT_CFG.cd;reactSandstorm(e,dmg,u,rMult);return true}
+  if((kind==="lift"&&e.fractT>0)||(kind==="fract"&&e.liftT>0)){markReact9("areia");e.reactCd=REACT_CFG.cd;reactSandstorm(e,dmg,u,rMult);return true}
   return false;
 }
 function reactMul(){return 1+(linTier("ELEMENTAL")>=4?LINEAGE_META.ELEMENTAL.b4:0)}
@@ -122,14 +124,14 @@ function reactSandstorm(e,dmg,u,rMult){
     hurt(o,ad,u);
   }
 }
-// Poça de lava (MAGMA e Senhor de Obsidiana): dano por segundo a quem pisar na coluna
-function addMagmaPool(col,y,dps,dur,u,owner){
+// Poça de lava (MAGMA e Senhor de Obsidiana) ou espinhos (ESPINHEIRO) / incêndio: dano/s a quem pisar na coluna
+function addMagmaPool(col,y,dps,dur,u,owner,kind,slowF){
   if(!G)return null;
   const PL=G.pools||(G.pools=[]);
   if(PL.length>=REACT_CFG2.magmaMax)PL.shift();
-  const p={col,y,r:REACT_CFG2.magmaRad,dps,t:dur,max:dur,u,owner:owner||null,pop:1};
+  const p={col,y,r:REACT_CFG2.magmaRad,dps,t:dur,max:dur,u,owner:owner||null,kind:kind||"lava",slowF:slowF||0,pop:1};
   PL.push(p);
-  if(G.decals.length<40)G.decals.push({x:col,y:y+0.1,t:dur,el:"fire",r:0.34});
+  if(G.decals.length<40)G.decals.push({x:col,y:y+0.1,t:dur,el:kind==="espinho"?"venom":"fire",r:0.34});
   return p;
 }
 // Barreira de pedra com vida: no máx. 1 por coluna. Some ao quebrar ou no fim da onda.
@@ -154,7 +156,8 @@ function barrierHpOf(u){
 // Inimigo travado bate na barreira (dano = o que daria num herói; chefe × bossMul)
 function hitBarrier(b,e){
   if(!b||!(b.hp>0))return; // já quebrou (golpe atrasado por ENEMY_HIT_DELAY)
-  const d=(e.dps||0)*(e.boss?BARRIER_CFG.bossMul:1);
+  const chillM=e&&e.chillT>0?(1-(e.chillR||0)):1;
+  const d=(e.dps||0)*(e.boss?BARRIER_CFG.bossMul:1)*chillM;
   b.hp-=d;b.hitT=0.18;
   if(b.hp<=0)b.hp=0;
   archBarrierHit(b,e); // Bastião: Fratura / tremor
@@ -197,6 +200,7 @@ function hurt(e,amt,srcU,noExp){
     onEnemyDeathB(e); // Fase B: Rainha Sílfide e Senhor da Cripta
     archOnKill(e,noExp); // passivas do Arquiteto (Fogo, Sombra)
     killC(e,srcU); // papéis das fusões: carga/ouro por abate, queimada que alastra
+    if(typeof onPairDeath==="function")onPairDeath(e,srcU); // Pira Maldita, Ossário, Saque do Vento Negro
     if(e.poisT>0&&G.units.some(u=>!u.minion&&u.cls==="cogumelos"&&!u.down)){for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<1.3){o.poisS=Math.min(5,o.poisS+2);o.poisD=Math.max(o.poisD,e.poisD);o.poisT=4*durMult()}puff(e.x,e.y,10,"#a6e36a",1.4,0.6,0.06)}
     // SOMBRIO 2/3/4: inimigo morto explode 5/10/15% HP máx. (teto de chefe para não quebrar Infinito)
     const somV=linVal("SOMBRIO");
@@ -298,6 +302,7 @@ function applyFract(e,dmg,srcSch,srcU){
 }
 function impact(s){
   const e=s.t,m=s.m,u=s.u,sch=s.sch||(u?C[u.cls].s:"");if(e.dead)return;
+  if(G)G._hitReact9=false;
   puff(e.x,e.y,s.el==="plain"?3:7,s.col,1.6,0.35,0.05);
   if((s.el==="fire"||s.el==="ice"||s.el==="venom")&&G.decals.length<40)G.decals.push({x:e.x,y:e.y+0.2,t:3,el:s.el,r:0.26+Math.random()*0.12});
   if(sch)fxImpact(sch,e.x,e.y-0.1,s.sup?1.25:1);if(s.form==="slash")G.arcs.push({slash:1,x:e.x,y:e.y,t:0.16,h:s.h});
@@ -305,6 +310,7 @@ function impact(s){
   if(e.shield&&s.role==="A")dmg*=(e.eclipseT>0?0.7:0.4);
   if(e.fly&&s.role==="A")dmg*=2;
   if(e.liftT>0&&s.role==="A")dmg*=1+STATUS_CFG.liftAmpA;
+  if(e.auroraT>0&&s.role==="A")dmg*=1+REACT_PAIR.LW.bossAmpA;
   if(e.fly&&sch==="W")dmg*=1+STATUS_CFG.windFly;
   if(e.fly&&u&&!u.minion&&ABIL[u.cls]&&ABIL[u.cls].flyBonus)dmg*=1+ABIL[u.cls].flyBonus; // Fase B: bônus próprio contra voadores
   if(m.exec&&e.hp/e.max<0.35)dmg*=1+0.2*m.exec;
@@ -319,8 +325,8 @@ function impact(s){
     G.floats.push({x:e.x,y:e.y-0.45,t:0.75,txt:"ESTILHAÇOU!",col:"#9eeeff"});
   }
   if(m.crit&&rnd()<0.15+0.05*m.crit){dmg*=3;didCrit=true;sfx("fx_crit");G.floats.push({x:e.x,y:e.y-0.4,t:0.6,txt:"CRÍTICO",col:"#fff"});fxSpawn("re_critico",e.x,e.y-0.2,{t:0.35,s0:0.5,s1:1.15,size:1.15,rot:rnd()*0.6-0.3})}
-  // Marcas de escola L/S (lumen/umbra -> ECLIPSE) e gatilhos de MARCA/AURA
-  if(sch)applySchoolMark(e,sch,dmg,u);
+  // Marcas de escola L/S (lumen/umbra -> ECLIPSE), marcas de par (8 escolas) e gatilhos de MARCA/AURA
+  if(sch)applySchoolMark(e,sch,dmg,u,true);
   if(u&&!u.minion){
     const ab=ABIL[u.cls];
     if(ab){
@@ -344,7 +350,9 @@ function impact(s){
   // Fase B: efeitos antes do golpe (Levitar forçado do falcão etc.)
   if(u&&u.minion&&u.mKind==="falcao"){const fa=ABIL[u.cls];applyLift(e,(fa&&fa.mLift)||1,dmg,"W",u,!(fa&&fa.mLift))} // mLift: nível da chance (sem ele, Levitar forçado)
   else if(u&&!u.minion&&ABIL[u.cls])preHitB(u,e,dmg,didCrit,ABIL[u.cls]);
-  status(e,m,dmg,sch,u);hurt(e,dmg,u);
+  status(e,m,dmg,sch,u);
+  if(sch&&!e.dead&&!(G&&G._hitReact9)&&typeof tryPairReact==="function")tryPairReact(e,sch,dmg,u);
+  hurt(e,dmg,u);
   if(u&&!u.minion&&ABIL[u.cls]){s.didCrit=didCrit;postHitB(s,u,e,dmg,m,sch,ABIL[u.cls])}
   postHitC(s,u,e,dmg,m,sch); // papéis das fusões
   if(s.role==="M")for(const o of G.enemies)if(o!==e&&!o.dead&&Math.abs(o.col-e.col)===1&&Math.abs(o.y-e.y)<0.8){if(sch)applySchoolMark(o,sch,dmg*0.4,u);status(o,m,dmg*0.4,sch,u);hurt(o,dmg*0.4,u)}

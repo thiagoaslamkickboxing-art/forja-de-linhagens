@@ -56,6 +56,30 @@ const REACT_CFG2={
   magmaDur:3.0,magmaDps:0.25,magmaRad:0.5,magmaMax:8, // MAGMA (fract+burn): poça 3 s, 25% do dano/s a quem pisar; remove a fract
   areiaRad:1.5,areiaBlindDur:3.0,areiaMiss:0.35,areiaMult:0.8 // TEMPESTADE DE AREIA (lift+fract): raio 1,5, cego 3 s (35% de errar; plano: 50%, ajustado pela simulação) + 80%
 };
+// Camada de marcas + 19 reações novas por dupla de escolas (src/battle/reactions-pair.js)
+const REACT_PAIR_CFG={markDur:2.5,cd:1.5,splashMarks:false,floatGap:0.4};
+const REACT_PAIR_ORD=["F","G","L","N","R","S","T","W"];
+const REACT_PAIR={
+  FL:{on:1,n:"CHAMA SAGRADA",c:"#ffe08a",fx:"chama_sagrada",fxFb:"vapor",sfx:"re_vapor",mult:1.1,heal:0.03},
+  FR:{on:1,n:"SOBRECARGA",c:"#ffb870",fx:"sobrecarga",fxFb:"estilhacar",sfx:"re_estilhacar",nTg:3,rad:1.8,mult:0.6},
+  FS:{on:1,n:"PIRA MALDITA",c:"#ff6e8a",fx:"pira",fxFb:"eclipse",sfx:"re_eclipse",dur:3.0,expPct:0.20,rad:1.0,bossMult:0.8},
+  GL:{on:1,n:"PRISMA GÉLIDO",c:"#ccf0ff",fx:"prisma",fxFb:"nevasca",sfx:"re_nevasca",nTg:3,mult:0.5,slowF:0.25,slowDur:1.5},
+  GN:{on:1,n:"CAÇADA BOREAL",c:"#a8f0b8",fx:"cacada",fxFb:"prisao",sfx:"re_prisao",markDur:4.0,markBoss:2.0,slowF:0.30,slowDur:2.0},
+  GS:{on:1,n:"LAMENTO GLACIAL",c:"#b8a8ff",fx:"lamento",fxFb:"eclipse",sfx:"re_eclipse",dur:3.0,red:0.35,redBoss:0.20},
+  LN:{on:1,n:"BÊNÇÃO DO BOSQUE",c:"#d6ff9e",fx:"bencao",fxFb:"praga",sfx:"re_praga",heal:0.04},
+  LR:{on:1,n:"JUÍZO",c:"#fff099",fx:"juizo",fxFb:"estilhacar",sfx:"re_estilhacar",mult:1.5,stun:0.6,stunBoss:0.25},
+  LT:{on:1,n:"BASTIÃO",c:"#f0d08a",fx:"bastiao",fxFb:"areia",sfx:"re_areia",hpPct:0.20},
+  LW:{on:1,n:"ASAS DA AURORA",c:"#e6fff7",fx:"asas",fxFb:"nevasca",sfx:"re_nevasca",push:0.8,bossAmpA:0.20,bossDur:2.0},
+  NR:{on:1,n:"RAIO VIVO",c:"#c0ff7a",fx:"raio_vivo",fxFb:"estilhacar",sfx:"re_estilhacar",poisMul:2.0,mult:0.6},
+  NS:{on:1,n:"PODRIDÃO",c:"#a0d860",fx:"podridao",fxFb:"praga",sfx:"re_praga",noHealDur:5.0,rad:1.2,poisAdd:1},
+  NT:{on:1,n:"ESPINHEIRO",c:"#8fc46a",fx:"espinheiro",fxFb:"praga",sfx:"re_praga",dur:3.0,dps:0.15,slowF:0.30},
+  NW:{on:1,n:"ESPOROS AO VENTO",c:"#a8f5c0",fx:"esporos",fxFb:"tornado",sfx:"re_tornado",poisAdd:1,push:0.4},
+  RS:{on:1,n:"EXECUÇÃO ELÉTRICA",c:"#d89eff",fx:"execucao",fxFb:"eclipse",sfx:"re_eclipse",execTh:0.18,mult:0.7,arcMult:0.4,rad:2.2},
+  RT:{on:1,n:"ABALO ELÉTRICO",c:"#d9b8ff",fx:"abalo",fxFb:"estilhacar",sfx:"re_estilhacar",stun:0.5,stunBoss:0.2,rad:1.1,fractDur:4.0},
+  RW:{on:1,n:"RELÂMPAGO SECO",c:"#c8f4ff",fx:"relampago_seco",fxFb:"tornado",sfx:"re_tornado",nFly:3,flyMult:1.0,nNear:2,nearMult:0.5},
+  ST:{on:1,n:"OSSÁRIO",c:"#d9cfb4",fx:"ossario",fxFb:"areia",sfx:"re_areia",dur:3.0,bossFract:4.0,bossMult:0.6},
+  SW:{on:1,n:"SAQUE DO VENTO NEGRO",c:"#c9b2ff",fx:"saque",fxFb:"eclipse",sfx:"re_eclipse",dur:4.0,gold:3,goldBoss:5}
+};
 // Fase B: Barreira de pedra (bloqueia a passagem na coluna; voadores passam por cima; máx. 1 por coluna)
 // Tem vida: o inimigo travado bate nela (mesmo dano que daria num herói; chefe × bossMul) até quebrar. Some no fim da onda.
 // hpMul: vida = hpMul × PV máx. de quem criou (totem: PV do herói dono). bone: ossos = bone × PV máx. do inimigo morto.
