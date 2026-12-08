@@ -24,7 +24,7 @@ const REALM_MULT=[
   {hp:0.76,d:0.76}, // R2 - Pântano Sussurrante
   {hp:0.90,d:0.90}, // R3 - Ruínas de Areia (07/12/2026: era 0,56, abaixo do R2; teste do dono com conta nova passou R3 8/8. Bot iniciante R3s5: 85% → 60%, entre R2 68% e R4 53%)
   {hp:1.13,d:1.13}, // R4 - Passo Gelado
-  {hp:1.05,d:1.05}, // R5 - Forja Vulcânica
+  {hp:1.20,d:1.20}, // R5 - Forja Vulcânica (08/12/2026: era 1,05, abaixo do R4; o dono passou R5 inteiro com castelo 79–100. Bot com o deck dele: R5s5 100→95%, R5s8 →85%, chefe 30→5%; 1,16 quase não mudava as fases normais)
   {hp:1.28,d:1.28}  // R6 - Portões do Abismo
 ];
 // Fase de chefe da campanha (10/10): ramp = multiplica a fase inteira; hp/dps = só o chefe (src/meta/stages.js)
