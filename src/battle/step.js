@@ -32,7 +32,8 @@ function step(dt){
     if(G.nextT<=0)startWave(false);
   }
   // Recarrega orçamento de cura por herói (teto 8% PV/s)
-  for(const u of G.units)if(!u.down){const mb=u.mhp*HEAL_CAP_PER_SEC;u.healBudget=Math.min(mb,(u.healBudget==null?mb:u.healBudget)+mb*dt)}
+  const hCapM=typeof resoHealCapMul==="function"?resoHealCapMul():1;
+  for(const u of G.units)if(!u.down){const mb=u.mhp*HEAL_CAP_PER_SEC*hCapM;u.healBudget=Math.min(mb,(u.healBudget==null?mb:u.healBudget)+mb*dt)}
   // CELESTIAL 2/3/4: cura aliados 2/3/5% HP/s (respeitando teto de 8% PV/s)
   const celV=linVal("CELESTIAL");
   // Escola da Semana: heróis da escola regeneram WEEK_SCH.regen da vida/s (dentro do teto de cura)
@@ -129,6 +130,7 @@ function step(dt){
     if(e.prisImT>0)e.prisImT-=dt;
     if(e.prisWinT>0)e.prisWinT-=dt;
     if(typeof stepPairTimers==="function")stepPairTimers(e,dt);
+    if(typeof stepResoTimers==="function")stepResoTimers(e,dt);
     if(e.liftCd>0)e.liftCd-=dt;
     if(e.fractT>0)e.fractT-=dt;
     if(e.blindT>0)e.blindT-=dt;

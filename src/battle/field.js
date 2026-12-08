@@ -33,6 +33,7 @@ function fresh(spec){
   }
   if(spec&&spec.pvp){g.pvp=spec.pvp;g.fixedLv=PVP.lv;g.ph.n=g.ph.rn=spec.pvp.mode==="race"?"Corrida da semana":"Duelo"} // PvP (teste): nível nivelado, ver battle/pvp.js
   g.colMul=colMulTable(!!g.pvp); // bônus de coleção congelado (src/data/mastery.js)
+  g.reso=typeof calcResonance==="function"?calcResonance(deck):null; // Ressonância: 6 heróis da mesma escola
   g.arch=archFor(spec); // Arquiteto da partida (battle/architect.js)
   rndSeed(g.seed);g.stepN=0;recStart(g); // sorteio da partida (rnd), passos fixos e gravação das ações (battle/replay.js)
   return g;
@@ -54,9 +55,11 @@ function heroMaxHp(u){
 }
 function healHero(u,amt){
   if(!u||u.down||amt<=0)return 0;
-  const maxB=u.mhp*HEAL_CAP_PER_SEC;
+  const hM=typeof resoHealMul==="function"?resoHealMul():1;
+  const capM=typeof resoHealCapMul==="function"?resoHealCapMul():1;
+  const maxB=u.mhp*HEAL_CAP_PER_SEC*capM;
   if(u.healBudget==null)u.healBudget=maxB;
-  const allow=Math.min(amt,Math.max(0,u.healBudget),Math.max(0,u.mhp-u.hp));
+  const allow=Math.min(amt*hM,Math.max(0,u.healBudget),Math.max(0,u.mhp-u.hp));
   if(allow<=0)return 0;
   u.healBudget-=allow;
   u.hp=Math.min(u.mhp,u.hp+allow);
@@ -66,7 +69,7 @@ function addUnit(cls,col,r,rar,lvf){
   const c=C[cls],ur=(rar&&RAR[rar])?rar:(c.rar||"C"),ul=lvf!=null?lvf:(c.tier===1?(G&&G.fixedLv?dpow(1.12,G.fixedLv-1+(G.pvp?(RAR_LV_OFF[c.rar]||0):0)):heroLvf(cls)):1);
   const ab=ABIL[cls];
   const u={cls,col,r,x:col,y:uy(r),rar:ur,lvf:ul,pw:RAR[ur].m*ul,cd:rnd()*0.4,atk:0,face:1,buff:0,auraSpd:0,auraDmg:0,auraDr:0,auraSlow:0,stun:0,pop:1,down:false,hpT:0,hk:rnd(),trapT:ab&&ab.trapCd?ab.trapCd:0,echoT:ab&&ab.echoCd?ab.echoCd:0,atkN:0,revivedWave:0,dmgDone:0};
-  u.mhp=heroMaxHp(u);u.hp=u.mhp;u.healBudget=u.mhp*HEAL_CAP_PER_SEC;
+  u.mhp=heroMaxHp(u);u.hp=u.mhp;u.healBudget=u.mhp*HEAL_CAP_PER_SEC*(typeof resoHealCapMul==="function"?resoHealCapMul():1);
   G.units.push(u);
   const realN=G.units.filter(x=>!x.minion).length;
   if(realN>G.maxUnits)G.maxUnits=realN;
@@ -96,6 +99,7 @@ function recalc(){
     if(tier>(G.linPrev[tg]||0))G.linFlash[tg]=1.1;
     G.linPrev[tg]=tier;
   }
+  const bMul=typeof resoBuffMul==="function"?resoBuffMul():1;
   for(const u of G.units){u.buff=0;u.auraSpd=0;u.auraDmg=0;u.auraDr=0;u.auraSlow=0;u.auraBurn=0;u.auraDodge=0}
   for(const s of G.units){
     if(s.down||s.minion)continue;
@@ -103,8 +107,8 @@ function recalc(){
     if(ab&&(ab.globalDmg||ab.globalSpd||ab.globalDr||ab.globalDodge)){
       for(const u of G.units){
         if(u.down)continue;
-        if(ab.globalSpd)u.auraSpd=Math.min(0.65,u.auraSpd+ab.globalSpd);
-        if(ab.globalDmg)u.auraDmg=Math.min(0.55,u.auraDmg+ab.globalDmg);
+        if(ab.globalSpd)u.auraSpd=Math.min(0.65*bMul,u.auraSpd+ab.globalSpd*bMul);
+        if(ab.globalDmg)u.auraDmg=Math.min(0.55*bMul,u.auraDmg+ab.globalDmg*bMul);
         if(ab.globalDr)u.auraDr=Math.min(0.40,u.auraDr+ab.globalDr);
         if(ab.globalDodge)u.auraDodge=Math.min(0.30,u.auraDodge+ab.globalDodge);
       }
@@ -112,8 +116,8 @@ function recalc(){
       for(const u of G.units){
         if(u===s||u.down)continue;
         if(Math.abs(u.col-s.col)+Math.abs(u.r-s.r)===1){
-          if(ab.auraSpd)u.auraSpd=Math.min(0.65,u.auraSpd+ab.auraSpd);
-          if(ab.auraDmg)u.auraDmg=Math.min(0.55,u.auraDmg+ab.auraDmg);
+          if(ab.auraSpd)u.auraSpd=Math.min(0.65*bMul,u.auraSpd+ab.auraSpd*bMul);
+          if(ab.auraDmg)u.auraDmg=Math.min(0.55*bMul,u.auraDmg+ab.auraDmg*bMul);
           if(ab.auraDr)u.auraDr=Math.min(0.40,u.auraDr+ab.auraDr);
           if(ab.auraSlow)u.auraSlow=Math.max(u.auraSlow,ab.auraSlow);
           if(ab.auraBurn)u.auraBurn=Math.max(u.auraBurn||0,ab.auraBurn);
@@ -122,7 +126,7 @@ function recalc(){
       }
     }else{
       const p=unitFxm(s).buff;
-      if(p)for(const u of G.units)if(u!==s&&!u.down&&Math.abs(u.col-s.col)<=1&&Math.abs(u.r-s.r)<=1)u.buff=Math.min(1,u.buff+0.10+0.06*p);
+      if(p)for(const u of G.units)if(u!==s&&!u.down&&Math.abs(u.col-s.col)<=1&&Math.abs(u.r-s.r)<=1)u.buff=Math.min(1*bMul,u.buff+(0.10+0.06*p)*bMul);
     }
   }
   for(const u of G.units){

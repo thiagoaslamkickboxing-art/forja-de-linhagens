@@ -32,5 +32,6 @@ function startPhase(spec,snap){
   loadRealmEnemies(battleTheme());
   if(G.ph.endless&&G.wave%5===0)loadRealmEnemies(BOSS_ORDER[Math.floor(G.wave/5)%6]);
   resize();buildBg();ui();
+  if(typeof showResoBanner==="function")showResoBanner();
   if(typeof pvpHud==="function")pvpHud();
 }

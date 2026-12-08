@@ -138,6 +138,7 @@ function addMagmaPool(col,y,dps,dur,u,owner,kind,slowF){
 // Se já houver uma de pé na coluna, a nova só a substitui quando tem mais vida (nunca "cura" a existente).
 function addBarrier(col,hp,y,kind){
   if(!G||col<0||col>=LANES||(G.blocked&&G.blocked.has(col))||!(hp>0))return null;
+  if(typeof resoBarrierMul==="function")hp*=resoBarrierMul(kind);
   const B=G.barriers||(G.barriers=[]);
   const ex=B.find(b=>b.col===col&&b.hp>0);
   if(ex){if(hp>ex.hp){ex.hp=hp;ex.max=hp;ex.kind=kind||"pedra";ex.pop=1}return ex}
@@ -177,7 +178,8 @@ function hurt(e,amt,srcU,noExp){
   if(e.weakT>0)amt*=1+e.weakA;
   if(e.markT>0)amt*=1+REACT_CFG.markAmp;
   if(e.eclipseT>0)amt*=1+REACT_CFG.eclipseArm;
-  if(e.fractT>0)amt*=1+STATUS_CFG.fractArm;
+  if(e.fractT>0)amt*=1+(typeof resoFractArm==="function"?resoFractArm():STATUS_CFG.fractArm);
+  if(e.lumenT>0&&typeof resoLumenAmp==="function")amt*=resoLumenAmp();
   if(e.inqT>0&&srcU)amt*=1+FROLE.inquisidor.inqAmp; // Inquisidor: marcados recebem mais dano dos heróis
   amt*=archEnemyAmp(e); // Vendaval nível 4: voadores
   if(e.slowT>0&&G&&G.units.some(x=>!x.minion&&!x.down&&x.cls==="invernoD"))amt*=1+(ABIL.invernoD.frostVuln||0.25);
@@ -201,7 +203,8 @@ function hurt(e,amt,srcU,noExp){
     archOnKill(e,noExp); // passivas do Arquiteto (Fogo, Sombra)
     killC(e,srcU); // papéis das fusões: carga/ouro por abate, queimada que alastra
     if(typeof onPairDeath==="function")onPairDeath(e,srcU); // Pira Maldita, Ossário, Saque do Vento Negro
-    if(e.poisT>0&&G.units.some(u=>!u.minion&&u.cls==="cogumelos"&&!u.down)){for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<1.3){o.poisS=Math.min(5,o.poisS+2);o.poisD=Math.max(o.poisD,e.poisD);o.poisT=4*durMult()}puff(e.x,e.y,10,"#a6e36a",1.4,0.6,0.06)}
+    if(typeof resoOnDeath==="function")resoOnDeath(e); // Floresta Viva (Ressonância N)
+    if(e.poisT>0&&G.units.some(u=>!u.minion&&u.cls==="cogumelos"&&!u.down)){const maxP=typeof resoMaxPois==="function"?resoMaxPois():5;for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<1.3){o.poisS=Math.min(maxP,o.poisS+2);o.poisD=Math.max(o.poisD,e.poisD);o.poisT=4*durMult()}puff(e.x,e.y,10,"#a6e36a",1.4,0.6,0.06)}
     // SOMBRIO 2/3/4: inimigo morto explode 5/10/15% HP máx. (teto de chefe para não quebrar Infinito)
     const somV=linVal("SOMBRIO");
     if(somV>0&&!noExp){
@@ -274,11 +277,11 @@ function cast(cx,cy){return archCast(cx,cy)}
 function status(e,m,dmg,srcSch,srcU){
   const dm=durMult();
   if(m.burn)sfx("fx_burn");if(m.slow)sfx(srcSch==="G"?"fx_frost":"fx_slow");if(m.poison)sfx("fx_poison");if(m.weaken)sfx("fx_weaken");
-  if(m.burn){const react=tryReact(e,"burn",dmg,srcSch,srcU);if(!react){e.burnT=3*dm;e.burnD=Math.max(e.burnD,dmg*0.2*m.burn);e.burnG=2}}
-  if(m.slow){const react=tryReact(e,"slow",dmg,srcSch,srcU);if(!react){e.slowT=1.8*dm*(archK()==="G"?1+ARCH.G.slowPass:1);e.slowF=Math.max(e.slowF,Math.min(0.7,0.25+0.09*m.slow))}}
-  if(m.stun&&e.stunCd<=0&&rnd()<Math.min(0.3,0.12+0.05*m.stun)){e.stunT=Math.min(0.9,0.45+0.12*m.stun)*(e.boss?0.4:1)*dm;e.stunCd=e.stunT+1.2;sfx("fx_stun");tryReact(e,"stun",dmg,srcSch,srcU)}
-  if(m.poison){e.poisS=Math.min(5,e.poisS+1);e.poisD=Math.max(e.poisD,dmg*0.09*m.poison);e.poisT=4*dm;tryReact(e,"poison",dmg,srcSch,srcU)}
-  if(m.weaken){e.weakT=3*dm;e.weakA=Math.max(e.weakA,0.15+0.07*m.weaken)}
+  if(m.burn){const react=tryReact(e,"burn",dmg,srcSch,srcU);if(!react){const bm=typeof resoBurnMul==="function"?resoBurnMul():1;e.burnT=3*dm;e.burnD=Math.max(e.burnD,dmg*0.2*m.burn*bm);e.burnG=2;if(typeof resoOnBurn==="function")resoOnBurn(e,dmg,srcU)}}
+  if(m.slow){const react=tryReact(e,"slow",dmg,srcSch,srcU);if(!react){e.slowT=1.8*dm*(archK()==="G"?1+ARCH.G.slowPass:1);const sf=Math.min(0.7,0.25+0.09*m.slow);e.slowF=Math.max(e.slowF,typeof resoSlowF==="function"?resoSlowF(sf):sf);if(typeof resoOnSlow==="function")resoOnSlow(e)}}
+  if(m.stun&&e.stunCd<=0&&rnd()<Math.min(0.3,0.12+0.05*m.stun)*(typeof resoStunChanceMul==="function"?resoStunChanceMul():1)){e.stunT=Math.min(0.9,0.45+0.12*m.stun)*(e.boss?0.4:1)*dm;e.stunCd=e.stunT+1.2;sfx("fx_stun");tryReact(e,"stun",dmg,srcSch,srcU)}
+  if(m.poison){const maxP=typeof resoMaxPois==="function"?resoMaxPois():5;e.poisS=Math.min(maxP,e.poisS+1);e.poisD=Math.max(e.poisD,dmg*0.09*m.poison);e.poisT=4*dm;tryReact(e,"poison",dmg,srcSch,srcU)}
+  if(m.weaken){const wm=typeof resoWeakMul==="function"?resoWeakMul():1;e.weakT=3*dm;e.weakA=Math.max(e.weakA,(0.15+0.07*m.weaken)*wm)}
   if(m.gold)e.bonus=Math.max(e.bonus,m.gold);
   if(m.knock&&!e.boss&&rnd()<0.1+0.05*m.knock){e.y=Math.max(-0.5,e.y-0.8);sfx("fx_knock");puff(e.x,e.y+0.2,6,"#a39263",1.2,0.4,0.07)}
   if(m.lift)applyLift(e,m.lift,dmg,srcSch,srcU,false);
@@ -288,9 +291,15 @@ function status(e,m,dmg,srcSch,srcU){
 function applyLift(e,lv,dmg,srcSch,srcU,force){
   if(!e||e.dead||e.liftT>0||e.liftCd>0)return false;
   const S=STATUS_CFG;
-  if(!force&&!(rnd()<Math.min(S.liftChanceMax,S.liftChance0+S.liftChanceLv*(lv||1))))return false;
+  const baseC=Math.min(S.liftChanceMax,S.liftChance0+S.liftChanceLv*(lv||1));
+  const chance=typeof resoLiftChance==="function"?resoLiftChance(baseC):baseC;
+  if(!force&&!(rnd()<chance))return false;
   e.liftCd=S.liftCd;sfx("fx_lift");
-  if(!tryReact(e,"lift",dmg,srcSch,srcU))e.liftT=S.liftDur*(e.boss?S.liftBoss:1)*durMult();
+  if(!tryReact(e,"lift",dmg,srcSch,srcU)){
+    e.liftT=S.liftDur*(e.boss?S.liftBoss:1)*durMult();
+    const lp=typeof resoLiftPush==="function"?resoLiftPush():0;
+    if(!e.boss&&lp>0)e.y=Math.max(-0.5,e.y-lp);
+  }
   return true;
 }
 // Fase B — Fratura: sempre aplicada, não acumula (renova)
@@ -313,8 +322,9 @@ function impact(s){
   if(e.auroraT>0&&s.role==="A")dmg*=1+REACT_PAIR.LW.bossAmpA;
   if(e.fly&&sch==="W")dmg*=1+STATUS_CFG.windFly;
   if(e.fly&&u&&!u.minion&&ABIL[u.cls]&&ABIL[u.cls].flyBonus)dmg*=1+ABIL[u.cls].flyBonus; // Fase B: bônus próprio contra voadores
-  if(m.exec&&e.hp/e.max<0.35)dmg*=1+0.2*m.exec;
-  if(u&&!u.minion&&u.cls==="cacadora"&&e.markT>0&&e.hp/e.max<0.35)dmg*=1+(ABIL.cacadora.execBonus||0.25);
+  const execTh=typeof resoExecTh==="function"?resoExecTh(e.boss):0.35;
+  if(m.exec&&e.hp/e.max<execTh)dmg*=1+0.2*m.exec;
+  if(u&&!u.minion&&u.cls==="cacadora"&&e.markT>0&&e.hp/e.max<execTh)dmg*=1+(ABIL.cacadora.execBonus||0.25);
   if(u&&!u.minion&&u.cls==="elfa"&&e.markT>0)dmg*=1+(ABIL.elfa.markBonus||0.15);
   if(m.frost&&e.slowT>0)dmg*=1+0.5*m.frost;
   if(u&&!u.minion)dmg*=hitMulC(u,e); // papéis das fusões (Juiz, Caçadora Boreal, Assassino Fantasma)
@@ -359,7 +369,8 @@ function impact(s){
   if(m.splash){const R=0.7+0.2*m.splash;G.arcs.push({ring:1,x:e.x,y:e.y,r:R,t:0.25,h:s.h});for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=R){if(sch)applySchoolMark(o,sch,dmg*0.5,u);status(o,m,dmg*0.5,sch,u);hurt(o,dmg*0.5,u)}}
   const extraChain=(u&&hasTag(u,"ARCANO")&&linTier("ARCANO")>=4)?1:0;
   const frc=(u&&!u.minion)?FROLE[u.cls]:null; // Arauto do Plasma: +1 salto e incendeia
-  const chLeft=(m.chain?(m.chain+1):0)+extraChain+((frc&&frc.chainPlus)||0);
+  const rawCh=(m.chain?(m.chain+1):0)+extraChain+((frc&&frc.chainPlus)||0);
+  const chLeft=rawCh>0?Math.round(rawCh*(typeof resoChainMul==="function"?resoChainMul():1)):0;
   const abC=(u&&!u.minion)?ABIL[u.cls]:null; // Fase B: Caçador de Tempestades (último alvo) e Pássaro-Trovão (todos) fazem levitar na corrente
   if(chLeft>0){let from=e,left=chLeft;const hit=new Set([e]);while(left-->0){let best=null,bd=1.9;for(const o of G.enemies){if(o.dead||hit.has(o))continue;const d=dhyp(o.x-from.x,o.y-from.y);if(d<bd){bd=d;best=o}}if(!best)break;hit.add(best);G.arcs.push({x1:from.x,y1:from.y,x2:best.x,y2:best.y,t:0.18});if(sch)applySchoolMark(best,sch,dmg*0.6,u);status(best,m,dmg*0.6,sch,u);hurt(best,dmg*0.6,u);if(frc&&frc.chainBurn)status(best,{burn:1},dmg*0.6,"F",u);if(abC&&abC.chainLiftAll)applyLift(best,1,dmg*0.6,sch,u,true);from=best}
     if(abC&&abC.chainLift&&from!==e)applyLift(from,1,dmg*0.6,sch,u,true)}

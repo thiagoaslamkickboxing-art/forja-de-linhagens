@@ -80,6 +80,17 @@ const REACT_PAIR={
   ST:{on:1,n:"OSSÁRIO",c:"#d9cfb4",fx:"ossario",fxFb:"areia",sfx:"re_areia",dur:3.0,bossFract:4.0,bossMult:0.6},
   SW:{on:1,n:"SAQUE DO VENTO NEGRO",c:"#c9b2ff",fx:"saque",fxFb:"eclipse",sfx:"re_eclipse",dur:4.0,gold:3,goldBoss:5}
 };
+// Ressonância: bônus exclusivo para decks com 6 heróis da mesma escola (src/battle/resonance.js)
+const RESONANCE={
+  F:{on:1,n:"Incêndio",c:"#ff8a3c",fx:"res_incendio",burnMul:2.0,fireChance:0.35,fireDur:2.0,fireDps:0.10,fireMax:6},
+  G:{on:1,n:"Inverno Profundo",c:"#8fd3ff",fx:"res_inverno",slowMul:2.0,slowCap:0.80,hitsNeed:3,win:4.0,freezeDur:1.0,freezeBoss:0.4,immune:5.0},
+  L:{on:1,n:"Aurora",c:"#ffe27a",fx:"res_aurora",healMul:2.0,buffMul:2.0,capMul:1.5,lumenAmp:0.15},
+  N:{on:1,n:"Floresta Viva",c:"#86d957",fx:"res_floresta",maxPois:10,spreadRad:1.3,spreadFrac:0.5},
+  R:{on:1,n:"Supercarga",c:"#b9a3ff",fx:"res_supercarga",chainMul:2.0,stunChanceMul:1.5},
+  S:{on:1,n:"Noite Eterna",c:"#c06bd9",fx:"res_noite",weakMul:2.0,execTh:0.50},
+  T:{on:1,n:"Montanha Viva",c:"#c48a4a",fx:"res_montanha",fractArm:0.40,barrierMul:2.0},
+  W:{on:1,n:"Vendaval",c:"#bff6ea",fx:"res_vendaval",liftChanceMul:2.0,liftChanceCap:0.60,liftPush:0.5}
+};
 // Fase B: Barreira de pedra (bloqueia a passagem na coluna; voadores passam por cima; máx. 1 por coluna)
 // Tem vida: o inimigo travado bate nela (mesmo dano que daria num herói; chefe × bossMul) até quebrar. Some no fim da onda.
 // hpMul: vida = hpMul × PV máx. de quem criou (totem: PV do herói dono). bone: ossos = bone × PV máx. do inimigo morto.

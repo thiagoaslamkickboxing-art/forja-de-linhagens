@@ -63,7 +63,7 @@ function fuse(a,b){
   G.units=G.units.filter(u=>u!==a&&!(u.minion&&(u.owner===a||u.owner===b)));
   G.traps=G.traps.filter(t=>t.owner!==a&&t.owner!==b);
   const newAb=ABIL[r.id];
-  b.cls=r.id;b.rar=rar;b.lvf=(((a.lvf||1)+(b.lvf||1))/2)*dpow(1.12,catLv);b.pw=RAR[b.rar].m*b.lvf;b.pop=1;b.cd=0.2;b.down=false;b.rebirth=0;b.revivedWave=0;b.atkN=0;b.trapT=newAb&&newAb.trapCd?newAb.trapCd:0;b.echoT=newAb&&newAb.echoCd?newAb.echoCd:0;b.mhp=heroMaxHp(b);b.hp=b.mhp;b.healBudget=b.mhp*HEAL_CAP_PER_SEC;const c=C[r.id],nm=unitName(c,rar);
+  b.cls=r.id;b.rar=rar;b.lvf=(((a.lvf||1)+(b.lvf||1))/2)*dpow(1.12,catLv);b.pw=RAR[b.rar].m*b.lvf;b.pop=1;b.cd=0.2;b.down=false;b.rebirth=0;b.revivedWave=0;b.atkN=0;b.trapT=newAb&&newAb.trapCd?newAb.trapCd:0;b.echoT=newAb&&newAb.echoCd?newAb.echoCd:0;b.mhp=heroMaxHp(b);b.hp=b.mhp;b.healBudget=b.mhp*HEAL_CAP_PER_SEC*(typeof resoHealCapMul==="function"?resoHealCapMul():1);const c=C[r.id],nm=unitName(c,rar);
   b.tauntT=0;b.invisT=0;b.bt=b.dv=b.sd=b.sk=undefined;
   b.sprout=spr?1:0;b.frT=b.frR=b.frD=undefined;b.comboE=null;b.comboN=0;
   if(catSpd||spdInh)b.spdBonus=Math.min(0.30,spdInh+catSpd);
