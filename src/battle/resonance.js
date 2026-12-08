@@ -57,6 +57,7 @@ function resoOnSlow(e){
     G.arcs.push({ring:1,x:e.x,y:e.y,r:0.85,t:0.28,h:198});
     puff(e.x,e.y,10,r.c,1.5,0.45,0.05);
     G.floats.push({x:e.x,y:e.y-0.5,t:0.85,txt:"CONGELADO!",col:r.c});
+    if(typeof fxSpawn==="function")fxSpawn(r.fx,e.x,e.y-0.2,{t:0.5,s0:0.4,s1:1.2,size:1.5});
     sfx("re_prisao");
   }
 }
@@ -108,6 +109,7 @@ function stepResoTimers(e,dt){
 // Selo do HUD no começo da partida (img/fx/ico_ressonancia.png com fallback em texto)
 function showResoBanner(){
   const r=resoCfg();if(!r||typeof document==="undefined")return;
+  if(typeof fxSpawn==="function")fxSpawn(r.fx,2,EROWS+1,{t:0.85,s0:0.45,s1:1.65,size:2.4});
   const t=$("toast");
   if(t){
     t.textContent="";

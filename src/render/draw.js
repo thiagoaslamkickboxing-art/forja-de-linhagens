@@ -22,12 +22,23 @@ function draw(){
     ctx.fillText(tr.kind==="mina_gelo"?"❄":tr.kind==="poca"?"☣":tr.kind==="runa"?"⚡":tr.kind==="selo"?"✠":tr.kind==="mina_vento"?"≈":tr.kind==="areia_movedica"?"▦":"▲",x,y);
     ctx.textBaseline="alphabetic";
   }
-  // Fase B: poças de lava e Barreiras de pedra (desenho simples, sem sprite)
+  // Poças no chão: lava (MAGMA), espinho (ESPINHEIRO) e incendio (Ressonância F)
   if(G.pools)for(const p of G.pools){
     const[x,y]=P2(p.col,p.y),s=sc(p.y),al=Math.min(1,p.t/0.4),r=cw*0.34*s*(1+p.pop*0.2);
-    if(FXIMG.poca_lava){const im=FXIMG.poca_lava,L=cw*0.95*s*(1+p.pop*0.2),k=L/im.width;ctx.save();ctx.globalAlpha=0.9*al;ctx.drawImage(im,x-im.width*k/2,y-im.height*k/2,im.width*k,im.height*k);ctx.restore();continue}
+    const pKey=p.kind==="espinho"?"chao_espinho":p.kind==="incendio"?"chao_incendio":"poca_lava";
+    const im=FXIMG[pKey];
+    if(im){
+      const L=cw*0.95*s*(1+p.pop*0.2),k=L/im.width;
+      ctx.save();
+      if(FXART[pKey]&&FXART[pKey].add)ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha=0.9*al;
+      ctx.drawImage(im,x-im.width*k/2,y-im.height*k/2,im.width*k,im.height*k);
+      ctx.restore();continue;
+    }
     ctx.save();ctx.globalAlpha=0.75*al;
-    const gr=ctx.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,"#ffd27a");gr.addColorStop(0.45,"#ff6a1a");gr.addColorStop(1,"#5a1a0800");
+    const gr=ctx.createRadialGradient(x,y,1,x,y,r);
+    if(p.kind==="espinho"){gr.addColorStop(0,"#b8f08a");gr.addColorStop(0.5,"#4a8c3a");gr.addColorStop(1,"#1a381400")}
+    else{gr.addColorStop(0,"#ffd27a");gr.addColorStop(0.45,"#ff6a1a");gr.addColorStop(1,"#5a1a0800")}
     ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(x,y,r,r*0.42,0,0,7);ctx.fill();ctx.restore();
   }
   if(G.barriers)for(const b of G.barriers){

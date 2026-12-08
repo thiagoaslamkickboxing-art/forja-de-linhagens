@@ -290,8 +290,20 @@ function drawEnemy0(e,now,reachCol){
   if(e.poisT>0)stKeys.push("st_poison");
   if(e.weakT>0)stKeys.push("st_weaken");
   if(e.fractT>0)stKeys.push("st_fract");
+  if(e.doomT>0||e.boneDoomT>0||e.lootDoomT>0)stKeys.push("st_doom");
+  if(e.chillT>0)stKeys.push("st_chill");
+  if(e.noHealT>0)stKeys.push("st_noheal");
+  if(e.prisImT>0||e.iceImT>0)stKeys.push("st_immune");
   if(e.lumenT>0)stKeys.push("st_lumen");
   if(e.umbraT>0)stKeys.push("st_umbra");
+  if(e.mk){
+    let topS=null,topSeq=-1;
+    for(const s2 of REACT_PAIR_ORD)if(e.mk[s2]>0){const sq=(e.mkAt&&e.mkAt[s2])||0;if(sq>topSeq){topSeq=sq;topS=s2}}
+    if(topS){
+      const mkKey=topS==="L"?"st_lumen":topS==="S"?"st_umbra":("mk_"+topS);
+      if(!stKeys.includes(mkKey))stKeys.push(mkKey);
+    }
+  }
   const stSpr=stKeys.filter(k=>FXIMG[k]).slice(0,3);
   if(stSpr.length){
     const my=feet-sz*(e.boss?1.18:1.14)-(e.fly?fh*0.25*s:0),isz=Math.max(14,sz*0.28);

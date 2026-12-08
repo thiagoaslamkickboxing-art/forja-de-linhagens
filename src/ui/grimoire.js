@@ -109,7 +109,55 @@ function openGrim(){
   lg.appendChild(document.createElement("br"));
   const bt=document.createElement("b");bt.textContent="Gatilhos: ";lg.append(bt,Object.values(TRIG).map(x=>x.ico+" "+x.n+" ("+x.d+")").join(" · "));
   lg.appendChild(document.createElement("br"));
-  const br2=document.createElement("b");br2.textContent="Reações (cd 1s): ";lg.append(br2,"VAPOR (fogo+gelo: 150% área) · PRAGA (veneno+fogo: espalha) · ESTILHAÇAR (gelo+stun raio: crítico ×2) · ECLIPSE (Lumen+Umbra: -30% armadura 4s) · PRISÃO (gelo+stun: 1,5s) · TORNADO DE FOGO (Levitar+fogo: coluna 120% + queimadura) · NEVASCA (Levitar+gelo: lentidão 60% em área) · MAGMA (Fratura+fogo: poça de lava 3s) · TEMPESTADE DE AREIA (Levitar+Fratura: cega 3s, "+Math.round(REACT_CFG2.areiaMiss*100)+"% de errar).");
+  const br2=document.createElement("b");br2.textContent="Reações por efeito (cd "+REACT_CFG.cd+"s): ";
+  lg.append(br2,
+    "VAPOR (F+G: "+Math.round(REACT_CFG.vaporMult*100)+"% área) · "+
+    "PRAGA (F+N: espalha veneno) · "+
+    "ESTILHAÇAR (G+R: crítico ×"+REACT_CFG.shatterMult+") · "+
+    "ECLIPSE (L+S: -"+Math.round(REACT_CFG.eclipseArm*100)+"% armadura "+REACT_CFG.eclipseDur+"s) · "+
+    "PRISÃO (G+stun: "+REACT_CFG.prisaoDur+"s, imunidade "+REACT_CFG.prisaoImmune+"s) · "+
+    "TORNADO DE FOGO (F+W: coluna "+Math.round(REACT_CFG2.tornadoMult*100)+"% + queimadura) · "+
+    "NEVASCA (G+W: lentidão "+Math.round(REACT_CFG2.nevascaSlowF*100)+"% área) · "+
+    "MAGMA (F+T: poça "+Math.round(REACT_CFG2.magmaDps*100)+"%/s "+REACT_CFG2.magmaDur+"s) · "+
+    "TEMPESTADE DE AREIA (T+W: cega "+REACT_CFG2.areiaBlindDur+"s, "+Math.round(REACT_CFG2.areiaMiss*100)+"% de errar)."
+  );
+  lg.appendChild(document.createElement("br"));
+  const brP=document.createElement("b");brP.textContent="Reações por marca (19 duplas, cd "+REACT_PAIR_CFG.cd+"s): ";
+  const pDesc={
+    FL:c=>Math.round(c.mult*100)+"% + cura "+Math.round(c.heal*100)+"% PV",
+    FR:c=>"arco "+c.nTg+" alvos "+Math.round(c.mult*100)+"%",
+    FS:c=>"condena "+c.dur+"s (explode "+Math.round(c.expPct*100)+"% PV)",
+    GL:c=>c.nTg+" raios "+Math.round(c.mult*100)+"% + lentidão "+Math.round(c.slowF*100)+"%",
+    GN:c=>"Marca "+c.markDur+"s + lentidão "+Math.round(c.slowF*100)+"%",
+    GS:c=>"-"+Math.round(c.red*100)+"% dano inimigo "+c.dur+"s",
+    LN:c=>"cura "+Math.round(c.heal*100)+"% PV na coluna",
+    LR:c=>Math.round(c.mult*100)+"% + paralisia "+c.stun+"s",
+    LT:c=>"Barreira "+Math.round(c.hpPct*100)+"% PV",
+    LW:c=>"empurra "+c.push+" (chefe: +"+Math.round(c.bossAmpA*100)+"% Atirador)",
+    NR:c=>"detona veneno ×"+c.poisMul+" (ou "+Math.round(c.mult*100)+"%)",
+    NS:c=>"sem cura "+c.noHealDur+"s + veneno",
+    NT:c=>"espinhos "+Math.round(c.dps*100)+"%/s + lentidão "+Math.round(c.slowF*100)+"%",
+    NW:c=>"espalha veneno atrás + empurra "+c.push,
+    RS:c=>"executa <"+Math.round(c.execTh*100)+"% PV (ou "+Math.round(c.mult*100)+"% + arco)",
+    RT:c=>"paralisia "+c.stun+"s + Fratura área",
+    RW:c=>c.nFly+" voadores "+Math.round(c.flyMult*100)+"% (ou "+c.nNear+" próximos "+Math.round(c.nearMult*100)+"%)",
+    ST:c=>"condena "+c.dur+"s → barreira de ossos",
+    SW:c=>"condena "+c.dur+"s → +"+c.gold+" ouro"
+  };
+  lg.append(brP,Object.keys(REACT_PAIR).map(k=>{const c=REACT_PAIR[k];return c.n+" ("+k[0]+"+"+k[1]+": "+(pDesc[k]?pDesc[k](c):"")+")"}).join(" · ")+".");
+  lg.appendChild(document.createElement("br"));
+  const brR=document.createElement("b");brR.textContent="Ressonância (6 heróis da mesma escola): ";
+  const rDesc={
+    F:r=>"queimadura ×"+r.burnMul+" + focos no chão ("+Math.round(r.fireDps*100)+"%/s)",
+    G:r=>"lentidão ×"+r.slowMul+" (máx. "+Math.round(r.slowCap*100)+"%), "+r.hitsNeed+"ª congela "+r.freezeDur+"s",
+    L:r=>"curas/bênçãos ×"+r.healMul+", teto ×"+r.capMul+", lumen +"+Math.round(r.lumenAmp*100)+"% dano",
+    N:r=>"veneno até "+r.maxPois+" + passa "+Math.round(r.spreadFrac*100)+"% ao morrer",
+    R:r=>"cadeias ×"+r.chainMul+", stun ×"+r.stunChanceMul,
+    S:r=>"Maldição ×"+r.weakMul+", execução "+Math.round(r.execTh*100)+"% PV",
+    T:r=>"Fratura -"+Math.round(r.fractArm*100)+"%, barreiras ×"+r.barrierMul,
+    W:r=>"Levitar ×"+r.liftChanceMul+" (máx. "+Math.round(r.liftChanceCap*100)+"%) + empurra "+r.liftPush
+  };
+  lg.append(brR,Object.keys(RESONANCE).map(s=>{const r=RESONANCE[s];return SCH[s].n+" — "+r.n+" ("+(rDesc[s]?rDesc[s](r):"")+")"}).join(" · ")+".");
   lg.appendChild(document.createElement("br"));
   const bl=document.createElement("b");bl.textContent="Linhagens (2/3/4 diferentes): ";lg.append(bl,LINEAGE_ORD.map(k=>LINEAGE_META[k].ico+" "+LINEAGE_META[k].n+": "+LINEAGE_META[k].d).join(" · "));
   list.appendChild(lg);$("grim").classList.add("on");

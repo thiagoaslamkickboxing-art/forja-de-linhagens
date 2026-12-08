@@ -33,6 +33,17 @@ const FXART={
   st_umbra:{src:"img/fx/fx_st_umbra.png",add:1},
   st_lift:{src:"img/fx/fx_st_lift.png",add:1},
   st_fract:{src:"img/fx/fx_st_fract.png",add:1},
+  st_chill:{src:"img/fx/fx_st_chill.png",add:1},
+  st_doom:{src:"img/fx/fx_st_doom.png",add:1},
+  st_noheal:{src:"img/fx/fx_st_noheal.png",add:1},
+  st_immune:{src:"img/fx/fx_st_immune.png",add:1},
+  // marcas de escola (48 px; L e S reaproveitam st_lumen e st_umbra)
+  mk_F:{src:"img/fx/fx_mk_fogo.png",add:1},
+  mk_G:{src:"img/fx/fx_mk_gelo.png",add:1},
+  mk_N:{src:"img/fx/fx_mk_natureza.png",add:1},
+  mk_R:{src:"img/fx/fx_mk_raio.png",add:1},
+  mk_T:{src:"img/fx/fx_mk_terra.png",add:1},
+  mk_W:{src:"img/fx/fx_mk_ar.png",add:1},
   // reações elementais (fx_reacoes 3×2 — 220 px)
   re_vapor:{src:"img/fx/fx_re_vapor.png",add:1},
   re_praga:{src:"img/fx/fx_re_praga.png",add:1},
@@ -44,6 +55,39 @@ const FXART={
   re_tornado:{src:"img/fx/fx_re_tornado.png",add:1},
   re_nevasca:{src:"img/fx/fx_re_nevasca.png",add:1},
   re_areia:{src:"img/fx/fx_re_areia.png",add:1},
+  // 19 reações por marca de escola (220 px, aditivas)
+  re_chama_sagrada:{src:"img/fx/fx_re_chama_sagrada.png",add:1},
+  re_sobrecarga:{src:"img/fx/fx_re_sobrecarga.png",add:1},
+  re_pira:{src:"img/fx/fx_re_pira.png",add:1},
+  re_prisma:{src:"img/fx/fx_re_prisma.png",add:1},
+  re_cacada:{src:"img/fx/fx_re_cacada.png",add:1},
+  re_lamento:{src:"img/fx/fx_re_lamento.png",add:1},
+  re_bencao:{src:"img/fx/fx_re_bencao.png",add:1},
+  re_juizo:{src:"img/fx/fx_re_juizo.png",add:1},
+  re_bastiao:{src:"img/fx/fx_re_bastiao.png",add:1},
+  re_asas:{src:"img/fx/fx_re_asas.png",add:1},
+  re_raio_vivo:{src:"img/fx/fx_re_raio_vivo.png",add:1},
+  re_podridao:{src:"img/fx/fx_re_podridao.png",add:1},
+  re_espinheiro:{src:"img/fx/fx_re_espinheiro.png",add:1},
+  re_esporos:{src:"img/fx/fx_re_esporos.png",add:1},
+  re_execucao:{src:"img/fx/fx_re_execucao.png",add:1},
+  re_abalo:{src:"img/fx/fx_re_abalo.png",add:1},
+  re_relampago_seco:{src:"img/fx/fx_re_relampago_seco.png",add:1},
+  re_ossario:{src:"img/fx/fx_re_ossario.png",add:1},
+  re_saque:{src:"img/fx/fx_re_saque.png",add:1},
+  // 8 Ressonâncias (220 px, aditivas) e selo do HUD
+  res_incendio:{src:"img/fx/fx_res_incendio.png",add:1},
+  res_inverno:{src:"img/fx/fx_res_inverno.png",add:1},
+  res_aurora:{src:"img/fx/fx_res_aurora.png",add:1},
+  res_floresta:{src:"img/fx/fx_res_floresta.png",add:1},
+  res_supercarga:{src:"img/fx/fx_res_supercarga.png",add:1},
+  res_noite:{src:"img/fx/fx_res_noite.png",add:1},
+  res_montanha:{src:"img/fx/fx_res_montanha.png",add:1},
+  res_vendaval:{src:"img/fx/fx_res_vendaval.png",add:1},
+  ico_ressonancia:{src:"img/fx/ico_ressonancia.png"},
+  // chão aditivo (Incêndio e Espinheiro)
+  chao_incendio:{src:"img/fx/fx_chao_incendio.png",add:1},
+  chao_espinho:{src:"img/fx/fx_chao_espinho.png",add:1},
   // armadilhas no chão (fx_armadilhas 3×2 — 120 px, PNG transparente)
   arm_espinhos:{src:"img/fx/fx_arm_espinhos.png"},
   arm_mina_gelo:{src:"img/fx/fx_arm_mina_gelo.png"},
@@ -69,7 +113,7 @@ const FXART={
   meteoro:{src:"img/fx/fx_meteoro.png",add:1}
 };
 const FXIMG={};
-for(const k in FXART){const im=new Image();im.onload=()=>{FXIMG[k]=im};im.onerror=()=>{};im.src=FXART[k].src}
+for(const k in FXART){const im=new Image();im.onload=()=>{FXIMG[k]=im};im.onerror=()=>{if(typeof warnOnce==="function")warnOnce("fx_"+k,"[forja] sprite FX ausente (fallback procedural): "+FXART[k].src)};im.src=FXART[k].src}
 // Pool fixo de efeitos (zero alocação por frame, máx. ~120 simultâneos)
 const FX_MAX=120,FXP=[];
 for(let i=0;i<FX_MAX;i++)FXP.push({on:false,key:"",im:null,add:false,x:0,y:0,t:0,max:0.25,delay:0,s0:1,s1:1,rot:0,vr:0,size:1,kind:"pop",ex:0,ey:0,trail:false,sw:0,ph:0,onEnd:null});
