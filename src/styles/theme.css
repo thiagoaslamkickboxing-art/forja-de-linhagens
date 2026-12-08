@@ -2518,3 +2518,59 @@ html.hudArt #bWave b .hIco{width:26px;height:26px}
 body.fx-low .archPor{transform:none}
 body.fx-low .archMark.on .archNode{animation:none}
 @media (prefers-reduced-motion:reduce){.archPor{transform:none}.archMark.on .archNode{animation:none}}
+
+
+/* ==========================================================================
+   Montador de deck inteligente (#autoSheet, #autoWhy, modo fixar/excluir)
+   ========================================================================== */
+.adPanel{max-width:520px;width:100%;max-height:88dvh;display:flex;flex-direction:column}
+.adPanel header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.adPanel header .x{min-width:44px;min-height:44px;display:grid;place-items:center}
+.adBody{padding:10px 14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.adQuick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.adQBtn{min-height:44px;font-size:12.5px;padding:6px 8px}
+.adToggle{min-height:44px;width:100%;font-size:13px}
+.adCust{display:flex;flex-direction:column;gap:12px;padding-top:4px}
+.adSec{display:flex;flex-direction:column;gap:6px}
+.adLbl{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.3px}
+.adLbl small{font-weight:400;color:var(--parch-dim)}
+.adHint{font-size:12px;color:var(--parch-dim);line-height:1.35}
+.adSeg{display:flex;flex-wrap:wrap;gap:6px}
+.adSegBtn{min-height:44px;flex:1 1 auto;padding:6px 10px;border-radius:8px;border:1px solid var(--bronze-dark);background:var(--grad-stone-deep);color:var(--parch);font-size:12.5px;font-weight:600;cursor:pointer}
+.adSegBtn.on{border-color:var(--gold-bright);background:linear-gradient(180deg,#3d2e12,#241a0a);color:var(--gold-bright)}
+.adSchGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.adSchBtn{min-height:44px;padding:4px 6px;border-radius:8px;border:1.5px solid var(--bronze-dark);background:var(--grad-stone-deep);color:var(--parch);font-size:12px;font-weight:700;cursor:pointer}
+.adSchBtn.must{border-color:var(--sc,var(--gold-bright));color:var(--sc,var(--gold-bright));background:rgba(255,226,122,.12)}
+.adSchBtn.ban{opacity:.48;text-decoration:line-through;border-color:#a84040;color:#ff9b8a}
+.adPrev{font-size:11.5px;color:var(--parch-dim);line-height:1.35}
+.adReacts{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow-y:auto}
+.adReBtn{min-height:36px;padding:4px 9px;border-radius:16px;border:1px solid var(--bronze-dark);background:var(--grad-stone-deep);color:var(--parch);font-size:11.5px;cursor:pointer}
+.adReBtn.on{border-color:var(--gold-bright);color:var(--gold-bright);background:rgba(230,184,76,.18)}
+.adReBtn.off{opacity:.45;cursor:not-allowed}
+.adRoles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.adRoleItem{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 6px;border:1px solid rgba(185,138,74,.3);border-radius:8px;background:rgba(12,18,16,.6);font-size:12px}
+.adRoleItem b{min-width:28px;text-align:center;color:var(--gold-bright)}
+.adStep{min-width:34px;min-height:34px;border-radius:6px;border:1px solid var(--bronze);background:var(--grad-secondary);color:var(--parch);font-size:15px;font-weight:700;cursor:pointer}
+.adStep:disabled{opacity:.35;cursor:not-allowed}
+.adChk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--parch);min-height:44px;cursor:pointer}
+.adLockRow{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.adLockInfo{font-size:12px;color:var(--parch-dim)}
+.adErr{padding:8px 10px;border-radius:8px;border:1px solid #d05040;background:rgba(140,30,24,.35);color:#ffd0c8;font-size:12.5px;line-height:1.35}
+.adGo{min-height:46px;width:100%;font-size:14px}
+.autoWhy,.adSheetWhy{padding:10px 12px;border-radius:10px;border:1px solid rgba(230,184,76,.45);background:rgba(14,22,19,.88);display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.38}
+.adWhyHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;color:var(--gold-bright)}
+.adWhyActs{display:flex;gap:6px}
+.adWhyLine.ok{color:#a8f5b8}
+.adWhyLine.warn{color:#ffb499}
+.autoPickBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px;color:var(--gold-bright)}
+.hc .adCardActs{position:absolute;top:4px;left:4px;display:flex;gap:4px;z-index:5}
+.hc .adMini{min-width:30px;min-height:30px;border-radius:6px;border:1px solid var(--bronze);background:rgba(10,16,14,.92);color:var(--parch);font-size:13px;cursor:pointer;display:grid;place-items:center}
+.hc .adMini.on{border-color:var(--gold-bright);background:#4a3510;color:var(--gold-bright)}
+.hc .adMini.ban.on{border-color:#ff7a6b;background:#5c1814;color:#ffd0c8}
+.hc.adLocked{box-shadow:0 0 0 2px var(--gold-bright)}
+.hc.adBanned{opacity:.42;filter:grayscale(.6)}
+@media (max-width:380px){
+  .adSchGrid{grid-template-columns:repeat(2,1fr)}
+  .adRoles{grid-template-columns:1fr}
+  .adQuick{grid-template-columns:1fr}
+}

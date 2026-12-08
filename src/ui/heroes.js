@@ -55,6 +55,7 @@ function initHeroControls(){
   };
   $("dkSwapCancel").onclick=()=>{pendingSwap=null;renderHeroes()};
   $("bAutoDeck").onclick=()=>{
+    if(typeof openAutoDeckSheet==="function"){openAutoDeckSheet();return}
     const ab=$("autoBar");ab.hidden=!ab.hidden;
   };
   document.querySelectorAll("#autoBar button[data-auto]").forEach(b=>{
@@ -63,6 +64,7 @@ function initHeroControls(){
       buildAutoDeck(b.dataset.auto);
     };
   });
+  if(typeof initAutoDeckUI==="function")initAutoDeckUI();
 }
 function buildAutoDeck(mode){
   try{
@@ -458,6 +460,7 @@ function renderHeroes(){
       info.title=canUp?"Pronto para evoluir!":"Detalhes e evolução";
       info.onclick=e=>{e.stopPropagation();openHero(id)};
       b.appendChild(info);
+      if(typeof decorateCardAutoPick==="function")decorateCardAutoPick(b,id);
     }else if(lockedSch){
       const ct=document.createElement("div");ct.className="ct";ct.textContent="🔒 Libera no Reino "+schoolRealm(c.s);b.appendChild(ct);
     }else{

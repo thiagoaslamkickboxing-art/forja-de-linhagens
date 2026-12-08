@@ -519,3 +519,372 @@ function autoDeckBuild(rawOpts){
   const top3=solutions.slice(0,3);
   return {cards:top3[0].cards,score:top3[0].score,why:top3[0].why,options:top3};
 }
+
+
+/* ================= montador de deck — interface (Etapa 3) ================= */
+const AUTODECK_STORAGE="forja-autodeck-v1";
+const adState={
+  goal:"fase",
+  schools:{},
+  reactions:[],
+  roles:{},
+  catAsSupport:true,
+  prio:null,
+  lock:[],
+  ban:[],
+  expanded:false,
+  pickMode:false,
+  lastRes:null,
+  optIdx:0,
+  prevDeck:null
+};
+
+function loadAutoDeckPrefs(){
+  try{
+    const raw=localStorage.getItem(AUTODECK_STORAGE);
+    if(!raw)return;
+    const d=JSON.parse(raw);
+    if(!d||typeof d!=="object")return;
+    if(d.goal&&AUTODECK_GOALS[d.goal])adState.goal=d.goal;
+    if(d.schools&&typeof d.schools==="object"){
+      adState.schools={};
+      for(const s of Object.keys(SCH)){
+        if(d.schools[s]==="must"||d.schools[s]==="ban")adState.schools[s]=d.schools[s];
+      }
+    }
+    if(Array.isArray(d.reactions))adState.reactions=d.reactions.filter(k=>!!reactionNeeds(k));
+    if(d.roles&&typeof d.roles==="object"){
+      adState.roles={};
+      for(const rk of ["V","A","M","SUP","ARM","INV","CAT"]){
+        const v=d.roles[rk];
+        if(typeof v==="number"&&v>=0&&v<=(rk==="CAT"?2:6))adState.roles[rk]=v|0;
+      }
+    }
+    if(typeof d.catAsSupport==="boolean")adState.catAsSupport=d.catAsSupport;
+    if(d.prio==="evoluidos"||d.prio==="precisa"||d.prio===null)adState.prio=d.prio;
+    if(Array.isArray(d.lock))adState.lock=d.lock.filter(id=>typeof id==="string"&&C[id]).slice(0,6);
+    if(Array.isArray(d.ban))adState.ban=d.ban.filter(id=>typeof id==="string"&&C[id]&&!adState.lock.includes(id));
+  }catch(_){}
+}
+
+function saveAutoDeckPrefs(){
+  try{
+    localStorage.setItem(AUTODECK_STORAGE,JSON.stringify({
+      goal:adState.goal,schools:adState.schools,reactions:adState.reactions,
+      roles:adState.roles,catAsSupport:adState.catAsSupport,prio:adState.prio,
+      lock:adState.lock,ban:adState.ban
+    }));
+  }catch(_){}
+}
+
+function adRoleSumVal(){
+  let s=0;for(const rk in adState.roles)s+=adState.roles[rk]||0;return s;
+}
+
+function initAutoDeckUI(){
+  loadAutoDeckPrefs();
+  const sh=$("autoSheet");if(!sh)return;
+  $("adClose").onclick=closeAutoDeckSheet;
+  sh.onclick=e=>{if(e.target===sh)closeAutoDeckSheet()};
+  $("adCustToggle").onclick=()=>{
+    adState.expanded=!adState.expanded;
+    renderAutoDeckSheet();
+  };
+  sh.querySelectorAll("button[data-adquick]").forEach(b=>{
+    b.onclick=()=>{
+      const m=b.dataset.adquick;
+      const goal=m==="grim"?"grim":m==="lin"?"lin":"fase";
+      runAutoDeckApply({goal},m==="grim"?"Caçar versões":m==="lin"?"Linhagem":"Mais forte");
+    };
+  });
+  $("adCatSup").onchange=()=>{
+    adState.catAsSupport=$("adCatSup").checked;
+    saveAutoDeckPrefs();
+  };
+  $("adPickBtn").onclick=()=>{
+    adState.pickMode=true;
+    sh.classList.remove("on");
+    const bar=$("autoPickBar");if(bar)bar.hidden=false;
+    renderHeroes();
+    const co=$("coll");if(co)co.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  $("autoPickDone").onclick=()=>{
+    adState.pickMode=false;
+    const bar=$("autoPickBar");if(bar)bar.hidden=true;
+    renderHeroes();
+    openAutoDeckSheet();
+  };
+  $("adResetBtn").onclick=()=>{
+    adState.goal="fase";adState.schools={};adState.reactions=[];adState.roles={};
+    adState.catAsSupport=true;adState.prio=null;adState.lock=[];adState.ban=[];
+    saveAutoDeckPrefs();renderAutoDeckSheet();
+  };
+  $("adBuildBtn").onclick=()=>{
+    saveAutoDeckPrefs();
+    runAutoDeckApply({
+      goal:adState.goal,schools:adState.schools,reactions:adState.reactions,
+      roles:adState.roles,catAsSupport:adState.catAsSupport,prio:adState.prio,
+      lock:adState.lock,ban:adState.ban
+    },AUTODECK_GOALS[adState.goal]?AUTODECK_GOALS[adState.goal].n:"Personalizado");
+  };
+}
+
+function openAutoDeckSheet(){
+  const sh=$("autoSheet");if(!sh)return;
+  adState.pickMode=false;
+  const bar=$("autoPickBar");if(bar)bar.hidden=true;
+  const errEl=$("adErr");if(errEl)errEl.hidden=true;
+  renderAutoDeckSheet();
+  sh.classList.add("on");
+}
+
+function closeAutoDeckSheet(){
+  const sh=$("autoSheet");if(sh)sh.classList.remove("on");
+}
+
+function decorateCardAutoPick(btnEl,id){
+  if(!adState.pickMode)return;
+  const isL=adState.lock.includes(id),isB=adState.ban.includes(id);
+  btnEl.classList.toggle("adLocked",isL);
+  btnEl.classList.toggle("adBanned",isB);
+  const row=document.createElement("div");row.className="adCardActs";
+  const bL=document.createElement("button");bL.type="button";bL.className="adMini"+(isL?" on":"");
+  bL.textContent="🔒";bL.setAttribute("aria-label",(isL?"Desfixar ":"Fixar ")+(C[id]?C[id].n:id));
+  bL.onclick=e=>{
+    e.stopPropagation();
+    if(isL)adState.lock=adState.lock.filter(x=>x!==id);
+    else if(adState.lock.length<6){adState.lock.push(id);adState.ban=adState.ban.filter(x=>x!==id)}
+    else hToast("Máximo de 6 heróis fixados");
+    saveAutoDeckPrefs();renderHeroes();
+  };
+  const bB=document.createElement("button");bB.type="button";bB.className="adMini ban"+(isB?" on":"");
+  bB.textContent="✕";bB.setAttribute("aria-label",(isB?"Incluir novamente ":"Excluir ")+(C[id]?C[id].n:id));
+  bB.onclick=e=>{
+    e.stopPropagation();
+    if(isB)adState.ban=adState.ban.filter(x=>x!==id);
+    else{adState.ban.push(id);adState.lock=adState.lock.filter(x=>x!==id)}
+    saveAutoDeckPrefs();renderHeroes();
+  };
+  row.append(bL,bB);
+  btnEl.appendChild(row);
+}
+
+function renderAutoDeckSheet(){
+  const cust=$("adCust"),tog=$("adCustToggle");
+  if(cust)cust.hidden=!adState.expanded;
+  if(tog){tog.setAttribute("aria-expanded",String(adState.expanded));tog.textContent=adState.expanded?"⚙ Personalizar filtros ▴":"⚙ Personalizar filtros ▾"}
+  $("adCatSup").checked=adState.catAsSupport;
+
+  // 1) Objetivos
+  const gBox=$("adGoals");gBox.textContent="";
+  for(const k of ["fase","fenda","grim","reso","lin"]){
+    const g=AUTODECK_GOALS[k];if(!g)continue;
+    const b=document.createElement("button");b.type="button";
+    b.className="adSegBtn"+(adState.goal===k?" on":"");
+    b.setAttribute("aria-checked",String(adState.goal===k));
+    b.textContent=g.n;
+    b.onclick=()=>{adState.goal=k;saveAutoDeckPrefs();renderAutoDeckSheet()};
+    gBox.appendChild(b);
+  }
+  $("adGoalDesc").textContent=AUTODECK_GOALS[adState.goal]?AUTODECK_GOALS[adState.goal].d:"";
+
+  // 2) Escolas (3 estados: any -> must -> ban)
+  const sBox=$("adSch");sBox.textContent="";
+  const mustSch=[],banSch=new Set();
+  for(const s of Object.keys(SCH)){
+    const st=adState.schools[s]||"any";
+    if(st==="must")mustSch.push(s);else if(st==="ban")banSch.add(s);
+    const b=document.createElement("button");b.type="button";
+    b.className="adSchBtn "+st;
+    b.style.setProperty("--sc",SCH[s].c);
+    const sym=st==="must"?" ✓":st==="ban"?" ✕":"";
+    b.textContent=SCH[s].n+sym;
+    b.setAttribute("aria-label",SCH[s].n+": "+(st==="must"?"obrigatória":st==="ban"?"proibida":"qualquer"));
+    b.onclick=()=>{
+      const nxt=st==="any"?"must":st==="must"?"ban":"any";
+      if(nxt==="any")delete adState.schools[s];else adState.schools[s]=nxt;
+      saveAutoDeckPrefs();renderAutoDeckSheet();
+    };
+    sBox.appendChild(b);
+  }
+
+  // Prévia das duplas / Ressonância / aviso 3+ escolas
+  const pv=$("adSchPrev");pv.textContent="";
+  if(mustSch.length===1&&typeof RESONANCE!=="undefined"&&RESONANCE[mustSch[0]]){
+    const r=RESONANCE[mustSch[0]];
+    pv.textContent="Ressonância (6 de "+SCH[mustSch[0]].n+"): "+r.n+".";
+  }else if(mustSch.length>=2){
+    const items=[];
+    for(let i=0;i<mustSch.length;i++)for(let j=i+1;j<mustSch.length;j++){
+      const a=mustSch[i],b=mustSch[j],key=a<b?a+b:b+a,fid=RES[2][key];
+      const r9k=Object.keys(AUTODECK_REACT9).find(k=>AUTODECK_REACT9[k].schools.join("")===key);
+      const rName=r9k?AUTODECK_REACT9[r9k].n:(REACT_PAIR[key]?REACT_PAIR[key].n:"");
+      items.push(key+": "+(C[fid]?C[fid].n:fid)+(rName?" ("+rName+")":""));
+    }
+    pv.textContent=(mustSch.length>=3?"⚠ "+mustSch.length+" escolas espalham as fusões · ":"")+items.slice(0,4).join(" · ");
+  }else if(adState.goal==="reso"){
+    pv.textContent="Escolhe automaticamente a melhor escola com 6 heróis na coleção.";
+  }
+
+  // 3) Reações possíveis com as escolas escolhidas
+  const owned=BASES.filter(id=>P.heroes&&P.heroes[id]&&!banSch.has(C[id].s)&&!adState.ban.includes(id));
+  const fxCache={};for(const id of owned)fxCache[id]=heroEffects(id);
+  const rBox=$("adReacts");rBox.textContent="";
+  const allR=autoDeckAllReactions();
+  const availSch=new Set(Object.keys(SCH).filter(s=>!banSch.has(s)));
+  for(const rk of allR){
+    const nd=reactionNeeds(rk);if(!nd)continue;
+    if(!nd.schools.every(s=>availSch.has(s)))continue;
+    if(mustSch.length>=2&&!nd.schools.every(s=>mustSch.includes(s)))continue;
+    const can=deckCanTriggerReaction(owned,rk,fxCache);
+    const on=adState.reactions.includes(rk);
+    const b=document.createElement("button");b.type="button";
+    b.className="adReBtn"+(on?" on":"")+(can?"":" off");
+    b.disabled=!can;
+    let reason="";
+    if(!can){
+      if(nd.kind==="pair"){
+        const ms=nd.schools.filter(s=>!owned.some(id=>C[id].s===s)).map(s=>SCH[s].n);
+        reason="falta herói de "+ms.join(" e ");
+      }else{
+        for(const ef of nd.effects){
+          const ok=ef==="stun"&&nd.stunSch?owned.some(id=>C[id].s===nd.stunSch&&fxCache[id].includes("stun"))
+            :ef==="stun"&&nd.stunNotSch?owned.some(id=>C[id].s!==nd.stunNotSch&&fxCache[id].includes("stun"))
+            :owned.some(id=>fxCache[id].includes(ef));
+          if(!ok){reason="nenhum herói seu aplica "+(AUTODECK_FX_NAME[ef]||ef);break}
+        }
+      }
+    }
+    b.textContent=nd.n+(reason?" ("+reason+")":"");
+    b.setAttribute("aria-pressed",String(on));
+    b.onclick=()=>{
+      if(on)adState.reactions=adState.reactions.filter(x=>x!==rk);
+      else adState.reactions.push(rk);
+      saveAutoDeckPrefs();renderAutoDeckSheet();
+    };
+    rBox.appendChild(b);
+  }
+
+  // 4) Papéis (−/+ começando em auto; CAT 0..2; soma ≤ 6)
+  const rlBox=$("adRoles");rlBox.textContent="";
+  const rSum=adRoleSumVal();
+  $("adRoleSum").textContent=rSum>0?("(fixos: "+rSum+"/6)"):"(auto)";
+  const rLabels={V:"Vanguarda",A:"Atirador",M:"Mago",SUP:"Suporte",ARM:"Armad.",INV:"Invoc.",CAT:"Catalis."};
+  for(const rk of ["V","A","M","SUP","ARM","INV","CAT"]){
+    const val=adState.roles[rk];
+    const maxV=rk==="CAT"?2:6;
+    const row=document.createElement("div");row.className="adRoleItem";
+    const nm=document.createElement("span");nm.textContent=rLabels[rk];
+    const bm=document.createElement("button");bm.type="button";bm.className="adStep";bm.textContent="−";
+    bm.setAttribute("aria-label","Diminuir "+rLabels[rk]);
+    bm.disabled=(val==null);
+    bm.onclick=()=>{
+      if(val===0)delete adState.roles[rk];else adState.roles[rk]=val-1;
+      saveAutoDeckPrefs();renderAutoDeckSheet();
+    };
+    const vv=document.createElement("b");vv.textContent=val==null?"auto":String(val);
+    const bp=document.createElement("button");bp.type="button";bp.className="adStep";bp.textContent="+";
+    bp.setAttribute("aria-label","Aumentar "+rLabels[rk]);
+    const nextVal=val==null?0:val+1;
+    bp.disabled=(val!=null&&(val>=maxV||rSum>=6));
+    bp.onclick=()=>{
+      if(val==null){adState.roles[rk]=0}
+      else if(val<maxV&&rSum<6){adState.roles[rk]=nextVal}
+      saveAutoDeckPrefs();renderAutoDeckSheet();
+    };
+    row.append(nm,bm,vv,bp);
+    rlBox.appendChild(row);
+  }
+
+  // 5) Prioridade
+  const pBox=$("adPrio");pBox.textContent="";
+  for(const [k,lb] of [[null,"Nenhuma"],["evoluidos","Mais evoluídos"],["precisa","Precisa de cartas"]]){
+    const b=document.createElement("button");b.type="button";
+    b.className="adSegBtn"+(adState.prio===k?" on":"");
+    b.setAttribute("aria-checked",String(adState.prio===k));
+    b.textContent=lb;
+    b.onclick=()=>{adState.prio=k;saveAutoDeckPrefs();renderAutoDeckSheet()};
+    pBox.appendChild(b);
+  }
+
+  $("adLockInfo").textContent="Fixados: "+adState.lock.length+" · Excluídos: "+adState.ban.length;
+  renderAutoDeckWhy($("adSheetWhy"),true);
+}
+
+function runAutoDeckApply(opts,label){
+  const errEl=$("adErr");if(errEl)errEl.hidden=true;
+  let res;
+  try{res=autoDeckBuild(opts)}
+  catch(err){
+    if(typeof warnOnce==="function")warnOnce("autodeck_ui","[forja] erro no montador: "+(err&&err.message||err));
+    buildAutoDeckOld("strong");closeAutoDeckSheet();return;
+  }
+  if(!res||res.err){
+    if(errEl){errEl.textContent=res?res.err:"Não foi possível montar o deck.";errEl.hidden=false}
+    sfx("no");return;
+  }
+  adState.prevDeck=P.decks[P.activeDeck]?[...P.decks[P.activeDeck].cards]:[];
+  adState.lastRes={...res,label:label||"Deck automático"};
+  adState.optIdx=0;
+  applyAutoDeckOption(0);
+  renderAutoDeckSheet();
+}
+
+function applyAutoDeckOption(idx){
+  if(!adState.lastRes||!adState.lastRes.options||!adState.lastRes.options.length)return;
+  const opt=adState.lastRes.options[idx%adState.lastRes.options.length];
+  adState.optIdx=idx%adState.lastRes.options.length;
+  pendingSwap=null;
+  P.decks[P.activeDeck].cards=[...opt.cards];
+  syncActiveDeck();persist();sfx("discover");
+  renderHeroes();
+  renderAutoDeckWhy($("autoWhy"),false);
+  renderAutoDeckWhy($("adSheetWhy"),true);
+}
+
+function renderAutoDeckWhy(box,inSheet){
+  if(!box)return;
+  if(!adState.lastRes||!adState.lastRes.options||!adState.lastRes.options.length){box.hidden=true;return}
+  const opt=adState.lastRes.options[adState.optIdx]||adState.lastRes.options[0];
+  const w=opt.why;
+  box.hidden=false;box.textContent="";
+  const head=document.createElement("div");head.className="adWhyHead";
+  const tit=document.createElement("b");
+  tit.textContent="Por que este deck ("+adState.lastRes.label+(adState.lastRes.options.length>1?(" · opção "+(adState.optIdx+1)+"/"+adState.lastRes.options.length):"")+")";
+  const acts=document.createElement("div");acts.className="adWhyActs";
+  if(adState.lastRes.options.length>1){
+    const bAlt=document.createElement("button");bAlt.type="button";bAlt.className="btn sm";bAlt.textContent="↻ Outra opção";
+    bAlt.onclick=()=>applyAutoDeckOption(adState.optIdx+1);
+    acts.appendChild(bAlt);
+  }
+  if(adState.prevDeck){
+    const bUndo=document.createElement("button");bUndo.type="button";bUndo.className="btn sm";bUndo.textContent="↩ Desfazer";
+    bUndo.onclick=()=>{
+      P.decks[P.activeDeck].cards=[...adState.prevDeck];
+      adState.prevDeck=null;adState.lastRes=null;
+      syncActiveDeck();persist();sfx("no");renderHeroes();
+      if($("autoWhy"))$("autoWhy").hidden=true;
+      if($("adSheetWhy"))$("adSheetWhy").hidden=true;
+      hToast("Deck anterior restaurado");
+    };
+    acts.appendChild(bUndo);
+  }
+  if(!inSheet){
+    const bX=document.createElement("button");bX.type="button";bX.className="btn sm";bX.textContent="✕";bX.setAttribute("aria-label","Ocultar resumo");
+    bX.onclick=()=>{box.hidden=true};
+    acts.appendChild(bX);
+  }
+  head.append(tit,acts);box.appendChild(head);
+
+  const addLine=(lbl,txt,cls)=>{
+    if(!txt)return;
+    const p=document.createElement("div");p.className="adWhyLine"+(cls?" "+cls:"");
+    const b=document.createElement("b");b.textContent=lbl+": ";
+    p.append(b,txt);box.appendChild(p);
+  };
+  if(w.resonance)addLine("Ressonância",w.resonance.n+" (6× "+SCH[w.resonance.sch].n+")","ok");
+  if(w.pairs.length)addLine("Duplas",w.pairs.slice(0,5).map(x=>x.key+" → "+x.fn+(x.react?" ("+x.react+")":"")).join(" · "));
+  if(w.reactions.length)addLine("Reações garantidas",w.reactions.join(" · "));
+  if(w.lineages.length)addLine("Linhagens",w.lineages.map(l=>l.ico+" "+l.n+" "+l.cnt).join(" · "));
+  if(w.weaknesses.length)addLine("Pontos fracos",w.weaknesses.join(" · "),"warn");
+}

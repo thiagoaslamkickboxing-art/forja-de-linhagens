@@ -196,6 +196,11 @@
     </div>
     <div class="dkSwap" id="dkSwap" hidden><span id="dkSwapTxt"></span><button class="btn sm botao secundario" id="dkSwapCancel">Cancelar</button></div>
     <div class="dkRow"><button type="button" class="dkArch" id="dkArch"></button><div id="deck"></div></div>
+    <div id="autoWhy" class="painel autoWhy" hidden></div>
+    <div id="autoPickBar" class="painel autoPickBar" hidden>
+      <span id="autoPickTxt">Toque em 🔒 (fixar) ou ✕ (excluir) nas cartas abaixo</span>
+      <button type="button" class="btn sm go" id="autoPickDone">Voltar ao montador</button>
+    </div>
     <div id="deckAnalysis" class="painel"></div>
     <div class="secT titulo-sec"><span>Coleção</span><span id="collN"></span></div>
     <div class="colTools">
@@ -498,6 +503,54 @@
     <div class="pWarn" id="preWarn" hidden></div>
   </div>
   <div class="pAct"><button class="btn go" id="prePlay">JOGAR</button></div>
+</div></div>
+
+<div class="sheet" id="autoSheet"><div class="panel adPanel">
+  <header>
+    <h2>⚡ Montador de deck</h2>
+    <button type="button" class="x" id="adClose" aria-label="Fechar montador">✕</button>
+  </header>
+  <div class="adBody">
+    <div class="adQuick">
+      <button type="button" class="btn adQBtn" data-adquick="strong">⚔ Mais forte</button>
+      <button type="button" class="btn adQBtn" data-adquick="grim">📖 Caçar versões</button>
+      <button type="button" class="btn adQBtn" data-adquick="lin">✧ Linhagem</button>
+    </div>
+    <button type="button" class="btn adToggle" id="adCustToggle" aria-expanded="false">⚙ Personalizar filtros ▾</button>
+    <div id="adCust" class="adCust" hidden>
+      <div class="adSec">
+        <div class="adLbl">Objetivo</div>
+        <div class="adSeg" id="adGoals" role="radiogroup" aria-label="Objetivo do deck"></div>
+        <div class="adHint" id="adGoalDesc"></div>
+      </div>
+      <div class="adSec">
+        <div class="adLbl">Escolas <small>(toque: qualquer → obrigatória → proibida)</small></div>
+        <div class="adSchGrid" id="adSch"></div>
+        <div class="adPrev" id="adSchPrev"></div>
+      </div>
+      <div class="adSec">
+        <div class="adLbl">Reações exigidas</div>
+        <div class="adReacts" id="adReacts"></div>
+      </div>
+      <div class="adSec">
+        <div class="adLbl">Papéis <small id="adRoleSum">(auto)</small></div>
+        <div class="adRoles" id="adRoles"></div>
+        <label class="adChk"><input type="checkbox" id="adCatSup" checked> Catalisador como suporte (peça de fusão, não dano)</label>
+      </div>
+      <div class="adSec">
+        <div class="adLbl">Prioridade na coleção</div>
+        <div class="adSeg" id="adPrio" role="radiogroup" aria-label="Prioridade de heróis"></div>
+      </div>
+      <div class="adSec adLockRow">
+        <div class="adLockInfo" id="adLockInfo">Fixados: 0 · Excluídos: 0</div>
+        <button type="button" class="btn sm" id="adPickBtn">🔒 Fixar / excluir heróis</button>
+        <button type="button" class="btn sm" id="adResetBtn">Limpar filtros</button>
+      </div>
+      <div class="adErr" id="adErr" hidden role="alert"></div>
+      <button type="button" class="btn go adGo" id="adBuildBtn">⚡ Montar deck</button>
+    </div>
+    <div id="adSheetWhy" class="adSheetWhy" hidden></div>
+  </div>
 </div></div>
 
 <div class="sheet" id="pause"><div class="panel">
