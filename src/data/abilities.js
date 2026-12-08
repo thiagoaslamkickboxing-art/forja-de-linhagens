@@ -33,7 +33,10 @@ const REACT_CFG={
   eclipseArm:0.30,  // ECLIPSE: -30% armadura (+30% dano e reduz escudo) por 4s
   eclipseDur:4.0,
   prisaoDur:1.5,    // PRISÃO: paralisa 1.5s (0.75s em chefe)
-  prisaoBoss:0.75
+  prisaoBoss:0.75,
+  prisaoImmune:5.0,     // imunidade à Prisão (conta a partir do fim da paralisia)
+  prisaoRepeatWin:15.0, // janela para repetição: 2ª Prisão em até 15s dura metade
+  prisaoRepeatMul:0.5
 };
 // Fase B: status novos (Ar/Terra), editáveis. Lógica em src/battle/combat.js (applyLift/applyFract).
 const STATUS_CFG={

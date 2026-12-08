@@ -60,10 +60,13 @@ function tryReact(e,kind,dmg,srcSch,u){
     return true;
   }
   // 5. PRISÃO: slow + stun (não-Raio ou slow em alvo atordoado)
-  if((kind==="stun"&&srcSch!=="R"&&e.slowT>0)||(kind==="slow"&&e.stunT>0)){
+  if(!(e.prisImT>0)&&((kind==="stun"&&srcSch!=="R"&&e.slowT>0)||(kind==="slow"&&e.stunT>0))){
     countReact("prisao");
     e.reactCd=REACT_CFG.cd;
-    e.stunT=Math.max(e.stunT,(e.boss?REACT_CFG.prisaoBoss:REACT_CFG.prisaoDur)*dMul);
+    const pDur=(e.boss?REACT_CFG.prisaoBoss:REACT_CFG.prisaoDur)*dMul*(e.prisWinT>0?REACT_CFG.prisaoRepeatMul:1);
+    e.stunT=Math.max(e.stunT,pDur);
+    e.prisImT=e.stunT+REACT_CFG.prisaoImmune;
+    e.prisWinT=REACT_CFG.prisaoRepeatWin;
     G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.3,h:210});
     puff(e.x,e.y,10,"#b6e3ff",1.4,0.5,0.05);
     G.floats.push({x:e.x,y:e.y-0.5,t:1.05,txt:"PRISÃO!",col:"#b6e3ff"});fxReact("prisao",e);sfx("re_prisao");

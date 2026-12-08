@@ -123,6 +123,8 @@ function step(dt){
     if(e.umbraT>0)e.umbraT-=dt;
     if(e.eclipseT>0)e.eclipseT-=dt;
     if(e.reactCd>0)e.reactCd-=dt;
+    if(e.prisImT>0)e.prisImT-=dt;
+    if(e.prisWinT>0)e.prisWinT-=dt;
     if(e.liftCd>0)e.liftCd-=dt;
     if(e.fractT>0)e.fractT-=dt;
     if(e.blindT>0)e.blindT-=dt;
