@@ -3,6 +3,7 @@ function applySchoolMark(e,sch,dmg,u){
   if(sch==="L"){e.lumenT=REACT_CFG.markDur*durMult();tryReact(e,"lumen",dmg,sch,u)}
   else if(sch==="S"){e.umbraT=REACT_CFG.markDur*durMult();tryReact(e,"umbra",dmg,sch,u)}
 }
+function countReact(nm){if(G&&G.reactN)G.reactN[nm]=(G.reactN[nm]||0)+1}
 function tryReact(e,kind,dmg,srcSch,u){
   if(!e||e.dead||e.reactCd>0)return false;
   const hasGod=id=>!!(G&&G.units.some(x=>!x.minion&&!x.down&&x.cls===id));
@@ -10,6 +11,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   const dMul=durMult();
   // 1. VAPOR: burn + frost/slow
   if((kind==="burn"&&e.slowT>0)||(kind==="slow"&&e.burnT>0)){
+    countReact("vapor");
     e.reactCd=REACT_CFG.cd;
     e.burnT=0;e.burnD=0;e.slowT=0;e.slowF=0;
     const vd=Math.max(dmg||10,10)*REACT_CFG.vaporMult*rMult;
@@ -22,6 +24,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // 2. PRAGA: poison + burn
   if((kind==="poison"&&e.burnT>0)||(kind==="burn"&&e.poisT>0)){
+    countReact("praga");
     e.reactCd=REACT_CFG.cd;
     const stks=Math.max(2,e.poisS||2),pd=Math.max(e.poisD||0,(dmg||10)*0.18*rMult);
     G.arcs.push({ring:1,x:e.x,y:e.y,r:REACT_CFG.pragaRad,t:0.32,h:105});
@@ -36,6 +39,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // 3. ESTILHAÇAR: frost/slow + stun de Raio
   if(kind==="stun"&&srcSch==="R"&&e.slowT>0){
+    countReact("estilhacar");
     e.reactCd=REACT_CFG.cd;
     e.shatter=1;
     G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.28,h:195});
@@ -45,6 +49,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // 4. ECLIPSE: lumen (L) + umbra (S)
   if(e.lumenT>0&&e.umbraT>0){
+    countReact("eclipse");
     e.reactCd=REACT_CFG.cd;
     e.lumenT=0;e.umbraT=0;
     e.eclipseT=REACT_CFG.eclipseDur*dMul;
@@ -56,6 +61,7 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // 5. PRISÃO: slow + stun (não-Raio ou slow em alvo atordoado)
   if((kind==="stun"&&srcSch!=="R"&&e.slowT>0)||(kind==="slow"&&e.stunT>0)){
+    countReact("prisao");
     e.reactCd=REACT_CFG.cd;
     e.stunT=Math.max(e.stunT,(e.boss?REACT_CFG.prisaoBoss:REACT_CFG.prisaoDur)*dMul);
     G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.3,h:210});
@@ -65,13 +71,13 @@ function tryReact(e,kind,dmg,srcSch,u){
   }
   // Fase B (REACT_CFG2), depois das 5 atuais
   // 6. TORNADO DE FOGO: lift + burn
-  if((kind==="lift"&&e.burnT>0)||(kind==="burn"&&e.liftT>0)){e.reactCd=REACT_CFG.cd;reactTornado(e,dmg,u,rMult);return true}
+  if((kind==="lift"&&e.burnT>0)||(kind==="burn"&&e.liftT>0)){countReact("tornado");e.reactCd=REACT_CFG.cd;reactTornado(e,dmg,u,rMult);return true}
   // 7. NEVASCA: lift + slow
-  if((kind==="lift"&&e.slowT>0)||(kind==="slow"&&e.liftT>0)){e.reactCd=REACT_CFG.cd;reactNevasca(e,dmg,u,rMult);return true}
+  if((kind==="lift"&&e.slowT>0)||(kind==="slow"&&e.liftT>0)){countReact("nevasca");e.reactCd=REACT_CFG.cd;reactNevasca(e,dmg,u,rMult);return true}
   // 8. MAGMA: fract + burn
-  if((kind==="fract"&&e.burnT>0)||(kind==="burn"&&e.fractT>0)){e.reactCd=REACT_CFG.cd;reactMagma(e,dmg,u,rMult);return true}
+  if((kind==="fract"&&e.burnT>0)||(kind==="burn"&&e.fractT>0)){countReact("magma");e.reactCd=REACT_CFG.cd;reactMagma(e,dmg,u,rMult);return true}
   // 9. TEMPESTADE DE AREIA: lift + fract
-  if((kind==="lift"&&e.fractT>0)||(kind==="fract"&&e.liftT>0)){e.reactCd=REACT_CFG.cd;reactSandstorm(e,dmg,u,rMult);return true}
+  if((kind==="lift"&&e.fractT>0)||(kind==="fract"&&e.liftT>0)){countReact("areia");e.reactCd=REACT_CFG.cd;reactSandstorm(e,dmg,u,rMult);return true}
   return false;
 }
 function reactMul(){return 1+(linTier("ELEMENTAL")>=4?LINEAGE_META.ELEMENTAL.b4:0)}

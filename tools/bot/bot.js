@@ -118,6 +118,8 @@ if (cfg.arch) P.arch = { sel: cfg.arch, own: { [cfg.arch]: { lv: cfg.archLv || 1
     const r = window.__res || { won: false, wave: G.wave, lives: G.lives, max: G.maxLives, timeout: true };
     r.deck=P.deck.join(' '); if(cfg.trace) r.trace=window.__trOut; r.tier = Math.max(0, ...real().map(u => C[u.cls].tier)); r.god = real().some(u => C[u.cls].tier === 5);
     r.fp = [Math.round(G.gold), G.summons, Math.round(G.lives * 100), G.units.map(u => u.cls + ':' + u.rar + ':' + u.col + ':' + u.r + ':' + Math.round(u.hp)).join(',')].join('|'); // impressão digital do fim da partida
+    r.reactN = G.reactN ? { ...G.reactN } : {};
+    r.maxStunRun = +(G.maxStunRun || 0).toFixed(3);
 
     return r;
   };

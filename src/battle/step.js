@@ -133,7 +133,8 @@ function step(dt){
     if(e.burnT>0&&Math.random()<dt*14)mote(e.x+(Math.random()-.5)*0.3,e.y,0,-1.1,0.4,Math.random()<0.5?"#ff8a3c":"#ffd24a",0.06);
     if(e.poisT>0&&Math.random()<dt*6)mote(e.x+(Math.random()-.5)*0.35,e.y,0,-0.5,0.6,"#86d957",0.045);
     if(e.slowT>0&&Math.random()<dt*5)mote(e.x+(Math.random()-.5)*0.4,e.y-0.3,0,0.45,0.6,"#e6f7ff",0.035);
-    if(e.stunT>0){e.stunT-=dt;continue}
+    if(e.stunT>0){e.stunRun=(e.stunRun||0)+dt;if(e.stunRun>(G.maxStunRun||0))G.maxStunRun=e.stunRun;e.stunT-=dt;continue}
+    if(e.stunRun)e.stunRun=0;
     if(e.liftT>0){e.liftT-=dt;continue} // Levitar: parado no ar
     const ekA=e.k==="boss"?bossFor(G.wave)[0]:EART[e.k];
     const anPack=ENEMY_ANIM[ekA];
