@@ -172,14 +172,19 @@ function grimModeBar(list){
 /* ---------- fitas das escolas (filtro do Grimório, vale para Cartas e Lista) ---------- */
 let grimSch="all";
 try{const v=localStorage.getItem("grimSch");if(v&&(v==="all"||SCH[v]))grimSch=v}catch(e){}
-function grimSchOk(id){return grimSch==="all"||!!(C[id]&&C[id].s===grimSch)}
+// A carta entra na fita da sua escola e, se for fusão, também nas escolas da receita (Luz+Fogo aparece nas duas)
+function grimInSch(id,s){
+  const c=C[id];if(!c)return false;if(s==="all"||c.s===s)return true;
+  return c.tier>=2&&c.tier<5&&typeof c.rec==="string"&&c.rec.split(" ").some(k=>k.indexOf(s)>=0);
+}
+function grimSchOk(id){return grimInSch(id,grimSch)}
 // Progresso da escola: heróis de nível 1 + cada versão (C/R/E/L/S) das fusões + Deuses
 function grimSchProg(s){
   let got=0,tot=0;
-  for(const id of ORDER){const c=C[id];if(s!=="all"&&c.s!==s)continue;
+  for(const id of ORDER){const c=C[id];if(!grimInSch(id,s))continue;
     if(c.tier===1){tot++;if(P.heroes[id])got++}
     else{const fr=P.foundR[id]||{};tot+=RAR_ORD.length;for(const r of RAR_ORD)if(fr[r])got++}}
-  for(const id of GODS){if(s!=="all"&&C[id].s!==s)continue;tot++;if(P.found[id])got++}
+  for(const id of GODS){if(!grimInSch(id,s))continue;tot++;if(P.found[id])got++}
   return{got,tot};
 }
 function grimSchBar(list){

@@ -165,7 +165,7 @@ function openGrim(){
   const bl=document.createElement("b");bl.textContent="Linhagens (2/3/4 diferentes): ";lg.append(bl,LINEAGE_ORD.map(k=>LINEAGE_META[k].ico+" "+LINEAGE_META[k].n+": "+LINEAGE_META[k].d).join(" · "));
   list.appendChild(lg);$("grim").classList.add("on");
 }
-$("bGrim").onclick=()=>{$("pause").classList.remove("on");openGrim()};
+$("bGrim").onclick=()=>{$("pause").classList.remove("on");try{grimOpenFromHome()}catch(e){console.warn("[grim] pacotinho falhou, abrindo direto:",e);openGrim()}}; // pausa: jogo segue parado enquanto o pacotinho roda
 $("hGrim").onclick=()=>{try{grimOpenFromHome()}catch(e){console.warn("[grim] pacotinho falhou, abrindo direto:",e);openGrim()}}; // ui/grim-reveal.js: pacotinho das cartas novas
 $("bClose").onclick=()=>$("grim").classList.remove("on");
 $("grim").onclick=e=>{if(e.target===$("grim"))$("grim").classList.remove("on")};

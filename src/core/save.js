@@ -53,6 +53,8 @@ function replaceLocalSave(newData,ms,backupReason){
   P=makeBlankP();
   mergeP(newData);
   ensureStart();
+  // save trazido da nuvem: o que veio já foi revelado no outro aparelho (sem pacotinho gigante aqui)
+  try{if(typeof grimMarkSeen==="function"){grimMarkSeen(grimKnownKeys());grimBtnN=-1}}catch(e){}
   try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}
   saveMeta(ms||Date.now(),window.CLOUD&&window.CLOUD.getUser()?window.CLOUD.getUser().uid:"");
   if(typeof syncCfgUI==="function")syncCfgUI();

@@ -122,7 +122,7 @@ function grimPack(keys){
   };
   const showSum=()=>{
     if(!sum.hidden)return;
-    const schs=[...new Set(items.map(it=>C[it.id].s))];
+    const schs=Object.keys(SCH).filter(s=>items.some(it=>grimInSch(it.id,s))).slice(0,6); // escolas que avançaram (fusão conta nas duas)
     sum.textContent="";
     for(const s of schs){
       const pg=grimSchProg(s),row=document.createElement("div");row.className="gpkSumRow";row.style.setProperty("--sc",SCH[s].c);
@@ -130,7 +130,7 @@ function grimPack(keys){
       const nm=document.createElement("span");nm.className="gpkSumN";nm.textContent=SCH[s].n;
       const pb=document.createElement("div");pb.className="pb";const fi=document.createElement("i");pb.appendChild(fi);
       const ct=document.createElement("span");ct.className="gpkSumC num";ct.textContent=pg.got+"/"+pg.tot;
-      const before=Math.max(0,pg.got-items.filter(it=>C[it.id].s===s).length);
+      const before=Math.max(0,pg.got-items.filter(it=>grimInSch(it.id,s)).length);
       fi.style.width=(pg.tot?before/pg.tot*100:0)+"%";
       requestAnimationFrame(()=>requestAnimationFrame(()=>{fi.style.width=(pg.tot?pg.got/pg.tot*100:0)+"%"}));
       row.append(ic,nm,pb,ct);
