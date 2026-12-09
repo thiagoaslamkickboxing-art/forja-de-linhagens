@@ -10,7 +10,7 @@ const FROLE={
   hierofante:{tr:"SUP",revive:0.40,d:"Levanta o 1º aliado abatido da onda com 40% do PV (1 reviver por onda, somando todas as fontes)."},
   bosque:{tr:"SUP",auraRegen:0.02,d:"Vizinhos recuperam 2% do PV por segundo."},
   druidaV:{tr:"SUP",colHeal:0.06,cd:6,d:"A cada 6 s, cura 6% do PV dos aliados da coluna dele."},
-  valquiria:{tr:"SUP",nbShield:0.12,cd:7,d:"A cada 7 s, investe e dá escudo de 12% do PV aos vizinhos."},
+  valquiria:{tr:"A",nbShield:0.12,cd:7,d:"A cada 7 s, investe e dá escudo de 12% do PV aos vizinhos."},
   // ---- Catalisadores (ao fundir)
   forja:{tr:"CAT",catLv:2,d:"Ao fundir: o resultado ganha +2 níveis na partida."},
   vapor:{tr:"CAT",catVapor:1,d:"Ao fundir: os golpes do resultado também aplicam queimadura e lentidão leves."},
@@ -36,7 +36,7 @@ const FROLE={
   feras:{tr:"INV",boar:1.2,boarStun:0.6,cd:12,d:"A cada 12 s, solta um javali na coluna dele, que fere e derruba (0,6 s)."},
   anciao:{tr:"INV",sprout:1,d:"Ao surgir, brota um Druida (1 raridade abaixo) numa casa livre; com o campo cheio, ele nasce no início da próxima onda. O broto não conta como descoberta, mas o que ele gerar numa fusão conta normalmente."},
   // ---- Ataque / tanque
-  fenix:{tr:"V",selfRebirth:0.50,rebirthBlast:1.2,d:"Ao cair, renasce 1 vez por onda com 50% do PV e solta uma onda de fogo."},
+  fenix:{tr:"M",selfRebirth:0.50,rebirthBlast:1.2,d:"Ao cair, renasce 1 vez por onda com 50% do PV e solta uma onda de fogo."},
   tita:{tr:"TANK",hpMul:0.40,burnBack:1,pool:1,cd:8,d:"+40% de PV; quem bate nele queima; a cada 8 s, poça de magma na coluna."},
   colosso:{tr:"TANK",thorns:0.30,thornsNb:0.10,d:"Devolve 30% do dano corpo a corpo com veneno; os vizinhos devolvem 10%."},
   fantasma:{tr:"A",hunt:0.30,d:"Mira o inimigo mais perigoso (chefe, curandeiro, bruto) em qualquer coluna, com +30% de dano nele."},

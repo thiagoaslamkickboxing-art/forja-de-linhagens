@@ -21,6 +21,7 @@
 - **Inimigos:** descem em fila por coluna; atacam o herói que bloqueia a coluna ou a muralha. Tipos na tabela `ET` (comum, rápido, bruto, blindado, voador, curandeiro, investidor, divisor e enxame) e um chefe por reino.
   - **Exércitos por reino (corrompidos pelo Devorador do Abismo):** cada reino tem arte e nomes próprios (`ENAME_TH` e `enemyArtKey` em `src/render/sprites-bg.js`), sem alterar mecânica nem atributos (`ET`). O Reino 1 (`forest`) usa os goblins/orcs clássicos (`e_<código>.png`); os Reinos 2 a 6 (`swamp`, `sand`, `snow`, `lava`, `abyss`) trazem criaturas nativas corrompidas pelo Devorador do Abismo, carregadas sob demanda (`loadRealmEnemies`, 9 sprites por tema, incluindo a metade do divisor `e_<tema>_s_split.png` marcada por `fromSplit`). No Infinito, o exército troca a cada 5 ondas acompanhando o chefe da vez (`BOSS_ORDER`) e o tema seguinte é pré-carregado uma onda antes da troca. Se uma imagem faltar, usa o fallback dos goblins com um único `console.warn`.
 - **Heróis:** têm vida; ao chegar a 0 ficam nocauteados até o fim da onda. Papéis: Vanguarda (V), Atirador (A), Mago (M), Suporte (SUP/SUPP), Armadilheiro (ARM), Invocador (INV), Catalisador (CAT).
+  - **Voadores vs. Vanguarda e Alados (09/12/2026):** todo Vanguarda não-lacaio acerta voadores parados na muralha na própria coluna (`WALLY−0,6..WALLY+0,1`, prioridade 2, só voadores), com multiplicador `BAL.vFlyWallMul = 0,5` nos níveis 1–3 e `1,0` no nível ≥ 4. **Alados** (`WINGED` em `src/data/combat.js`: `alado`, `arcanjoV`, `arcanjo`, `grifo`) acertam voadores na própria coluna do topo até a muralha com dano cheio (1,0).
 - **Ouro:** invocar custa ouro; vender devolve parte (`refund`).
 - **Arquiteto (o jogador):** abates (e o tempo, 1,5/s) enchem a carga até 100; ao completar, o botão usa a habilidade do Arquiteto equipado (os de alvo pedem um toque no campo). Substituiu o Meteoro e as ordens Grito/Rajada/Reagrupar (removidos). Tabela `ARCH` em `src/data/architects.js`, lógica em `src/battle/architect.js`; plano completo em `docs/PLANO_ARQUITETOS.md`.
   - **Os 8:** Brasa F (Meteoro, alvo) · Gelo G (Inverno Súbito: congela 2 colunas, alvo) · Aurora L (Santuário: cura todos, levanta abatidos 1×/onda, −40% de dano por 6 s, luz fere perto da linha) · Bosque N (Raízes: prende e envenena a área, alvo) · Tempestade R (Sobrecarga: ataque 2× por 4 s exceto Vanguarda + raio em 5) · Sombras S (Noite Sem Lua: fere, marca todos e executa comuns < 20%) · Montanha T (Bastião: tremor com Fratura + barreira com vida em todas as colunas) · Ventos W (Vendaval: empurra e faz levitar).
@@ -73,7 +74,7 @@
 |---|---|---|---|---|---|---|---|
 | F | anao, brasa | arqueiraF | dragonesa | fornalha | alquimista | salamandras | piro |
 | G | lanceira, sentinela | besteira | rainha | bardo | yeti | golemante | crio |
-| L | arcanjo | cacadora | serafina | cleriga, novica, paladino | exorcista | querubins | relicario |
+| L | arcanjo, paladino | cacadora | serafina | cleriga, novica | exorcista | querubins | relicario |
 | N | urso | elfa | druida | ent | cogumelos | domadora | esporeira |
 | R | monge, grifo | mosqueteira | xama, tempestade | tamboreiro | runas | gnoma | contrabandista |
 | S | sombra | corvos | feiticeira | lanterna | ladino | necro | mercador |
@@ -82,7 +83,7 @@
 
 - **Os 14 de Ar e Terra (Fase B, 01/12/2026)** — stats pela média dos nível 1 do mesmo papel e raridade (V Comum: média dos V); arte ainda não existe (fallback procedural):
   - **mongeV:** 15% de esquiva. **aprendizV:** catalisador, +15% de vel. de ataque no resultado (herda e acumula até 30%). **arqueiraC:** flecha atravessa até 2 inimigos atrás do alvo (45%). **aeronauta:** armadilha `mina_vento` (empurra 0,8 + Levitar). **sacerdV:** aura +15% vel. e 10% de esquiva. **falcoeira:** lacaio `falcao` (voador, não bloqueia nem é atingido, ataca o inimigo mais avançado de qualquer coluna, 22% de dano, cadência 0,7, Levitar por chance). **djinn:** ao invocar e a cada 6 ataques, tornado na coluna (100% + Levitar).
-  - **guardiaoP:** +30% de vida, provoca a coluna por 3 s ao surgir. **aprendizT:** catalisador, escudo de 25% da vida no resultado. **fundeiro:** Fratura nos golpes (luta corpo a corpo: a arma `punhos` define o papel de combate). **sapadora:** armadilha `areia_movedica` (lentidão 50% + Fratura). **geomante:** a cada 4 ataques, terremoto raio 1,3 (110% + stun 0,6 s). **xamaP:** lacaio `totem` (parado, não ataca, provoca a coluna, Barreira de pedra na coluna a cada 10 s). **montanha:** aura de escudo 3% PV/s (no teto de cura) e, ao invocar com inimigos em campo, Barreira em todas as colunas.
+  - **guardiaoP:** +30% de vida, provoca a coluna por 3 s ao surgir. **aprendizT:** catalisador, escudo de 25% da vida no resultado. **fundeiro:** Fratura nos golpes (Atirador via `ROLE_OVERRIDE`, arremessa pedras). **sapadora:** armadilha `areia_movedica` (lentidão 50% + Fratura). **geomante:** a cada 4 ataques, terremoto raio 1,3 (110% + stun 0,6 s). **xamaP:** lacaio `totem` (parado, não ataca, provoca a coluna, Barreira de pedra na coluna a cada 10 s). **montanha:** aura de escudo 3% PV/s (no teto de cura) e, ao invocar com inimigos em campo, Barreira em todas as colunas.
 
 - **Os 11 de 30/11/2026:**
   - **fornalha:** aura `auraBurn`, que dá aos adjacentes 18% de chance de queimar.
@@ -95,7 +96,7 @@
   - **tamboreiro:** aura.
   - **feiticeira:** rajada ao invocar, como a serafina, mas aplicando Umbra.
 - **Arte:** os 11, os lacaios `m_salamandra`/`m_querubim` e a armadilha `fx_arm_selo` têm PNG (recortados com `python tools/recortar.py <entrada> <saída> [altura]`) e estão em `ART`, `MART` e `FXART`. Se um PNG faltar, vale o fallback procedural.
-- **Combate vs. função:** o papel de combate (`C[id].role`: alcance e vida) continua vindo da arma (`roleOf`). Por isso relicario, salamandras e contrabandista lutam corpo a corpo.
+- **Combate vs. função:** o papel de combate (`C[id].role`: alcance e vida) lê primeiro a lista fechada `ROLE_OVERRIDE` (`src/data/combat.js`: `fundeiro`, `valquiria`, `tufao`, `fantasma`, `pegaso` → `A`; `serafim`, `valqC` → `SUPP`) e, para os demais, continua vindo da arma (`roleOf`). Por isso relicario, salamandras e contrabandista lutam corpo a corpo. Papéis de carta ajustados sem alterar o combate: `fenix` (M), `paladino`/`colossoOuro`/`arcanjoV` (V), `valquiria`/`tufao`/`pegaso` (A).
 
 ### 3.2 Nível 2 (dupla → id)
 FF forja · FG vapor · FL solar · FN cinzas · FR plasma · FS magma · GG nevasca · GL oraculo · GN boreal · GR lanceiroT · GS espectro · LL altacleriga · LN bosque · LR juiz · LS inquisidor · NN feras · NR atirador · NS podre · RR mongeT · RS lamina · SS ceifador
@@ -488,7 +489,7 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 
 ## 13. Pendências e ideias (atualizar)
 
-- [ ] **Voador que ninguém acerta** (achado no bot, 06/12/2026): numa parte das partidas do Infinito, um voador para na muralha de uma coluna sem atirador/mago por perto (corpo a corpo abaixo do nível 4 não acerta voador) e drena as 100 vidas, qualquer que seja a força. É regra, mas frustra jogador novo; opções: aviso na tela ("voador sem alvo na coluna X"), ou corpo a corpo acertar voador parado na muralha.
+- [x] **Voador que ninguém acerta:** ~~um voador parado na muralha numa coluna sem atirador/mago drenava as 100 vidas~~ — resolvido em 09/12/2026 (Etapa 2): Vanguarda não-lacaio acerta voador parado na muralha (`BAL.vFlyWallMul=0,5` nos níveis 1–3; `1,0` no nível ≥ 4) e Alados (`WINGED`) acertam voadores na coluna inteira com dano cheio.
 - [ ] **PvP** (aprovado em 06/12/2026, nesta ordem): (1) separar a simulação da tela para rodar sem DOM; (2) validação de partidas no servidor (semente + toques, repetidos com `DET`); (3) Corrida espelhada semanal com ranking; (4) Duelo assíncrono de envio de monstros contra a gravação de outro jogador. Nível nivelado no PvP, contas com código de desenvolvedor fora do ranking.
 
 - [x] **Arte dos 11 heróis-base de 30/11/2026**, lacaios `m_salamandra`/`m_querubim` e armadilha `fx_arm_selo` (registrados em `ART`/`MART`/`FXART`).

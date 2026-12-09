@@ -1,6 +1,6 @@
 /* ================= campo em colunas ================= */
 const LANES=5,FROWS=3,EROWS=6,WALLY=EROWS+FROWS;
-function roleOf(c){if(c.id==="cleriga"||(c.fxm.buff||0)>=3)return"SUPP";const a=c.look.a;return a==="arco"?"A":(a==="cajado"||a==="orbe"||a==="livro")?"M":"V"}
+function roleOf(c){if(typeof ROLE_OVERRIDE!=="undefined"&&ROLE_OVERRIDE[c.id])return ROLE_OVERRIDE[c.id];if(c.id==="cleriga"||(c.fxm.buff||0)>=3)return"SUPP";const a=c.look.a;return a==="arco"?"A":(a==="cajado"||a==="orbe"||a==="livro")?"M":"V"}
 const ROLE={
   V:{n:"Vanguarda",hp:2.6,dmg:1.35,rng:1.35},
   A:{n:"Atirador",hp:0.9,dmg:0.9,rng:7.5},

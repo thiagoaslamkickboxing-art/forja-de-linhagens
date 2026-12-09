@@ -278,7 +278,7 @@ function renderDeckAnalysis(){
     if(!dk.some(id=>normRoleFilter(id)==="SUP"))warns.push("Sem suporte");
     if(!dk.some(id=>normRoleFilter(id)==="V"))warns.push("Sem vanguarda");
     if(!dk.some(id=>heroHasAoE(id)))warns.push("Sem dano em área");
-    if(dk.every(id=>C[id].role==="V"))warns.push("Sem antiaéreo");
+    if(dk.every(id=>C[id].role==="V"&&!(typeof WINGED!=="undefined"&&WINGED[id])))warns.push("Sem antiaéreo");
   }
   const rW=document.createElement("div");rW.className="daRow";
   const lW=document.createElement("span");lW.className="daLbl";lW.textContent="Avisos";rW.appendChild(lW);

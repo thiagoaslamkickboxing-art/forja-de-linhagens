@@ -318,6 +318,7 @@ function impact(s){
   let dmg=s.dmg,didCrit=false;
   if(e.shield&&s.role==="A")dmg*=(e.eclipseT>0?0.7:0.4);
   if(e.fly&&s.role==="A")dmg*=2;
+  if(e.fly&&s.role==="V"&&u&&!u.minion&&C[u.cls].tier<4&&!(typeof WINGED!=="undefined"&&WINGED[u.cls]))dmg*=BAL.vFlyWallMul;
   if(e.liftT>0&&s.role==="A")dmg*=1+STATUS_CFG.liftAmpA;
   if(e.auroraT>0&&s.role==="A")dmg*=1+REACT_PAIR.LW.bossAmpA;
   if(e.fly&&sch==="W")dmg*=1+STATUS_CFG.windFly;
@@ -416,11 +417,16 @@ function reachCells(unit,col,row){
   const bands=[];
   if(role==="V"){
     const t4=!unit.minion&&!!(c&&c.tier>=4);
+    const winged=!unit.minion&&!!(typeof WINGED!=="undefined"&&WINGED[unit.cls]);
     const rng=t4?2.5:range;
     bands.push({col:c0,yMin:y0-rng,yMax:y0,strictMin:false,strictMax:true,hitsFly:t4,prio:0});
     if(t4){
       if(c0>0)bands.push({col:c0-1,yMin:y0-2.2,yMax:y0,strictMin:false,strictMax:true,hitsFly:true,prio:1});
       if(c0<LANES-1)bands.push({col:c0+1,yMin:y0-2.2,yMax:y0,strictMin:false,strictMax:true,hitsFly:true,prio:1});
+    }
+    if(!unit.minion){
+      if(winged)bands.push({col:c0,yMin:-0.35,yMax:WALLY+0.1,strictMin:true,strictMax:false,hitsFly:true,onlyFly:true,prio:2});
+      else bands.push({col:c0,yMin:WALLY-0.6,yMax:WALLY+0.1,strictMin:false,strictMax:false,hitsFly:true,onlyFly:true,wallFly:true,prio:2});
     }
     return bands;
   }
@@ -433,21 +439,20 @@ function reachCells(unit,col,row){
 function enemyInReach(band,e){
   if(e.dead||e.col!==band.col)return false;
   if(e.fly&&!band.hitsFly)return false;
+  if(band.onlyFly&&!e.fly)return false;
   if(band.strictMin?!(e.y>band.yMin):!(e.y>=band.yMin))return false;
   if(band.strictMax?!(e.y<band.yMax):!(e.y<=band.yMax))return false;
   return true;
 }
 function findTarget(u){
   const bands=reachCells(u,u.col,u.r);
-  let best=null;
-  for(const b of bands){
-    if(b.prio!==0)continue;
-    for(const e of G.enemies)if(enemyInReach(b,e)&&(!best||e.y>best.y))best=e;
+  for(let p=0;p<=2;p++){
+    let best=null;
+    for(const b of bands){
+      if(b.prio!==p)continue;
+      for(const e of G.enemies)if(enemyInReach(b,e)&&(!best||e.y>best.y))best=e;
+    }
+    if(best)return best;
   }
-  if(best)return best;
-  for(const b of bands){
-    if(b.prio!==1)continue;
-    for(const e of G.enemies)if(enemyInReach(b,e)&&(!best||e.y>best.y))best=e;
-  }
-  return best;
+  return null;
 }

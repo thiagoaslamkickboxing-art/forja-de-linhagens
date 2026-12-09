@@ -39,7 +39,7 @@ function heroEffects(id){
   if(ab.auraShield>0||ab.catShield>0||ab.shieldPct>0)add("shield");
   if(ab.barrierAll||ab.minion==="totem"||(typeof BARRIER_CFG!=="undefined"&&BARRIER_CFG.hpMul&&BARRIER_CFG.hpMul[id]>0))add("barrier");
   if((typeof heroHasAoE==="function"&&heroHasAoE(id))||fxm.splash>0||fxm.chain>0)add("aoe");
-  if(c.role!=="V"||ab.minion==="falcao"||ab.minion==="querubim"||ab.minion==="torreta")add("antiair");
+  if(c.role!=="V"||(typeof WINGED!=="undefined"&&WINGED[id])||ab.minion==="falcao"||ab.minion==="querubim"||ab.minion==="torreta")add("antiair");
   if(ab.minion)add("summon");
 
   return out;
