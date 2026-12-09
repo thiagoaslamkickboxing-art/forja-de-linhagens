@@ -1,6 +1,7 @@
 [
   "src/core/util.js",
   "src/data/heroes.js",
+  "src/data/lore.js",
   "src/data/abilities.js",
   "src/data/autodeck.js",
   "src/data/fusion-roles.js",

@@ -14,8 +14,8 @@
 
   const STEPS = [
     {
-      id: 1, title: "1/13 · As Colunas",
-      text: "A horda desce pelas colunas. Se chegar à muralha, você perde vidas.",
+      id: 1, title: "1/13 · A Cidadela da Partilha",
+      text: "A horda avança sobre a Cidadela da Partilha. Se chegar à muralha, você perde vidas.",
       action: "ack", target: "lanes"
     },
     {
@@ -60,7 +60,7 @@
     },
     {
       id: 10, title: "10/13 · Arquiteto",
-      text: "Abates enchem a carga do seu Arquiteto. Toque no botão dele (Meteoro) e escolha onde cair.",
+      text: "Abates enchem a carga do seu Arquiteto. Toque no botão dele (Meteoro) e escolha onde cair — \"A forja acorda!\"",
       action: "meteor", target: "#bSpell"
     },
     {
@@ -75,7 +75,7 @@
     },
     {
       id: 13, title: "13/13 · O Despertar",
-      text: "Dois níveis 4 Lendários despertam um DEUS. Existem outros... descubra-os.",
+      text: "Dois níveis 4 Lendários despertam um DEUS. A Cidadela da Partilha resistiu — mas outros aguardam para serem descobertos.",
       action: "final", target: "board"
     }
   ];

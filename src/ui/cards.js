@@ -157,6 +157,15 @@ function openCardView(id,rar){
   const s=cardStats(c,rar);
   const st2=cardDiv("cvStats","Dano-base "+s.dmg.toFixed(1)+" · "+s.rate.toFixed(2)+" atq/s · alcance "+s.range.toFixed(1)+" (sem nível nem bônus)");
   info.append(f,st2);
+  if(c.tier>=2&&typeof LORE!=="undefined"){
+    const isGod=c.tier===5,nv=isGod?0:mastVers(id),unlocked=isGod?!!P.found[id]:nv>=5,txt=LORE[id];
+    if(unlocked&&txt){
+      const lb=cardDiv("cvLore"),lh=document.createElement("b"),lp=document.createElement("span");
+      lh.textContent="📜 Crônica";lp.textContent=txt;lb.append(lh,lp);info.appendChild(lb);
+    }else if(!isGod){
+      info.appendChild(cardDiv("cvLore lock","🔒 Lore: obtenha as 5 versões ("+nv+"/5)"));
+    }
+  }
   if(c.tier===5&&P.found[id]&&typeof playGodVideo==="function"){const rb=document.createElement("button");rb.type="button";rb.className="btn cvVid";rb.textContent="▶ Rever cena";rb.onclick=()=>{closeCardView();playGodVideo(c,{isFirst:false,isReplay:true})};info.appendChild(rb)}
   if(typeof gyroNeedsIosPerm==="function"&&gyroNeedsIosPerm()){
     const gb=document.createElement("button");gb.type="button";gb.className="btn cvVid";gb.textContent="Ativar movimento";

@@ -24,6 +24,7 @@ function archCast(x,y){
   G.mana=0;G.aim=false;G.archUses=(G.archUses||0)+1;
   const base=hpBase(G.wave),p=archPw();
   G.banner={txt:A.sk+"!",t:1.1,col:A.col};
+  if(A.fala)G.archSpeech={txt:A.fala,who:A.n,col:A.col,t0:(typeof performance!=="undefined"?performance.now():0)}; // só visual (balão curto em draw.js)
   switch(G.arch.k){
     case"F":archMeteor(x,y,base,p,A);break;
     case"G":archWinter(x,y,base,p,A);break;

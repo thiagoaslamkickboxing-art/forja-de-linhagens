@@ -175,9 +175,9 @@ function finish(won){
   const after=plvl(),unl=[];for(let l=before+1;l<=after;l++)unl.push(...unlocksAt(l));
   sfx(won?"win":"over");
   if(window.AUDIO)window.AUDIO.playJingle(won?"j_vitoria":"j_derrota","m_menu");
-  $("oTitle").textContent=won?"Fase concluída":endless?"A fenda venceu":"A muralha caiu";
+  $("oTitle").textContent=won?"Fase concluída":endless?"A fenda venceu":"A Cidadela caiu";
   const os=$("oStars");os.textContent="";if(won&&!endless)for(let i=0;i<3;i++){const s=document.createElement(i<stars?"span":"s");s.textContent="★";os.appendChild(s)}
-  $("oText").textContent=(won?ph.n+" com a muralha em "+castle+"%. ":endless?"Você resistiu até a onda "+G.wave+". Recorde: onda "+P.best+". Semente "+G.seed+". ":"Derrota na onda "+G.wave+" de "+ph.waves+". ")+"+"+gain+" XP.";
+  $("oText").textContent=(won?ph.n+" com a muralha em "+castle+"%. ":endless?"Você resistiu até a onda "+G.wave+". Recorde: onda "+P.best+". Semente "+G.seed+". ":"A muralha da Cidadela da Partilha cedeu na onda "+G.wave+" de "+ph.waves+". ")+"+"+gain+" XP.";
   const ob=$("oObjs");ob.textContent="";
   if(!endless){
     for(const[ok,txt]of[[obj1,"Vencer a fase"],[obj2,"Muralha acima de 70% ("+castle+"%)"],[obj3,ph.star3.t]]){

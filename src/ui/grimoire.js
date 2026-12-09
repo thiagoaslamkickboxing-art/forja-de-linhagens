@@ -66,7 +66,8 @@ function openGrim(){
         const rs=document.createElement("div");rs.className="rslots";
         for(const r of RAR_ORD){const got=!!fr[r],isS=r==="S",sl=document.createElement("div");sl.className="rslot"+(got?(isS?" sup":""):" off");sl.style.borderColor=got?RAR[r].c:"var(--line)";sl.appendChild(icon(c,40,!got,r));const lb=document.createElement("span");lb.textContent=isS?"Supremo":RAR[r].n;lb.style.color=got?RAR[r].c:"var(--dim)";if(got&&isS)lb.className="supName";sl.appendChild(lb);rs.appendChild(sl)}
         body.appendChild(rs);
-        {const mb=heroMastBonus(id),nv=mastVers(id);if(nv){const m=document.createElement("div");m.className="p";m.textContent=(nv>=5?"👑 Domínio · ":"")+"Maestria "+nv+"/5: +"+Math.round(mb*100)+"% de vida e dano";if(nv>=5)m.style.color="#ffd36b";body.appendChild(m)}}
+        {const mb=heroMastBonus(id),nv=mastVers(id);if(nv){const m=document.createElement("div");m.className="p";m.textContent=(nv>=5?"👑 Domínio · ":"")+"Maestria "+nv+"/5: +"+Math.round(mb*100)+"% de vida e dano";if(nv>=5)m.style.color="#ffd36b";body.appendChild(m)}
+          if(typeof LORE!=="undefined"){const lb=document.createElement("div");lb.className="cvLore"+(nv>=5&&LORE[id]?"":" lock");if(nv>=5&&LORE[id]){const b=document.createElement("b"),sp=document.createElement("span");b.textContent="📜 Crônica";sp.textContent=LORE[id];lb.append(b,sp)}else lb.textContent="🔒 Lore: obtenha as 5 versões ("+nv+"/5)";body.appendChild(lb)}}
         row.appendChild(body);
       }
       list.appendChild(row)}
@@ -101,6 +102,11 @@ function openGrim(){
         for(const tk of (ab?ab.trigs:[])){const ti=safeEntry(TRIG,tk,"TRIG",{ico:"?",n:"?",c:"#fff",d:""}),sp=document.createElement("span");sp.className="abTg";sp.style.borderColor=ti.c;sp.style.color=ti.c;sp.textContent=ti.ico+" "+ti.n;sp.title=ti.d;abEl.appendChild(sp)}
         abEl.append(document.createTextNode([ab?ab.desc:"",heroFroleDesc(id)].filter(Boolean).join(" ◆ ")));
         body.appendChild(abEl);
+      }
+      if(typeof LORE!=="undefined"&&LORE[id]){
+        const lb=document.createElement("div");lb.className="cvLore";
+        const b=document.createElement("b"),sp=document.createElement("span");
+        b.textContent="📜 Crônica";sp.textContent=LORE[id];lb.append(b,sp);body.appendChild(lb);
       }
     }else{
       const hint=document.createElement("div");hint.className="p";hint.style.color="#bba87a";hint.textContent=godsOpen?"Funda dois níveis 4 Lendários...":"🔒 Libera no Reino 6 (vença o chefe do Reino 5).";body.appendChild(hint);

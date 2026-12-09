@@ -2574,3 +2574,8 @@ body.fx-low .archMark.on .archNode{animation:none}
   .adRoles{grid-template-columns:1fr}
   .adQuick{grid-template-columns:1fr}
 }
+
+/* ---- Lore das Linhagens (Etapa 7, 09/12/2026) ---- */
+.cvLore{margin-top:8px;padding:7px 10px;border-radius:8px;background:#0e1714cc;border:1px solid #6b542666;border-left:3px solid var(--gold);font-size:12px;line-height:1.4;color:#e8dfc8;text-align:left}
+.cvLore b{display:block;color:var(--gold);font-size:11px;letter-spacing:.04em;margin-bottom:2px}
+.cvLore.lock{border-left-color:var(--line);color:var(--dim);font-style:italic}
