@@ -496,7 +496,7 @@ O código **não** usa ES modules: o jogo depende de ~450 globais compartilhadas
 - [ ] Gerar as 7 folhas de **efeitos visuais** e integrar (`FXART`).
 - [ ] **Animação** dos 8 inimigos e 6 chefes (teste do goblin aprovado em vídeo 3/4); depois o ataque dos heróis. O dano já não depende da animação (§14); ao animar um inimigo, preencher `ENEMY_HIT_DELAY`.
 - [x] Automatizar o `asset-manifest` (feito: gerado no build do Vite; `generate-assets.ps1` removido).
-- [ ] **Bug herdado do generate-assets.ps1 (mantido de propósito na modularização):** o `-match` do PowerShell ignora maiúsculas, então `img/e_l.png` e `img/e_r.png` (inimigos) caem no pacote **Completo** como se fossem arte de raridade `_L`/`_R`. Correção: tirar o `/i` da regra `_[CREL]` em `build/gen-assets.mjs`.
+- [x] **Bug herdado do generate-assets.ps1:** ~~`img/e_l.png` e `img/e_r.png` (inimigos) caíam no pacote Completo por causa do `/i` na regra `_[CREL]`~~ — corrigido em 09/12/2026 (`build/gen-assets.mjs`), ambos vão para o pacote Essencial.
 - [x] Tabelas de combate (BAL, REALM_MULT, ET, AFF, PH_HP, HEAL_CAP_PER_SEC) em `src/data/combat.js`; o econ-sim lê CHESTS/PITY de `src/data/economy.js`. FXART e MART (arte) ficam em `src/render/`.
 - [ ] Música com cache `immutable` e nome fixo: ao trocar um `.m4a`, renomear o arquivo (ou tirar o `immutable` do `public/_headers`), senão quem já baixou fica com a versão antiga.
 - [ ] Fundos de batalha, mapas de fases e menus por reino (prompts prontos).

@@ -166,7 +166,7 @@ function step(dt){
         if((canHitHero||canHitWall||canHitBar)&&blindMiss(e)){e.fight=0.25;return false}
         if(canHitBar){e.fight=0.25;hitBarrier(bar,e);return false}
         if(canHitHero){e.fight=0.25;const chillM=e.chillT>0?(1-(e.chillR||0)):1;hitHero(taunt[e.col]||f,e.dps*chillM,e);return false}
-        if(canHitWall){e.fight=0.25;G.lives=Math.max(0,G.lives-e.wall*0.5);if(typeof wallHitVis==="function")wallHitVis(e.col,e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return true}}
+        if(canHitWall){e.fight=0.25;const prevL=G.lives;G.lives=Math.max(0,G.lives-e.wall*0.5);if(e.fly)G.flyWallLost=(G.flyWallLost||0)+(prevL-G.lives);if(typeof wallHitVis==="function")wallHitVis(e.col,e.wall*0.5);G.flash=0.3;G.shake=Math.max(G.shake,0.15);G.wallT=0.3;sfx("leak");if(G.lives<=0){finish(false);return true}}
         return false;
       };
       if(e.animSt==="atk"){e.animT=(e.animT||0)+dt;if(e.animT>=(atkAn?atkAn.meta.frames.length/Math.max(1,atkAn.meta.fps):0.5)){e.animSt="walk";e.animT=0}}

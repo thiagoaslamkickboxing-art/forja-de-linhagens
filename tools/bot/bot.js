@@ -3,7 +3,7 @@
 // com um jogador automático simples. Uso: node bot.js <config.json>  → imprime JSON de resultados.
 const { chromium } = require('playwright');
 const fs = require('fs');
-const URL = process.env.GAME_URL || 'http://localhost:8765/index.html';
+const URL = process.env.GAME_URL || 'http://127.0.0.1:8765/index.html';
 
 // Código injetado na página: define window.__runGame(cfg)
 const PAGE_SIM = () => {
@@ -31,7 +31,7 @@ if (cfg.arch) P.arch = { sel: cfg.arch, own: { [cfg.arch]: { lv: cfg.archLv || 1
     if (cfg.godsFound) for (const g of GODS) P.found[g] = 1;
     eval('areGodsUnlocked=function(){return ' + (!!cfg.gods) + '}');
     let res = null;
-    eval('finish=function(w){G.over=true;window.__res={won:w,wave:G.wave,lives:G.lives,max:G.maxLives}}');
+    eval('finish=function(w){G.over=true;window.__res={won:w,wave:G.wave,lives:G.lives,max:G.maxLives,flyLost:G.flyWallLost||0}}');
     if (cfg.escPts == null) eval('finishChallenge=finish');
     window.__res = null;
     if (cfg.escPts != null) { escState(); P.esc.pts = cfg.escPts; P.esc.season = escSeason(); startPhase({ mode: 'esc' }); } else if (cfg.endless) startPhase({ endless: true }); else startPhase({ r: cfg.r, s: cfg.s || 5, hard: false });
@@ -115,7 +115,10 @@ if (cfg.arch) P.arch = { sel: cfg.arch, own: { [cfg.arch]: { lv: cfg.archLv || 1
       step(DT); t += DT; if(cfg.trace && Math.abs(t%10)<DT/2){ (window.__tr=window.__tr||[]).push([Math.round(t),G.wave,G.inWave?1:0,Math.floor(G.gold),real().length,G.enemies.length,Math.round(G.lives),G.enemies.filter(e=>e.boss).map(e=>Math.round(e.hp)).join('/')].join(',')) }
     }
     if(cfg.trace){window.__trOut=window.__tr;window.__tr=[]}
-    const r = window.__res || { won: false, wave: G.wave, lives: G.lives, max: G.maxLives, timeout: true };
+    const r = window.__res || { won: false, wave: G.wave, lives: G.lives, max: G.maxLives, flyLost: G.flyWallLost || 0, timeout: true };
+    const totLost = Math.max(0, (r.max || 0) - (r.lives || 0));
+    r.flyLost = +(r.flyLost || 0).toFixed(3);
+    r.flyShare = totLost > 0 ? +(r.flyLost / totLost).toFixed(4) : 0;
     r.deck=P.deck.join(' '); if(cfg.trace) r.trace=window.__trOut; r.tier = Math.max(0, ...real().map(u => C[u.cls].tier)); r.god = real().some(u => C[u.cls].tier === 5);
     r.fp = [Math.round(G.gold), G.summons, Math.round(G.lives * 100), G.units.map(u => u.cls + ':' + u.rar + ':' + u.col + ':' + u.r + ':' + Math.round(u.hp)).join(',')].join('|'); // impressão digital do fim da partida
     r.reactN = G.reactN ? { ...G.reactN } : {};
@@ -153,8 +156,11 @@ if (cfg.arch) P.arch = { sel: cfg.arch, own: { [cfg.arch]: { lv: cfg.archLv || 1
       catch (e) { rs.push({ err: String(e).slice(0, 200) }); }
     }
     const ok = rs.filter(r => !r.err), w = ok.filter(r => r.won).length;
+    const totLost = ok.reduce((a, r) => a + Math.max(0, (r.max || 0) - (r.lives || 0)), 0);
+    const totFly = ok.reduce((a, r) => a + (r.flyLost || 0), 0);
     out.push({ id: job.id, n: ok.length, err: rs.length - ok.length, win: ok.length ? w / ok.length : null,
       avgWave: ok.reduce((a, r) => a + r.wave, 0) / (ok.length || 1), wallLeft: ok.filter(r => r.won).reduce((a, r) => a + r.lives / r.max, 0) / (w || 1),
+      flyLost: totFly / (ok.length || 1), flyShare: totLost > 0 ? totFly / totLost : 0,
       god: ok.filter(r => r.god).length, traces: job.trace? ok.map(r=>({won:r.won,wave:r.wave,tr:r.trace})):undefined, deck: (ok[0]||{}).deck, maxTier: ok.reduce((a,r)=>a+r.tier,0)/(ok.length||1), firstErr: (rs.find(r => r.err) || {}).err, runs: process.env.RAW === '1' ? rs : undefined });
   }
   console.log(JSON.stringify({ out, pageErrors: errs.slice(0, 5) }));

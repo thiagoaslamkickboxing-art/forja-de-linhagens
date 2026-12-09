@@ -31,8 +31,9 @@ const RAR_OF={};
 // OLD37=1 usa a lista antiga de 37 (antes dos 11 heróis de 30/11/2026), para comparar antes/depois.
 const H_GAME=(()=>{
   const fs=require("fs"),path=require("path"),vm=require("vm");
+  const utilSrc=fs.readFileSync(path.join(__dirname,"..","src","core","util.js"),"utf8");
   const src=fs.readFileSync(path.join(__dirname,"..","src","data","heroes.js"),"utf8");
-  const ros=vm.runInNewContext(src+"\n;ROSTER",{},{filename:"src/data/heroes.js"});
+  const ros=vm.runInNewContext(utilSrc+"\n"+src+"\n;ROSTER",{},{filename:"src/data/heroes.js"});
   const h={};for(const r of ros)if(r[1]===1){const s=r[2],rr=r[12];((h[s]=h[s]||{C:[],R:[],E:[],L:[]})[rr]).push(r[0])}
   return h;
 })();

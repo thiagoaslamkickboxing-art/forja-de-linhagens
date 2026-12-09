@@ -14,8 +14,7 @@ const shortHash = buf => crypto.createHash('sha256').update(buf).digest('hex').s
 
 function classify(rel, core) {
   if (core.has(rel)) return { pack: 'essential' };
-  // Atenção: o -match do PowerShell ignora maiúsculas, então as regras abaixo usam /i para dar o MESMO resultado do script antigo.
-  // Efeito colateral herdado: img/e_l.png e img/e_r.png (inimigos) casam com _[CREL] e vão para o Completo (ver GDD §13).
+  // Atenção: a regra _[CREL] é sensível a maiúsculas para não mandar inimigos (img/e_l.png, img/e_r.png) para o Completo (corrigido em 09/12/2026).
   if (/^(fonts|css|sfx|audio)\//i.test(rel)) return { pack: 'essential' };
   if (/^music\//i.test(rel)) return { pack: /^music\/(m_titulo|m_menu)\.m4a$/i.test(rel) ? 'essential' : 'complete' };
   if (/^(videos|video)\//i.test(rel)) return { pack: 'complete' };
@@ -25,7 +24,7 @@ function classify(rel, core) {
   if (foe) { const th = foe[1].toLowerCase(); return { pack: th === 'swamp' ? 'essential' : 'complete', realm: th }; }
   if (/^img\/fundos\/menu_/i.test(rel)) return { pack: 'essential' };
   if (/^img\/menu_bg\./i.test(rel) || /^img\/icon-/i.test(rel) || /^img\/fx\//i.test(rel)) return { pack: 'essential' };
-  if (/^img\/.+_[CREL]\.(png|jpg|webp)$/i.test(rel)) return { pack: 'complete' };
+  if (/^img\/.+_[CREL]\.(png|jpg|webp)$/.test(rel)) return { pack: 'complete' };
   return { pack: 'essential' };
 }
 
