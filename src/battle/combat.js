@@ -318,7 +318,6 @@ function impact(s){
   let dmg=s.dmg,didCrit=false;
   if(e.shield&&s.role==="A")dmg*=(e.eclipseT>0?0.7:0.4);
   if(e.fly&&s.role==="A")dmg*=2;
-  if(e.fly&&s.role==="V"&&u&&!u.minion&&C[u.cls].tier<4&&!(typeof WINGED!=="undefined"&&WINGED[u.cls]))dmg*=BAL.vFlyWallMul;
   if(e.liftT>0&&s.role==="A")dmg*=1+STATUS_CFG.liftAmpA;
   if(e.auroraT>0&&s.role==="A")dmg*=1+REACT_PAIR.LW.bossAmpA;
   if(e.fly&&sch==="W")dmg*=1+STATUS_CFG.windFly;
@@ -445,7 +444,7 @@ function reachCells(unit,col,row){
     }
     if(!unit.minion){
       if(winged)bands.push({col:c0,yMin:-0.35,yMax:WALLY+0.1,strictMin:true,strictMax:false,hitsFly:true,onlyFly:true,prio:2});
-      else bands.push({col:c0,yMin:WALLY-0.6,yMax:WALLY+0.1,strictMin:false,strictMax:false,hitsFly:true,onlyFly:true,wallFly:true,prio:2});
+      else if(t4)bands.push({col:c0,yMin:WALLY-0.6,yMax:WALLY+0.1,strictMin:false,strictMax:false,hitsFly:true,onlyFly:true,wallFly:true,prio:2});
     }
     return bands;
   }
@@ -465,6 +464,16 @@ function enemyInReach(band,e){
 }
 function findTarget(u){
   const bands=reachCells(u,u.col,u.r);
+  // Atirador (e lacaios que atiram) mira primeiro em voador em todo o raio; entre voadores, própria coluna e depois o mais perto da muralha
+  const shooter=u.minion?(u.mKind==="torreta"||u.mKind==="querubim"||u.mKind==="falcao"):(C[u.cls]&&C[u.cls].role==="A");
+  if(shooter)for(let p=0;p<=2;p++){
+    let best=null;
+    for(const b of bands){
+      if(b.prio!==p)continue;
+      for(const e of G.enemies)if(e.fly&&enemyInReach(b,e)&&(!best||e.y>best.y))best=e;
+    }
+    if(best)return best;
+  }
   for(let p=0;p<=2;p++){
     let best=null;
     for(const b of bands){

@@ -4,8 +4,6 @@ const PH_HP=[1,1.6,2.15,2.75,3.35,4.05,1];
 const BAL={hp:128,g:1.165,d:20.5,dg:1.09,eg:1.35};
 // Máximo de Deuses (nível 5) em campo ao mesmo tempo (era 1 até 06/12/2026). As auras globais deles somam com teto (field.js).
 BAL.maxGods=2;
-// Dano de Vanguarda (nível < 4, não-alado) contra voador parado na muralha (Etapa 2, 09/12/2026). Nível ≥ 4 e alados causam 1,0.
-BAL.vFlyWallMul=0.5;
 // Papel de combate explícito (substitui a inferência pela arma em roleOf; ver docs/PLANO_FAMILIAS.md §1.1 e §2).
 const ROLE_OVERRIDE={fundeiro:"A",valquiria:"A",tufao:"A",fantasma:"A",pegaso:"A",serafim:"SUPP",valqC:"SUPP",arcanjoV:"V",colossoOuro:"V"};
 // Alados (Etapa 2 + Etapa 5 / PLANO_FAMILIAS §1.3 e §5): Vanguarda com asas/montaria voadora acerta voadores na própria coluna com dano cheio.
