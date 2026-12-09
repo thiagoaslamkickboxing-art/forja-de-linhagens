@@ -100,6 +100,7 @@ const FXART={
   arm_areia_movedica:{src:"img/fx/fx_arm_areia_movedica.png"},
   // Fase B: objetos no chão (PNG transparente)
   barreira:{src:"img/fx/fx_barreira.png"},
+  barreira_ossos:{src:"img/fx/fx_barreira_ossos.png"}, // Senhor da Cripta / Ossário (recorte do fx_re_ossario)
   poca_lava:{src:"img/fx/fx_poca_lava.png"},
   // divino e meteoro (fx_divino 3×3)
   alma_L:{src:"img/fx/fx_alma_sol.png",add:1},

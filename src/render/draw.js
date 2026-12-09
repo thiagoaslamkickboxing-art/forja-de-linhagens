@@ -46,7 +46,8 @@ function draw(){
     const fr=b.max>0?Math.max(0,Math.min(1,b.hp/b.max)):1,stage=fr>0.66?0:fr>0.33?1:2; // 3 estágios de rachadura
     const x=x0+(b.hitT>0?(Math.random()-0.5)*w*0.06:0); // tremida ao apanhar (só visual)
     let top=y-h;
-    if(!bone&&FXIMG.barreira){const im=FXIMG.barreira,k=(w*1.1)/im.width,iw=im.width*k,ih=im.height*k;ctx.save();ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(x,y+h*0.1,w*0.55,h*0.22,0,0,7);ctx.fill();ctx.drawImage(im,x-iw/2,y-ih*0.85,iw,ih);ctx.restore();top=y-ih*0.85}
+    const bIm=bone?FXIMG.barreira_ossos:FXIMG.barreira; // sem a arte: desenho simples abaixo
+    if(bIm){const im=bIm,k=(w*1.1)/im.width,iw=im.width*k,ih=im.height*k;ctx.save();ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(x,y+h*0.1,w*0.55,h*0.22,0,0,7);ctx.fill();ctx.drawImage(im,x-iw/2,y-ih*0.85,iw,ih);ctx.restore();top=y-ih*0.85}
     else{
       ctx.save();
       ctx.fillStyle="#0006";ctx.beginPath();ctx.ellipse(x,y+h*0.12,w*0.55,h*0.22,0,0,7);ctx.fill();
