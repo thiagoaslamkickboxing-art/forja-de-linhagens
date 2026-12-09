@@ -169,11 +169,49 @@ function grimModeBar(list){
     b.onclick=()=>{grimMode=k;try{localStorage.setItem("grimMode",k)}catch(e){}openGrim()};bar.appendChild(b)}
   list.appendChild(bar);
 }
+/* ---------- fitas das escolas (filtro do Grimório, vale para Cartas e Lista) ---------- */
+let grimSch="all";
+try{const v=localStorage.getItem("grimSch");if(v&&(v==="all"||SCH[v]))grimSch=v}catch(e){}
+function grimSchOk(id){return grimSch==="all"||!!(C[id]&&C[id].s===grimSch)}
+// Progresso da escola: heróis de nível 1 + cada versão (C/R/E/L/S) das fusões + Deuses
+function grimSchProg(s){
+  let got=0,tot=0;
+  for(const id of ORDER){const c=C[id];if(s!=="all"&&c.s!==s)continue;
+    if(c.tier===1){tot++;if(P.heroes[id])got++}
+    else{const fr=P.foundR[id]||{};tot+=RAR_ORD.length;for(const r of RAR_ORD)if(fr[r])got++}}
+  for(const id of GODS){if(s!=="all"&&C[id].s!==s)continue;tot++;if(P.found[id])got++}
+  return{got,tot};
+}
+function grimSchBar(list){
+  const bar=cardDiv("gSchBar"),hasFita=typeof uiArtHas==="function"&&uiArtHas("grim_fita");
+  const mk=(s)=>{
+    const on=grimSch===s,pg=grimSchProg(s),b=document.createElement("button");b.type="button";
+    b.className="gFita"+(on?" on":"")+(hasFita?" art":"")+(s!=="all"&&typeof isSchoolUnlocked==="function"&&!isSchoolUnlocked(s)?" lock":"");
+    b.style.setProperty("--sc",s==="all"?"#ffb83d":SCH[s].c);
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.setAttribute("aria-label",(s==="all"?"Todas as escolas":SCH[s].n)+": "+pg.got+" de "+pg.tot);
+    if(hasFita){const im=new Image();im.className="gFitaImg";im.src=UIART.grim_fita.src;im.alt="";im.draggable=false;b.appendChild(im);b.appendChild(cardDiv("gFitaTint"))}
+    const crest=cardDiv("gFitaCrest");
+    if(s==="all")crest.textContent="✦";else crest.appendChild(typeof uiIcoEl==="function"?uiIcoEl("ico_sch_"+s,"gFitaIco"):document.createTextNode(SCH_ICO[s]||"?"));
+    const nm=cardDiv("gFitaN",s==="all"?"Todas":SCH[s].n);
+    const ct=cardDiv("gFitaC",pg.got+"/"+pg.tot);
+    if(pg.tot&&pg.got>=pg.tot)b.classList.add("full");
+    b.append(crest,nm,ct);
+    b.onclick=()=>{grimSch=s;try{localStorage.setItem("grimSch",s)}catch(e){}try{sfx("card_flip")}catch(e){}openGrim()};
+    return b;
+  };
+  bar.appendChild(mk("all"));
+  for(const s in SCH){if(FUSED_BY_SCH[s]||ORDER.some(id=>C[id].s===s))bar.appendChild(mk(s))}
+  list.appendChild(bar);
+  // mantém a fita escolhida visível na rolagem horizontal
+  const on=bar.querySelector(".gFita.on");if(on)requestAnimationFrame(()=>{try{on.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}});
+}
 function renderGrimCards(list){
   for(let t=1;t<=5;t++){
-    const ids=t===5?GODS:ORDER.filter(id=>C[id].tier===t);
+    const ids=(t===5?GODS:ORDER.filter(id=>C[id].tier===t)).filter(grimSchOk);
+    if(!ids.length)continue;
     const h=document.createElement("h3");
-    if(t===5){const got=GODS.filter(id=>!!P.found[id]).length;h.textContent="✦ Panteão · Deuses · "+got+"/"+GODS.length+(areGodsUnlocked()?"":" · 🔒 Reino 6")}
+    if(t===5){const got=ids.filter(id=>!!P.found[id]).length;h.textContent="✦ Panteão · Deuses · "+got+"/"+ids.length+(areGodsUnlocked()?"":" · 🔒 Reino 6")}
     else{const got=ids.filter(cardKnown).length;h.textContent="Nível "+t+" · "+got+"/"+ids.length+(t>1&&plvl()<FUSE_LV[t]?" (abre no nível "+FUSE_LV[t]+" de jogador)":"")}
     list.appendChild(h);
     const grid=cardDiv("tcgGrid");
@@ -182,7 +220,8 @@ function renderGrimCards(list){
       if(!known){
         const unl=t===5?areGodsUnlocked():isFusionUnlocked(c);
         const req=t===1?schoolRealm(c.s):t===5?6:fusionUnlockRealm(c);
-        cell.appendChild(makeCardBack(unl?"?":"🔒 Reino "+req));
+        if(unl&&typeof uiArtHas==="function"&&uiArtHas("grim_silhueta")){const sc=cardDiv("tcg back mini gSil"),im=new Image();im.className="tcgFrame";im.alt="Ainda não descoberto";im.src=UIART.grim_silhueta.src;im.draggable=false;sc.appendChild(im);cell.appendChild(sc)}
+        else cell.appendChild(makeCardBack(unl?"?":"🔒 Reino "+req));
         cell.classList.add("lock");grid.appendChild(cell);continue;
       }
       const r=cardBestRar(id),card=makeCard(id,r,false);

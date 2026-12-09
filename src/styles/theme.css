@@ -1211,8 +1211,8 @@ body.fx-low .tm-sparks { display: none !important; }
 #home:not([data-tab="F"]){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 #home[data-tab="F"] .aSlot{height:52px}
 /* Heróis: grimório como chamada de destaque; filtros recolhíveis; análise recolhível */
-#tabH #hGrim{font-size:13px;font-weight:800;white-space:normal;line-height:1.25;border:1.5px solid var(--gold);background:linear-gradient(100deg,rgba(60,40,10,.85),rgba(30,22,8,.85) 55%,rgba(60,40,10,.85));color:var(--gold-bright);box-shadow:0 0 14px -4px rgba(255,200,90,.55)}
-#tabH #hGrim::before{content:"📖 "}
+
+/* #hGrim virou o botão-livro (styles/grim.css) */
 #tabH .colSearchRow{display:flex;gap:6px;align-items:center}
 #tabH .colSearchRow .colSearch{flex:1;min-width:0}
 #tabH .colTools:not(.open) .colFilters{display:none}

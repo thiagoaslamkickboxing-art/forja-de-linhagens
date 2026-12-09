@@ -148,6 +148,15 @@ const INIT = (fixture) => {
     const o = await closeOv(); if (o.length) steps.push({ name: 'overlays fechados antes do Grimório', ok: true, info: o });
     await page.evaluate(() => setTab('H')); await frames(2);
     await page.evaluate(() => document.getElementById('hGrim').click()); await page.waitForTimeout(150); await frames(3);
+    // cartas novas: primeiro vem o pacotinho (ui/grim-reveal.js); abre, vira tudo e segue para o Grimório
+    if (await visible('#grimPack')) {
+      await shot('08a_pacotinho');
+      await page.evaluate(() => document.querySelector('#grimPack .gpkPack').click()); await page.waitForTimeout(900);
+      await page.evaluate(() => { const b = [...document.querySelectorAll('#grimPack button')].find(x => x.textContent === 'Revelar tudo' && !x.hidden); if (b) b.click(); });
+      await page.waitForTimeout(2500); await shot('08b_pacotinho_aberto');
+      await page.evaluate(() => { const b = [...document.querySelectorAll('#grimPack button')].find(x => !x.hidden && /Abrir o Grimório|Pular/.test(x.textContent)); if (b) b.click(); });
+      await page.waitForTimeout(400); await frames(3);
+    }
     if (!(await visible('#grim'))) throw new Error('grimório não abriu');
     await shot('08_grimorio'); await page.click('#bClose');
   });

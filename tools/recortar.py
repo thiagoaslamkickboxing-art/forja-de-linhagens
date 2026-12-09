@@ -450,7 +450,7 @@ def main():
         out_dir = Path(ns.saida)
         out_dir.mkdir(parents=True, exist_ok=True)
         default_sz = int(ns.args[0]) if ns.args else 128
-        valid_prefixes = ("ico_", "frm_", "btn_", "fx_ui_", "pas_")
+        valid_prefixes = ("ico_", "frm_", "btn_", "fx_ui_", "pas_", "bau_", "pack_", "carta_", "grim_", "fx_rev_")
         files = sorted(f for f in src_dir.iterdir() if f.is_file() and f.suffix.lower() in EXTS)
         for f in files:
             out_name = normalize_out_name(f.stem)

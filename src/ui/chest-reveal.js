@@ -34,7 +34,19 @@ function showLoot(t,ch,rows,coins){
   stage.hidden=false;stage.textContent="";stage.className="lootStage r"+bR;stage.style.setProperty("--rc",bC);
   const useCosBack=!!(P.cos&&P.cos.back==="t1"&&typeof uiArtHas==="function"&&uiArtHas("pas_verso_t1"));
   if(useCosBack){const bk=new Image();bk.className="lsCosBack";bk.src="img/ui/pas_verso_t1.png";bk.alt="";stage.appendChild(bk)}
-  const box=document.createElement("div");box.className="lsChest";box.appendChild(drawChest(t,150));
+  const box=document.createElement("div");box.className="lsChest";
+  // arte pintada do baú (fechado → aberto); sem a arte fechada, usa a aberta escurecida; sem nenhuma, o baú desenhado
+  const hasA=k=>typeof uiArtHas==="function"&&uiArtHas(k);
+  const kF="bau_"+t+"_fechado",kA="bau_"+t+"_aberto";let chestImg=null;
+  if(hasA(kF)||hasA(kA)){
+    box.classList.add("art");if(!hasA(kF))box.classList.add("noClosed");
+    chestImg=new Image();chestImg.className="lsChestImg";chestImg.alt=ch.n;chestImg.draggable=false;
+    chestImg.onload=()=>{if(chestImg.naturalWidth)box.style.aspectRatio=chestImg.naturalWidth+"/"+chestImg.naturalHeight}; // % do brasão batem com a arte
+    chestImg.onerror=()=>{chestImg.remove();box.classList.remove("art","noClosed");box.appendChild(drawChest(t,150))};
+    chestImg.src=UIART[hasA(kF)?kF:kA].src;box.appendChild(chestImg);
+    if(t==="e"&&ch.sch&&SCH[ch.sch]&&typeof uiIcoEl==="function"){const cr=document.createElement("div");cr.className="lsCrest";cr.appendChild(uiIcoEl("ico_sch_"+ch.sch,"lsCrestIco"));box.appendChild(cr)}
+    box.appendChild(grimFx("fx_rev_raios",bC,"lsRays"));
+  }else box.appendChild(drawChest(t,150));
   const hint=document.createElement("div");hint.className="lsHint";hint.textContent="Toque para abrir";
   stage.append(box,hint);ok.hidden=true;sheet.classList.add("on");renderHome();
   const nShake=best>=3?6:best>=2?4:3;
@@ -72,7 +84,9 @@ function showLoot(t,ch,rows,coins){
   // 2) abre: clarão e partículas na cor da melhor raridade
   const open=()=>{
     if(opened)return;opened=true;lootClear();
-    box.classList.add("open");hint.textContent="";sfx("chest_open");haptic(best>=3?[30,40,60]:25);
+    box.classList.add("open");hint.textContent="";
+    if(chestImg&&hasA(kA)){chestImg.src=UIART[kA].src;box.classList.remove("noClosed")}
+    if(chestImg){box.appendChild(grimFx("fx_rev_feixe",bC,"lsBeam"));if(best>=3)box.appendChild(grimFx("fx_rev_lendario",bC,"lsBoom"))}sfx("chest_open");haptic(best>=3?[30,40,60]:25);
     flash(bC+"aa",best>=3?0.7:0.4);
     burstAt(box,{n:best>=3?70:best>=2?45:28,col:[bC,"#fff2b0","#ffd66b"],spd:best>=3?380:280,star:true,life:1.1});
     if(window.MENUFX&&window.MENUFX.on&&box.getBoundingClientRect){const rc=box.getBoundingClientRect();window.MENUFX.claim(rc.left+rc.width/2,rc.top+rc.height/2,bC)}

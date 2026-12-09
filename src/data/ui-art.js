@@ -115,7 +115,33 @@ const UIART = {
   ilha_snow:   { src: "img/ui/ilha_snow.png",   emo: "" },
   ilha_lava:   { src: "img/ui/ilha_lava.png",   emo: "" },
   ilha_abyss:  { src: "img/ui/ilha_abyss.png",  emo: "" },
-  ilha_fenda:  { src: "img/ui/ilha_fenda.png",  emo: "" }
+  ilha_fenda:  { src: "img/ui/ilha_fenda.png",  emo: "" },
+
+  // Grimório-livro, pacotinho de cartas e baús (08/12/2026). Fonte bruta em arte_ui_bruta/grimorio_baus/.
+  grim_livro:        { src: "img/ui/grim_livro.png",        emo: "📖" },
+  grim_livro_brilho: { src: "img/ui/grim_livro_brilho.png", emo: "" },
+  grim_aberto:       { src: "img/ui/grim_aberto.jpg",       emo: "" },
+  grim_fita:         { src: "img/ui/grim_fita.png",         emo: "" },
+  grim_silhueta:     { src: "img/ui/grim_silhueta.png",     emo: "" },
+  grim_selo_nova:    { src: "img/ui/grim_selo_nova.png",    emo: "" },
+  pack_fechado:      { src: "img/ui/pack_fechado.png",      emo: "" },
+  pack_aberto:       { src: "img/ui/pack_aberto.png",       emo: "" },
+  pack_topo:         { src: "img/ui/pack_topo.png",         emo: "" },
+  carta_verso:       { src: "img/ui/carta_verso.png",       emo: "" },
+  bau_m_fechado: { src: "img/ui/bau_m_fechado.png", emo: "" }, bau_m_aberto: { src: "img/ui/bau_m_aberto.png", emo: "" },
+  bau_p_fechado: { src: "img/ui/bau_p_fechado.png", emo: "" }, bau_p_aberto: { src: "img/ui/bau_p_aberto.png", emo: "" },
+  bau_o_fechado: { src: "img/ui/bau_o_fechado.png", emo: "" }, bau_o_aberto: { src: "img/ui/bau_o_aberto.png", emo: "" },
+  bau_l_fechado: { src: "img/ui/bau_l_fechado.png", emo: "" }, bau_l_aberto: { src: "img/ui/bau_l_aberto.png", emo: "" },
+  bau_e_fechado: { src: "img/ui/bau_e_fechado.png", emo: "" }, bau_e_aberto: { src: "img/ui/bau_e_aberto.png", emo: "" },
+  // brilhos da revelação (JPG sobre preto, desenhados com mix-blend-mode: screen)
+  fx_rev_feixe:    { src: "img/ui/fx_rev_feixe.jpg",    emo: "", additive: 1 },
+  fx_rev_raios:    { src: "img/ui/fx_rev_raios.jpg",    emo: "", additive: 1 },
+  fx_rev_aro:      { src: "img/ui/fx_rev_aro.jpg",      emo: "", additive: 1 },
+  fx_rev_fagulhas: { src: "img/ui/fx_rev_fagulhas.jpg", emo: "", additive: 1 },
+  fx_rev_lendario: { src: "img/ui/fx_rev_lendario.jpg", emo: "", additive: 1 },
+  fx_rev_supremo:  { src: "img/ui/fx_rev_supremo.jpg",  emo: "", additive: 1 },
+  fx_rev_rasgo:    { src: "img/ui/fx_rev_rasgo.jpg",    emo: "", additive: 1 },
+  fx_rev_escola:   { src: "img/ui/fx_rev_escola.jpg",   emo: "", additive: 1 }
 };
 
 const ISLE = {

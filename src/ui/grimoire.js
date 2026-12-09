@@ -14,11 +14,14 @@ function openGrim(){
   const sb=document.createElement("div");sb.className="sbon";
   for(const s in SCH){const arr=FUSED_BY_SCH[s];if(!arr||!arr.length)continue;const pct=schAffinPct(s),b=schAffinBonus(s),nx=schAffinNext(s),gb=godFound(godOfSch(s));const ch=document.createElement("span");ch.className="chip"+(b>0?" on":"");ch.style.borderColor=b>0?"#ffb83d":SCH[s].c;ch.textContent=SCH[s].n+" "+Math.round(pct*100)+"%"+(b>0?" (+"+Math.round(b*100)+"%)":"")+(gb?" ✦":"");ch.title="Afinidade "+SCH[s].n+": "+Math.round(pct*100)+"% das versões"+(nx?" · próxima faixa em "+Math.round(nx.at*100)+"%: +"+Math.round(nx.b*100)+"%":" · completa")+(gb?" · Deus descoberto: +"+Math.round(GODB.sch*100)+"%":"");sb.appendChild(ch)}
   sub.appendChild(sb);
+  grimBookSkin();
+  grimSchBar(list);
   grimModeBar(list);
   if(grimMode==="cards"){renderGrimCards(list);$("grim").classList.add("on");return}
   for(let t=1;t<=4;t++){
+    const tIds=ORDER.filter(id=>C[id].tier===t&&grimSchOk(id));if(!tIds.length)continue;
     const h=document.createElement("h3");h.textContent=t===1?"Nível 1 · heróis dos baús, invocados com ouro":"Nível "+t+" · fusão de dois guerreiros de nível "+(t-1)+(plvl()<FUSE_LV[t]?" (abre no nível "+FUSE_LV[t]+" de jogador)":"");list.appendChild(h);
-    for(const id of ORDER){const c=C[id];if(c.tier!==t)continue;
+    for(const id of tIds){const c=C[id];
       const fr=P.foundR[id]||{},known=t===1?!!P.heroes[id]:(!!P.found[id]||RAR_ORD.some(r=>fr[r]));
       const unl=isFusionUnlocked(c);
       if(!known&&!unl){
@@ -69,9 +72,9 @@ function openGrim(){
       list.appendChild(row)}
   }
   // Seção Panteão — Nível 5 (Deuses): surpresa total para não descobertos
-  const godsGot=GODS.filter(id=>!!P.found[id]).length,godsOpen=areGodsUnlocked();
-  const hp=document.createElement("h3");hp.textContent="✦ Panteão · Deuses (Nível 5) · "+godsGot+"/"+GODS.length+(godsOpen?"":" · 🔒 Libera no Reino 6");list.appendChild(hp);
-  for(const id of GODS){
+  const gIds=GODS.filter(grimSchOk),godsGot=gIds.filter(id=>!!P.found[id]).length,godsOpen=areGodsUnlocked();
+  if(gIds.length){const hp=document.createElement("h3");hp.textContent="✦ Panteão · Deuses (Nível 5) · "+godsGot+"/"+gIds.length+(godsOpen?"":" · 🔒 Libera no Reino 6");list.appendChild(hp)}
+  for(const id of gIds){
     const c=C[id],known=!!P.found[id];
     const row=document.createElement("div");row.className="row "+(known?"divine":"divLock");
     if(known)row.style.borderLeftColor=SCH[c.s].c;
@@ -162,6 +165,7 @@ function openGrim(){
   const bl=document.createElement("b");bl.textContent="Linhagens (2/3/4 diferentes): ";lg.append(bl,LINEAGE_ORD.map(k=>LINEAGE_META[k].ico+" "+LINEAGE_META[k].n+": "+LINEAGE_META[k].d).join(" · "));
   list.appendChild(lg);$("grim").classList.add("on");
 }
-$("bGrim").onclick=()=>{$("pause").classList.remove("on");openGrim()};$("hGrim").onclick=openGrim;
+$("bGrim").onclick=()=>{$("pause").classList.remove("on");openGrim()};
+$("hGrim").onclick=()=>{try{grimOpenFromHome()}catch(e){console.warn("[grim] pacotinho falhou, abrindo direto:",e);openGrim()}}; // ui/grim-reveal.js: pacotinho das cartas novas
 $("bClose").onclick=()=>$("grim").classList.remove("on");
 $("grim").onclick=e=>{if(e.target===$("grim"))$("grim").classList.remove("on")};

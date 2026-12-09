@@ -187,6 +187,6 @@ function openChest(t,sch){
   for(const id in got){let n=got[id],isNew=false;if(!P.heroes[id]){P.heroes[id]={lv:1,cards:0};updateBestRar(id,C[id].rar);isNew=true;n--;if(P.deck.length<6)P.deck.push(id)}P.heroes[id].cards+=n;rows.push({id,n,isNew})}
   rows.sort((a,b)=>"CREL".indexOf(C[b.id].rar)-"CREL".indexOf(C[a.id].rar));
   P.coins+=coins;persist(true);
-  showLoot(t,t==="e"?{...ch,n:ch.n+" · "+SCH[sch].n}:ch,rows,coins); // ui/chest-reveal.js: abertura em etapas (ou a lista simples com "Efeitos: Baixo")
+  showLoot(t,t==="e"?{...ch,n:ch.n+" · "+SCH[sch].n,sch}:ch,rows,coins); // ui/chest-reveal.js: abertura em etapas (ou a lista simples com "Efeitos: Baixo")
 }
 $("lootOk").onclick=()=>{lootClear();$("loot").classList.remove("on")};

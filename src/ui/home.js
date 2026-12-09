@@ -19,7 +19,7 @@ function renderHome(){
     if(ge.textContent!==""&&ge.textContent!==String(P.gems)){const p=ge.parentElement;if(p){p.classList.remove("val-pop");void p.offsetWidth;p.classList.add("val-pop")}}
     ce.textContent=P.coins;ge.textContent=P.gems;
   }
-  $("hGrim").textContent="Grimório de fusões · Versões descobertas: "+foundVerCount()+"/"+(FUSED.length*RAR_ORD.length);renderHeroes();renderChests();renderShop();renderQuests();
+  if(typeof grimBtnRefresh==="function"){grimBtnN=-1;grimBtnRefresh()}{const gs=$("hGrimSub");if(gs&&!$("hGrim").classList.contains("hasNew"))gs.textContent="Versões descobertas: "+foundVerCount()+"/"+(FUSED.length*RAR_ORD.length)}renderHeroes();renderChests();renderShop();renderQuests();
   if(typeof renderPass==="function")renderPass();
   {const bdg=document.querySelector("#home .lvl .badge");if(bdg)bdg.classList.toggle("cos-t1",!!(P.cos&&P.cos.lvlFrame==="t1"))}
   {const nx=nextOpenStage(),ps=$("tPlayS");if(ps)ps.textContent=nx?("Fase "+(nx.r+1)+"-"+nx.s):""}
