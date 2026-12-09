@@ -29,6 +29,11 @@ function showLoot(t,ch,rows,coins){
     const cr=lootCoinRow(coins);cr.style.animationDelay=(rows.length*0.18)+"s";list.appendChild(cr);
     sfx(anyNew?"win":"discover");sheet.classList.add("on");renderHome();return;
   }
+  // abertura nova (ui/pack-reveal.js): baú abre → moedas + pacotinho → cartas uma a uma. Sem a arte do baú, segue a de antes.
+  if(typeof chestReveal==="function"&&typeof uiArtHas==="function"&&(uiArtHas("bau_"+t+"_fechado")||uiArtHas("bau_"+t+"_aberto"))){
+    try{if(stage)stage.hidden=true;chestReveal(t,ch,rows,coins,0);renderHome();return}
+    catch(e){console.warn("[baú] abertura nova falhou, usando a antiga:",e);const o=$("prOv");if(o)o.remove()}
+  }
   const best=rows.reduce((m,r)=>Math.max(m,"CREL".indexOf(C[r.id].rar)),0),bR="CREL"[best],bC=RAR[bR].c;
   // 1) baú grande (com verso da temporada se equipado)
   stage.hidden=false;stage.textContent="";stage.className="lootStage r"+bR;stage.style.setProperty("--rc",bC);

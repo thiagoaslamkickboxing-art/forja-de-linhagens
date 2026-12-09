@@ -139,17 +139,35 @@ const INIT = (fixture) => {
     await frames(3); await shot('06_altar');
     await page.evaluate(() => { const el = [...document.querySelectorAll('#altar *')].find(e => e.onclick && e.offsetParent); if (el) el.click(); });
     await page.waitForTimeout(200); await frames(3);
-    await page.evaluate(() => { if (!document.querySelector('#loot.on')) { P.chests.m = (P.chests.m || 0) + 1; openChest('m'); } });
-    await page.waitForTimeout(200); await frames(3);
-    if (!(await visible('#loot'))) throw new Error('baú não abriu (#loot)');
-    await shot('07_bau'); await page.click('#lootOk').catch(() => page.evaluate(() => $('loot').classList.remove('on')));
+    await page.evaluate(() => { if (!document.querySelector('#loot.on,#prOv')) { P.chests.m = (P.chests.m || 0) + 1; openChest('m'); } });
+    await page.waitForTimeout(400); await frames(3);
+    if (await visible('#prOv')) {
+      // abertura nova (ui/pack-reveal.js): baú → moedas → pacotinho → cartas; toca para abrir, depois "Pular" e "Continuar"
+      await shot('07_bau');
+      await page.evaluate(() => $('prOv').click()); await page.waitForTimeout(1800); await shot('07b_pacote');
+      await page.evaluate(() => { const s = document.querySelector('#prOv .prSkip'); if (s && !s.hidden) s.click(); });
+      await page.waitForTimeout(600); await shot('07c_resumo');
+      await page.evaluate(() => { const b = document.querySelector('#prOv .prOk'); if (b) b.click(); });
+      await page.waitForTimeout(400);
+      if (await page.evaluate(() => !!document.getElementById('prOv'))) throw new Error('revelação do baú não fechou');
+    } else {
+      if (!(await visible('#loot'))) throw new Error('baú não abriu (#loot / #prOv)');
+      await shot('07_bau'); await page.click('#lootOk').catch(() => page.evaluate(() => $('loot').classList.remove('on')));
+    }
   });
   await step('Grimório', async () => {
     const o = await closeOv(); if (o.length) steps.push({ name: 'overlays fechados antes do Grimório', ok: true, info: o });
     await page.evaluate(() => setTab('H')); await frames(2);
     await page.evaluate(() => document.getElementById('hGrim').click()); await page.waitForTimeout(150); await frames(3);
     // cartas novas: primeiro vem o pacotinho (ui/grim-reveal.js); abre, vira tudo e segue para o Grimório
-    if (await visible('#grimPack')) {
+    if (await visible('#prOv')) { // fusões novas: pacotinho (ui/pack-reveal.js) → Pular → "Abrir o Grimório"
+      await shot('08a_pacotinho');
+      await page.evaluate(() => $('prOv').click()); await page.waitForTimeout(1200);
+      await page.evaluate(() => { const s = document.querySelector('#prOv .prSkip'); if (s && !s.hidden) s.click(); });
+      await page.waitForTimeout(600); await shot('08b_pacotinho_aberto');
+      await page.evaluate(() => { const b = document.querySelector('#prOv .prOk'); if (b) b.click(); });
+      await page.waitForTimeout(500); await frames(3);
+    } else if (await visible('#grimPack')) {
       await shot('08a_pacotinho');
       await page.evaluate(() => document.querySelector('#grimPack .gpkPack').click()); await page.waitForTimeout(900);
       await page.evaluate(() => { const b = [...document.querySelectorAll('#grimPack button')].find(x => x.textContent === 'Revelar tudo' && !x.hidden); if (b) b.click(); });

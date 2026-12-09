@@ -71,6 +71,7 @@
   "src/ui/juice.js",
   "src/ui/chest-reveal.js",
   "src/ui/grim-reveal.js",
+  "src/ui/pack-reveal.js",
   "src/ui/retrofit.js",
   "src/ui/input.js",
   "src/ui/back-guard.js",
