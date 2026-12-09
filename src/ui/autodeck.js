@@ -39,7 +39,8 @@ function heroEffects(id){
   if(ab.auraShield>0||ab.catShield>0||ab.shieldPct>0)add("shield");
   if(ab.barrierAll||ab.minion==="totem"||(typeof BARRIER_CFG!=="undefined"&&BARRIER_CFG.hpMul&&BARRIER_CFG.hpMul[id]>0))add("barrier");
   if((typeof heroHasAoE==="function"&&heroHasAoE(id))||fxm.splash>0||fxm.chain>0)add("aoe");
-  if(c.role!=="V"||(typeof WINGED!=="undefined"&&WINGED[id])||ab.minion==="falcao"||ab.minion==="querubim"||ab.minion==="torreta")add("antiair");
+  if(c.role!=="V"||ab.minion==="falcao"||ab.minion==="querubim"||ab.minion==="torreta")add("antiair");
+  else if(typeof WINGED!=="undefined"&&WINGED[id])add("antiair_half"); // Vanguarda alada: só acerta voador da própria coluna (conta meio)
   if(ab.minion)add("summon");
 
   return out;
@@ -334,11 +335,12 @@ function autoDeckBuild(rawOpts){
     sLin*=W.lineage*(M.lineage!=null?M.lineage:1);
 
     // 5) Cobertura
-    let nAoe=0,nAir=0,nFront=0,nHeal=0,nBoss=0;
+    let nAoe=0,nAir=0,nFront=0,nHeal=0,nBoss=0,nDist=0;
     for(const id of arr){
       const fx=fxCache[id],fxm=C[id].fxm||{};
       if(fx.includes("aoe"))nAoe++;
-      if(fx.includes("antiair"))nAir++;
+      if(fx.includes("antiair"))nAir++;else if(fx.includes("antiair_half"))nAir+=0.5;
+      if(typeof FAMILY!=="undefined"&&FAMILY[id]==="di")nDist++;
       if(roleCache[id]==="V")nFront++;
       if(fx.includes("heal")||fx.includes("shield")||fx.includes("barrier"))nHeal++;
       if(fxm.exec||fxm.crit||fxm.weaken||fx.includes("fract")||roleCache[id]==="A")nBoss++;
@@ -352,7 +354,9 @@ function autoDeckBuild(rawOpts){
       +(Math.min(nAir,2)*0.65*W.covAntiair*airM)
       +(Math.min(nFront,2)*0.65*W.covFront*frM)
       +(Math.min(nHeal,1)*W.covHeal*hlM)
-      +(Math.min(nBoss,2)*0.55*W.covBoss*bsM);
+      +(Math.min(nBoss,2)*0.55*W.covBoss*bsM)
+      // família: o alvo da fusão decide frente/distância; poucas bases à distância = fusões só de frente
+      +(Math.min(nDist,W.famDistMin||3)*W.covFamily*(M.covFamily!=null?M.covFamily:1));
 
     // 6) Ressonância
     const sReso=(arr.length===6&&schs.length===1&&typeof RESONANCE!=="undefined"&&RESONANCE[schs[0]]&&RESONANCE[schs[0]].on)
@@ -460,7 +464,8 @@ function autoDeckBuild(rawOpts){
 
     // Pontos fracos
     const weaknesses=[];
-    const nAir=cards.filter(id=>fxCache[id].includes("antiair")).length;
+    const nAir=cards.filter(id=>fxCache[id].includes("antiair")||fxCache[id].includes("antiair_half")).length;
+    const nDist=cards.filter(id=>typeof FAMILY!=="undefined"&&FAMILY[id]==="di").length;
     const nAoe=cards.filter(id=>fxCache[id].includes("aoe")).length;
     const nFront=cards.filter(id=>roleCache[id]==="V").length;
     const nHeal=cards.filter(id=>fxCache[id].includes("heal")||fxCache[id].includes("shield")||fxCache[id].includes("barrier")).length;
@@ -469,6 +474,7 @@ function autoDeckBuild(rawOpts){
     if(nFront===0)weaknesses.push("Sem Vanguarda na frente");
     else if(nFront===1)weaknesses.push("Apenas 1 Vanguarda na frente");
     if(nHeal===0)weaknesses.push("Sem cura, escudo nem barreira");
+    if(typeof FAMILY!=="undefined"&&nDist<(AUTODECK_W.famDistMin||3))weaknesses.push("Só "+nDist+" herói(s) à distância: as fusões sairão quase todas de frente");
     if(schs.length>=3)weaknesses.push(schs.length+" escolas: duplas mais espalhadas");
     for(const s of schs)if(schCnt[s]===1)weaknesses.push(SCH[s].n+" sem par para fusão");
 

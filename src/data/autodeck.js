@@ -11,6 +11,8 @@ const AUTODECK_W={
   covFront:16,      // cobertura: Vanguarda na linha de frente
   covHeal:20,       // cobertura: cura / escudo / barreira
   covBoss:16,       // cobertura: dano concentrado / execução / marca contra chefe
+  covFamily:20,     // cobertura de família: valor de cada herói à distância (FAMILY "di") até famDistMin (bot DET=1: R2s10 50%→70%)
+  famDistMin:3,     // quantos heróis à distância o deck deve ter (o alvo da fusão decide a família)
   soloPen:6,        // penalidade por escola com apenas 1 herói no deck (sem par)
   manySchPen:6,     // penalidade por escola extra a partir de 3 escolas
   resoBonus:110,    // bônus quando os 6 heróis são da mesma escola (Ressonância)
