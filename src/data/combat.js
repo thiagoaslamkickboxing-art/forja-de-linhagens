@@ -6,10 +6,10 @@ const BAL={hp:128,g:1.165,d:20.5,dg:1.09,eg:1.35};
 BAL.maxGods=2;
 // Dano de Vanguarda (nível < 4, não-alado) contra voador parado na muralha (Etapa 2, 09/12/2026). Nível ≥ 4 e alados causam 1,0.
 BAL.vFlyWallMul=0.5;
-// Papel de combate explícito (substitui a inferência pela arma em roleOf; ver docs/PLANO_FAMILIAS.md §1.1).
-const ROLE_OVERRIDE={fundeiro:"A",valquiria:"A",tufao:"A",fantasma:"A",pegaso:"A",serafim:"SUPP",valqC:"SUPP"};
-// Alados (Etapa 2 / PLANO_FAMILIAS §1.3): Vanguarda com asas/montaria voadora acerta voadores na própria coluna com dano cheio.
-const WINGED={alado:1,arcanjoV:1,arcanjo:1,grifo:1};
+// Papel de combate explícito (substitui a inferência pela arma em roleOf; ver docs/PLANO_FAMILIAS.md §1.1 e §2).
+const ROLE_OVERRIDE={fundeiro:"A",valquiria:"A",tufao:"A",fantasma:"A",pegaso:"A",serafim:"SUPP",valqC:"SUPP",arcanjoV:"V",colossoOuro:"V"};
+// Alados (Etapa 2 + Etapa 5 / PLANO_FAMILIAS §1.3 e §5): Vanguarda com asas/montaria voadora acerta voadores na própria coluna com dano cheio.
+const WINGED={alado:1,arcanjoV:1,arcanjo:1,grifo:1,cavaleiroG:1,cavaleiroT:1,cavaleiroFenix:1,escudeiraB:1,guerreiroTufao:1,campeaoAurora:1,guardaFenix:1,lanceiraCel:1,cavaleiroWyrm:1,cavaleiroPegaso:1,guardaSilfide:1};
 // Infinito (Fenda): vida = BAL.hp*hp0, multiplicada por g1 por onda até e1, g2 até e2, depois g3. Dano: d0 e dg por onda.
 // Chefe do Infinito = vida do inimigo da onda × ET.boss.hp × bossHp.
 // 06/12/2026 (evolução sem limite): g2 1,14→1,16 sem a queda para 1,08 na onda 80, e chefe 0,55→0,42.

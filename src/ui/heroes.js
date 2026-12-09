@@ -103,7 +103,9 @@ function buildAutoDeckOld(mode){
   }else if(mode==="grim"){
     const missingMap=new Map();
     for(const idA of owned)for(const idB of owned){
-      const key=[C[idA].s,C[idB].s].sort().join(""),fid=RES[2][key];
+      const key=[C[idA].s,C[idB].s].sort().join(""),pair=RES[2][key];
+      const fam=typeof fusionFamily==="function"?fusionFamily({cls:idA},{cls:idB}):"di";
+      const fid=pair?(typeof pair==="string"?pair:(pair[fam]||pair.di||pair.fr)):null;
       if(!fid)continue;
       const probs=fusionProbs(C[idA].rar,C[idB].rar),f=P.foundR[fid]||{};
       const miss=[];
@@ -192,9 +194,14 @@ function renderDeckAnalysis(){
   const schKeys=Object.keys(schCnt);
   const fuseIds=[];
   const fuseSeen=new Set();
-  for(let i=0;i<schKeys.length;i++)for(let j=i;j<schKeys.length;j++){
-    const k=[schKeys[i],schKeys[j]].sort().join(""),fid=RES[2][k];
-    if(fid&&!fuseSeen.has(fid)){fuseSeen.add(fid);fuseIds.push(fid)}
+  for(let i=0;i<dk.length;i++)for(let j=i+1;j<dk.length;j++){
+    const a=dk[i],b=dk[j],k=[C[a].s,C[b].s].sort().join(""),pair=RES[2][k];
+    if(!pair)continue;
+    for(const [u1,u2] of [[a,b],[b,a]]){
+      const fam=typeof fusionFamily==="function"?fusionFamily({cls:u1},{cls:u2}):"di";
+      const fid=typeof pair==="string"?pair:(pair[fam]||pair.di||pair.fr);
+      if(fid&&!fuseSeen.has(fid)){fuseSeen.add(fid);fuseIds.push(fid)}
+    }
   }
   const rSch=document.createElement("div");rSch.className="daRow";
   const lSch=document.createElement("span");lSch.className="daLbl";lSch.textContent="Escolas";rSch.appendChild(lSch);
@@ -207,7 +214,7 @@ function renderDeckAnalysis(){
     const sp=document.createElement("span");sp.className="daChip dim";sp.textContent="Nenhuma";rSch.appendChild(sp);
   }
   const fBtn=document.createElement("button");fBtn.className="daChip daBtn";
-  fBtn.textContent="Fusões possíveis: "+fuseIds.length+"/"+Object.keys(RES[2]).length+" "+(showFuses?"▾":"▸");
+  fBtn.textContent="Fusões possíveis: "+fuseIds.length+"/"+(Object.keys(RES[2]).length*2)+" "+(showFuses?"▾":"▸");
   fBtn.onclick=()=>{showFuses=!showFuses;renderDeckAnalysis()};
   rSch.appendChild(fBtn);
   box.appendChild(rSch);

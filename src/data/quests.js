@@ -42,8 +42,8 @@ const ACH=[
  {id:"a_rfus",cat:"fus",n:"Forja Rara",d:"Crie guerreiros fundidos Raros",g:[10,50,200],r:[10,20,35],v:()=>P.st.rareFuse||0},
  {id:"a_efus",cat:"fus",n:"Forja Épica",d:"Crie guerreiros fundidos Épicos",g:[5,25,100],r:[15,25,45],v:()=>P.st.epicFuse||0},
  {id:"a_lfus",cat:"fus",n:"Forja Lendária",d:"Crie guerreiros fundidos Lendários",g:[1,10,35],r:[20,35,50],v:()=>P.st.legFuse||0},
- {id:"a_glin",cat:"fus",n:"Linhagens Reveladas",d:"Descubra linhagens fundidas no grimório",g:[24,57,88],r:[15,30,50],v:()=>FUSED.filter(id=>P.found[id]).length}, // Fase B: 54→88 fundidos (antes 15/35/54)
- {id:"a_gver",cat:"fus",n:"Enciclopédia da Forja",d:"Descubra versões no grimório",g:[98,228,440],r:[20,35,50],v:()=>foundVerCount()}, // Fase B: 270→440 versões (antes 60/140/270)
+ {id:"a_glin",cat:"fus",n:"Linhagens Reveladas",d:"Descubra linhagens fundidas no grimório",g:[48,110,176],r:[15,30,50],v:()=>FUSED.filter(id=>P.found[id]).length}, // Etapa 5: 88→176 fundidos (antes 24/57/88)
+ {id:"a_gver",cat:"fus",n:"Enciclopédia da Forja",d:"Descubra versões no grimório",g:[196,456,880],r:[20,35,50],v:()=>foundVerCount()}, // Etapa 5: 440→880 versões (antes 98/228/440)
  // Coleção (8)
  {id:"a_hown",cat:"col",n:"Recrutador",d:"Desbloqueie heróis de nível 1",g:[10,24,37],r:[15,30,50],v:()=>BASES.filter(id=>P.heroes[id]).length},
  {id:"a_hleg",cat:"col",n:"Companhia Lendária",d:"Desbloqueie heróis Lendários",g:[1,2,3],r:[15,30,50],v:()=>BASES.filter(id=>C[id].rar==="L"&&P.heroes[id]).length},

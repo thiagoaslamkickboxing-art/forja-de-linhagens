@@ -76,7 +76,33 @@ function triggerSummonAbil(u){
     G.flash=0.18;
   }else if(u.cls==="abismoD"){
     for(const e of[...G.enemies])if(!e.dead){sfx("fx_mark");e.markT=Math.max(e.markT,(ab.markDur||5)*dm);e.weakT=Math.max(e.weakT,4*dm);e.weakA=Math.max(e.weakA,0.35);applySchoolMark(e,"S",d,u);G.arcs.push({ring:1,x:e.x,y:e.y,r:0.9,t:0.3,h:286});hurt(e,d,u)}
-  }else summonB(u,ab,d,dm); // Fase B (src/battle/abilities-b.js)
+  }else{
+    summonB(u,ab,d,dm); // Fase B (src/battle/abilities-b.js)
+    // Genérico (Etapa 5 — Famílias de Fusão): AO_INVOCAR dirigido por campos de ABIL
+    if(ab.dmgPct&&!ab.gust&&!ab.quakeAll&&u.cls!=="djinn"){
+      if(ab.targets){
+        const tg=[...G.enemies].filter(e=>!e.dead).sort((a,b)=>b.y-a.y).slice(0,ab.targets);
+        for(const e of tg){
+          if(ab.burnDur)status(e,{burn:2},d,c.s,u);
+          if(ab.slowDur){e.slowT=Math.max(e.slowT,ab.slowDur*dm);e.slowF=Math.max(e.slowF,ab.slowF||0.4);tryReact(e,"slow",d,c.s,u)}
+          if(ab.weakDur){e.weakT=Math.max(e.weakT,ab.weakDur*dm);e.weakA=Math.max(e.weakA,ab.weakA||0.15)}
+          if(ab.stunDur){e.stunT=Math.max(e.stunT,ab.stunDur*(e.boss?0.4:1)*dm);tryReact(e,"stun",d,c.s,u)}
+          applySchoolMark(e,c.s,d,u);
+          G.arcs.push({ring:1,x:e.x,y:e.y,r:0.75,t:0.22,h:c.h2});
+          hurt(e,d,u);
+        }
+      }else if(ab.slowDur){
+        for(const e of[...G.enemies])if(!e.dead&&e.col===u.col){
+          e.slowT=Math.max(e.slowT,ab.slowDur*dm);e.slowF=Math.max(e.slowF,ab.slowF||0.4);tryReact(e,"slow",d,c.s,u);
+          if(ab.knock&&!e.boss)e.y=Math.max(-0.5,e.y-ab.knock);
+          hurt(e,d,u);puff(e.x,e.y,6,"#a8e4ff",1.2,0.4,0.05);
+        }
+      }else if(ab.stunDur){
+        const tg=[...G.enemies].filter(e=>!e.dead&&e.col===u.col).sort((a,b)=>b.y-a.y)[0]||[...G.enemies].filter(e=>!e.dead).sort((a,b)=>b.y-a.y)[0];
+        if(tg){G.arcs.push({x1:u.x,y1:u.y,x2:tg.x,y2:tg.y,t:0.2});tg.stunT=Math.max(tg.stunT,ab.stunDur*(tg.boss?0.4:1)*dm);tryReact(tg,"stun",d,c.s,u);hurt(tg,d,u)}
+      }
+    }
+  }
 }
 function triggerDeathAbil(u){
   if(!G||!u||u.minion)return;
@@ -120,7 +146,20 @@ function triggerDeathAbil(u){
     G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad||1.7,t:0.35,h:48});
     for(const o of G.units)if(o!==u&&!o.down&&Math.abs(o.col-u.col)+Math.abs(o.r-u.r)===1)healHero(o,o.mhp*(ab.healPct||0.25));
     for(const e of[...G.enemies])if(!e.dead&&dhyp(e.x-u.x,e.y-u.y)<=(ab.rad||1.7)){applySchoolMark(e,"L",d,u);hurt(e,d,u)}
-  }else deathB(u,ab,d,dm); // Fase B (src/battle/abilities-b.js)
+  }else{
+    deathB(u,ab,d,dm); // Fase B (src/battle/abilities-b.js)
+    // Genérico (Etapa 5 — Famílias de Fusão): ULTIMO_SUSPIRO em área dirigido por campos de ABIL
+    if(!ab.deathFract&&!ab.deathQuake&&ab.rad){
+      G.arcs.push({ring:1,x:u.x,y:u.y,r:ab.rad,t:0.34,h:c.h2});
+      if(ab.healPct)for(const o of G.units)if(o!==u&&!o.down&&Math.abs(o.col-u.col)+Math.abs(o.r-u.r)===1)healHero(o,o.mhp*ab.healPct);
+      for(const e of[...G.enemies])if(!e.dead&&dhyp(e.x-u.x,e.y-u.y)<=ab.rad){
+        if(ab.burnDur)status(e,{burn:2},d,c.s,u);
+        if(ab.slowDur){e.slowT=Math.max(e.slowT,ab.slowDur*dm);e.slowF=Math.max(e.slowF,ab.slowF||0.4);tryReact(e,"slow",d,c.s,u)}
+        if(ab.stunDur){e.stunT=Math.max(e.stunT,ab.stunDur*(e.boss?0.5:1)*dm);tryReact(e,"stun",d,c.s,u)}
+        hurt(e,d,u);
+      }
+    }
+  }
 }
 
 /* ondas */

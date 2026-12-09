@@ -11,7 +11,24 @@ const ROLE={
   INV:{n:"Invocador",hp:1.1,dmg:0.9,rng:4.8},
   CAT:{n:"Catalisador",hp:1.0,dmg:1.0,rng:4.8}
 };
-for(const id in C)C[id].role=roleOf(C[id]);
+const FAMILY={};
+for(const id in C){
+  C[id].role=roleOf(C[id]);
+  FAMILY[id]=C[id].role==="V"?"fr":"di";
+  if(C[id].tier>1&&C[id].tier<5){
+    for(const k of C[id].rec.split(" ")){
+      if(!RES[C[id].tier][k])RES[C[id].tier][k]={};
+      RES[C[id].tier][k][FAMILY[id]]=id;
+    }
+  }
+}
+function fusionFamily(a,b){
+  const isCat=id=>(typeof heroTRole==="function"?heroTRole(id):((FROLE[id]&&FROLE[id].tr)||(ABIL[id]&&ABIL[id].role)))==="CAT";
+  const ca=isCat(a.cls),cb=isCat(b.cls);
+  if(ca&&cb)return"di";
+  if(cb)return FAMILY[a.cls]||"di";
+  return FAMILY[b.cls]||"di";
+}
 
 let G=null,sel=null,drag=null;
 function fresh(spec){

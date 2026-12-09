@@ -326,7 +326,7 @@ function impact(s){
   const execTh=typeof resoExecTh==="function"?resoExecTh(e.boss):0.35;
   if(m.exec&&e.hp/e.max<execTh)dmg*=1+0.2*m.exec;
   if(u&&!u.minion&&u.cls==="cacadora"&&e.markT>0&&e.hp/e.max<execTh)dmg*=1+(ABIL.cacadora.execBonus||0.25);
-  if(u&&!u.minion&&u.cls==="elfa"&&e.markT>0)dmg*=1+(ABIL.elfa.markBonus||0.15);
+  if(u&&!u.minion&&ABIL[u.cls]&&ABIL[u.cls].markBonus&&e.markT>0)dmg*=1+ABIL[u.cls].markBonus;
   if(m.frost&&e.slowT>0)dmg*=1+0.5*m.frost;
   if(u&&!u.minion)dmg*=hitMulC(u,e); // papéis das fusões (Juiz, Caçadora Boreal, Assassino Fantasma)
   if(e.shatter>0){
@@ -341,8 +341,8 @@ function impact(s){
   if(u&&!u.minion){
     const ab=ABIL[u.cls];
     if(ab){
-      if(u.cls==="elfa"&&((u.atkN||0)%ab.markEvery===0))e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
-      else if((u.cls==="cacadora"||u.cls==="arqueiraF"||u.cls==="besteira"||u.cls==="abismo"||u.cls==="abismoD"||u.cls==="inferno"||u.cls==="eclipseL")&&rnd()<(ab.markChance||0.35)){
+      if(ab.markEvery&&((u.atkN||0)%ab.markEvery===0))e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
+      else if(ab.markChance&&rnd()<ab.markChance){
         e.markT=Math.max(e.markT,(ab.markDur||4)*durMult());
         if(u.cls==="inferno")applySchoolMark(e,"S",dmg,u);
       }
@@ -404,6 +404,25 @@ function impact(s){
           else if(u.cls==="arcanjoR"){applySchoolMark(o,"L",ed,u)}
           else if(u.cls==="avatar"){status(o,{burn:2,slow:2},ed,"R",u)}
           hurt(o,ed,u);
+        }
+      }else{
+        // Genérico (Etapa 5 — Famílias de Fusão): ECO dirigido por campos de ABIL
+        if(ab.targets){
+          const tgs=[...G.enemies].filter(o=>!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=2.6).slice(0,ab.targets);
+          for(const o of tgs){
+            G.arcs.push({x1:e.x,y1:e.y,x2:o.x,y2:o.y,t:0.2});
+            if(ab.slowDur){o.slowT=Math.max(o.slowT,ab.slowDur*dm);o.slowF=Math.max(o.slowF,ab.slowF||0.42);tryReact(o,"slow",ed,sch,u)}
+            if(ab.stunDur){o.stunT=Math.max(o.stunT,ab.stunDur*(o.boss?0.4:1)*dm);tryReact(o,"stun",ed,sch,u)}
+            if(ab.burnDur)status(o,{burn:2},ed,sch,u);
+            hurt(o,ed,u);
+          }
+        }else{
+          const alt=G.enemies.find(o=>!o.dead&&o!==e&&dhyp(o.x-e.x,o.y-e.y)<=2.4)||(!e.dead?e:null);
+          if(alt){
+            G.arcs.push({x1:e.x,y1:e.y,x2:alt.x,y2:alt.y,t:0.18});
+            if(ab.stunChance&&rnd()<ab.stunChance){alt.stunT=Math.max(alt.stunT,(ab.stunDur||0.5)*(alt.boss?0.4:1)*dm);tryReact(alt,"stun",ed,sch,u)}
+            status(alt,m,ed,sch,u);hurt(alt,ed,u);
+          }
         }
       }
     }

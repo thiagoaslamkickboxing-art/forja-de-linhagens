@@ -51,6 +51,13 @@ if (cfg.arch) P.arch = { sel: cfg.arch, own: { [cfg.arch]: { lv: cfg.archLv || 1
     const real = () => G.units.filter(u => !u.minion);
     // policy "good" (jogador competente): funde sempre que houver par, do nível mais alto para o mais baixo,
     // preferindo pares de mesma raridade alta; não funde Deus (nível 5) se os Deuses estiverem bloqueados.
+    const orderFuse = (a, b) => {
+      if (typeof fusionFamily !== 'function' || C[a.cls].tier >= 4) return [a, b];
+      const rest = real().filter(u => u !== a && u !== b);
+      const diN = rest.filter(u => FAMILY[u.cls] === 'di').length, frN = rest.filter(u => FAMILY[u.cls] === 'fr').length;
+      const want = diN < LANES ? 'di' : (frN < LANES ? 'fr' : null);
+      return (want && fusionFamily(a, b) !== want && fusionFamily(b, a) === want) ? [b, a] : [a, b];
+    };
     const tryFuseGood = () => {
       // só funde com a grade cheia ou acima de `keep` heróis, e nunca abaixo de 1 herói por coluna
       for (let guard = 0; guard < 30; guard++) {
@@ -64,7 +71,8 @@ if (cfg.arch) P.arch = { sel: cfg.arch, own: { [cfg.arch]: { lv: cfg.archLv || 1
           if (s > bs) { bs = s; best = [a, b]; }
         }
         if (!best) return;
-        fuse(best[0], best[1]);
+        const [fa, fb] = orderFuse(best[0], best[1]);
+        fuse(fa, fb);
       }
     };
     const tryFuse = () => {
@@ -76,7 +84,8 @@ if (cfg.arch) P.arch = { sel: cfg.arch, own: { [cfg.arch]: { lv: cfg.archLv || 1
         outer: for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) {
           const a = us[i], b = us[j]; if (C[a.cls].tier !== C[b.cls].tier) continue;
           const f = fusionOf(a, b); if (f.err) continue;
-          fuse(a, b); did = true; break outer;
+          const [fa, fb] = orderFuse(a, b);
+          fuse(fa, fb); did = true; break outer;
         }
       }
     };

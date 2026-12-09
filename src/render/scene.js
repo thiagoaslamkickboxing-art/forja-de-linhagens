@@ -180,6 +180,11 @@ function drawUnit(u,x,y,ghost){
     ctx.restore();
     }
     if(c.tier>=4&&!own){ctx.strokeStyle="#ffe9a3";ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x,base-hpx*1.02+Math.sin(now*2)*2,hpx*0.16,hpx*0.045,0,0,7);ctx.stroke()}
+    if(!u.minion&&typeof PAIR_OF!=="undefined"&&PAIR_OF[u.cls]&&!own){
+      const fs=Math.max(10,fh*0.2),bx=x+cw*0.26,by=base-hpx*0.78;
+      ctx.save();ctx.beginPath();ctx.arc(bx,by,fs*0.62,0,7);ctx.fillStyle="#0b120fcc";ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle="#ffe9a3aa";ctx.stroke();
+      ctx.font=`700 ${fs}px "Alegreya Sans",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(FAMILY[u.cls]==="fr"?"🛡":"🏹",bx,by+0.5);ctx.restore();
+    }
   }else{
   if(u.down){
     ctx.save();ctx.translate(x,base-fh*0.12);ctx.rotate(-1.35);ctx.globalAlpha=0.55;ctx.filter="grayscale(1)";

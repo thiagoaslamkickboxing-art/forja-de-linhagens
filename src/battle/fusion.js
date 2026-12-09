@@ -16,13 +16,16 @@ function fusionOf(a,b){
     return{id:RES[5][key],ra,rb,sum:10,probs:[0,0,0,0,0],divine:true,same:ra===rb,pityReady:false};
   }
   const nt=A.tier+1;
-  if(!RES[nt]||!RES[nt][key])return{err:"Escolas incompatíveis",errKind:"school",why:"Essas escolas não formam fusão."};
+  const fam=fusionFamily(a,b);
+  const pair=RES[nt]&&RES[nt][key];
+  const resId=pair?(typeof pair==="string"?pair:(pair[fam]||pair.di||pair.fr)):null;
+  if(!resId)return{err:"Escolas incompatíveis",errKind:"school",why:"Essas escolas não formam fusão."};
   if(plvl()<FUSE_LV[nt]&&!(G&&G.ph&&G.ph.allowFuse&&nt<=G.ph.allowFuse)){
     return{err:"Fusão bloqueada",errKind:"level",needTier:nt,needLv:FUSE_LV[nt],why:"Fusão de Nível "+nt+" libera no nível "+FUSE_LV[nt]+" da conta"};
   }
   const sum=(RAR_V[ra]||1)+(RAR_V[rb]||1);
   const probs=fusionProbs(ra,rb);
-  return{id:RES[nt][key],ra,rb,sum,probs,same:ra===rb,pityReady:(P.pityL||0)>=FUSION_PITY_MAX};
+  return{id:resId,fam,ra,rb,sum,probs,same:ra===rb,pityReady:(P.pityL||0)>=FUSION_PITY_MAX};
 }
 function fuse(a,b){
   const r=fusionOf(a,b);

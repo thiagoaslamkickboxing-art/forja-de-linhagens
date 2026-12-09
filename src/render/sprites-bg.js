@@ -6,12 +6,23 @@ function tryRarArt(rk){
   im.onerror=()=>{};
   im.src="img/"+rk+".png";
 }
+function hasOwnArt(c,rar){
+  if(!c)return false;
+  if(c.tier===1||c.tier===5)return !!IMG[c.id];
+  const ar=rar==="S"?"L":rar;
+  return !!((ar&&IMG[c.id+"_"+ar])||IMG[c.id]);
+}
 function artSrc(c,rar){
   if(!c)return null;
   if(c.tier===1||c.tier===5)return IMG[c.id]||null;
   const ar=rar==="S"?"L":rar;
-  if(ar&&c.tier>=2&&c.tier<5){const rk=c.id+"_"+ar;if(IMG[rk])return IMG[rk];tryRarArt(rk)}
+  if(ar&&c.tier>=2&&c.tier<5){
+    const rk=c.id+"_"+ar;
+    if(IMG[rk])return IMG[rk];
+    if(ART[rk])tryRarArt(rk);
+  }
   if(IMG[c.id])return IMG[c.id];
+  if(typeof PAIR_OF!=="undefined"&&PAIR_OF[c.id]&&C[PAIR_OF[c.id]])return artSrc(C[PAIR_OF[c.id]],rar);
   let best=null,score=-1;
   for(const id of BASES){if(!IMG[id])continue;const b=C[id];const sc2=(b.s===c.s?2:0)+(b.role===c.role?1:0);if(sc2>score){score=sc2;best=id}}
   return best?IMG[best]:null;
@@ -23,6 +34,7 @@ function artKey(c,rar){
   const ar=rar==="S"?"L":rar;
   if(ar&&c.tier>=2&&IMG[c.id+"_"+ar])return c.id+"_"+ar;
   if(IMG[c.id])return c.id;
+  if(typeof PAIR_OF!=="undefined"&&PAIR_OF[c.id]&&C[PAIR_OF[c.id]])return artKey(C[PAIR_OF[c.id]],rar);
   return c.id+"b";
 }
 const EART={g:"e_g",r:"e_r",m:"e_r",b:"e_b",a:"e_a",boss:"e_a",l:"e_l",h:"e_h",s:"e_s",f:"e_f"};

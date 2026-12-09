@@ -80,7 +80,14 @@ function pvpBotThink(o){
     const us=real().filter(u=>C[u.cls].tier<5);let best=null,bs=-1;
     for(let i=0;i<us.length;i++)for(let j=i+1;j<us.length;j++){const a=us[i],b=us[j];if(C[a.cls].tier!==C[b.cls].tier||fusionOf(a,b).err)continue;
       const s=C[a.cls].tier*100+(RAR_V[a.rar]||0)+(RAR_V[b.rar]||0);if(s>bs){bs=s;best=[a,b]}}
-    if(!best)return;fuse(best[0],best[1]);}};
+    if(!best)return;
+    let[fa,fb]=best;
+    if(typeof fusionFamily==="function"&&C[fa.cls].tier<4){
+      const rest=real().filter(u=>u!==fa&&u!==fb),diN=rest.filter(u=>FAMILY[u.cls]==="di").length,frN=rest.filter(u=>FAMILY[u.cls]==="fr").length;
+      const want=diN<LANES?"di":(frN<LANES?"fr":null);
+      if(want&&fusionFamily(fa,fb)!==want&&fusionFamily(fb,fa)===want)[fa,fb]=[fb,fa];
+    }
+    fuse(fa,fb);}};
   tryFuse();
   let g2=0;while(G.gold>=cost()&&freeCells().length&&g2++<20){summon();tryFuse()}
   if(!G.inWave&&S.arrange){

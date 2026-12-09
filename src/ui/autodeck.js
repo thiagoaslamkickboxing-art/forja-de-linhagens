@@ -247,7 +247,9 @@ function autoDeckBuild(rawOpts){
   const missingMap=new Map();
   if(grimW>0&&typeof fusionProbs==="function"){
     for(const a of pool)for(const b of pool){
-      const key=[C[a].s,C[b].s].sort().join(""),fid=RES[2][key];
+      const key=[C[a].s,C[b].s].sort().join(""),pair=RES[2][key];
+      const fam=typeof fusionFamily==="function"?fusionFamily({cls:a},{cls:b}):"di";
+      const fid=pair?(typeof pair==="string"?pair:(pair[fam]||pair.di||pair.fr)):null;
       if(!fid)continue;
       const probs=fusionProbs(C[a].rar,C[b].rar),f=(P.foundR&&P.foundR[fid])||{};
       const miss=[];
@@ -431,11 +433,12 @@ function autoDeckBuild(rawOpts){
     for(let i=0;i<schs.length;i++)for(let j=i;j<schs.length;j++){
       const a=schs[i],b=schs[j];
       if(a===b&&schCnt[a]<2)continue;
-      const key=a<b?a+b:b+a,fid=RES[2][key];
-      if(!fid)continue;
+      const key=a<b?a+b:b+a,pair=RES[2][key];
+      if(!pair)continue;
+      const fids=typeof pair==="string"?[pair]:[pair.fr,pair.di].filter(Boolean);
       const react=a===b?null:(AUTODECK_REACT9[Object.keys(AUTODECK_REACT9).find(k=>AUTODECK_REACT9[k].schools.join("")===key)]
         ||(typeof REACT_PAIR!=="undefined"&&REACT_PAIR[key]&&REACT_PAIR[key].on?{n:REACT_PAIR[key].n}:null));
-      pairs.push({key,fid,fn:C[fid]?C[fid].n:fid,react:react?react.n:null});
+      pairs.push({key,fid:fids[0],fn:fids.map(x=>C[x]?C[x].n:x).join(" / "),react:react?react.n:null});
     }
     const reactions=[];
     for(const rk of allReacts){
@@ -716,10 +719,11 @@ function renderAutoDeckSheet(){
   }else if(mustSch.length>=2){
     const items=[];
     for(let i=0;i<mustSch.length;i++)for(let j=i+1;j<mustSch.length;j++){
-      const a=mustSch[i],b=mustSch[j],key=a<b?a+b:b+a,fid=RES[2][key];
+      const a=mustSch[i],b=mustSch[j],key=a<b?a+b:b+a,pair=RES[2][key];
+      const fids=!pair?[]:typeof pair==="string"?[pair]:[pair.fr,pair.di].filter(Boolean);
       const r9k=Object.keys(AUTODECK_REACT9).find(k=>AUTODECK_REACT9[k].schools.join("")===key);
       const rName=r9k?AUTODECK_REACT9[r9k].n:(REACT_PAIR[key]?REACT_PAIR[key].n:"");
-      items.push(key+": "+(C[fid]?C[fid].n:fid)+(rName?" ("+rName+")":""));
+      items.push(key+": "+(fids.map(x=>C[x]?C[x].n:x).join("/")||key)+(rName?" ("+rName+")":""));
     }
     pv.textContent=(mustSch.length>=3?"⚠ "+mustSch.length+" escolas espalham as fusões · ":"")+items.slice(0,4).join(" · ");
   }else if(adState.goal==="reso"){

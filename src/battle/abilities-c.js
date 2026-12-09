@@ -109,7 +109,7 @@ function killC(e,srcU){
 function hitHeroC(u,amt,src){
   if(!src||src.dead||u.minion||amt<=0)return;
   const f=FROLE[u.cls];let back=f&&f.thorns?f.thorns:0;
-  if(!back)for(const o of frNb(u))if(!o.minion&&o.cls==="colosso"){back=FROLE.colosso.thornsNb;break}
+  if(!back)for(const o of frNb(u))if(!o.minion&&FROLE[o.cls]&&FROLE[o.cls].thornsNb){back=Math.max(back,FROLE[o.cls].thornsNb)}
   if(back){status(src,{poison:1},amt*back,"N",u);hurt(src,amt*back,u)}
   if(f&&f.burnBack&&!src.dead)status(src,{burn:2},st(u).dmg,"F",u);
 }

@@ -18,6 +18,9 @@ function cardZone(el,z){el.style.left=z[0]+"%";el.style.top=z[1]+"%";el.style.wi
 function cardDiv(cls,txt){const d=document.createElement("div");d.className=cls;if(txt!=null)d.textContent=txt;return d}
 function cardArtSrcs(c,rar){
   const ar=rar==="S"?"L":rar,out=[];
+  if(typeof PAIR_OF!=="undefined"&&PAIR_OF[c.id]&&!(ar&&typeof ART!=="undefined"&&ART[c.id+"_"+ar])&&!(typeof ART!=="undefined"&&ART[c.id])){
+    return cardArtSrcs(C[PAIR_OF[c.id]],rar);
+  }
   if(c.tier>=2&&c.tier<5&&ar)out.push("img/"+c.id+"_"+ar+".png");
   out.push("img/"+c.id+".png");
   const fb=typeof artSrc==="function"?artSrc(c,rar):null;if(fb&&fb.src)out.push(fb.src);
@@ -38,6 +41,11 @@ function makeCard(id,rar,big){
   const im=new Image();im.alt=c.n;im.decoding="async";im.loading="lazy";
   im.onerror=()=>{si++;if(si<srcs.length)im.src=srcs[si];else{im.remove();artBox.appendChild(icon(c,big?160:64,false,rar==="D"?"D":rar))}};
   im.src=srcs[0];artBox.appendChild(im);
+  if(typeof PAIR_OF!=="undefined"&&PAIR_OF[id]&&typeof hasOwnArt==="function"&&!hasOwnArt(c,rar)){
+    const fb=cardDiv("tcgFamB",typeof FAMILY!=="undefined"&&FAMILY[id]==="fr"?"🛡":"🏹");
+    fb.style.cssText="position:absolute;right:4%;bottom:4%;z-index:2;font-size:"+(big?"9cqw":"12cqw")+";background:#0b120fcc;border:1px solid #ffe9a388;border-radius:99px;padding:2% 5%;line-height:1";
+    artBox.appendChild(fb);
+  }
   const fr=new Image();fr.className="tcgFrame";fr.alt="";fr.src=CARD_FR[fk];fr.draggable=false;
   const shine=cardDiv("tcgShine");
   const nm=cardZone(cardDiv("tcgName"),Z.name);const ns=document.createElement("span");ns.textContent=c.n;
