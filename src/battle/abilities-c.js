@@ -99,7 +99,7 @@ function killC(e,srcU){
   const f=srcU&&!srcU.minion?FROLE[srcU.cls]:null;
   if(f){
     if(f.killMana)G.mana=Math.min(100,G.mana+f.killMana);
-    if(f.killGold){G.gold+=f.killGold;G.floats.push({x:e.x,y:e.y-0.3,t:0.8,txt:"+"+f.killGold,col:"#ffd24a"})}
+    if(f.killGold){G.gold+=f.killGold;G.floats.push({x:e.x,y:e.y-0.3,t:0.8,txt:"+"+f.killGold,col:"#a89cff"})}
   }
   if(e.burnT>0&&e.poisT>0){const ci=frAlive("cinzas");if(ci){const rad=FROLE.cinzas.ashSpread,dm=durMult();
     for(const o of G.enemies)if(o!==e&&!o.dead&&dhyp(o.x-e.x,o.y-e.y)<=rad){o.burnT=Math.max(o.burnT,3*dm);o.burnD=Math.max(o.burnD,e.burnD);o.burnG=Math.max(o.burnG||0,1);o.poisS=Math.min(5,Math.max(o.poisS,e.poisS||1));o.poisD=Math.max(o.poisD,e.poisD);o.poisT=Math.max(o.poisT,4*dm)}

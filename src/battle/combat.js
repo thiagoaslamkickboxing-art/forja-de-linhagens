@@ -196,7 +196,7 @@ function hurt(e,amt,srcU,noExp){
   if(e.hp<=0){
     e.dead=true;sfx("death");puff(e.x,e.y,e.boss?26:10,"#cfc7b0",e.boss?2.6:1.8,0.5,0.07);if(e.boss){G.shake=0.35;track("bossKills");if(window.AUDIO&&!G.over&&G.ph.mode!=="boss"&&!G.enemies.some(o=>o!==e&&!o.dead&&o.boss))window.AUDIO.playMusic(battleMusicId(),1.5)}
     if(e.boss&&!G.ph.mode){const bth=G.ph.endless?BOSS_ORDER[Math.floor((G.wave-1)/5)%6]:G.ph.th;if(!P.bosses[bth]){P.bosses[bth]=1;P.gems+=15;G.gems=(G.gems||0)+15;persist();G.floats.push({x:e.x,y:e.y-0.55,t:1.2,txt:"+15 gemas",col:"#d79bff"});toast("Chefe derrotado pela 1ª vez!",BOSS[bth][1]+" · +15 gemas")}}
-    const g=e.gold+e.bonus;G.gold+=g;G.floats.push({x:e.x,y:e.y,t:0.8,txt:"+"+g,col:"#ffd24a"});
+    const g=e.gold+e.bonus;G.gold+=g;G.floats.push({x:e.x,y:e.y,t:0.8,txt:"+"+g,col:"#a89cff"});
     G.mana=Math.min(100,G.mana+(e.boss?30:e.k==="m"?1.5:4));G.kills++;if(e.sent)G.pvpSentK=(G.pvpSentK||0)+1;
     if(e.split)for(const o of[0.15,0.45]){const sp=spawn("m",e.col,Math.max(-0.5,e.y-o));if(sp)sp.fromSplit=true}
     onEnemyDeathB(e); // Fase B: Rainha Sílfide e Senhor da Cripta

@@ -27,7 +27,7 @@ const FROLE={
   inquisidor:{tr:"UTIL",inqAmp:0.20,inqDur:4,d:"Golpes marcam: o alvo recebe +20% de dano de todos os heróis por 4 s."},
   lamina:{tr:"UTIL",killMana:2,d:"Cada abate dela dá +2 de carga ao Arquiteto."},
   juiz:{tr:"UTIL",bossMul:2,bossStun:0.3,d:"Dano ×2 em chefes e brutos, com paralisia de 0,3 s nos golpes neles."},
-  ceifador:{tr:"UTIL",killGold:3,d:"Abates dele dão +3 de ouro."},
+  ceifador:{tr:"UTIL",killGold:3,d:"Abates dele dão +3 de essência."},
   lich:{tr:"UTIL",drain:0.015,drainRad:1.6,drainHeal:0.30,d:"Inimigos perto dele perdem 1,5% do PV por segundo; os vizinhos curam 30% disso."},
   espectro:{tr:"UTIL",fractHit:1,d:"Golpes aplicam Fratura (o alvo recebe mais dano)."},
   podre:{tr:"UTIL",antiHeal:4,d:"Inimigos que ele acerta não recebem cura por 4 s."},

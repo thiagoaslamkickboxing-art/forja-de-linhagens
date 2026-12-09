@@ -20,7 +20,7 @@
     },
     {
       id: 2, title: "2/13 · Invocar Heróis",
-      text: "Toque em Invocar. Cada herói custa ouro.",
+      text: "Toque em Invocar. Cada herói custa essência.",
       action: "summon", target: "#bSummon"
     },
     {
@@ -30,7 +30,7 @@
     },
     {
       id: 4, title: "4/13 · Iniciar Onda",
-      text: "Pronto? Toque em Iniciar onda. Começar antes rende ouro.",
+      text: "Pronto? Toque em Iniciar onda. Começar antes rende essência.",
       action: "wave", target: "#prepStart"
     },
     {

@@ -41,7 +41,7 @@ const ARCH={
   S:{n:"Arquiteta das Sombras",sk:"Noite Sem Lua",emo:"🌙",aim:false,col:"#4fd1c5",
      dur:4,dmg:0.45,exec:0.20,exec4:0.25,bossExec10:0.06,gold7:1,boom:0.03,
      d:"Fere e marca todos os inimigos por 4 s e executa os comuns abaixo de 20% do PV.",
-     m:["Executa abaixo de 25%","Abates durante a noite dão +1 de ouro","Executa chefes abaixo de 6%"],
+     m:["Executa abaixo de 25%","Abates durante a noite dão +1 de essência","Executa chefes abaixo de 6%"],
      p:"Inimigos explodem ao morrer (3% do PV máximo)."},
   T:{n:"Arquiteto da Montanha",sk:"Bastião",emo:"🧱",aim:false,col:"#e0b27a",
      hpBase:2.5,hp7:1.5,dmg:1.2,quake10:0.8,drPass:0.06,

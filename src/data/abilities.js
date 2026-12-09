@@ -110,7 +110,7 @@ const ABIL={
   yeti:      {role:"ARM",trigs:["AO_INVOCAR"],trap:"mina_gelo",trapCd:8.0,trapMax:2,dmgPct:0.65,slowF:0.40,slowDur:2.5,rad:1.1,desc:"Planta mina de gelo (máx. 2) que congela inimigos em área."},
   cogumelos: {role:"ARM",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],trap:"poca",trapCd:7.5,trapMax:2,dmgPct:0.55,poisStacks:2,poisDur:3.5,rad:1.0,desc:"Planta poça tóxica (máx. 2); ao cair, deixa outra poça."},
   runas:     {role:"ARM",trigs:["AO_INVOCAR","ECO"],trap:"runa",trapCd:7.5,trapMax:2,dmgPct:0.9,stunDur:0.85,echoChance:0.30,echoPct:0.5,rad:0.95,desc:"Grava runa de raio (máx. 2, stun elétrico) com 30% de Eco 50%."},
-  ladino:    {role:"ARM",trigs:["AO_INVOCAR"],trap:"espinhos",trapCd:8.5,trapMax:2,dmgPct:0.95,gold:2,rad:0.8,desc:"Planta espinhos sombrios (máx. 2); abate rende +2 ouro."},
+  ladino:    {role:"ARM",trigs:["AO_INVOCAR"],trap:"espinhos",trapCd:8.5,trapMax:2,dmgPct:0.95,gold:2,rad:0.8,desc:"Planta espinhos sombrios (máx. 2); abate rende +2 essência."},
   // 4 INVOCADORES (INV — 1 lacaio temporário em casa vazia até o fim da onda)
   domadora:  {role:"INV",trigs:["AO_INVOCAR"],minion:"lobo",mHp:0.55,mDmg:0.50,mRate:1.1,desc:"Invoca 1 Lobo em casa vazia até o fim da onda (55% PV, 50% dano)."},
   necro:     {role:"INV",trigs:["AO_INVOCAR","ULTIMO_SUSPIRO"],minion:"esqueleto",mHp:0.60,mDmg:0.45,mRate:0.95,markDur:3.5,rad:1.4,desc:"Invoca 1 Esqueleto até o fim da onda; ao cair, aplica Marca em área."},
@@ -119,7 +119,7 @@ const ABIL={
   // 3 CATALISADORES (CAT — bônus ao serem usados em fusões)
   piro:      {role:"CAT",trigs:["AO_FUNDIR"],catLv:1,burnDur:2.0,desc:"Ao fundir: resultado ganha +1 nível na partida e incendeia a coluna."},
   crio:      {role:"CAT",trigs:["AO_FUNDIR"],catLv:1,slowDur:2.0,slowF:0.30,desc:"Ao fundir: resultado ganha +1 nível na partida e desacelera a coluna."},
-  mercador:  {role:"CAT",trigs:["AO_FUNDIR"],catRar:10,catGold:12,desc:"Ao fundir: +10% de chance de raridade superior e +12 ouro."},
+  mercador:  {role:"CAT",trigs:["AO_FUNDIR"],catRar:10,catGold:12,desc:"Ao fundir: +10% de chance de raridade superior e +12 essência."},
   // 16 ATACANTES COM GATILHOS
   xama:      {role:"M",trigs:["ECO"],echoEvery:3,echoPct:0.5,desc:"A cada 3 ataques, gera Eco (50%) do relâmpago em outro alvo."},
   druida:    {role:"M",trigs:["AO_INVOCAR"],dmgPct:0.6,poisStacks:2,poisDur:3.5,desc:"Ao invocar: vinhas aplicam veneno (2 acúmulos) na coluna."},

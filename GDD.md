@@ -22,7 +22,7 @@
   - **Exércitos por reino (corrompidos pelo Devorador do Abismo):** cada reino tem arte e nomes próprios (`ENAME_TH` e `enemyArtKey` em `src/render/sprites-bg.js`), sem alterar mecânica nem atributos (`ET`). O Reino 1 (`forest`) usa os goblins/orcs clássicos (`e_<código>.png`); os Reinos 2 a 6 (`swamp`, `sand`, `snow`, `lava`, `abyss`) trazem criaturas nativas corrompidas pelo Devorador do Abismo, carregadas sob demanda (`loadRealmEnemies`, 9 sprites por tema, incluindo a metade do divisor `e_<tema>_s_split.png` marcada por `fromSplit`). No Infinito, o exército troca a cada 5 ondas acompanhando o chefe da vez (`BOSS_ORDER`) e o tema seguinte é pré-carregado uma onda antes da troca. Se uma imagem faltar, usa o fallback dos goblins com um único `console.warn`.
 - **Heróis:** têm vida; ao chegar a 0 ficam nocauteados até o fim da onda. Papéis: Vanguarda (V), Atirador (A), Mago (M), Suporte (SUP/SUPP), Armadilheiro (ARM), Invocador (INV), Catalisador (CAT).
   - **Voadores vs. Vanguarda e Alados (09/12/2026):** todo Vanguarda não-lacaio acerta voadores parados na muralha na própria coluna (`WALLY−0,6..WALLY+0,1`, prioridade 2, só voadores), com multiplicador `BAL.vFlyWallMul = 0,5` nos níveis 1–3 e `1,0` no nível ≥ 4. **Alados** (`WINGED` em `src/data/combat.js`: `alado`, `arcanjoV`, `arcanjo`, `grifo`) acertam voadores na própria coluna do topo até a muralha com dano cheio (1,0).
-- **Ouro:** invocar custa ouro; vender devolve parte (`refund`).
+- **Essência (recurso da batalha; `G.gold` no código):** invocar custa essência; vender devolve parte (`refund`). Ícone `img/hud/ico_essencia.webp` (enquanto ausente, gota cristalina azul-violeta em CSS em `#pGold`, com `warnOnce`). Renomeada de "ouro" em 09/12/2026 (Etapa 3) para não confundir com Moedas (`P.coins`) nem Baú/liga de Ouro.
 - **Arquiteto (o jogador):** abates (e o tempo, 1,5/s) enchem a carga até 100; ao completar, o botão usa a habilidade do Arquiteto equipado (os de alvo pedem um toque no campo). Substituiu o Meteoro e as ordens Grito/Rajada/Reagrupar (removidos). Tabela `ARCH` em `src/data/architects.js`, lógica em `src/battle/architect.js`; plano completo em `docs/PLANO_ARQUITETOS.md`.
   - **Os 8:** Brasa F (Meteoro, alvo) · Gelo G (Inverno Súbito: congela 2 colunas, alvo) · Aurora L (Santuário: cura todos, levanta abatidos 1×/onda, −40% de dano por 6 s, luz fere perto da linha) · Bosque N (Raízes: prende e envenena a área, alvo) · Tempestade R (Sobrecarga: ataque 2× por 4 s exceto Vanguarda + raio em 5) · Sombras S (Noite Sem Lua: fere, marca todos e executa comuns < 20%) · Montanha T (Bastião: tremor com Fratura + barreira com vida em todas as colunas) · Ventos W (Vendaval: empurra e faz levitar).
   - **Nível 1–10:** força × (1 + 0,06 × (nível − 1)) e marcos nos níveis 4/7/10 (texto em `ARCH[k].m`); passiva pequena (`ARCH[k].p`). Vale o nível evoluído também no PvP e na Escalada (sem nivelamento).
@@ -30,7 +30,7 @@
   - **Posse e evolução (save v10, `P.arch={own:{k:{lv,xp}},sel}`):** Fogo desde o início; os outros com a escola (`REALM_UNLOCK`). XP só para o Arquiteto que jogou: vitória 30, derrota 10 (`ARCH_XP`), em fase, Fenda, desafio e Escalada; não vale no tutorial, no PvP, sem Arquiteto (`noArch`) nem com Arquiteto forçado (`spec.arch`). Evoluir gasta o XP do nível (`ARCH_XP.need`: 60, 120, 200, 300, 420, 560, 720, 900, 1100) + moedas no custo dos heróis (`upGold`).
   - **Interface:** aba Heróis com seletor “Heróis | Arquitetos” (`src/ui/architects.js`): cartão (retrato, ativa, passiva, marcos, Evoluir, Equipar no deck ativo) e grade dos 8. Selo do Arquiteto à esquerda das 6 vagas do deck. Código de deck `FL1-` com 3º campo opcional (`nome|ids|F`).
   - **PvP:** cada robô sorteia um Arquiteto no mesmo nível do Arquiteto do jogador.
-- **Preparação entre ondas:** `PREP_TIME={first:20,normal:10,boss:15}` segundos. Botão “Iniciar onda” antecipa e paga `PREP_GOLD_PER_SEC=1` ouro por segundo poupado.
+- **Preparação entre ondas:** `PREP_TIME={first:20,normal:10,boss:15}` segundos. Botão “Iniciar onda” antecipa e paga `PREP_GOLD_PER_SEC=1` essência por segundo poupado.
   - **Durante a onda:** pode invocar e fundir; **não** pode mudar heróis de lugar.
   - **Na preparação:** pode tudo.
 - **Alcance:** ao selecionar ou arrastar um herói, o alcance é desenhado (`reachCells`, a mesma regra do combate).
@@ -252,7 +252,7 @@ FF dragao · GG glacial · NN vida · RR trovao (“Senhor do Trovão”) · SS 
 
 ## 7. Economia
 
-- **Moedas (c) e gemas (g).** Código de desenvolvedor reutilizável (1000/1000), guardado **só como hash SHA-256**.
+- **Moedas (c) e gemas (g)** (recursos fora da batalha; o recurso dentro da batalha é **Essência**, §2). Código de desenvolvedor reutilizável (1000/1000), guardado **só como hash SHA-256**.
 - **Baús (`CHESTS`):**
 
 | Baú | Preço | Cartas | Chances C/R/E/L (%) |

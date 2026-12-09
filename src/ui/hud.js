@@ -24,14 +24,14 @@ function tick(){
     const isTutM=!!(G.ph&&G.ph.mode==="tutorial");
     if(!G.inWave&&!G.over&&!isTutM&&savedSec>0&&savedSec<=3&&G.lastTick!==savedSec){G.lastTick=savedSec;sfx("prep_tick")}
     {const t=isTutM?"▶":(savedSec+"s");if(typeof hudWaveBtn==="function")hudWaveBtn($("vWaveBtn"),G.inWave,t);else $("vWaveBtn").textContent=G.inWave?"⚔":t}
-    $("vWaveSub").textContent=G.inWave?"Combate":isTutM?"Iniciar":("+"+prepBonus+" ouro");
+    $("vWaveSub").textContent=G.inWave?"Combate":isTutM?"Iniciar":("+"+prepBonus+" ess.");
     const pb=$("prepBar");
     if(pb){
       const showPrep=!G.inWave&&!G.over;
       pb.classList.toggle("on",showPrep);
       if(showPrep){
         $("prepTime").textContent=isTutM?"—":(savedSec+"s");
-        $("prepStart").textContent=isTutM?"Iniciar onda ▸":("Iniciar onda ▸"+(prepBonus>0?" (+"+prepBonus+"🪙)":""));
+        $("prepStart").textContent=isTutM?"Iniciar onda ▸":("Iniciar onda ▸"+(prepBonus>0?" (+"+prepBonus+" ess.)":""));
       }
     }
     const sp=$("bSpell");archHudSync(sp);sp.disabled=!!G.noArch;sp.classList.toggle("ready",!G.noArch&&G.mana>=100);sp.setAttribute("aria-pressed",!G.noArch&&G.aim);

@@ -38,8 +38,8 @@ function startWave(early){
     const saved=Math.ceil(Math.max(0,G.nextT)),b=Math.round(saved*PREP_GOLD_PER_SEC);
     if(b>0){
       G.gold+=b;
-      G.floats.push({x:2,y:EROWS+0.8,t:1.4,txt:"+"+b+" ouro (prep.)",col:"#ffd24a"});
-      toast("Onda antecipada","+"+b+" de ouro ("+saved+"s poupados)");
+      G.floats.push({x:2,y:EROWS+0.8,t:1.4,txt:"+"+b+" essência (prep.)",col:"#a89cff"});
+      toast("Onda antecipada","+"+b+" de essência ("+saved+"s poupados)");
     }
   }
   if(G.ph.endless&&G.wave>1&&G.wave%10===1){const a=AFF[Math.floor(rnd()*AFF.length)];G.aff.push(a.n);if(a.hp)G.affHp*=a.hp;if(a.d)G.affD*=a.d;if(a.s)G.affS*=a.s;if(a.fly)G.affFly+=a.fly;if(a.shield)G.affSh+=a.shield;toast("Afixo da fenda: "+a.n,"Ele se acumula até o fim da corrida.");G.next=genWave(G.wave)}

@@ -11,7 +11,9 @@ const HUDA={base:"img/hud/",ok:false,wall:[],fx:{},ico:{},bars:{},round:null,pil
   const L=(src,set)=>{const im=new Image();want.push(im);im.onload=()=>{set(im);HUDA.n++;hudCheck()};im.onerror=()=>{HUDA.fail++;warnOnce("hudimg","HUD: arte não carregou ("+src+"); usando o visual antigo")};im.src=HUDA.base+src};
   for(let i=0;i<4;i++)L("wall_"+i+".webp",im=>HUDA.wall[i]=im);
   for(const k of["fire","smoke","chips","sparkle"])L("fx_"+k+".webp",im=>HUDA.fx[k]=im);
-  for(const k of["shield","bolt","heal","meteor","coin","heart","swords","pause","hourglass"])L("ico_"+k+".webp",im=>HUDA.ico[k]=im);
+  for(const k of["shield","bolt","heal","meteor","heart","swords","pause","hourglass"])L("ico_"+k+".webp",im=>HUDA.ico[k]=im);
+  // Essência (Etapa 3, 09/12/2026): opcional até public/img/hud/ico_essencia.webp existir; sem ele, vale o provisório CSS em #pGold.
+  const essIm=new Image();essIm.onload=()=>{HUDA.ico.essencia=essIm;if(HUDA.ok)hudIcons()};essIm.onerror=()=>{warnOnce("hudEss","HUD: img/hud/ico_essencia.webp ausente; usando ícone CSS provisório de Essência")};essIm.src=HUDA.base+"ico_essencia.webp";
   for(const b of["bar_top","bar_bot"])for(const k of["L","M","C","R"])L(b+"_"+k+".webp",im=>{(HUDA.bars[b]=HUDA.bars[b]||{})[k]=im});
   L("round.webp",im=>HUDA.round=im);L("pill.webp",im=>HUDA.pill=im);
   HUDA.total=want.length;
@@ -40,7 +42,8 @@ function hudSwapText(el,k,cls){if(!el)return;for(const n of[...el.childNodes])if
 function hudIcons(){
   const sp=$("bSpell");if(sp)delete sp.dataset.arch; // o ícone do Arquiteto é refeito por archHudSync (ui/hud.js)
   const pc=$("pCastle")&&$("pCastle").querySelector("i"),pg=$("pGold")&&$("pGold").querySelector("i");
-  if(pc){pc.textContent="";pc.appendChild(hudIco("heart","sm"))}if(pg){pg.textContent="";pg.appendChild(hudIco("coin","sm"))}
+  if(pc){pc.textContent="";pc.appendChild(hudIco("heart","sm"))}
+  if(pg){if(HUDA.ico.essencia){pg.classList.remove("essCss");pg.textContent="";pg.appendChild(hudIco("essencia","sm"))}else{pg.classList.add("essCss");pg.textContent=""}}
   const bm=$("bMap");if(bm){bm.textContent="";bm.appendChild(hudIco("pause"))}
 }
 // Botão da onda: espadas durante a onda (chamado por ui/hud.js no lugar do "⚔").

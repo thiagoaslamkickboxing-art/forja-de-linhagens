@@ -20,7 +20,7 @@ function openGrim(){
   if(grimMode==="cards"){renderGrimCards(list);$("grim").classList.add("on");return}
   for(let t=1;t<=4;t++){
     const tIds=ORDER.filter(id=>C[id].tier===t&&grimSchOk(id));if(!tIds.length)continue;
-    const h=document.createElement("h3");h.textContent=t===1?"Nível 1 · heróis dos baús, invocados com ouro":"Nível "+t+" · fusão de dois guerreiros de nível "+(t-1)+(plvl()<FUSE_LV[t]?" (abre no nível "+FUSE_LV[t]+" de jogador)":"");list.appendChild(h);
+    const h=document.createElement("h3");h.textContent=t===1?"Nível 1 · heróis dos baús, invocados com essência":"Nível "+t+" · fusão de dois guerreiros de nível "+(t-1)+(plvl()<FUSE_LV[t]?" (abre no nível "+FUSE_LV[t]+" de jogador)":"");list.appendChild(h);
     for(const id of tIds){const c=C[id];
       const fr=P.foundR[id]||{},known=t===1?!!P.heroes[id]:(!!P.found[id]||RAR_ORD.some(r=>fr[r]));
       const unl=isFusionUnlocked(c);
@@ -145,7 +145,7 @@ function openGrim(){
     RT:c=>"paralisia "+c.stun+"s + Fratura área",
     RW:c=>c.nFly+" voadores "+Math.round(c.flyMult*100)+"% (ou "+c.nNear+" próximos "+Math.round(c.nearMult*100)+"%)",
     ST:c=>"condena "+c.dur+"s → barreira de ossos",
-    SW:c=>"condena "+c.dur+"s → +"+c.gold+" ouro"
+    SW:c=>"condena "+c.dur+"s → +"+c.gold+" essência"
   };
   lg.append(brP,Object.keys(REACT_PAIR).map(k=>{const c=REACT_PAIR[k];return c.n+" ("+k[0]+"+"+k[1]+": "+(pDesc[k]?pDesc[k](c):"")+")"}).join(" · ")+".");
   lg.appendChild(document.createElement("br"));

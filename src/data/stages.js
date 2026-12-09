@@ -9,7 +9,7 @@ const CHALLENGES=[
   {k:"noMeteor",n:"Sem Arquiteto",d:"A habilidade do Arquiteto está bloqueada nesta fase."},
   {k:"twoSch",n:"Só 2 escolas no deck",d:"Monte um deck com no máximo 2 escolas diferentes."},
   {k:"fast30",n:"Inimigos 30% mais rápidos",d:"Todos os inimigos avançam 30% mais rápido."},
-  {k:"halfGold",n:"Ouro inicial pela metade",d:"Você começa a batalha com metade do ouro inicial."},
+  {k:"halfGold",n:"Essência inicial pela metade",d:"Você começa a batalha com metade da essência inicial."},
   {k:"block15",n:"Colunas 1 e 5 bloqueadas",d:"Não é possível invocar nem mover heróis para as colunas 1 e 5."},
   {k:"fastNoMet",n:"Sem Arquiteto e +30% velocidade",d:"Arquiteto bloqueado e inimigos 30% mais rápidos."}
 ];

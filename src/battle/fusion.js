@@ -69,7 +69,7 @@ function fuse(a,b){
   if(catSpd||spdInh)b.spdBonus=Math.min(0.30,spdInh+catSpd);
   if(catShield){b.shield=b.mhp*catShield;G.floats.push({x:b.x,y:b.y-0.6,t:1.1,txt:"ESCUDO DE PEDRA!",col:"#e0b27a"})}else if(b.shield)b.shield=0;
   if(catSpd)G.floats.push({x:b.x,y:b.y-0.95,t:1.1,txt:"VENTO +"+Math.round(catSpd*100)+"% VEL.!",col:"#bff6ea"});
-  if(catGold>0){G.gold+=catGold;G.floats.push({x:b.x,y:b.y-0.3,t:1,txt:"+"+catGold+" ouro",col:"#ffd24a"})}
+  if(catGold>0){G.gold+=catGold;G.floats.push({x:b.x,y:b.y-0.3,t:1,txt:"+"+catGold+" essência",col:"#a89cff"})}
   if(catLv>0)G.floats.push({x:b.x,y:b.y-0.8,t:1.1,txt:"CATALISADOR +"+catLv+" NV!",col:"#d79bff"});
   else if(catRar>0)G.floats.push({x:b.x,y:b.y-0.8,t:1.1,txt:"CATALISADOR +"+catRar+"% RAR!",col:"#d79bff"});
   if(hadPiro&&G.enemies.length)for(const e of[...G.enemies])if(!e.dead&&e.col===b.col)status(e,{burn:2},prevDmg,"F",b);
@@ -165,7 +165,7 @@ function summon(){
   if(!G||G.over)return;
   if(G.noSummon){sfx("no");toast("Invocação bloqueada","Neste quebra-cabeça, só mova, troque e funda.");return}
   const c=cost();
-  if(G.gold<c){sfx("no");toast("Ouro insuficiente","Vença ondas para ganhar mais.");return}
+  if(G.gold<c){sfx("no");toast("Essência insuficiente","Vença ondas para ganhar mais.");return}
   const isTut=!!(G.ph&&G.ph.mode==="tutorial");
   let f=freeCells(),cell=null;
   if(f.length){

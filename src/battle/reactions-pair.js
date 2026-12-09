@@ -239,7 +239,7 @@ const PAIR_FN={
     pairVisual("SW",cfg,e,275);
     if(e.boss){
       G.gold+=cfg.goldBoss;
-      G.floats.push({x:e.x,y:e.y-0.3,t:0.85,txt:"+"+cfg.goldBoss,col:"#ffd24a"});
+      G.floats.push({x:e.x,y:e.y-0.3,t:0.85,txt:"+"+cfg.goldBoss,col:"#a89cff"});
       return;
     }
     e.lootDoomT=Math.max(e.lootDoomT||0,cfg.dur*dMul);
@@ -289,6 +289,6 @@ function onPairDeath(e,srcU){
     e.lootDoomT=0;
     const g=REACT_PAIR.SW.gold;
     G.gold+=g;
-    G.floats.push({x:e.x,y:e.y-0.3,t:0.8,txt:"+"+g,col:"#ffd24a"});
+    G.floats.push({x:e.x,y:e.y-0.3,t:0.8,txt:"+"+g,col:"#a89cff"});
   }
 }

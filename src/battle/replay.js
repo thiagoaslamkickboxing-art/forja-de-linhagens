@@ -31,7 +31,7 @@ function actRun(a){
   }
 }
 function sellUnit(u){
-  const r=refund(u);G.gold+=r;puff(u.x,u.y,8,"#e4b548",1.4,0.4,0.05);G.floats.push({x:u.x,y:u.y,t:0.8,txt:"+"+r,col:"#ffd24a"});
+  const r=refund(u);G.gold+=r;puff(u.x,u.y,8,"#a89cff",1.4,0.4,0.05);G.floats.push({x:u.x,y:u.y,t:0.8,txt:"+"+r,col:"#a89cff"});
   G.units=G.units.filter(x=>x!==u&&!(x.minion&&x.owner===u));G.traps=G.traps.filter(t=>t.owner!==u);
   if(sel===u)sel=null;sfx("summon");recalc();ui();
 }

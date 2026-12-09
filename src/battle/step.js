@@ -25,7 +25,7 @@ function step(dt){
         G.wave++;G.next=genWave(G.wave);G.nextT=prepDurationFor(G.wave);ui();return;
       }
       if(!G.ph.endless&&G.wave>=G.ph.waves){finish(true);return}
-      const b=20+4*G.wave;G.gold+=b;sfx("clear");toast("Onda "+G.wave+" vencida","+"+b+" de ouro · preparação aberta");G.wave++;G.next=genWave(G.wave);G.nextT=prepDurationFor(G.wave);ui();
+      const b=20+4*G.wave;G.gold+=b;sfx("clear");toast("Onda "+G.wave+" vencida","+"+b+" de essência · preparação aberta");G.wave++;G.next=genWave(G.wave);G.nextT=prepDurationFor(G.wave);ui();
     }
   }else if(!(G.ph&&G.ph.mode==="tutorial")&&!G.noSummon){
     G.nextT-=dt;
