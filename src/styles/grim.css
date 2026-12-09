@@ -143,10 +143,10 @@
   padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));opacity:0;transition:opacity .25s;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
 #prOv.on{opacity:1}
 #prOv.shake{animation:gpkShake .45s}
-.prBg{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--rc) 30%,#1a0f08) 0%,#0b0604 62%,#050302 100%);transition:background .5s}
-.prBg::after{content:"";position:absolute;left:50%;top:46%;width:150vmin;height:150vmin;transform:translate(-50%,-50%);
-  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 22%,transparent) 0 6deg,transparent 6deg 18deg);
-  -webkit-mask:radial-gradient(circle,#000 0%,transparent 62%);mask:radial-gradient(circle,#000 0%,transparent 62%);animation:gpkSpin 26s linear infinite;opacity:.8}
+/* fundo: só um halo quente parado (sem raios girando — viravam uma "máscara" colorida rodando em volta do baú) */
+.prBg{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 70% 45% at 50% 46%,#3a2410 0%,#1a0f08 45%,#080503 75%,#030201 100%)}
+.prBg::after{content:"";position:absolute;left:50%;top:46%;width:90vmin;height:60vmin;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 18%,transparent),transparent);opacity:.7;transition:background .5s}
 .prTitle{font-family:var(--font-title,inherit);font-size:clamp(22px,6.5vw,30px);color:#ffd77a;text-align:center;text-shadow:0 2px 0 #000,0 0 16px var(--rc);animation:gpkIn .45s both;max-width:86vw}
 .prLoot{display:flex;gap:12px;min-height:44px;justify-content:center}
 .prLootIt{display:flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;border-radius:22px;background:#000a;border:1px solid #ffd77a66;
@@ -162,11 +162,17 @@
 .prNew{font-style:normal;font-weight:900;font-size:13px;letter-spacing:1px;color:#fff;padding:2px 10px;border-radius:10px;background:linear-gradient(#ff5a3c,#b0161e);box-shadow:0 0 0 2px #ffd77a,0 0 14px #ff5a3c;animation:gBookPop 1s ease-in-out infinite}
 .prHint{min-height:22px;color:#fff2b0;font-size:14px;text-shadow:0 1px 2px #000;animation:lsHintPulse 1.1s ease-in-out infinite alternate}
 .prRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:0;max-width:100%}
-.prRow.sum{max-height:46vh;overflow-y:auto;padding:4px}
-.prMini{width:46px;padding:0;border:0;background:none;opacity:0;transform:translateY(-40px) scale(1.6);transition:transform .4s cubic-bezier(.2,1.3,.4,1),opacity .25s;filter:drop-shadow(0 0 5px var(--rc))}
+.prRow.sum{padding:8px 4px;gap:10px}
+#prOv.sumOn .prMid{flex-direction:column;gap:14px;justify-content:center;overflow-y:auto;padding:6px 0}
+.prMini{position:relative;width:46px;padding:0;border:0;background:none;opacity:0;transform:translateY(-40px) scale(1.6);transition:transform .4s cubic-bezier(.2,1.3,.4,1),opacity .25s;filter:drop-shadow(0 0 5px var(--rc))}
 .prMini.in{opacity:1;transform:none}
-.prRow.sum .prMini{width:clamp(62px,21vw,92px)}
-.prMini.new::after{content:"NOVO";position:absolute;transform:translate(-70%,-8px);font-size:8px;font-weight:900;color:#fff;background:#c0283a;padding:1px 4px;border-radius:5px}
+.prMini.new{z-index:2}
+.prRow.sum .prMini{width:clamp(68px,22vw,100px)}
+/* selo NOVO por cima do canto da própria carta (antes ficava solto, atrás da carta seguinte) */
+.prMini.new::after{content:"NOVO";position:absolute;top:-7px;right:-4px;z-index:3;font-size:9px;font-weight:900;letter-spacing:.5px;color:#fff;background:linear-gradient(#ff5a3c,#b0161e);padding:2px 6px;border-radius:6px;box-shadow:0 0 0 1.5px #ffd77a,0 2px 4px #000a;pointer-events:none}
+.prFlyIt{position:fixed;z-index:7;width:34px;height:34px;object-fit:contain;font-size:26px;pointer-events:none;filter:drop-shadow(0 2px 3px #000c)}
+.prLootIt.bump{animation:prBump .18s ease-out}
+@keyframes prBump{50%{transform:scale(1.14)}}
 .prBar{display:flex;gap:10px;min-height:8px}
 .prOk{min-width:180px;font-size:17px;animation:gpkIn .4s both}
 .prSkip{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;padding:6px 14px;opacity:.85;z-index:5}
@@ -179,9 +185,12 @@
 .prFx{position:absolute;pointer-events:none;z-index:3;left:50%;top:50%;width:170%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}
 .prFx.big{width:260%}
 .prFxStatic{animation:gpkBoom 1.2s ease-out forwards}
-.prFxCoins{position:absolute;left:50%;top:40%;width:min(120vw,600px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:4}
+.prFxCoins{position:absolute;left:50%;top:40%;width:min(120vw,600px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:0}
 /* baú */
-.prChest{position:relative;width:min(74vw,330px);aspect-ratio:320/280;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;filter:drop-shadow(0 0 22px var(--rc));transition:transform .38s,opacity .38s}
+.prChest{position:relative;width:min(74vw,330px);aspect-ratio:320/280;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;filter:drop-shadow(0 10px 14px #000c);transition:transform .38s,opacity .38s}
+.prChest.frames .prChestA{z-index:1}
+.prChest.frames.open .lsCrest{left:65%;top:43.5%;width:16.5%}
+.prChest.behind{transition:opacity .7s ease-in,transform .7s ease-in;opacity:0;transform:translateY(24px) scale(.9);pointer-events:none}
 .prChestImg,.prChestA{position:relative;z-index:1;width:100%;height:100%;object-fit:contain}
 .prChest.dim .prChestImg{filter:brightness(.55)}
 .prChest.shake{animation:lsShake .3s ease-in-out infinite}
@@ -206,7 +215,7 @@
 @keyframes prChestPop{0%{transform:scale(1.14,.9);filter:brightness(2.8) drop-shadow(0 0 50px var(--rc))}35%{transform:scale(.95,1.1) translateY(-6%)}70%{transform:scale(1.03,.98)}100%{transform:none;filter:drop-shadow(0 0 22px var(--rc))}}
 .prChest.away{transform:translateY(-30px) scale(.8);opacity:0}
 /* pacote */
-.prPack{position:relative;width:min(56vw,250px);aspect-ratio:221/360;cursor:pointer;filter:drop-shadow(0 0 24px var(--rc))}
+.prPack{position:relative;width:min(56vw,250px);aspect-ratio:221/360;cursor:pointer;filter:drop-shadow(0 8px 12px #000c) drop-shadow(0 0 14px color-mix(in srgb,var(--rc) 45%,transparent))}
 .prPack.drop{animation:prDrop .6s cubic-bezier(.3,1.5,.5,1) both}
 .prPack.wob .prPackImg{animation:gpkWobble .32s ease-in-out infinite}
 .prPackImg,.prPackA{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
