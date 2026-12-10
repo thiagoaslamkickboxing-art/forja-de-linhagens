@@ -56,6 +56,7 @@ export function buildManifest(dir, coreList) {
       if (!ALLOWED.has(path.extname(rel).toLowerCase())) continue;
       if (/^music\//i.test(rel) && !/^music\/(m_|j_)[a-z]+\.m4a$/i.test(rel)) continue; // ignora faixas extras
       if (core.has(rel)) continue;
+      if (EXCLUDE_FROM_DIST.some(e => rel.startsWith(e + '/'))) continue; // dev: mesma regra do build
       add(rel);
     }
   }
@@ -111,13 +112,29 @@ export function writeServiceWorker(dist, templateFile, manifest) {
   return ver;
 }
 
+// Pastas de public/ que não vão para o site nem para o app (artes brutas, antes do recorte).
+const EXCLUDE_FROM_DIST = ['img/novas'];
+
+// Modo app (vite build --mode app, para o Capacitor): o APK leva só o Essencial.
+// Os arquivos do Completo saem do dist/ e ficam marcados no manifest; o app os baixa do site
+// (interceptador nativo em android/.../ForjaWebViewClient.java). Sem service worker no app.
+function applyAppMode(dist, mf) {
+  let removed = 0, removedBytes = 0;
+  for (const f of mf.files) {
+    if (f.pack === 'essential') { f.inApk = 1; continue; }
+    const full = path.join(dist, f.path);
+    if (fs.existsSync(full)) { fs.rmSync(full); removed++; removedBytes += f.size; }
+  }
+  return { removed, removedBytes };
+}
+
 // Plugin do Vite
 export default function genAssets({ swTemplate }) {
-  let root = process.cwd(), outDir = 'dist', publicDir = 'public', isBuild = false, devManifest = null;
+  let root = process.cwd(), outDir = 'dist', publicDir = 'public', isBuild = false, isApp = false, devManifest = null;
   return {
     name: 'forja-gen-assets',
     apply: () => true,
-    configResolved(c) { root = c.root; outDir = path.resolve(root, c.build.outDir); publicDir = c.publicDir; isBuild = c.command === 'build'; },
+    configResolved(c) { root = c.root; outDir = path.resolve(root, c.build.outDir); publicDir = c.publicDir; isBuild = c.command === 'build'; isApp = c.mode === 'app'; },
     configureServer(server) {
       // dev: img/ui/manifest.js gerado dinamicamente a partir de public/img/ui/
       server.middlewares.use((req, res, next) => {
@@ -139,13 +156,20 @@ export default function genAssets({ swTemplate }) {
       sequential: true,
       handler() {
         if (!isBuild) return;
+        for (const rel of EXCLUDE_FROM_DIST) fs.rmSync(path.join(outDir, rel), { recursive: true, force: true });
         const uiDir = path.join(outDir, 'img', 'ui');
         fs.mkdirSync(uiDir, { recursive: true });
         fs.writeFileSync(path.join(uiDir, 'manifest.js'), buildUiArtManifestJs(outDir));
         const mf = buildManifest(outDir, coreFilesOf(outDir));
+        const mb = b => (b / 1048576).toFixed(2) + ' MB';
+        if (isApp) {
+          const r = applyAppMode(outDir, mf);
+          fs.writeFileSync(path.join(outDir, 'asset-manifest.json'), JSON.stringify(mf));
+          console.log(`\n[forja] modo app ${mf.version}: APK com essencial ${mf.totals.essentialCount} arquivos (${mb(mf.totals.essentialBytes)}); completo fora do APK: ${r.removed} arquivos (${mb(r.removedBytes)}) · sem service worker`);
+          return;
+        }
         fs.writeFileSync(path.join(outDir, 'asset-manifest.json'), JSON.stringify(mf));
         const ver = writeServiceWorker(outDir, path.resolve(root, swTemplate), mf);
-        const mb = b => (b / 1048576).toFixed(2) + ' MB';
         console.log(`\n[forja] asset-manifest ${mf.version}: essencial ${mf.totals.essentialCount} arquivos (${mb(mf.totals.essentialBytes)}), completo +${mf.totals.completeCount} (+${mb(mf.totals.completeBytes)}) · service-worker ${ver}`);
       },
     },
