@@ -17,7 +17,8 @@ function classify(rel, core) {
   // Atenção: a regra _[CREL] é sensível a maiúsculas para não mandar inimigos (img/e_l.png, img/e_r.png) para o Completo (corrigido em 09/12/2026).
   if (/^(fonts|css|sfx|audio)\//i.test(rel)) return { pack: 'essential' };
   if (/^music\//i.test(rel)) return { pack: /^music\/(m_titulo|m_menu)\.m4a$/i.test(rel) ? 'essential' : 'complete' };
-  if (/^(videos|video)\//i.test(rel)) return { pack: 'complete' };
+  // v_solD: o tutorial mostra a prévia do Deus do Sol logo na primeira partida, antes de qualquer download (10/12/2026)
+  if (/^(videos|video)\//i.test(rel)) return { pack: /^videos\/v_solD\.mp4$/.test(rel) ? 'essential' : 'complete' };
   const bg = /^img\/fundos\/(bg|map)_([a-z]+)\.(jpg|jpeg|png|webp)$/i.exec(rel);
   if (bg) return { pack: bg[2].toLowerCase() === 'forest' ? 'essential' : 'complete', realm: bg[2] };
   const foe = /^img\/e_(swamp|sand|snow|lava|abyss)_[a-z_]+\.(png|jpg|webp)$/i.exec(rel);
