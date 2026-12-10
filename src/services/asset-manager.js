@@ -9,6 +9,18 @@
   const LS_SUGGEST_SEEN = "forja-dl-suggest-v1";
   const CONCURRENCY = 4;
   const MAX_RETRIES = 3;
+  // App Android (Capacitor): sem service worker. O Essencial vem no APK (inApk no manifest) e o que é baixado
+  // fica no disco do app, gravado pelo interceptador nativo (android/.../ForjaWebViewClient.java).
+  const IS_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+  // App: { "img/a.png": "<hash ou vazio>" } do que está gravado no disco
+  async function appPackStatus() {
+    try {
+      const res = await fetch("./__forja/pack-status", { cache: "no-store" });
+      if (res && res.ok) return await res.json();
+    } catch (e) {}
+    return {};
+  }
 
   let manifest = null;
   let savedHashes = {};
@@ -133,8 +145,9 @@
         allTotal: 0, allDone: 0, allMissing: []
       };
     }
-    const cEss = "caches" in window ? await caches.open(PACK_CACHE_ESS) : null;
-    const cCmp = "caches" in window ? await caches.open(PACK_CACHE_CMP) : null;
+    const onDisk = IS_APP ? await appPackStatus() : null;
+    const cEss = !IS_APP && "caches" in window ? await caches.open(PACK_CACHE_ESS) : null;
+    const cCmp = !IS_APP && "caches" in window ? await caches.open(PACK_CACHE_CMP) : null;
     const essKeys = new Set();
     const cmpKeys = new Set();
     if (cEss) {
@@ -149,6 +162,11 @@
     }
     const basePath = new URL("./", location.href).pathname;
     const hasFile = f => {
+      if (IS_APP) {
+        if (f.inApk) return true;
+        const h = onDisk[f.path];
+        return h !== undefined && (h === "" || h === f.hash); // "" = baixado sob demanda, sem hash
+      }
       if (savedHashes[f.path] !== f.hash) return false;
       const fullP = basePath + f.path;
       return essKeys.has(fullP) || cmpKeys.has(fullP);
@@ -309,8 +327,13 @@
         try {
           const res = await fetchWithRetry(f, ctrl.signal);
           if (cancelled) break;
-          const targetCache = f.pack === "essential" ? cEss : cCmp;
-          await targetCache.put(new Request("./" + f.path), res);
+          if (IS_APP) {
+            // o interceptador nativo já gravou o arquivo no disco antes de responder
+            try { if (res.body) await res.body.cancel(); } catch (e) {}
+          } else {
+            const targetCache = f.pack === "essential" ? cEss : cCmp;
+            await targetCache.put(new Request("./" + f.path), res);
+          }
           savedHashes[f.path] = f.hash;
           doneBytes += f.size;
           doneFiles++;
@@ -345,6 +368,9 @@
 
   async function clearDownloadedAssets() {
     if (activeJob) activeJob.cancel();
+    if (IS_APP) {
+      try { await fetch("./__forja/pack-clear", { cache: "no-store" }); } catch (e) {}
+    }
     if ("caches" in window) {
       for (const cname of [PACK_CACHE_ESS, PACK_CACHE_CMP, "forja-de-linhagens-videos-v1"]) {
         try { await caches.delete(cname); } catch (e) {}

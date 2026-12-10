@@ -10,6 +10,7 @@ function preloadGodVid(id){
 }
 function cacheWatchedVideo(url){
   if(!url||!("caches" in window))return;
+  if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())return; // app: o vídeo já fica no disco (ForjaWebViewClient)
   caches.open(GOD_VID_CACHE).then(c=>c.match(url).then(hit=>{if(!hit)return c.add(url)})).catch(()=>{});
 }
 function shouldPlayGodVid(isFirst){

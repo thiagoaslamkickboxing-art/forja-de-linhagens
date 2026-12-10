@@ -25,4 +25,5 @@ function start(data){
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
-if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){navigator.serviceWorker.register("service-worker.js").then(reg=>{reg.update().catch(()=>{})}).catch(()=>{})}
+// No app Android (Capacitor) não há service worker: o pacote Completo é servido pelo ForjaWebViewClient (docs/PLANO_CAPACITOR.md)
+if("serviceWorker"in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){navigator.serviceWorker.register("service-worker.js").then(reg=>{reg.update().catch(()=>{})}).catch(()=>{})}

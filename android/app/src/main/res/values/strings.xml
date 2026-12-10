@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Forja de Linhagens</string>
+    <string name="title_activity_main">Forja de Linhagens</string>
+    <string name="package_name">com.forjadelinhagens.app</string>
+    <string name="custom_url_scheme">com.forjadelinhagens.app</string>
+</resources>

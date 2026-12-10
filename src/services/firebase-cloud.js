@@ -1,6 +1,8 @@
-// Forja de Linhagens — Autenticação e Save na Nuvem (Firebase Modular SDK via CDN)
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+// Forja de Linhagens — Autenticação e Save na Nuvem (Firebase Modular SDK 13.4.0)
+// O SDK fica em public/vendor/firebase/13.4.0/ (cópia dos arquivos do gstatic): o jogo não depende do CDN
+// e o app Android abre mesmo sem internet. Caminho relativo a dist/assets/ (build) e a /@forja/ (dev).
+import { initializeApp } from "../vendor/firebase/13.4.0/firebase-app.js";
+import { getAnalytics } from "../vendor/firebase/13.4.0/firebase-analytics.js";
 import {
   getAuth,
   onAuthStateChanged,
@@ -11,9 +13,10 @@ import {
   getRedirectResult,
   linkWithPopup,
   linkWithRedirect,
+  linkWithCredential,
   signInWithCredential,
   signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+} from "../vendor/firebase/13.4.0/firebase-auth.js";
 import {
   getFirestore,
   doc,
@@ -28,7 +31,7 @@ import {
   getDocs,
   getCountFromServer,
   serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+} from "../vendor/firebase/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC2OfLgSoS1VV2Pbj_HrckNWMHWemW0kVI",
@@ -59,6 +62,23 @@ function sanitizeUser(u) {
   };
 }
 
+// App Android (Capacitor): o Google bloqueia login OAuth dentro de WebView (popup e redirect não funcionam).
+// O plugin @capacitor-firebase/authentication (skipNativeAuth: true) faz o login pelo sistema e devolve o idToken,
+// que entra no SDK web com signInWithCredential. Chamado pela ponte nativa (sem @capacitor/core no bundle).
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+async function nativeGoogleCredential() {
+  const cap = window.Capacitor;
+  if (!cap || typeof cap.nativePromise !== "function") {
+    const e = new Error("Login nativo indisponível"); e.code = "auth/native-unavailable"; throw e;
+  }
+  const r = await cap.nativePromise("FirebaseAuthentication", "signInWithGoogle", {});
+  const idToken = r && r.credential && r.credential.idToken;
+  if (!idToken) {
+    const e = new Error("Login do Google cancelado"); e.code = "auth/popup-closed-by-user"; throw e;
+  }
+  return GoogleAuthProvider.credential(idToken);
+}
+
 function shouldFallbackRedirect(err) {
   const code = err && err.code ? String(err.code) : "";
   return (
@@ -77,7 +97,8 @@ let resolveReady;
 const readyPromise = new Promise(res => { resolveReady = res; });
 
 // Processa eventual retorno de signInWithRedirect / linkWithRedirect (mobile)
-const redirectPromise = getRedirectResult(auth)
+// (no app não há redirect: o login é nativo)
+const redirectPromise = (NATIVE ? Promise.resolve(null) : getRedirectResult(auth))
   .then(res => {
     if (res && res.user) {
       redirectEvent = { type: "redirect-ok", user: sanitizeUser(res.user) };
@@ -132,6 +153,11 @@ const CLOUD = {
     return currentUser;
   },
   async signInGoogle() {
+    if (NATIVE) {
+      const res = await signInWithCredential(auth, await nativeGoogleCredential());
+      currentUser = sanitizeUser(res.user);
+      return { user: currentUser, redirected: false };
+    }
     try {
       const res = await signInWithPopup(auth, googleProvider);
       currentUser = sanitizeUser(res.user);
@@ -147,6 +173,21 @@ const CLOUD = {
   async linkGoogle() {
     if (!auth.currentUser) {
       return this.signInGoogle();
+    }
+    if (NATIVE) {
+      const cred = await nativeGoogleCredential();
+      try {
+        const res = await linkWithCredential(auth.currentUser, cred);
+        currentUser = sanitizeUser(res.user);
+        return { user: currentUser, linked: true, alreadyInUse: false, redirected: false };
+      } catch (err) {
+        if (err && err.code === "auth/credential-already-in-use") {
+          const res2 = await signInWithCredential(auth, GoogleAuthProvider.credentialFromError(err) || cred);
+          currentUser = sanitizeUser(res2.user);
+          return { user: currentUser, linked: false, alreadyInUse: true, redirected: false };
+        }
+        throw err;
+      }
     }
     try {
       const res = await linkWithPopup(auth.currentUser, googleProvider);
@@ -169,6 +210,9 @@ const CLOUD = {
     }
   },
   async logout() {
+    if (NATIVE) { // limpa a conta Google do sistema, para o seletor de contas aparecer no próximo login
+      try { await window.Capacitor.nativePromise("FirebaseAuthentication", "signOut", {}); } catch (e) {}
+    }
     await signOut(auth);
     currentUser = null;
   },

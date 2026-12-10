@@ -83,5 +83,6 @@
   "src/ui/tutorial-setup.js",
   "src/ui/title-menu.js",
   "src/services/packs.js",
+  "src/services/native-app.js",
   "src/core/boot.js"
 ]
