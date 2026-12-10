@@ -107,26 +107,35 @@ function renderProfile(){
       const tx=profEl("div","profHint",matchLine(e,i));tx.style.flex="1 1 100%";tx.style.margin="0";
       const b=profEl("button","btn","Exportar");b.type="button";
       b.onclick=()=>{
-        const txt=JSON.stringify(e);
-        try{
-          const url=URL.createObjectURL(new Blob([txt],{type:"application/json"}));
-          const a=document.createElement("a");a.href=url;a.download="partida-"+new Date(e.t).toISOString().slice(0,16).replace(/[:T]/g,"-")+".json";
-          document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);hToast("Partida exportada.");
-        }catch(err){
+        const txt=JSON.stringify(e),name="partida-"+new Date(e.t).toISOString().slice(0,16).replace(/[:T]/g,"-")+".json";
+        saveTextFile(name,txt,"application/json").then(ok=>{if(ok)hToast(isNativeApp()?"Escolha onde salvar ou enviar a partida.":"Partida exportada.")},()=>{
           if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>hToast("Partida copiada! Cole no chat."),()=>hToast("Não deu para exportar."));
-        }
+          else hToast("Não deu para exportar.");
+        });
       };
       row.append(tx,b);host.appendChild(row);
     });
   }
   bDl.onclick=()=>{
     const txt=grimoireReport();
-    try{
-      const url=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
-      const a=document.createElement("a");a.href=url;a.download="grimorio-"+new Date().toISOString().slice(0,10)+".txt";
-      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-    }catch(e){ta.value=txt;ta.hidden=false;hToast("Não deu para baixar; copie o texto abaixo.")}
+    saveTextFile("grimorio-"+new Date().toISOString().slice(0,10)+".txt",txt,"text/plain;charset=utf-8")
+      .catch(()=>{ta.value=txt;ta.hidden=false;hToast("Não deu para baixar; copie o texto abaixo.")});
   };
+}
+
+// Salvar arquivo de texto. Site: download pelo navegador. App Android: o WebView ignora <a download>, então grava
+// no cache do app e abre a janela de compartilhar do Android (plugin próprio ForjaSharePlugin.java), de onde dá
+// para salvar em Arquivos/Drive ou mandar no WhatsApp. Chamado pela ponte nativa (sem @capacitor/core no bundle).
+function isNativeApp(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}
+async function saveTextFile(name,txt,mime){
+  if(isNativeApp()){
+    await window.Capacitor.nativePromise("ForjaShare","shareText",{name,text:txt,mime});
+    return true;
+  }
+  const url=URL.createObjectURL(new Blob([txt],{type:mime}));
+  const a=document.createElement("a");a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  return true;
 }
 
 // Texto compacto do Grimório para colar no chat (legível por gente e fácil de interpretar)

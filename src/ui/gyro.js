@@ -55,15 +55,26 @@ function _gyroAllowedNow() {
   return true;
 }
 
+// --gx/--gy ficam em :root, e cada mudança recalcula a página inteira. Com uma janela (.sheet) aberta por cima do
+// menu, o fundo quase não aparece, mas os painéis com backdrop-filter atrás dela eram redesenhados a cada quadro:
+// no Android isso fazia o fundo piscar (ex.: ao evoluir herói). Por isso, com janela aberta, o :root congela;
+// os assinantes JS (carta em destaque, cards.js) continuam recebendo o movimento.
+let _gyroRootX = 0, _gyroRootY = 0;
+function _gyroCovered() {
+  try { return !!document.querySelector(".sheet.on"); } catch (e) { return false; }
+}
 function _gyroPublish(x, y, force) {
-  if (!force && Math.abs(x - _gyroSentX) <= 0.01 && Math.abs(y - _gyroSentY) <= 0.01) return;
-  _gyroSentX = x;
-  _gyroSentY = y;
   const root = document.documentElement;
-  if (root) {
+  const rootStale = Math.abs(x - _gyroRootX) > 0.01 || Math.abs(y - _gyroRootY) > 0.01;
+  if (root && (force || (rootStale && !_gyroCovered()))) {
+    _gyroRootX = x;
+    _gyroRootY = y;
     root.style.setProperty("--gx", x.toFixed(3));
     root.style.setProperty("--gy", y.toFixed(3));
   }
+  if (!force && Math.abs(x - _gyroSentX) <= 0.01 && Math.abs(y - _gyroSentY) <= 0.01) return;
+  _gyroSentX = x;
+  _gyroSentY = y;
   for (const fn of _gyroSubs) {
     try { fn(x, y); } catch (e) {}
   }
