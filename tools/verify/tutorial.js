@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
 const [, , URL0, OUT] = process.argv;
 if (!URL0 || !OUT) { console.error('uso: node tools/verify/tutorial.js <url> <pasta>'); process.exit(2); }
 const SIZES = [[360, 740], [390, 844], [412, 915], [768, 1024], [1280, 800]];
-const DOM_TARGET = { 2: '#bSummon', 4: '#prepStart', 7: '#linBar', 10: '#bSpell' };
+const DOM_TARGET = { 2: '#bSummon', 4: '#prepStart', 6: '#linBar', 7: '#bSpell' };
 const TOL = 2;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const inside = (a, b, t = TOL) => a.left >= b.left - t && a.top >= b.top - t && a.left + a.width <= b.left + b.width + t && a.top + a.height <= b.top + b.height + t;
@@ -56,15 +56,10 @@ async function runSize(browser, w, h, report) {
     await page.mouse.up();
   };
 
-  let guard = 0;
-  while (guard++ < 30) {
-    await sleep(700); // o quadro desliza até o alvo
-    const s = await state();
-    if (s.tutEnd || !s.step) break;
-    const id = s.step;
-    await page.screenshot({ path: path.join(dir, String(id).padStart(2, '0') + '.png') });
-    const vp = { left: 0, top: 0, width: s.vw, height: s.vh };
-    const errs = [];
+  // Confere o destaque visível (quadro, balão, alvo do HUD) e grava a captura
+  const check = async (s, name, domSel) => {
+    await page.screenshot({ path: path.join(dir, name + '.png') });
+    const vp = { left: 0, top: 0, width: s.vw, height: s.vh }, errs = [];
     if (!s.on) errs.push('destaque desligado');
     if (!s.r1) errs.push('sem quadro');
     if (s.r1 && !inside(s.r1, vp, 8)) errs.push('quadro fora da tela');
@@ -75,37 +70,67 @@ async function runSize(browser, w, h, report) {
       if (s.r1 && overlap(s.bub, s.r1)) errs.push('balão cobre o quadro');
       if (s.r2 && overlap(s.bub, s.r2)) errs.push('balão cobre o quadro 2');
     }
-    if (DOM_TARGET[id] && s.r1) { const d = await domRect(DOM_TARGET[id]); if (!d || !inside(d, s.r1)) errs.push('quadro não contém ' + DOM_TARGET[id]); }
-    // ação do passo, só nos pontos destacados
-    let moved = null;
+    if (domSel && s.r1) { const d = await domRect(domSel); if (!d || !inside(d, s.r1)) errs.push('quadro não contém ' + domSel); }
+    return errs;
+  };
+  // Espera o próximo destaque (passo novo) passando pelas telas do Deus (vídeo → "Continuar")
+  const waitNext = async (from, ms) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      const o = await page.evaluate(() => {
+        const vis = s => { const e = document.querySelector(s); return !!(e && e.offsetParent !== null && getComputedStyle(e).opacity !== '0' && getComputedStyle(e).pointerEvents !== 'none'); };
+        return { skip: vis('#godVidSkip'), gr: vis('#godReveal.on .grBtn') };
+      });
+      if (o.skip) await page.click('#godVidSkip').catch(() => {});
+      else if (o.gr) await page.click('#godReveal .grBtn').catch(() => {});
+      const s = await state();
+      if (s.tutEnd) return s;
+      if (s.step && s.step !== from && s.on) return s;
+      await sleep(250);
+    }
+    return null;
+  };
+
+  let s = await state(), guard = 0;
+  while (s && !s.tutEnd && guard++ < 20) {
+    await sleep(700); // o quadro desliza até o alvo
+    s = await state();
+    const id = s.step;
+    if (!id) break;
+    const errs = await check(s, String(id).padStart(2, '0'), DOM_TARGET[id]);
+    let next = null;
     try {
-      if (s.next) { await page.click('#coach .coNext'); moved = await waitStepChange(id, 4000); }
-      else if (s.r1 && s.r2) { await drag(s.r1, s.r2); moved = await waitStepChange(id, id === 11 ? 2500 : 6000); if (!moved && id === 11) { await sleep(700); const s2 = await state(); if (s2.r1 && s2.r2) { await drag(s2.r1, s2.r2); moved = await waitStepChange(id, 6000); } } }
+      if (s.next) { await page.click('#coach .coNext'); }
+      else if (s.r1 && s.r2) { await drag(s.r1, s.r2); }
       else if (s.r1) {
         const [x, y] = ctr(s.r1); await page.mouse.click(x, y);
-        if (id === 10) { await sleep(300); const cv = await domRect('#cv'); await page.mouse.click(cv.left + cv.width / 2, cv.top + cv.height * 0.3); }
-        moved = await waitStepChange(id, id === 4 ? 30000 : 6000);
+        if (id === 7) { // Arquiteto: o balão troca para a mira sobre os inimigos
+          await sleep(800);
+          const sa = await state();
+          errs.push(...(await check(sa, '07b_mira')));
+          if (!sa.r1) errs.push('mira sem quadro nos inimigos');
+          else { const [ax, ay] = ctr(sa.r1); await page.mouse.click(ax, ay); }
+        }
       }
+      next = await waitNext(id, id === 4 || id === 7 ? 32000 : id === 8 ? 45000 : 8000);
     } catch (e) { errs.push('ação: ' + String(e).slice(0, 120)); }
-    if (!moved) errs.push('passo não avançou com a ação nos pontos destacados');
+    if (!next) errs.push('passo não avançou com a ação nos pontos destacados');
     if (errs.length) fail(id, errs.join('; ')); else { res.steps.push({ step: id, ok: true }); console.log(`  OK    ${w}x${h} passo ${id}`); }
-    if (!moved) break;
-    if (id === 12) break; // a fusão divina abre vídeo e tela do Deus
+    s = next;
   }
-  // fim: vídeo do Deus → tela do Deus → "Sua jornada começa"
-  const t0 = Date.now(); let ended = false;
-  while (Date.now() - t0 < 40000) {
-    const st = await page.evaluate(() => {
-      const vis = s => { const e = document.querySelector(s); return !!(e && e.offsetParent !== null && getComputedStyle(e).opacity !== '0' && getComputedStyle(e).pointerEvents !== 'none'); };
-      return { skip: vis('#godVidSkip'), gr: vis('#godReveal.on .grBtn'), end: !!document.querySelector('#tutEnd.on') };
-    });
-    if (st.end) { ended = true; break; }
-    if (st.skip) await page.click('#godVidSkip').catch(() => {});
-    else if (st.gr) await page.click('#godReveal .grBtn').catch(() => {});
-    await sleep(400);
-  }
-  await page.screenshot({ path: path.join(dir, '99_fim.png') });
+  let ended = !!(s && s.tutEnd);
+  await page.screenshot({ path: path.join(dir, '98_fim.png') });
   if (!ended) fail(99, 'não chegou à tela final');
+  else {
+    // 1ª vez: "Abrir meu baú" abre o Baú de Madeira na hora
+    const before = await page.evaluate(() => (P.chests && P.chests.m) || 0);
+    await page.click('#tutEndOk');
+    await sleep(1800);
+    await page.screenshot({ path: path.join(dir, '99_bau.png') });
+    const after = await page.evaluate(() => ({ m: (P.chests && P.chests.m) || 0, tut: P.tut, home: document.body.classList.contains('home') }));
+    if (!(before >= 1 && after.m === before - 1)) fail(99, `baú não abriu (antes ${before}, depois ${after.m})`);
+    if (after.tut !== 1) fail(99, 'P.tut não ficou 1');
+  }
   if (logs.length) { res.ok = false; console.log(`  ${logs.length} erro(s) no console em ${w}x${h}`); }
   await ctx.close();
   return res;

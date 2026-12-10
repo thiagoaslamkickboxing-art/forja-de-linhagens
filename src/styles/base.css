@@ -665,5 +665,6 @@ body.title #titleMenu{display:flex;justify-content:space-between}
 #coach .coNext[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){#coach .coRing,#coach .coHand.tap{animation:none}#coach .coBub{transition:none}}
 body.fx-low #coach .coRing,body.fx-low #coach .coHand.tap{animation:none}
+body.tutOn #bMap{visibility:hidden}
 /* Linhagens visíveis também na preparação (antes ficavam embaixo da faixa "Preparação") */
 #prepBar.on~#linBar{top:46px}

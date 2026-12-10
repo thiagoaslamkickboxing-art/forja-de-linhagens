@@ -1,86 +1,46 @@
-// Forja de Linhagens — Batalha Tutorial Roteirizada (13 passos determinísticos)
+// Forja de Linhagens — Batalha tutorial roteirizada (9 passos; docs/PLANO_TUTORIAL.md, Etapa 2)
+// O jogador joga de verdade: invoca, posiciona, vence uma onda, funde, usa o Arquiteto contra inimigos à vista
+// e vê a prévia de um Deus. O destaque é o COACH (src/services/coach.js); o campo é preparado por
+// src/ui/tutorial-setup.js (bridge). Reações, Auras e armadilhas viram dicas nas fases (Etapa 4).
 (function () {
   "use strict";
 
   const DECK = ["druida", "domadora", "ent", "cleriga", "novica", "paladino"];
   // Fila determinística de invocações do tutorial
   const SUMMON_SEQ = ["domadora", "cleriga", "druida", "novica", "ent", "paladino"];
+  const WAVE_SAFETY_MS = 25000; // se a onda não acabar (herói fraco, bug), o roteiro limpa o campo e segue
 
   let api = null;
   let active = false;
-  let stepIdx = 0; // 0..12 (13 passos)
+  let stepIdx = 0;
   let summonCount = 0;
   let waitTimer = 0;
+  let aimWatch = 0, lastAim = false;
+  let waiting = ""; // "wave4" | "wave7" | "god": esperando o jogo, sem balão
 
+  // target/target2: "#seletor" do HUD ou nome de área do campo (tutorial-setup.js → getRect)
   const STEPS = [
-    {
-      id: 1, title: "1/13 · A Cidadela da Partilha",
-      text: "A horda avança sobre a Cidadela da Partilha. Se chegar à muralha, você perde vidas.",
-      action: "ack", target: "lanes"
-    },
-    {
-      id: 2, title: "2/13 · Invocar Heróis",
-      text: "Toque em Invocar. Cada herói custa essência.",
-      action: "summon", target: "#bSummon"
-    },
-    {
-      id: 3, title: "3/13 · Preparação",
-      text: "Entre as ondas você pode reorganizar o exército. Arraste este herói para a frente.",
-      action: "move", target: "moveUnit", target2: "moveFront"
-    },
-    {
-      id: 4, title: "4/13 · Iniciar Onda",
-      text: "Pronto? Toque em Iniciar onda. Começar antes rende essência.",
-      action: "wave", target: "#prepStart"
-    },
-    {
-      id: 5, title: "5/13 · Fusão Nível 2",
-      text: "Arraste um herói sobre outro do MESMO nível para fundir. Escolas diferentes criam linhagens novas!",
-      action: "fuse2", target: "fuseA2", target2: "fuseB2"
-    },
-    {
-      id: 6, title: "6/13 · Raridade",
-      text: "A raridade da fusão é sorteada. Iguais nunca caem de raridade.",
-      action: "ack", target: "fusedUnit"
-    },
-    {
-      id: 7, title: "7/13 · Linhagens",
-      text: "Heróis da mesma linhagem ficam mais fortes juntos.",
-      action: "ack", target: "#linBar"
-    },
-    {
-      id: 8, title: "8/13 · Reações Elementais",
-      text: "Status combinados geram reações, como Vapor.",
-      action: "ack", target: "lanes"
-    },
-    {
-      id: 9, title: "9/13 · Habilidades",
-      text: "Suportes fortalecem vizinhos com Auras, e Armadilheiros plantam emboscadas no caminho.",
-      action: "ack", target: "board"
-    },
-    {
-      id: 10, title: "10/13 · Arquiteto",
-      text: "Abates enchem a carga do seu Arquiteto. Toque no botão dele (Meteoro) e escolha onde cair — \"A forja acorda!\"",
-      action: "meteor", target: "#bSpell"
-    },
-    {
-      id: 11, title: "11/13 · Fusões 3 e 4",
-      text: "Funda dois Nível 2 para criar um Nível 3, e dois Nível 3 para um Nível 4 — a força cresce a cada geração!",
-      action: "fuse4", target: "fuseHighA", target2: "fuseHighB"
-    },
-    {
-      id: 12, title: "12/13 · Fusão Divina",
-      text: "Arraste os dois Nível 4 Lendários um sobre o outro para despertar um DEUS!",
-      action: "fuse5", target: "fuseGodA", target2: "fuseGodB"
-    },
-    {
-      id: 13, title: "13/13 · O Despertar",
-      text: "Dois níveis 4 Lendários despertam um DEUS. A Cidadela da Partilha resistiu — mas outros aguardam para serem descobertos.",
-      action: "final", target: "board"
-    }
+    { id: 1, title: "A Cidadela da Partilha", action: "ack", target: "lanes",
+      text: "A horda marcha sobre a Cidadela da Partilha. Se um inimigo tocar a muralha, perdemos vidas. Seus heróis defendem as 5 trilhas." },
+    { id: 2, title: "Invocar heróis", action: "summon", target: "#bSummon",
+      text: "Toque em Invocar. Cada herói custa Essência e nasce numa casa livre." },
+    { id: 3, title: "Posicione a tropa", action: "move", target: "moveUnit", target2: "moveFront",
+      text: "Na preparação você reorganiza o exército. Arraste este herói para a fileira da frente." },
+    { id: 4, title: "Iniciar a onda", action: "wave", target: "#prepStart",
+      text: "Pronto? Toque em Iniciar onda. Nas fases, começar antes do tempo rende Essência extra." },
+    { id: 5, title: "Fusão", action: "fuse2", target: "fuseA2", target2: "fuseB2",
+      text: "Arraste um herói sobre outro do mesmo nível. Escolas diferentes criam linhagens novas, e a raridade é sorteada." },
+    { id: 6, title: "Linhagens", action: "ack", target: "#linBar",
+      text: "Cada herói tem linhagens. Com 2, 3 ou 4 da mesma linhagem em campo, todos eles ficam mais fortes." },
+    { id: 7, title: "Seu Arquiteto", action: "meteor", target: "#bSpell",
+      text: "Abater inimigos enche a carga do Arquiteto. A dele já está cheia: toque no botão do Meteoro.",
+      aimTitle: "Escolha o alvo", aimTarget: "enemies",
+      aimText: "Agora toque nos inimigos marcados para o Meteoro cair sobre eles." },
+    { id: 8, title: "Prévia: Fusão Divina", action: "fuse5", target: "fuseGodA", target2: "fuseGodB",
+      text: "Veja aonde a forja leva: dois Nível 4 Lendários da dupla certa despertam um Deus. Arraste um sobre o outro." },
+    { id: 9, title: "Uma promessa", action: "final", target: "godUnit",
+      text: "Isto foi só uma prévia: os Deuses despertam a partir do Reino 6. Agora forje o seu próprio caminho!" }
   ];
-
-  function $(id) { return document.getElementById(id); }
 
   function makeStage() {
     return {
@@ -103,58 +63,72 @@
     };
   }
 
-  // Alvo do COACH: "#seletor" (elemento do HUD) ou nome de área do campo (tutorial-setup.js → getRect)
   function tgt(t) {
     if (!t) return null;
     if (t.startsWith("#")) return t;
     return () => (api && api.getRect ? api.getRect(t) : null);
   }
+  const isAim = () => !!(api && api.isAim && api.isAim());
 
   function renderStep() {
-    if (!active) return;
+    if (!active || waiting) return;
     const st = STEPS[stepIdx];
     if (!st) { finishTutorial(false); return; }
     if (!window.COACH) return;
-    const isAck = st.action === "ack" || st.action === "final";
-    const drag = !!st.target2;
-    // Título sem o "n/13": o progresso vai nos pontos do balão
-    const title = String(st.title).replace(/^\d+\/\d+\s*·\s*/, "");
+    const aim = st.aimTarget && isAim();
+    const ack = st.action === "ack" || st.action === "final";
     window.COACH.show({
-      title, text: st.text,
-      target: tgt(st.target), target2: tgt(st.target2),
-      gesture: isAck ? "none" : drag ? "drag" : "tap",
-      block: isAck,
-      next: st.action === "ack" ? "Entendi ▸" : null,
+      title: aim ? st.aimTitle : st.title,
+      text: aim ? st.aimText : st.text,
+      target: tgt(aim ? st.aimTarget : st.target),
+      target2: tgt(st.target2),
+      gesture: ack ? "none" : st.target2 ? "drag" : "tap",
+      block: ack,
+      next: st.action === "ack" ? "Entendi ▸" : st.action === "final" ? "Continuar ▸" : null,
       onNext: () => { if (window.TUT) window.TUT.onAck(); },
       dots: { i: stepIdx, n: STEPS.length }
     });
   }
 
   function hideCoach() { if (window.COACH) window.COACH.hide(); }
+  function clearTimers() { clearTimeout(waitTimer); waitTimer = 0; clearInterval(aimWatch); aimWatch = 0; }
 
   function setupStep(idx) {
+    clearTimers();
+    waiting = "";
     stepIdx = idx;
     if (!active || !api) return;
     const st = STEPS[stepIdx];
     if (!st) { finishTutorial(false); return; }
-    api.prepareStep(st.id);
+    try { api.prepareStep(st.id); } catch (e) { try { console.warn("[tutorial] preparo do passo " + st.id + " falhou", e); } catch (e2) {} }
     renderStep();
+    // Passo do Arquiteto: o balão muda quando o jogador entra no modo de mira (e volta se ele cancelar)
+    if (st.aimTarget) {
+      lastAim = isAim();
+      aimWatch = setInterval(() => { const a = isAim(); if (a !== lastAim) { lastAim = a; renderStep(); } }, 120);
+    }
   }
 
-  function advance() {
+  function advance(delay) {
     if (!active) return;
+    clearTimers();
+    const go = () => { if (!active) return; if (stepIdx + 1 >= STEPS.length) finishTutorial(false); else setupStep(stepIdx + 1); };
+    if (delay) waitTimer = setTimeout(go, delay); else go();
+  }
+
+  // Espera a onda acabar sem balão; se passar do tempo, o roteiro limpa o campo
+  function waitWave(tag) {
+    waiting = tag;
+    hideCoach();
     clearTimeout(waitTimer);
-    if (stepIdx + 1 >= STEPS.length) {
-      finishTutorial(false);
-    } else {
-      setupStep(stepIdx + 1);
-    }
+    waitTimer = setTimeout(() => { if (active && waiting === tag && api && api.forceClear) api.forceClear(); }, WAVE_SAFETY_MS);
   }
 
   function finishTutorial(skipped) {
     if (!active) return;
     active = false;
-    clearTimeout(waitTimer);
+    waiting = "";
+    clearTimers();
     hideCoach();
     if (api) api.onComplete(skipped);
   }
@@ -172,57 +146,50 @@
     start(bridge) {
       api = bridge;
       active = true;
-      stepIdx = 0;
       summonCount = 0;
-      clearTimeout(waitTimer);
       setupStep(0);
     },
     stop() {
       active = false;
-      clearTimeout(waitTimer);
+      waiting = "";
+      clearTimers();
       hideCoach();
+      if (api && api.release) api.release();
     },
     skip() {
       finishTutorial(true);
     },
     onAck() {
-      if (!active) return;
+      if (!active || waiting) return;
       const st = STEPS[stepIdx];
-      if (st && st.action === "ack") advance();
+      if (st && (st.action === "ack" || st.action === "final")) advance();
     },
     onAction(ev, payload) {
       if (!active) return;
       const st = STEPS[stepIdx];
       if (!st) return;
-      if (ev === "summon" && st.action === "summon") {
-        setTimeout(advance, 220);
-      } else if (ev === "move" && st.action === "move") {
-        setTimeout(advance, 220);
-      } else if (ev === "wave" && st.action === "wave") {
-        // Espera a onda 1 terminar (ou 3.5 s) para ensinar fusão
+      if (ev === "summon" && st.action === "summon") advance(220);
+      else if (ev === "move" && st.action === "move") advance(220);
+      else if (ev === "wave" && st.action === "wave") waitWave("wave4");
+      else if (ev === "waveClear" && (waiting === "wave4" || waiting === "wave7")) { waiting = ""; advance(600); }
+      else if (ev === "fuse" && st.action === "fuse2" && payload && payload.tier >= 2) advance(1100); // deixa ver a faixa da raridade
+      else if (ev === "meteor" && st.action === "meteor") {
+        clearInterval(aimWatch); aimWatch = 0;
+        waitWave("wave7");
+        // o Meteoro caiu: os sobreviventes avançam numa onda de verdade
+        setTimeout(() => { if (active && waiting === "wave7" && api && api.releaseWave) api.releaseWave(); }, 700);
+      }
+      else if (ev === "fuse" && st.action === "fuse5" && payload && payload.divine) {
+        // vídeo do Deus → tela do Deus → "Continuar" (godShown) → passo final
+        waiting = "god";
         hideCoach();
-        waitTimer = setTimeout(() => { if (active && STEPS[stepIdx].id === 4) advance(); }, 4200);
-      } else if (ev === "waveClear" && st.id === 4) {
         clearTimeout(waitTimer);
-        advance();
-      } else if (ev === "fuse" && st.action === "fuse2" && payload && payload.tier >= 2) {
-        setTimeout(advance, 350);
-      } else if (ev === "meteor" && st.action === "meteor") {
-        setTimeout(advance, 850);
-      } else if (ev === "fuse" && st.action === "fuse4" && payload) {
-        if (payload.tier >= 4) {
-          setTimeout(advance, 450);
-        } else if (payload.tier === 3) {
-          // Já criou o Nível 3; prepara um segundo Nível 3 ao lado para o jogador fundir no Nível 4!
-          if (api && api.giveSecondT3) api.giveSecondT3();
-          renderStep();
-        }
-      } else if (ev === "fuse" && st.action === "fuse5" && payload && payload.divine) {
-        // Avança para o passo 13 (texto do Deus + limpeza da onda final)
-        setupStep(12);
-        waitTimer = setTimeout(() => {
-          if (active && STEPS[stepIdx] && STEPS[stepIdx].id === 13) finishTutorial(false);
-        }, 4200);
+        waitTimer = setTimeout(() => { if (active && waiting === "god") window.TUT.onAction("godShown"); }, 60000);
+      }
+      else if (ev === "godShown" && waiting === "god") {
+        waiting = "";
+        if (api && api.godAftermath) api.godAftermath();
+        advance(900);
       }
     },
     reposition() {} // o COACH já reposiciona a cada quadro

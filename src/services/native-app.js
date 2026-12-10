@@ -19,7 +19,9 @@
     // 2) menu de pausa aberto: volta para a partida
     const pz=$("pause");
     if(pz&&pz.classList.contains("on")){const r=$("bResume");if(r)r.click();return}
-    // 3) partida rodando: pausa
+    // 3) tutorial: o menu de pausa ficaria embaixo do destaque; pergunta se quer pular
+    if(window.TUT&&window.TUT.isActive()){if(confirm("Pular o tutorial?"))window.TUT.skip();return}
+    // 4) partida rodando: pausa
     if(inBattle()){G.paused=true;if(pz)pz.classList.add("on");return}
     // 4) visões que fecham com Esc (carta em destaque, mapa do reino)
     const before=openCount();
@@ -29,7 +31,8 @@
     if(confirm("Sair da Forja de Linhagens?"))cap.nativePromise("App","exitApp",{}).catch(()=>{});
   }
   function onPause(){ // app foi para segundo plano: pausa a partida (a música já para pelo visibilitychange)
-    if(inBattle()&&!G.paused){G.paused=true;const pz=$("pause");if(pz)pz.classList.add("on")}
+    if(inBattle()&&!G.paused&&!(window.TUT&&window.TUT.isActive())){G.paused=true; // no tutorial não há derrota: não abre o menu de pausa por cima do destaque
+const pz=$("pause");if(pz)pz.classList.add("on")}
   }
   const safe=(fn,tag)=>()=>{try{fn()}catch(e){if(typeof warnOnce==="function")warnOnce(tag,"[forja] app: "+tag+" falhou",e);else console.warn(e)}};
   try{

@@ -3,6 +3,7 @@ function step(dt){
   G.stepN=(G.stepN||0)+1; // passo de simulação (os toques gravados se referem a este número)
   if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
   if(selAutoHide>0){selAutoHide-=dt;if(selAutoHide<=0){selAutoHide=0;sel=null;const t=$("tipc");if(t)t.classList.remove("on")}}
+  if(G.tutFreeze){stepFx(dt);return} // tutorial: campo parado enquanto o jogador lê ou mira (só o modo tutorial liga)
   for(const u of G.units)if(u.shakeT>0)u.shakeT=Math.max(0,u.shakeT-dt);
   archStep(dt); // timers do Arquiteto (Santuário, Sobrecarga, Noite, Vendaval)
   stepC(dt); // papéis das fusões: zona lenta, timers novos dos inimigos (battle/abilities-c.js)
@@ -241,6 +242,11 @@ function step(dt){
   }
   for(const s of G.shots){const dx=s.t.x-s.x,dy=s.t.y-s.y,d=dhyp(dx,dy),mv=s.v*dt;if(s.t.dead){s.done=true}else if(d<=mv){impact(s);s.done=true}else{s.x+=dx/d*mv;s.y+=dy/d*mv;if(s.sup&&Math.random()<0.85)mote(s.x,s.y,(Math.random()-.5)*0.35,(Math.random()-.5)*0.35,0.34,Math.random()<0.45?"#fff7cc":"#ffb83d",0.052);else if(s.el!=="plain"&&Math.random()<0.6)mote(s.x,s.y,(Math.random()-.5)*0.5,(Math.random()-.5)*0.5,0.3,s.col,0.045)}}
   G.shots=G.shots.filter(s=>!s.done);
+  stepFx(dt);
+}
+// Fim de cada passo: some com os mortos e anda os efeitos (textos, arcos, partículas, tremor).
+// Também roda sozinho com o campo congelado do tutorial (G.tutFreeze), para os efeitos não pararem no ar.
+function stepFx(dt){
   G.enemies=G.enemies.filter(e=>!e.dead);
   for(const f of G.floats){f.t-=dt;f.y-=dt*0.7}G.floats=G.floats.filter(f=>f.t>0);
   for(const a of G.arcs)a.t-=dt;G.arcs=G.arcs.filter(a=>a.t>0);

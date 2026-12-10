@@ -166,7 +166,7 @@ $("bSpell").onclick=()=>{if(!G||G.over)return;const A=ARCH[archK()]||ARCH.F;
   if(G.noArch){sfx("no");toast("Arquiteto bloqueado","Regra especial deste desafio.");return}
   if(G.mana<100){sfx("no");toast(A.sk+" carregando","Abates enchem o anel.");return}
   if(!A.aim){act({t:"arch",x:0,y:0});tick();return}
-  G.aim=!G.aim;if(G.aim)toast("Toque no campo",A.sk+": escolha onde usar.");tick()};
+  G.aim=!G.aim;if(G.aim&&!(G.ph&&G.ph.mode==="tutorial"))toast("Toque no campo",A.sk+": escolha onde usar.");tick()}; // no tutorial o balão já explica
 // Ícone, nome e cor do botão conforme o Arquiteto da partida (ícone img/ui/ico_arch_<k>.png; sem ele, o emoji)
 function archHudCol(){const A=ARCH[archK()];return A?A.col:"#ff8a3c"}
 function archHudSync(sp){

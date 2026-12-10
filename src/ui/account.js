@@ -279,5 +279,10 @@ $("tmPlay").onclick=()=>{
 };
 $("cfgReplayTut").onclick=()=>{$("cfg").classList.remove("on");sfx("summon");startTutorial()};
 $("tutSkip").onclick=()=>{if(window.TUT)window.TUT.skip()};
-$("tutEndOk").onclick=()=>{$("tutEnd").classList.remove("on");goHome()};
+$("tutEndOk").onclick=()=>{
+  $("tutEnd").classList.remove("on");
+  const ch=tutEndChest;tutEndChest=false;
+  goHome();
+  if(ch&&P.chests&&P.chests.m>0)openChest("m"); // fim do tutorial: o baú de recompensa abre na hora
+};
 

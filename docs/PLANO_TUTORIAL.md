@@ -1,6 +1,6 @@
 # Plano — Tutorial e guias da conta nova (10/12/2026)
 
-**Estado:** Etapa 1 feita (10/12/2026, branch `capacitor`): `src/services/coach.js`, alvos corrigidos em `src/ui/tutorial-setup.js`, Linhagens visíveis na preparação, faixa do Deus sem corte e `tools/verify/tutorial.js` OK em 5 tamanhos de tela. Próxima: Etapa 2.
+**Estado:** Etapa 1 feita (10/12/2026, branch `capacitor`): `src/services/coach.js`, alvos corrigidos em `src/ui/tutorial-setup.js`, Linhagens visíveis na preparação, faixa do Deus sem corte e `tools/verify/tutorial.js` OK em 5 tamanhos de tela. Etapa 2 feita (10/12/2026): batalha de 9 passos (8 + "Uma promessa"), campo congelado (`G.tutFreeze`) nos passos de leitura e mira, baú aberto no final, botão voltar do app. Próxima: Etapa 3 (save v12 + guias do menu).
 
 ## Contexto
 O tutorial atual é uma batalha roteirizada de 13 passos: `src/services/tutorial.js` tem os passos e `src/ui/tutorial-setup.js` prepara cada um e calcula os quadros. O CSS fica em `src/styles/base.css:633-636`.

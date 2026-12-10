@@ -24,6 +24,7 @@ $("grOk").onclick=()=>{
   $("godReveal").classList.remove("on","sil","burst","show");
   duckMusic(false);
   if(G&&!G.over&&!godRevPrevPause)G.paused=false;
+  if(window.TUT&&window.TUT.isActive())window.TUT.onAction("godShown"); // tutorial: segue para o passo final
 };
 function showRealmUnlock(entry,freeCards){
   const ov=$("schUnlock");if(!ov||!entry)return;
