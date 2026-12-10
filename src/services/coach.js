@@ -196,9 +196,13 @@
 
   // Voz do narrador (public/audio/tutorial/<id>.mp3, pacote Essencial). Respeita o som desligado e o volume
   // de efeitos; abaixa a música enquanto fala. Uma fala nova corta a anterior; a mesma fala não repete.
-  let voiceEl = null, voiceId = "", voiceDuck = false;
+  // Toca pelo Web Audio (mesma saída da música e dos efeitos: no app Android é o caminho garantido e pausa
+  // junto com o app). Sem AudioContext rodando, ou se o arquivo não decodificar, cai no <audio> comum.
+  let voiceEl = null, voiceSrc = null, voiceId = "", voiceDuck = false, voiceSeq = 0;
   function voiceStop() {
-    if (voiceEl) { try { voiceEl.pause(); } catch (e) {} }
+    voiceSeq++; // invalida carregamentos e avisos atrasados da fala anterior
+    if (voiceSrc) { const s = voiceSrc; voiceSrc = null; try { s.onended = null; s.stop(); s.disconnect(); } catch (e) {} }
+    if (voiceEl) { const e = voiceEl; voiceEl = null; try { e.pause(); e.removeAttribute("src"); e.load(); } catch (x) {} }
     if (voiceDuck) {
       voiceDuck = false;
       // não devolve a música se um vídeo ou a tela do Deus estiver abaixando também
@@ -206,25 +210,52 @@
       if (!busy && typeof duckMusic === "function") try { duckMusic(false); } catch (e) {}
     }
   }
+  function voiceVol() {
+    let vol = 1;
+    try { if (typeof getCfg === "function") vol = Math.max(0, Math.min(1, Number(getCfg().sfxVol))); } catch (e) {}
+    return vol;
+  }
+  function voiceDuckOn() { if (typeof duckMusic === "function") try { duckMusic(true); voiceDuck = true; } catch (e) {} }
+  // AudioContext rodando (espera até 600 ms para ele acordar) ou null
+  function voiceCtx() {
+    const A = window.AUDIO, c = A && A.getContext && A.getContext();
+    if (!c || !A.getBus("master")) return Promise.resolve(null);
+    if (c.state === "running") return Promise.resolve(c);
+    return Promise.race([c.resume().catch(() => {}), new Promise(r => setTimeout(r, 600))]).then(() => c.state === "running" ? c : null);
+  }
+  function voiceElPlay(id, url, seq) {
+    const e = new Audio(); voiceEl = e; e.preload = "auto";
+    const fail = m => { if (seq !== voiceSeq) return; warnOnce("voz:" + id, "fala não tocou (" + id + "): " + m); voiceStop(); };
+    e.addEventListener("ended", () => { if (seq === voiceSeq) voiceStop(); });
+    e.addEventListener("error", () => fail("arquivo ausente ou ilegível"));
+    e.src = url; e.volume = Math.min(1, voiceVol() * 1.15);
+    voiceDuckOn();
+    const p = e.play(); if (p && p.catch) p.catch(x => fail(x));
+  }
   function voicePlay(id) {
     if (!id || id === voiceId) return;
     voiceStop();
     voiceId = id;
     try {
       if (typeof muted !== "undefined" && muted) return;
-      let vol = 1;
-      try { if (typeof getCfg === "function") vol = Math.max(0, Math.min(1, Number(getCfg().sfxVol))); } catch (e) {}
-      if (!(vol > 0)) return;
-      if (!voiceEl) {
-        voiceEl = new Audio(); voiceEl.preload = "auto";
-        voiceEl.addEventListener("ended", voiceStop);
-        voiceEl.addEventListener("error", () => { warnOnce("voz:" + voiceId, "fala ausente: " + voiceId); voiceStop(); });
-      }
-      voiceEl.src = "audio/tutorial/" + id + ".mp3";
-      voiceEl.volume = Math.min(1, vol * 1.15);
-      if (typeof duckMusic === "function") { try { duckMusic(true); voiceDuck = true; } catch (e) {} }
-      const p = voiceEl.play();
-      if (p && p.catch) p.catch(() => voiceStop());
+      if (!(voiceVol() > 0)) return;
+      const seq = voiceSeq, url = "audio/tutorial/" + id + ".mp3";
+      voiceCtx().then(c => {
+        if (seq !== voiceSeq) return;
+        if (!c) { voiceElPlay(id, url, seq); return; }
+        return fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject("HTTP " + r.status)).then(ab => c.decodeAudioData(ab)).then(buf => {
+          if (seq !== voiceSeq || (typeof muted !== "undefined" && muted)) return;
+          const s = c.createBufferSource(), g = c.createGain();
+          s.buffer = buf; g.gain.value = voiceVol() * 1.15;
+          s.connect(g); g.connect(window.AUDIO.getBus("master"));
+          s.onended = () => { if (seq === voiceSeq) voiceStop(); };
+          voiceSrc = s; voiceDuckOn(); s.start();
+        });
+      }).catch(e => {
+        if (seq !== voiceSeq) return;
+        warnOnce("vozwa:" + id, "fala pelo Web Audio falhou (" + id + "): " + e + "; usando <audio>");
+        voiceElPlay(id, url, seq);
+      });
     } catch (e) { warnOnce("voz", "erro na fala: " + e); }
   }
 

@@ -37,6 +37,7 @@
   let musicVol = 0.8;
   let sfxVol = 1.0;
   let duckFactor = 1.0;
+  let duckHold = 1.0; // nível pedido por duck(); o duckPulse volta para ele, não para 1
   let duckTimer = 0;
 
   let canPlayM4A = true;
@@ -415,15 +416,15 @@
     },
     duck(on, level) {
       clearTimeout(duckTimer);
-      duckFactor = on ? (level != null ? level : 0.18) : 1.0;
+      duckFactor = duckHold = on ? (level != null ? level : 0.18) : 1.0;
       applyVolumes();
     },
     duckPulse(ms, level) {
       clearTimeout(duckTimer);
-      duckFactor = level != null ? level : 0.25;
+      duckFactor = Math.min(duckHold, level != null ? level : 0.25);
       applyVolumes();
       duckTimer = setTimeout(() => {
-        duckFactor = 1.0;
+        duckFactor = duckHold;
         applyVolumes();
       }, ms || 900);
     },

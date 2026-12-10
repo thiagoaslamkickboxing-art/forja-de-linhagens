@@ -147,7 +147,8 @@ async function runSize(browser, w, h, report) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+  // som sem toque prévio, como no WebView do app (?tutorial=1 abre direto na 1ª fala)
+  const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'], ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}) });
   const report = [];
   for (const [w, h] of SIZES) { console.log(`${w}x${h}`); report.push(await runSize(browser, w, h, report)); }
   await browser.close();
