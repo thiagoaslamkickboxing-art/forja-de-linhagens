@@ -34,10 +34,10 @@
       text: "Escolas diferentes criam linhagens novas. Iguais nunca caem de raridade. Arraste um herói sobre outro do mesmo nível." },
     { id: 6, title: "Linhagens", action: "ack", target: "#linBar", voice: "fala_06", pose: "sorri",
       text: "Heróis da mesma linhagem ficam mais fortes juntos. Com 2, 3 ou 4 em campo, o bônus cresce." },
-    { id: 7, title: "Seu Arquiteto", action: "meteor", target: "#bSpell", pose: "aponta",
-      text: "Abater inimigos enche a minha carga. Ela já está cheia: toque no botão do Meteoro.",
-      aimTitle: "Escolha o alvo", aimTarget: "enemies",
-      aimText: "Agora toque nos inimigos marcados para o Meteoro cair sobre eles." },
+    { id: 7, title: "Seu Arquiteto", action: "meteor", target: "#bSpell", voice: "tut_meteoro", pose: "aponta",
+      text: "Abater inimigos enche a minha carga. Use o Meteoro: a carga já está cheia.",
+      aimTitle: "Escolha o alvo", aimTarget: "enemies", aimVoice: "tut_mira",
+      aimText: "Escolha onde o fogo cai: toque nos inimigos marcados." },
     { id: 8, title: "Prévia: Fusão Divina", action: "fuse5", target: "fuseGodA", target2: "fuseGodB", voice: "fala_07", pose: "surpreso",
       text: "Veja aonde a forja leva. Dois Nível 4 Lendários da dupla certa despertam um Deus: arraste um sobre o outro." },
     { id: 9, title: "Uma promessa", action: "final", target: "godUnit", voice: "fala_08", pose: "sorri",
@@ -89,7 +89,7 @@
       next: st.action === "ack" ? "Entendi ▸" : st.action === "final" ? "Continuar ▸" : null,
       onNext: () => { if (window.TUT) window.TUT.onAck(); },
       dots: { i: stepIdx, n: STEPS.length },
-      pose: st.pose, voice: st.voice
+      pose: st.pose, voice: aim && st.aimVoice ? st.aimVoice : st.voice
     });
   }
 
