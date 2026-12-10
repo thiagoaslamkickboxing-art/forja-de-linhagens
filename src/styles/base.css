@@ -630,13 +630,40 @@ body.title #titleMenu{display:flex;justify-content:space-between}
 #prepBar .btn{padding:4px 10px;font-size:12.5px;border-radius:99px}
 #tutSkip{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:118;display:none;padding:6px 11px;border-radius:99px;font-size:12px;background:rgba(14,24,21,.92);border:1px solid var(--gold);color:#ffe680}
 #tutSkip.on{display:block}
-#tutWrap{position:fixed;inset:0;z-index:115;display:none;pointer-events:none}
-#tutWrap.on{display:block}
-#tutWrap.dim{background:rgba(4,8,7,.58);pointer-events:auto}
-#tutSpot{position:fixed;border-radius:10px;border:2.5px solid #ffe680;box-shadow:0 0 0 9999px rgba(4,8,7,.46),0 0 22px #ffe680aa;pointer-events:none;transition:all .22s ease}
-#tutHand{position:fixed;font-size:28px;transform:translate(-50%,0);pointer-events:none;filter:drop-shadow(0 3px 6px #000c);animation:tutBob .9s ease-in-out infinite}
-@keyframes tutBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-9px)}}
-#tutBubble{position:fixed;left:50%;transform:translateX(-50%);width:min(350px,calc(100vw - 24px));padding:13px 15px;border-radius:12px;background:rgba(18,32,27,.96);border:1.5px solid var(--gold);box-shadow:0 10px 28px #000c;pointer-events:auto;display:flex;flex-direction:column;gap:8px;text-align:left}
-#tutTitle{font-family:var(--display);font-size:17px;color:var(--gold);line-height:1.1}
-#tutTxt{font-size:14px;color:var(--parch);line-height:1.35}
-#tutNext{align-self:flex-end;padding:6px 14px;font-size:13px}
+/* COACH (src/services/coach.js): destaque do tutorial e dos guias */
+#coach{position:fixed;inset:0;z-index:116;display:none;pointer-events:none}
+#coach.on{display:block}
+#coach.block{pointer-events:auto}
+#coach .coDim{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#coach .coShade{fill:rgba(4,8,7,.5);transition:fill .25s}
+#coach.block .coShade{fill:rgba(4,8,7,.66)}
+#coach .coPath{stroke:#ffe680;stroke-width:3;stroke-dasharray:2 9;opacity:.85}
+#coach .coRing{position:fixed;left:0;top:0;display:none;border-radius:12px;border:2.5px solid #ffe680;box-shadow:0 0 18px #ffd24acc,inset 0 0 12px #ffd24a55;pointer-events:none;animation:coPulse 1.4s ease-in-out infinite}
+#coach .coRing.two{border-style:dashed;animation-delay:.35s}
+@keyframes coPulse{0%,100%{box-shadow:0 0 10px #ffd24a88,inset 0 0 8px #ffd24a33}50%{box-shadow:0 0 26px #ffd24aee,inset 0 0 14px #ffd24a77}}
+#coach .coHand{position:fixed;left:0;top:0;display:none;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 6px #000c)}
+#coach .coHand.tap{animation:coTap 1s ease-in-out infinite}
+#coach .coHand.press{filter:drop-shadow(0 0 8px #ffe680) drop-shadow(0 3px 6px #000c)}
+@keyframes coTap{0%,100%{margin-top:0}50%{margin-top:-9px}}
+#coach .coBub{position:fixed;left:0;top:0;width:min(350px,calc(100vw - 20px));display:flex;gap:11px;align-items:flex-start;padding:12px 14px 12px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(30,44,37,.98),rgba(14,24,20,.98));border:1.5px solid var(--gold);box-shadow:0 0 0 1px #00000088,0 12px 30px #000d,inset 0 1px 0 #ffffff14;pointer-events:auto;text-align:left;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#coach .coBub.in{animation:coIn .26s ease-out}
+@keyframes coIn{from{opacity:0}to{opacity:1}}
+#coach .coArrow{position:absolute;display:none;width:14px;height:14px;background:rgba(22,34,29,.98);border:1.5px solid var(--gold);transform:translateX(-50%) rotate(45deg)}
+#coach .coArrow.up{display:block;top:-8.5px;border-right:none;border-bottom:none}
+#coach .coArrow.down{display:block;bottom:-8.5px;border-left:none;border-top:none;background:rgba(14,24,20,.98)}
+#coach .coPort{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#ff9a4c,#7a2a10 70%);border:2px solid #ffe680;box-shadow:0 0 12px #ff8a3c99}
+#coach .coPort span{font-size:24px;filter:drop-shadow(0 1px 2px #000)}
+#coach .coBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+#coach .coTitle{font-family:var(--display);font-size:16px;color:var(--gold);line-height:1.15}
+#coach .coTxt{font-size:15px;color:var(--parch);line-height:1.38}
+#coach .coFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:6px}
+#coach .coDots{display:flex;gap:5px}
+#coach .coDots i{width:7px;height:7px;border-radius:50%;background:#ffffff2a}
+#coach .coDots i.done{background:#c9a24a}
+#coach .coDots i.now{background:#ffe680;box-shadow:0 0 6px #ffe680}
+#coach .coNext{padding:6px 14px;font-size:13px;margin-left:auto}
+#coach .coNext[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#coach .coRing,#coach .coHand.tap{animation:none}#coach .coBub{transition:none}}
+body.fx-low #coach .coRing,body.fx-low #coach .coHand.tap{animation:none}
+/* Linhagens visíveis também na preparação (antes ficavam embaixo da faixa "Preparação") */
+#prepBar.on~#linBar{top:46px}

@@ -26,7 +26,7 @@
     {
       id: 3, title: "3/13 · Preparação",
       text: "Entre as ondas você pode reorganizar o exército. Arraste este herói para a frente.",
-      action: "move", target: "moveFront"
+      action: "move", target: "moveUnit", target2: "moveFront"
     },
     {
       id: 4, title: "4/13 · Iniciar Onda",
@@ -36,7 +36,7 @@
     {
       id: 5, title: "5/13 · Fusão Nível 2",
       text: "Arraste um herói sobre outro do MESMO nível para fundir. Escolas diferentes criam linhagens novas!",
-      action: "fuse2", target: "fusePair2"
+      action: "fuse2", target: "fuseA2", target2: "fuseB2"
     },
     {
       id: 6, title: "6/13 · Raridade",
@@ -66,12 +66,12 @@
     {
       id: 11, title: "11/13 · Fusões 3 e 4",
       text: "Funda dois Nível 2 para criar um Nível 3, e dois Nível 3 para um Nível 4 — a força cresce a cada geração!",
-      action: "fuse4", target: "fuseHigh"
+      action: "fuse4", target: "fuseHighA", target2: "fuseHighB"
     },
     {
       id: 12, title: "12/13 · Fusão Divina",
       text: "Arraste os dois Nível 4 Lendários um sobre o outro para despertar um DEUS!",
-      action: "fuse5", target: "fuseGod"
+      action: "fuse5", target: "fuseGodA", target2: "fuseGodB"
     },
     {
       id: 13, title: "13/13 · O Despertar",
@@ -103,55 +103,34 @@
     };
   }
 
-  function positionHighlight(target) {
-    const spot = $("tutSpot"), hand = $("tutHand"), bubble = $("tutBubble");
-    if (!spot || !hand || !bubble) return;
-    let rect = null;
-    if (typeof target === "string" && target.startsWith("#")) {
-      const el = document.querySelector(target);
-      if (el && el.offsetWidth > 0) rect = el.getBoundingClientRect();
-    } else if (api && api.getRect) {
-      rect = api.getRect(target);
-    }
-    if (rect && rect.width > 0 && rect.height > 0) {
-      const pad = 6;
-      spot.hidden = false;
-      spot.style.left = Math.max(4, rect.left - pad) + "px";
-      spot.style.top = Math.max(4, rect.top - pad) + "px";
-      spot.style.width = (rect.width + pad * 2) + "px";
-      spot.style.height = (rect.height + pad * 2) + "px";
-      hand.hidden = false;
-      hand.style.left = Math.min(window.innerWidth - 36, rect.left + rect.width * 0.5) + "px";
-      hand.style.top = Math.min(window.innerHeight - 40, rect.top + rect.height + 6) + "px";
-      // Posiciona balão longe do alvo (em cima se alvo embaixo, embaixo se alvo em cima)
-      const inBottom = rect.top > window.innerHeight * 0.52;
-      bubble.style.top = inBottom ? "max(64px, 12vh)" : "auto";
-      bubble.style.bottom = inBottom ? "auto" : "max(106px, 16vh)";
-    } else {
-      spot.hidden = true;
-      hand.hidden = true;
-      bubble.style.top = "max(68px, 13vh)";
-      bubble.style.bottom = "auto";
-    }
+  // Alvo do COACH: "#seletor" (elemento do HUD) ou nome de área do campo (tutorial-setup.js → getRect)
+  function tgt(t) {
+    if (!t) return null;
+    if (t.startsWith("#")) return t;
+    return () => (api && api.getRect ? api.getRect(t) : null);
   }
 
   function renderStep() {
     if (!active) return;
-    const ov = $("tutWrap");
-    if (!ov) return;
     const st = STEPS[stepIdx];
     if (!st) { finishTutorial(false); return; }
-    ov.classList.add("on");
-    $("tutTitle").textContent = st.title;
-    $("tutTxt").textContent = st.text;
-    const nextBtn = $("tutNext");
-    const isAck = st.action === "ack";
-    nextBtn.hidden = !isAck;
-    nextBtn.textContent = "Entendi ▸";
-    // Escurece o fundo apenas nos passos explicativos; nos passos de ação deixa livre para arrastar/tocar
-    ov.classList.toggle("dim", isAck);
-    positionHighlight(st.target);
+    if (!window.COACH) return;
+    const isAck = st.action === "ack" || st.action === "final";
+    const drag = !!st.target2;
+    // Título sem o "n/13": o progresso vai nos pontos do balão
+    const title = String(st.title).replace(/^\d+\/\d+\s*·\s*/, "");
+    window.COACH.show({
+      title, text: st.text,
+      target: tgt(st.target), target2: tgt(st.target2),
+      gesture: isAck ? "none" : drag ? "drag" : "tap",
+      block: isAck,
+      next: st.action === "ack" ? "Entendi ▸" : null,
+      onNext: () => { if (window.TUT) window.TUT.onAck(); },
+      dots: { i: stepIdx, n: STEPS.length }
+    });
   }
+
+  function hideCoach() { if (window.COACH) window.COACH.hide(); }
 
   function setupStep(idx) {
     stepIdx = idx;
@@ -176,8 +155,7 @@
     if (!active) return;
     active = false;
     clearTimeout(waitTimer);
-    const ov = $("tutWrap");
-    if (ov) ov.classList.remove("on", "dim");
+    hideCoach();
     if (api) api.onComplete(skipped);
   }
 
@@ -202,8 +180,7 @@
     stop() {
       active = false;
       clearTimeout(waitTimer);
-      const ov = $("tutWrap");
-      if (ov) ov.classList.remove("on", "dim");
+      hideCoach();
     },
     skip() {
       finishTutorial(true);
@@ -223,7 +200,7 @@
         setTimeout(advance, 220);
       } else if (ev === "wave" && st.action === "wave") {
         // Espera a onda 1 terminar (ou 3.5 s) para ensinar fusão
-        $("tutWrap").classList.remove("on");
+        hideCoach();
         waitTimer = setTimeout(() => { if (active && STEPS[stepIdx].id === 4) advance(); }, 4200);
       } else if (ev === "waveClear" && st.id === 4) {
         clearTimeout(waitTimer);
@@ -248,8 +225,6 @@
         }, 4200);
       }
     },
-    reposition() {
-      if (active && STEPS[stepIdx]) positionHighlight(STEPS[stepIdx].target);
-    }
+    reposition() {} // o COACH já reposiciona a cada quadro
   };
 })();

@@ -195,7 +195,7 @@ function draw(){
   }
   if(G.supDim>0){ctx.fillStyle=`rgba(6,4,14,${0.58*(G.supDim/0.30)})`;ctx.fillRect(-10,-10,W+20,H+20)}
   if(G.aim){ctx.strokeStyle=`rgb(255 138 60 / ${0.5+0.3*Math.sin(now*6)})`;ctx.lineWidth=4;ctx.strokeRect(2,2,W-4,H-4)}
-  if(G.banner){const b=G.banner,al=Math.max(0,Math.min(1,b.t*3,((b.max||1.3)-b.t)*6));ctx.globalAlpha=al;const fs=Math.min(W*0.11,fh*0.8);ctx.font=`700 ${fs}px "Grenze Gotisch",serif`;ctx.textAlign="center";ctx.lineWidth=6;ctx.strokeStyle="#000c";const by=eH*0.45;ctx.strokeText(b.txt,W/2,by);ctx.fillStyle=b.col;ctx.fillText(b.txt,W/2,by);ctx.globalAlpha=1}
+  if(G.banner){const b=G.banner,al=Math.max(0,Math.min(1,b.t*3,((b.max||1.3)-b.t)*6));ctx.globalAlpha=al;let fs=Math.min(W*0.11,fh*0.8);ctx.font=`700 ${fs}px "Grenze Gotisch",serif`;const bw=ctx.measureText(b.txt).width;if(bw>W*0.9){fs*=W*0.9/bw;ctx.font=`700 ${fs}px "Grenze Gotisch",serif`}ctx.textAlign="center";ctx.lineWidth=6;ctx.strokeStyle="#000c";const by=eH*0.45;ctx.strokeText(b.txt,W/2,by);ctx.fillStyle=b.col;ctx.fillText(b.txt,W/2,by);ctx.globalAlpha=1}
   if(G.archSpeech){
     const sp=G.archSpeech,el=(performance.now()-(sp.t0||0))/1000,dur=2.4;
     if(el>=dur)G.archSpeech=null;

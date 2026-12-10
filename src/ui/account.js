@@ -278,7 +278,6 @@ $("tmPlay").onclick=()=>{
   goHome();
 };
 $("cfgReplayTut").onclick=()=>{$("cfg").classList.remove("on");sfx("summon");startTutorial()};
-$("tutNext").onclick=()=>{if(window.TUT)window.TUT.onAck()};
 $("tutSkip").onclick=()=>{if(window.TUT)window.TUT.skip()};
 $("tutEndOk").onclick=()=>{$("tutEnd").classList.remove("on");goHome()};
 

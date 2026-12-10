@@ -1,0 +1,207 @@
+// Forja de Linhagens — motor de destaque do tutorial e dos guias (COACH).
+// Só interface: não lê nem muda P/G. Quem chama diz o alvo; o COACH recorta o fundo, aponta e explica.
+//   COACH.show({title,text,target,target2,gesture,block,next,onNext,dots,pose})
+//     target/target2: "#seletor" | ()=>Element | ()=>{left,top,width,height}  (target2 = destino do arrasto)
+//     gesture: "tap" | "drag" | "none"   block: true = só o botão do balão recebe toque
+//     next: texto do botão (null = sem botão, o passo avança pela ação do jogador)
+//   COACH.hide()  COACH.isOn()
+// A posição é recalculada a cada quadro enquanto o destaque está visível (tela girada, barra do navegador,
+// herói que se move...). Se o alvo some por mais de ~1 s, o balão fica no centro sem recorte e avisa uma vez.
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const PAD = 6, GAP = 12, TOP_RESERVE = 44;
+  let el = null, cur = null, raf = 0, shown = null, lostFrames = 0, warned = {}, dragT0 = 0, onNextCb = null;
+
+  function warnOnce(k, msg) { if (warned[k]) return; warned[k] = 1; try { console.warn("[coach] " + msg); } catch (e) {} }
+  function reduced() {
+    try {
+      if (document.body.classList.contains("fx-low")) return true;
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (e) { return false; }
+  }
+
+  function build() {
+    if (el) return el;
+    const root = document.createElement("div");
+    root.id = "coach"; root.setAttribute("aria-live", "polite");
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "coDim"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = '<defs><mask id="coMask" maskUnits="userSpaceOnUse"><rect class="coFull" x="0" y="0" width="100%" height="100%" fill="#fff"/>' +
+      '<rect class="coH1" rx="12" fill="#000"/><rect class="coH2" rx="12" fill="#000"/></mask></defs>' +
+      '<rect class="coShade" x="0" y="0" width="100%" height="100%" mask="url(#coMask)"/>' +
+      '<line class="coPath" stroke-linecap="round"/>';
+    const r1 = document.createElement("div"); r1.className = "coRing";
+    const r2 = document.createElement("div"); r2.className = "coRing two";
+    const hand = document.createElement("div"); hand.className = "coHand"; hand.textContent = "👆";
+    const bub = document.createElement("div"); bub.className = "coBub";
+    bub.innerHTML = '<div class="coArrow"></div><div class="coPort" aria-hidden="true"><span>☄</span></div>' +
+      '<div class="coBody"><div class="coTitle"></div><div class="coTxt"></div>' +
+      '<div class="coFoot"><div class="coDots"></div><button type="button" class="btn go coNext">Entendi ▸</button></div></div>';
+    root.append(svg, r1, r2, hand, bub);
+    document.body.appendChild(root);
+    const q = s => root.querySelector(s);
+    el = { root, svg, r1, r2, hand, bub, h1: q(".coH1"), h2: q(".coH2"), path: q(".coPath"), arrow: q(".coArrow"),
+      title: q(".coTitle"), txt: q(".coTxt"), dots: q(".coDots"), next: q(".coNext") };
+    el.next.addEventListener("click", ev => {
+      ev.stopPropagation();
+      const cb = onNextCb; if (cb) { try { cb(); } catch (e) { warnOnce("next", "erro no botão: " + e); } }
+    });
+    // Toque fora do balão em passo bloqueado: não deixa passar para o jogo
+    root.addEventListener("pointerdown", ev => { if (cur && cur.block && !el.bub.contains(ev.target)) ev.stopPropagation(); }, true);
+    return el;
+  }
+
+  // Margens seguras (entalhe, barra de status, barra de gestos)
+  let safe = { t: 0, r: 0, b: 0, l: 0 }, safeAt = 0;
+  function readSafe() {
+    const now = performance.now(); if (now - safeAt < 1000) return safe; safeAt = now;
+    try {
+      const p = document.createElement("div");
+      p.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+      document.body.appendChild(p);
+      const cs = getComputedStyle(p);
+      safe = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+      p.remove();
+    } catch (e) {}
+    return safe;
+  }
+
+  function resolve(t) {
+    if (!t) return null;
+    let v = null;
+    try {
+      if (typeof t === "string") v = document.querySelector(t);
+      else if (typeof t === "function") v = t();
+      else v = t;
+    } catch (e) { warnOnce("res", "alvo com erro: " + e); return null; }
+    if (!v) return null;
+    if (v.getBoundingClientRect) {
+      if (!v.isConnected || v.offsetParent === null && getComputedStyle(v).position !== "fixed") return null;
+      const r = v.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 ? { left: r.left, top: r.top, width: r.width, height: r.height } : null;
+    }
+    return (v.width > 0 && v.height > 0) ? v : null;
+  }
+
+  function padRect(r) { return { left: r.left - PAD, top: r.top - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 }; }
+  function lerpRect(a, b, k) {
+    if (!a) return { ...b };
+    return { left: a.left + (b.left - a.left) * k, top: a.top + (b.top - a.top) * k, width: a.width + (b.width - a.width) * k, height: a.height + (b.height - a.height) * k };
+  }
+  function setRect(node, r) {
+    if (!r) { node.setAttribute("width", 0); node.setAttribute("height", 0); return; }
+    node.setAttribute("x", r.left); node.setAttribute("y", r.top); node.setAttribute("width", r.width); node.setAttribute("height", r.height);
+  }
+  function setBox(div, r) {
+    if (!r) { div.style.display = "none"; return; }
+    div.style.display = "block";
+    div.style.transform = "translate(" + r.left + "px," + r.top + "px)";
+    div.style.width = r.width + "px"; div.style.height = r.height + "px";
+  }
+  const cx = r => r.left + r.width / 2, cy = r => r.top + r.height / 2;
+
+  function placeBubble(r1, r2) {
+    const vw = window.innerWidth, vh = window.innerHeight, s = readSafe();
+    const b = el.bub, bw = b.offsetWidth, bh = b.offsetHeight;
+    const minT = s.t + TOP_RESERVE, maxB = vh - s.b - 8;
+    let left = Math.round((vw - bw) / 2), top, arrowDir = "";
+    if (!r1) {
+      top = Math.max(minT, Math.round(vh * 0.3 - bh / 2));
+    } else {
+      // área ocupada pelos alvos (com o espaço da mão abaixo do alvo)
+      let t0 = r1.top, t1 = r1.top + r1.height;
+      if (r2) { t0 = Math.min(t0, r2.top); t1 = Math.max(t1, r2.top + r2.height); }
+      const handRoom = 40;
+      const spaceAbove = t0 - minT, spaceBelow = maxB - (t1 + handRoom);
+      if (spaceBelow >= bh + GAP || spaceBelow >= spaceAbove) {
+        top = Math.min(maxB - bh, t1 + handRoom + GAP); arrowDir = "up";
+        if (top < t1) top = Math.max(minT, maxB - bh), arrowDir = "";
+      } else {
+        top = Math.max(minT, t0 - GAP - bh); arrowDir = "down";
+        if (top + bh > t0) top = minT, arrowDir = "";
+      }
+    }
+    left = Math.max(s.l + 8, Math.min(vw - s.r - 8 - bw, left));
+    b.style.transform = "translate(" + left + "px," + Math.round(top) + "px)";
+    // setinha aponta para o centro do alvo principal
+    if (arrowDir && r1) {
+      const ax = Math.max(22, Math.min(bw - 22, cx(r1) - left));
+      el.arrow.className = "coArrow " + arrowDir;
+      el.arrow.style.left = ax + "px";
+    } else el.arrow.className = "coArrow";
+  }
+
+  function placeHand(r1, r2, t) {
+    const h = el.hand, g = cur.gesture || "none";
+    if (!r1 || g === "none") { h.style.display = "none"; el.path.style.display = "none"; return; }
+    h.style.display = "block";
+    if (g === "drag" && r2) {
+      const ax = cx(r1), ay = cy(r1), bx = cx(r2), by = cy(r2);
+      el.path.style.display = "";
+      el.path.setAttribute("x1", ax); el.path.setAttribute("y1", ay); el.path.setAttribute("x2", bx); el.path.setAttribute("y2", by);
+      let k = 0.15;
+      if (!reduced()) { const p = ((t - dragT0) / 1700) % 1; k = p < 0.15 ? 0 : p > 0.8 ? 1 : (p - 0.15) / 0.65; k = k * k * (3 - 2 * k); }
+      h.style.transform = "translate(" + (ax + (bx - ax) * k - 10) + "px," + (ay + (by - ay) * k + 4) + "px)";
+      h.classList.toggle("press", k > 0 && k < 1);
+      h.classList.remove("tap");
+    } else {
+      el.path.style.display = "none";
+      // mão no canto inferior direito do alvo: aponta sem cobrir o texto do botão
+      const vw = window.innerWidth, vh = window.innerHeight;
+      let x = r1.left + r1.width * 0.78, y = r1.top + r1.height * 0.62;
+      x = Math.min(vw - 34, Math.max(4, x)); y = Math.min(vh - 40, Math.max(4, y));
+      h.style.transform = "translate(" + x + "px," + y + "px)";
+      h.classList.add("tap"); h.classList.remove("press");
+    }
+  }
+
+  function frame(t) {
+    raf = 0;
+    if (!cur || !el) return;
+    try {
+      const a = resolve(cur.target), b = resolve(cur.target2);
+      if (cur.target && !a) { lostFrames++; if (lostFrames === 60) warnOnce("lost:" + String(cur.title), "alvo não encontrado: " + (cur.title || "")); }
+      else lostFrames = 0;
+      const ta = a ? padRect(a) : null, tb = (a && b) ? padRect(b) : null;
+      const k = reduced() ? 1 : 0.35;
+      // mantém o último retângulo por até ~1 s se o alvo piscar (animação, troca de quadro)
+      if (ta) shown.a = lerpRect(shown.a, ta, k); else if (lostFrames > 60) shown.a = null;
+      if (tb) shown.b = lerpRect(shown.b, tb, k); else if (!ta || lostFrames > 60) shown.b = null;
+      setRect(el.h1, shown.a); setRect(el.h2, shown.b);
+      setBox(el.r1, shown.a); setBox(el.r2, shown.b);
+      placeHand(shown.a, shown.b, t);
+      placeBubble(shown.a, shown.b);
+    } catch (e) { warnOnce("frame", "erro ao posicionar: " + e); }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function show(step) {
+    build();
+    cur = step || {};
+    shown = { a: null, b: null }; lostFrames = 0; dragT0 = performance.now();
+    onNextCb = cur.onNext || null;
+    el.title.textContent = cur.title || "";
+    el.title.hidden = !cur.title;
+    el.txt.textContent = cur.text || "";
+    el.next.hidden = !cur.next;
+    if (cur.next) el.next.textContent = cur.next;
+    el.dots.textContent = "";
+    if (cur.dots && cur.dots.n > 1) for (let i = 0; i < cur.dots.n; i++) {
+      const d = document.createElement("i"); if (i < cur.dots.i) d.className = "done"; else if (i === cur.dots.i) d.className = "now"; el.dots.appendChild(d);
+    }
+    el.root.classList.toggle("block", !!cur.block);
+    el.root.classList.toggle("free", !cur.block);
+    el.root.classList.add("on");
+    el.bub.classList.remove("in"); void el.bub.offsetWidth; el.bub.classList.add("in");
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+
+  function hide() {
+    cur = null; onNextCb = null;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (el) el.root.classList.remove("on", "block", "free");
+  }
+
+  window.COACH = { show, hide, isOn: () => !!cur };
+})();

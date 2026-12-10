@@ -13,40 +13,40 @@ function startTutorial(){
     const cr=cv.getBoundingClientRect(),[cx,cy]=cellC(col,r);
     return{left:cr.left+cx-cw*0.5,top:cr.top+cy-fh*0.5,width:cw,height:fh};
   };
+  // Só heróis de verdade (sem lacaio) que não estão sendo arrastados agora
+  const heroes=f=>G?G.units.filter(x=>!x.minion&&C[x.cls]&&f(x)):[];
+  const unitRect=u=>u?cellRect(u.col,u.r):null;
+  // Par para fundir: os dois primeiros do mesmo nível (prefere o maior nível pedido)
+  const pairOf=tiers=>{for(const t of tiers){const l=heroes(x=>C[x.cls].tier===t);if(l.length>=2)return l}return heroes(x=>tiers.includes(C[x.cls].tier))};
   const bridge={
     getRect(kind){
+      if(!G)return null;
       const cr=cv.getBoundingClientRect();
-      if(kind==="lanes")return{left:cr.left+W*0.12,top:cr.top+eH*0.12,width:W*0.76,height:eH*0.52};
-      if(kind==="board")return{left:cr.left+W*0.08,top:cr.top+eH,width:W*0.84,height:FROWS*fh};
+      // Campo: do topo da trilha até a fileira da frente; tabuleiro: as 3 fileiras, largura toda
+      if(kind==="lanes")return{left:cr.left+4,top:cr.top+eH*0.06,width:W-8,height:eH*0.9};
+      if(kind==="board")return{left:cr.left+2,top:cr.top+eH,width:W-4,height:FROWS*fh};
+      if(kind==="moveUnit"){
+        const u=heroes(x=>x.r===2)[0]||heroes(()=>true)[0];
+        return unitRect(u);
+      }
       if(kind==="moveFront"){
-        const u=G.units.find(x=>!x.minion&&x.r===2)||G.units.find(x=>!x.minion);
+        const u=heroes(x=>x.r===2)[0]||heroes(()=>true)[0];
         return u?cellRect(u.col,0):cellRect(2,0);
       }
-      if(kind==="fusePair2"){
-        const u=G.units.find(x=>!x.minion&&C[x.cls].tier===1);
-        return u?cellRect(u.col,u.r):cellRect(1,1);
-      }
-      if(kind==="fusedUnit"){
-        const u=G.units.find(x=>!x.minion&&C[x.cls].tier>=2);
-        return u?cellRect(u.col,u.r):cellRect(2,1);
-      }
-      if(kind==="fuseHigh"){
-        const u=G.units.find(x=>!x.minion&&(C[x.cls].tier===2||C[x.cls].tier===3));
-        return u?cellRect(u.col,u.r):cellRect(1,1);
-      }
-      if(kind==="fuseGod"){
-        const u=G.units.find(x=>!x.minion&&C[x.cls].tier===4);
-        return u?cellRect(u.col,u.r):cellRect(1,1);
-      }
+      if(kind==="fuseA2"||kind==="fuseB2"){const l=pairOf([1]);return unitRect(l[kind==="fuseA2"?0:1])}
+      if(kind==="fusedUnit")return unitRect(heroes(x=>C[x.cls].tier>=2)[0]);
+      if(kind==="fuseHighA"||kind==="fuseHighB"){const l=pairOf([3,2]);return unitRect(l[kind==="fuseHighA"?0:1])}
+      if(kind==="fuseGodA"||kind==="fuseGodB"){const l=pairOf([4]);return unitRect(l[kind==="fuseGodA"?0:1])}
       return null;
     },
     prepareStep(stepId){
       if(!G)return;
+      // Passos de toque no HUD: fecha a ficha de herói que tenha ficado aberta por cima do campo
+      if(stepId===2||stepId===4||stepId===10){sel=null;placeTip()}
       if(stepId===2){G.gold=Math.max(G.gold,cost()+20);ui()}
       else if(stepId===3){
-        // Seleciona o herói da linha de trás para mostrar alcance no tabuleiro
-        const u=G.units.find(x=>!x.minion&&x.r===2)||G.units[G.units.length-1];
-        if(u){sel=u;selAutoHide=0;placeTip()}
+        // A ficha do herói não abre: ela cobria a casa de destino do arrasto
+        sel=null;placeTip();
       }else if(stepId===5){
         G.inWave=false;G.enemies=[];G.queue=[];
         if(G.units.filter(x=>!x.minion&&C[x.cls].tier===1).length<2){
