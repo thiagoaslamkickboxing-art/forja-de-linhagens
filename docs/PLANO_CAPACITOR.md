@@ -165,6 +165,22 @@ O bot e a simulação não rodam dentro do app. A lógica de batalha é a mesma 
 
 **Comparado com a opção A:** a D não perde nada de qualidade nas artes e deixa o APK bem menor, mas exige código nativo (o interceptador) e o salvamento em arquivo. A compressão com paleta (A) pode vir depois, só se o tamanho apertar.
 
+## 7d. Estado da execução (09/12/2026, branch `capacitor`)
+
+**Feito, com os commits `f52e837` e `9a072a3`:**
+- Opção D implementada: `android/.../ForjaWebViewClient.java` e `MainActivity.java`; modo app em `build/gen-assets.mjs`; `asset-manager.js` usa o disco do app.
+- Firebase em `public/vendor/firebase/13.4.0/`. Login Google nativo em `firebase-cloud.js`, pela ponte `Capacitor.nativePromise`.
+- `src/services/native-app.js`: botão voltar e pausa em segundo plano. Retrato travado no `AndroidManifest.xml`.
+- **Validação do site:** comparado direto com a `main` (`backup-pre-capacitor`), o bot deu partidas idênticas, snapshot e save sem diferença e 18 de 19 telas iguais (a de resumo, animada, variou 731 px).
+- **Atenção:** a linha de base em `tools/baseline/out/` está desatualizada. A própria `main` já dá "DIFERENTE" contra ela (dados de heróis e telas novas). Precisa ser regenerada.
+
+**Falta para testar no celular:**
+1. Android Studio instalado (pelo Thiago).
+2. Login Google: cadastrar o app Android no Firebase com a impressão SHA-1 da chave de depuração e colocar o `google-services.json` em `android/app/`. Sem isso, o convidado funciona e o login Google falha.
+3. Ícone e splash ainda são os padrões do Capacitor.
+
+**Etapa 4 (loja): adiada a pedido do Thiago.** Os códigos de dev continuam no app de teste.
+
 ## 8. Estimativa (hipótese, não medida)
 
 Para você mais IA, com o Android Studio instalado:
