@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "608111862352",
+    "project_id": "forja-de-linhagens",
+    "storage_bucket": "forja-de-linhagens.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:608111862352:android:c40a21abe368f7b424a755",
+        "android_client_info": {
+          "package_name": "com.forjadelinhagens.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "608111862352-lsu7enas0fsc90dl0dgmjo5mf6bvo57a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.forjadelinhagens.app",
+            "certificate_hash": "6c7f03da34c2e584466fc6bc1e09b28b36eb47f6"
+          }
+        },
+        {
+          "client_id": "608111862352-bcmn2vjbh2oosm7gs65epn8eko9sn5t4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_H0-E02hM-G6uaF4zyRdmov5rTjR4hlM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "608111862352-bcmn2vjbh2oosm7gs65epn8eko9sn5t4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
