@@ -21,7 +21,7 @@ function fusionOf(a,b){
   const resId=pair?(typeof pair==="string"?pair:(pair[fam]||pair.di||pair.fr)):null;
   if(!resId)return{err:"Escolas incompatíveis",errKind:"school",why:"Essas escolas não formam fusão."};
   if(plvl()<FUSE_LV[nt]&&!(G&&G.ph&&G.ph.allowFuse&&nt<=G.ph.allowFuse)){
-    return{err:"Fusão bloqueada",errKind:"level",needTier:nt,needLv:FUSE_LV[nt],why:"Fusão de Nível "+nt+" libera no nível "+FUSE_LV[nt]+" da conta"};
+    return{err:"Fusão bloqueada",errKind:"level",needTier:nt,needLv:FUSE_LV[nt],why:"Fusão de Nível "+nt+" libera no nível "+FUSE_LV[nt]+" da conta. Suba de nível jogando."};
   }
   const sum=(RAR_V[ra]||1)+(RAR_V[rb]||1);
   const probs=fusionProbs(ra,rb);

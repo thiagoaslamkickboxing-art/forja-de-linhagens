@@ -4,7 +4,7 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
 
 ## Sobre o projeto
 - Jogo PWA em HTML/CSS/JS **sem framework**, organizado em `src/` e empacotado pelo **Vite**. O `index.html` só tem o HTML.
-- O código do jogo **não usa ES modules**. São 57 arquivos `.js` comuns que compartilham ~450 globais (`P`, `G`, tabelas, funções). O plugin `build/forja-classic.mjs` concatena esses arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido. Uma tabela ou função usada no carregamento precisa vir num arquivo **anterior** da lista. Não converter para `import/export` sem um plano aprovado: o bot (`tools/bot/bot.js`) troca funções globais via `eval`.
+- O código do jogo **não usa ES modules**. São 88 arquivos `.js` comuns que compartilham ~450 globais (`P`, `G`, tabelas, funções). O plugin `build/forja-classic.mjs` concatena esses arquivos **na ordem de `src/game.order.json`** num único `<script>` clássico, com a mesma semântica do antigo `<script>` embutido. Uma tabela ou função usada no carregamento precisa vir num arquivo **anterior** da lista. Não converter para `import/export` sem um plano aprovado: o bot (`tools/bot/bot.js`) troca funções globais via `eval`.
 - Mapa dos sistemas: GDD §11. Resumo:
   - `src/core/`: estado, save, laço e boot.
   - `src/data/`: tabelas editáveis.
@@ -32,6 +32,7 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
 3. **Uma ferramenta por vez:** pergunte se o Antigravity está com alguma tarefa aberta antes de editar; edições simultâneas se sobrescrevem.
 4. **Arquivo novo de código:** inclua-o em `src/game.order.json` na posição certa (depois de tudo de que ele precisa no carregamento).
 5. **Validar:** `npm run build` (falha se faltar algo) e `node --check` no arquivo editado. Depois, um teste headless: `node tools/verify/smoke.js <url> <pasta>` abre o jogo, joga uma fase, abre baú, Grimório, Configurações, Escalada e tutorial, e confere o console.
+   - Mexeu no tutorial, em guias ou em ids/telas do menu: rode também `node tools/verify/tutorial.js <url> <pasta>` e `node tools/verify/guides.js <url> <pasta>` (5 tamanhos de tela).
 6. **Balanceamento:** qualquer mudança em números de combate, inimigos, raridade ou economia passa pela simulação headless (bot, com `DET=1` para comparar antes/depois com as mesmas sementes) e reporta antes/depois. Metas no GDD (vitória por reino, Infinito ~14 ondas, níveis 4 dentro de ±15% da média). O `tools/econ-sim.js` lê `CHESTS` e `PITY_*` direto de `src/data/economy.js`; as recompensas de fase/calendário/missões ainda são cópia: se mudarem, atualize-o também.
 7. **Saves:** nunca mudar a estrutura de `P` sem migração e incremento de `SAVE_VER` (`src/data/realms.js`). A chave do localStorage é `forja-progresso-v2` (`src/core/state.js`). Não pode haver perda de progresso.
 8. **Robustez:** nenhum erro dentro de `tick`/`draw`/UI pode parar o laço do jogo; use fallback e `console.warn` uma única vez.
@@ -54,6 +55,7 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
   - `src/data/heroes.js`: `FUSION_SAME`, `FUSION_SUM`, `FUSION_PITY_MAX`, `RAR`.
   - `src/data/economy.js`: `CHESTS`, `PITY_FIRST/PITY_MAX`, `PREP_TIME`, `PREP_GOLD_PER_SEC`.
   - `src/data/realms.js`: `REALM_UNLOCK`.
+  - `src/data/guides.js`: `GUIDES` (guias do menu) e `BATTLE_TIPS` (dicas de batalha). Guia novo = uma linha nessa tabela; sistema que libera depois precisa de `old`, usado na migração do save.
   - `src/data/combat.js`: `REALM_MULT`, `BAL`, `HEAL_CAP_PER_SEC`, `ET` (inimigos), `AFF` (afixos), `PH_HP`.
   - `src/data/abilities.js`: `ABIL`, `LINEAGES`, `TRIG`, `TROLE`, `REACT_CFG`; Fase B: `STATUS_CFG` (Levitar/Fratura), `REACT_CFG2` (4 reações novas), `BARRIER_CFG` (Barreira de pedra).
   - `src/battle/abilities-b.js`: habilidades de Ar (W) e Terra (T), ligadas por campos em `ABIL` (`dodge`, `hpMul`, `everyN`/`nKind`, `barrierAll`, `gust`, `auraShield`...).

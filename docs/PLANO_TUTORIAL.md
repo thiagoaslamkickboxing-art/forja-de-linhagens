@@ -1,6 +1,6 @@
 # Plano — Tutorial e guias da conta nova (10/12/2026)
 
-**Estado:** Etapa 1 feita (10/12/2026, branch `capacitor`): `src/services/coach.js`, alvos corrigidos em `src/ui/tutorial-setup.js`, Linhagens visíveis na preparação, faixa do Deus sem corte e `tools/verify/tutorial.js` OK em 5 tamanhos de tela. Etapa 2 feita (10/12/2026): batalha de 9 passos (8 + "Uma promessa"), campo congelado (`G.tutFreeze`) nos passos de leitura e mira, baú aberto no final, botão voltar do app. Narrador adiantado da Etapa 5: retrato (4 poses) e falas 01–08 na batalha; falas 09–18 esperam os guias (Etapas 3 e 4; fala 16 "novas duplas de fusão" ainda não gravada). Próxima: Etapa 3 (save v12 + guias do menu).
+**Estado (10/12/2026, branch `capacitor`, sem push):** Etapas 1 a 4 feitas e o polimento da Etapa 5 também. Guias em `src/data/guides.js`, fila em `src/ui/guides.js`, teste em `tools/verify/guides.js`; descrição atual no GDD §9. Falta: teste no celular (lista no fim deste arquivo) e as falas `g1_prep`, 9 corrigida e 4 regravada. Diferenças do plano: G3 virou dois guias (evoluir e deck); aura e armadilha são uma dica só (a fala é única); a dica fica 6 s, não 4 (as falas passam de 4 s); o Modo Difícil abre no código ao vencer o chefe, e o guia aparece com 30★.
 
 ## Contexto
 O tutorial atual é uma batalha roteirizada de 13 passos: `src/services/tutorial.js` tem os passos e `src/ui/tutorial-setup.js` prepara cada um e calcula os quadros. O CSS fica em `src/styles/base.css:633-636`.
@@ -213,3 +213,15 @@ Objetivo: resolver os nºs 6–9 e 11. O jogador joga de verdade, e as explicaç
 - **Alvos que mudam com o redesenho:** os guias usam ids estáveis (`#altar`, `#hGrim`, `#hSeg`, `#dkArch`, `#rHard`, `#bSummon`, `#bSpell`). Se o Antigravity trocar um id, `tools/verify/tutorial.js` acusa.
 - **Retrato no Essencial:** 4 webp pequenos (estimativa a medir, < 300 KB). Conferir que não passam para o Completo, que no app só baixa depois do push.
 - **Prévia do Deus:** usa o vídeo do Deus do Sol. Se ele não estiver no APK (pacote Completo), o tutorial cai no fallback do `god-video.js`. Conferir no aparelho com o app recém-instalado.
+
+## Lista para o teste no celular (Etapa 5)
+Instalar o APK novo e criar uma conta nova (convidado).
+1. Jogar o tutorial até o fim com o som ligado: a voz sai, a música abaixa e volta.
+2. Abrir o Baú de Madeira e fechar: o guia "Nível da conta" aparece sozinho e leva até a fase 1.
+3. No meio de um passo: girar a tela, sair do app e voltar. O quadro continua no lugar certo.
+4. Botão voltar com um guia aberto: o guia fecha, o app não.
+5. "Pular" num guia: ele não volta na próxima entrada.
+6. Vencer a 1ª e a 2ª fase: aparece no máximo um guia por volta à tela inicial.
+7. Configurações → "Rever dicas": os guias recomeçam.
+8. Numa conta antiga: nenhum guia básico aparece e nada do progresso mudou.
+9. Anotar o que cansou ou apareceu na hora errada.

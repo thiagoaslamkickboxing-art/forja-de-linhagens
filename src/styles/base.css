@@ -664,7 +664,17 @@ body.title #titleMenu{display:flex;justify-content:space-between}
 #coach .coDots i.done{background:#c9a24a}
 #coach .coDots i.now{background:#ffe680;box-shadow:0 0 6px #ffe680}
 #coach .coNext{padding:6px 14px;font-size:13px;margin-left:auto}
-#coach .coNext[hidden]{display:none}
+#coach .coNext[hidden],#coach .coSkip[hidden]{display:none}
+#coach .coSkip{margin-left:auto;padding:8px 10px;background:none;border:0;color:var(--dim);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+#coach .coSkip:not([hidden])+.coNext{margin-left:0}
+#coach .coBlk{position:fixed;display:none;pointer-events:auto}
+/* Dica de batalha (src/ui/guides.js): faixa no topo do campo, não recebe toque */
+#bTip{position:absolute;left:50%;top:56px;z-index:6;width:min(340px,calc(100% - 20px));display:flex;gap:9px;align-items:center;padding:7px 12px 7px 7px;border-radius:12px;background:linear-gradient(180deg,rgba(30,44,37,.95),rgba(14,24,20,.95));border:1.5px solid var(--gold);box-shadow:0 8px 22px #000b;pointer-events:none;opacity:0;transform:translate(-50%,-8px);transition:opacity .25s,transform .25s}
+#bTip.on{opacity:1;transform:translate(-50%,0)}
+#bTip img{flex:0 0 auto;width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 0;background:radial-gradient(circle at 50% 38%,#ff9a4c,#7a2a10 72%);border:2px solid #ffe680}
+#bTip b{display:block;font-family:var(--display);font-size:14px;color:var(--gold);line-height:1.15}
+#bTip span{font-size:13.5px;color:var(--parch);line-height:1.3}
+@media (prefers-reduced-motion:reduce){#bTip{transition:none}}
 @media (prefers-reduced-motion:reduce){#coach .coRing,#coach .coHand.tap{animation:none}#coach .coBub{transition:none}}
 body.fx-low #coach .coRing,body.fx-low #coach .coHand.tap{animation:none}
 body.tutOn #bMap{visibility:hidden}

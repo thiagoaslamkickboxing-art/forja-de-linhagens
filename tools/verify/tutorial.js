@@ -130,6 +130,15 @@ async function runSize(browser, w, h, report) {
     const after = await page.evaluate(() => ({ m: (P.chests && P.chests.m) || 0, tut: P.tut, home: document.body.classList.contains('home') }));
     if (!(before >= 1 && after.m === before - 1)) fail(99, `baú não abriu (antes ${before}, depois ${after.m})`);
     if (after.tut !== 1) fail(99, 'P.tut não ficou 1');
+    // Fecha a revelação do baú como o jogador faria; em seguida o guia G1 tem de abrir (src/ui/guides.js)
+    let g1 = false;
+    for (let t = 0; t < 60 && !g1; t++) {
+      await page.evaluate(() => { const b = ['#prOv .prOk', '#prOv .prSkip', '#loot.on button'].map(q => document.querySelector(q)).find(e => e && e.offsetParent !== null); if (b) b.click(); });
+      await sleep(400);
+      g1 = await page.evaluate(() => !!(guideCur && guideCur.g.id === 'g1' && COACH.isOn()));
+    }
+    await sleep(600); await page.screenshot({ path: path.join(dir, '99c_guia.png') });
+    if (!g1) fail(99, 'guia G1 não abriu depois do baú');
   }
   if (logs.length) { res.ok = false; console.log(`  ${logs.length} erro(s) no console em ${w}x${h}`); }
   await ctx.close();

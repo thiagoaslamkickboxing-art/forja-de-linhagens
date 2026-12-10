@@ -278,7 +278,7 @@ function openPre(r,s,hard){
     }
   };
   drawPreFoes();
-  loadRealmEnemies(ph.th,()=>{if(preSpec&&!preSpec.endless&&preSpec.r===r&&preSpec.s===s&&preSpec.hard===!!hard&&$("preOv").classList.contains("on"))drawPreFoes()});
+  loadRealmEnemies(ph.th,()=>{if(preSpec&&!preSpec.endless&&preSpec.r===r&&preSpec.s===s&&preSpec.hard===!!hard&&$("pre").classList.contains("on"))drawPreFoes()});
   const po=$("preObjs");po.textContent="";
   const objs=["Vencer a fase","Manter a muralha acima de 70%",ph.star3.t];
   objs.forEach((txt,idx)=>{

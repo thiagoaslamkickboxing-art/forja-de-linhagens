@@ -10,6 +10,8 @@
   const inBattle=()=>typeof G!=="undefined"&&G&&!G.over&&!document.body.classList.contains("home");
   const openCount=()=>document.querySelectorAll(".on").length;
   function onBack(){
+    // 0) guia do menu aberto: o voltar pula o guia
+    if(window.GUIDES_UI&&window.GUIDES_UI.isActive()){window.GUIDES_UI.skip();return}
     // 1) painel aberto com botão de fechar (o último no HTML costuma ficar por cima)
     const open=[...document.querySelectorAll(".on")].filter(el=>el.id!=="pause");
     for(let i=open.length-1;i>=0;i--){

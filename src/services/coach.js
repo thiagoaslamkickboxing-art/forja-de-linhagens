@@ -4,7 +4,8 @@
 //     target/target2: "#seletor" | ()=>Element | ()=>{left,top,width,height}  (target2 = destino do arrasto)
 //     gesture: "tap" | "drag" | "none"   block: true = só o botão do balão recebe toque
 //     next: texto do botão (null = sem botão, o passo avança pela ação do jogador)
-//   COACH.hide()  COACH.isOn()
+//     hole: true = só o alvo e o balão recebem toque   skip: função do botão Pular (null = sem botão)
+//   COACH.hide()  COACH.isOn()  COACH.say(fala)  COACH.stopVoice()
 // A posição é recalculada a cada quadro enquanto o destaque está visível (tela girada, barra do navegador,
 // herói que se move...). Se o alvo some por mais de ~1 s, o balão fica no centro sem recorte e avisa uma vez.
 (function () {
@@ -37,17 +38,23 @@
     const bub = document.createElement("div"); bub.className = "coBub";
     bub.innerHTML = '<div class="coArrow"></div><div class="coPort" aria-hidden="true"><img alt="" decoding="async" hidden><span>☄</span></div>' +
       '<div class="coBody"><div class="coTitle"></div><div class="coTxt"></div>' +
-      '<div class="coFoot"><div class="coDots"></div><button type="button" class="btn go coNext">Entendi ▸</button></div></div>';
-    root.append(svg, r1, r2, hand, bub);
+      '<div class="coFoot"><div class="coDots"></div><button type="button" class="coSkip" hidden>Pular</button><button type="button" class="btn go coNext">Entendi ▸</button></div></div>';
+    // 4 faixas em volta do alvo (passo hole): seguram os toques fora dele
+    const blk = [0, 1, 2, 3].map(() => { const d = document.createElement("div"); d.className = "coBlk"; return d; });
+    root.append(svg, ...blk, r1, r2, hand, bub);
     document.body.appendChild(root);
     const q = s => root.querySelector(s);
-    el = { root, svg, r1, r2, hand, bub, h1: q(".coH1"), h2: q(".coH2"), path: q(".coPath"), arrow: q(".coArrow"),
+    el = { root, svg, blk, skip: q(".coSkip"), r1, r2, hand, bub, h1: q(".coH1"), h2: q(".coH2"), path: q(".coPath"), arrow: q(".coArrow"),
       title: q(".coTitle"), txt: q(".coTxt"), dots: q(".coDots"), next: q(".coNext"), port: q(".coPort img"), portFb: q(".coPort span") };
     // retrato do narrador: sem o arquivo, fica o ☄
     el.port.addEventListener("error", () => { el.port.hidden = true; el.portFb.hidden = false; warnOnce("port", "retrato ausente: " + el.port.getAttribute("src")); });
     el.next.addEventListener("click", ev => {
       ev.stopPropagation();
       const cb = onNextCb; if (cb) { try { cb(); } catch (e) { warnOnce("next", "erro no botão: " + e); } }
+    });
+    el.skip.addEventListener("click", ev => {
+      ev.stopPropagation();
+      const cb = cur && cur.skip; if (cb) { try { cb(); } catch (e) { warnOnce("skip", "erro ao pular: " + e); } }
     });
     // Toque fora do balão em passo bloqueado: não deixa passar para o jogo
     root.addEventListener("pointerdown", ev => { if (cur && cur.block && !el.bub.contains(ev.target)) ev.stopPropagation(); }, true);
@@ -103,6 +110,14 @@
   }
   const cx = r => r.left + r.width / 2, cy = r => r.top + r.height / 2;
 
+  function placeBlk(r) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const L = r && [[0, 0, vw, r.top], [0, r.top + r.height, vw, vh - r.top - r.height], [0, r.top, r.left, r.height], [r.left + r.width, r.top, vw - r.left - r.width, r.height]];
+    el.blk.forEach((d, i) => {
+      if (!L || L[i][2] <= 0 || L[i][3] <= 0) { d.style.display = "none"; return; }
+      d.style.cssText = "display:block;left:" + L[i][0] + "px;top:" + L[i][1] + "px;width:" + L[i][2] + "px;height:" + L[i][3] + "px";
+    });
+  }
   function placeBubble(r1, r2) {
     const vw = window.innerWidth, vh = window.innerHeight, s = readSafe();
     const b = el.bub, bw = b.offsetWidth, bh = b.offsetHeight;
@@ -172,6 +187,7 @@
       if (tb) shown.b = lerpRect(shown.b, tb, k); else if (!ta || lostFrames > 60) shown.b = null;
       setRect(el.h1, shown.a); setRect(el.h2, shown.b);
       setBox(el.r1, shown.a); setBox(el.r2, shown.b);
+      placeBlk(cur.hole && a ? ta : null);
       placeHand(shown.a, shown.b, t);
       placeBubble(shown.a, shown.b);
     } catch (e) { warnOnce("frame", "erro ao posicionar: " + e); }
@@ -214,18 +230,22 @@
 
   function show(step) {
     build();
+    const wasOn = !!cur, oldKey = cur ? cur.title + cur.text : "";
     cur = step || {};
+    // som curto a cada balão novo
+    if (oldKey !== cur.title + cur.text) try { if (typeof sfx === "function") sfx("click"); } catch (e) {}
     // retrato: pose do narrador (public/img/narr/narr_brasa_<pose>.webp)
     const pose = cur.pose || "neutro", psrc = "img/narr/narr_brasa_" + pose + ".webp";
     if (el.port.getAttribute("src") !== psrc) { el.port.hidden = false; el.portFb.hidden = true; el.port.setAttribute("src", psrc); }
     if (cur.voice) voicePlay(cur.voice);
-    shown = { a: null, b: null }; lostFrames = 0; dragT0 = performance.now();
+    shown = { a: wasOn && shown ? shown.a : null, b: null }; lostFrames = 0; dragT0 = performance.now(); // o quadro desliza do alvo anterior para o novo
     onNextCb = cur.onNext || null;
     el.title.textContent = cur.title || "";
     el.title.hidden = !cur.title;
     el.txt.textContent = cur.text || "";
     el.next.hidden = !cur.next;
     if (cur.next) el.next.textContent = cur.next;
+    el.skip.hidden = !cur.skip;
     el.dots.textContent = "";
     if (cur.dots && cur.dots.n > 1) for (let i = 0; i < cur.dots.n; i++) {
       const d = document.createElement("i"); if (i < cur.dots.i) d.className = "done"; else if (i === cur.dots.i) d.className = "now"; el.dots.appendChild(d);
@@ -244,5 +264,5 @@
   }
 
   // stopVoice: fim/pulo do tutorial (a fala em curso para e a música volta)
-  window.COACH = { show, hide, isOn: () => !!cur, stopVoice: () => { voiceStop(); voiceId = ""; } };
+  window.COACH = { show, hide, isOn: () => !!cur, say: voicePlay, stopVoice: () => { voiceStop(); voiceId = ""; } };
 })();
