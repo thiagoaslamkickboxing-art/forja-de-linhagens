@@ -35,14 +35,16 @@
     const r2 = document.createElement("div"); r2.className = "coRing two";
     const hand = document.createElement("div"); hand.className = "coHand"; hand.textContent = "👆";
     const bub = document.createElement("div"); bub.className = "coBub";
-    bub.innerHTML = '<div class="coArrow"></div><div class="coPort" aria-hidden="true"><span>☄</span></div>' +
+    bub.innerHTML = '<div class="coArrow"></div><div class="coPort" aria-hidden="true"><img alt="" decoding="async" hidden><span>☄</span></div>' +
       '<div class="coBody"><div class="coTitle"></div><div class="coTxt"></div>' +
       '<div class="coFoot"><div class="coDots"></div><button type="button" class="btn go coNext">Entendi ▸</button></div></div>';
     root.append(svg, r1, r2, hand, bub);
     document.body.appendChild(root);
     const q = s => root.querySelector(s);
     el = { root, svg, r1, r2, hand, bub, h1: q(".coH1"), h2: q(".coH2"), path: q(".coPath"), arrow: q(".coArrow"),
-      title: q(".coTitle"), txt: q(".coTxt"), dots: q(".coDots"), next: q(".coNext") };
+      title: q(".coTitle"), txt: q(".coTxt"), dots: q(".coDots"), next: q(".coNext"), port: q(".coPort img"), portFb: q(".coPort span") };
+    // retrato do narrador: sem o arquivo, fica o ☄
+    el.port.addEventListener("error", () => { el.port.hidden = true; el.portFb.hidden = false; warnOnce("port", "retrato ausente: " + el.port.getAttribute("src")); });
     el.next.addEventListener("click", ev => {
       ev.stopPropagation();
       const cb = onNextCb; if (cb) { try { cb(); } catch (e) { warnOnce("next", "erro no botão: " + e); } }
@@ -176,9 +178,47 @@
     raf = requestAnimationFrame(frame);
   }
 
+  // Voz do narrador (public/audio/tutorial/<id>.mp3, pacote Essencial). Respeita o som desligado e o volume
+  // de efeitos; abaixa a música enquanto fala. Uma fala nova corta a anterior; a mesma fala não repete.
+  let voiceEl = null, voiceId = "", voiceDuck = false;
+  function voiceStop() {
+    if (voiceEl) { try { voiceEl.pause(); } catch (e) {} }
+    if (voiceDuck) {
+      voiceDuck = false;
+      // não devolve a música se um vídeo ou a tela do Deus estiver abaixando também
+      const busy = ["godVidOv", "godReveal", "introVidOv"].some(id => { const e = document.getElementById(id); return e && e.classList.contains("on"); });
+      if (!busy && typeof duckMusic === "function") try { duckMusic(false); } catch (e) {}
+    }
+  }
+  function voicePlay(id) {
+    if (!id || id === voiceId) return;
+    voiceStop();
+    voiceId = id;
+    try {
+      if (typeof muted !== "undefined" && muted) return;
+      let vol = 1;
+      try { if (typeof getCfg === "function") vol = Math.max(0, Math.min(1, Number(getCfg().sfxVol))); } catch (e) {}
+      if (!(vol > 0)) return;
+      if (!voiceEl) {
+        voiceEl = new Audio(); voiceEl.preload = "auto";
+        voiceEl.addEventListener("ended", voiceStop);
+        voiceEl.addEventListener("error", () => { warnOnce("voz:" + voiceId, "fala ausente: " + voiceId); voiceStop(); });
+      }
+      voiceEl.src = "audio/tutorial/" + id + ".mp3";
+      voiceEl.volume = Math.min(1, vol * 1.15);
+      if (typeof duckMusic === "function") { try { duckMusic(true); voiceDuck = true; } catch (e) {} }
+      const p = voiceEl.play();
+      if (p && p.catch) p.catch(() => voiceStop());
+    } catch (e) { warnOnce("voz", "erro na fala: " + e); }
+  }
+
   function show(step) {
     build();
     cur = step || {};
+    // retrato: pose do narrador (public/img/narr/narr_brasa_<pose>.webp)
+    const pose = cur.pose || "neutro", psrc = "img/narr/narr_brasa_" + pose + ".webp";
+    if (el.port.getAttribute("src") !== psrc) { el.port.hidden = false; el.portFb.hidden = true; el.port.setAttribute("src", psrc); }
+    if (cur.voice) voicePlay(cur.voice);
     shown = { a: null, b: null }; lostFrames = 0; dragT0 = performance.now();
     onNextCb = cur.onNext || null;
     el.title.textContent = cur.title || "";
@@ -203,5 +243,6 @@
     if (el) el.root.classList.remove("on", "block", "free");
   }
 
-  window.COACH = { show, hide, isOn: () => !!cur };
+  // stopVoice: fim/pulo do tutorial (a fala em curso para e a música volta)
+  window.COACH = { show, hide, isOn: () => !!cur, stopVoice: () => { voiceStop(); voiceId = ""; } };
 })();

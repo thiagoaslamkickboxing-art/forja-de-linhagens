@@ -19,27 +19,29 @@
   let waiting = ""; // "wave4" | "wave7" | "god": esperando o jogo, sem balão
 
   // target/target2: "#seletor" do HUD ou nome de área do campo (tutorial-setup.js → getRect)
+  // voice: fala narrada (public/audio/tutorial/<voice>.mp3); o texto começa pelo que o Arquiteto diz e
+  // termina com a instrução. pose: retrato (public/img/narr/narr_brasa_<pose>.webp).
   const STEPS = [
-    { id: 1, title: "A Cidadela da Partilha", action: "ack", target: "lanes",
-      text: "A horda marcha sobre a Cidadela da Partilha. Se um inimigo tocar a muralha, perdemos vidas. Seus heróis defendem as 5 trilhas." },
-    { id: 2, title: "Invocar heróis", action: "summon", target: "#bSummon",
-      text: "Toque em Invocar. Cada herói custa Essência e nasce numa casa livre." },
-    { id: 3, title: "Posicione a tropa", action: "move", target: "moveUnit", target2: "moveFront",
-      text: "Na preparação você reorganiza o exército. Arraste este herói para a fileira da frente." },
-    { id: 4, title: "Iniciar a onda", action: "wave", target: "#prepStart",
-      text: "Pronto? Toque em Iniciar onda. Nas fases, começar antes do tempo rende Essência extra." },
-    { id: 5, title: "Fusão", action: "fuse2", target: "fuseA2", target2: "fuseB2",
-      text: "Arraste um herói sobre outro do mesmo nível. Escolas diferentes criam linhagens novas, e a raridade é sorteada." },
-    { id: 6, title: "Linhagens", action: "ack", target: "#linBar",
-      text: "Cada herói tem linhagens. Com 2, 3 ou 4 da mesma linhagem em campo, todos eles ficam mais fortes." },
-    { id: 7, title: "Seu Arquiteto", action: "meteor", target: "#bSpell",
-      text: "Abater inimigos enche a carga do Arquiteto. A dele já está cheia: toque no botão do Meteoro.",
+    { id: 1, title: "A Cidadela da Partilha", action: "ack", target: "lanes", voice: "fala_01", pose: "neutro",
+      text: "A horda marcha sobre a Cidadela da Partilha. Se tocar a muralha, perdemos vidas." },
+    { id: 2, title: "Invocar heróis", action: "summon", target: "#bSummon", voice: "fala_02", pose: "aponta",
+      text: "Invocar custa Essência. Cada herói nasce numa casa livre. Toque em Invocar." },
+    { id: 3, title: "Posicione a tropa", action: "move", target: "moveUnit", target2: "moveFront", voice: "fala_03", pose: "aponta",
+      text: "Na preparação você reorganiza a tropa. Quem luta de perto fica na frente. Arraste este herói para lá." },
+    { id: 4, title: "Iniciar a onda", action: "wave", target: "#prepStart", voice: "fala_04", pose: "aponta",
+      text: "Começar antes rende Essência. Toque em Iniciar onda." },
+    { id: 5, title: "Fusão", action: "fuse2", target: "fuseA2", target2: "fuseB2", voice: "fala_05", pose: "aponta",
+      text: "Escolas diferentes criam linhagens novas. Iguais nunca caem de raridade. Arraste um herói sobre outro do mesmo nível." },
+    { id: 6, title: "Linhagens", action: "ack", target: "#linBar", voice: "fala_06", pose: "sorri",
+      text: "Heróis da mesma linhagem ficam mais fortes juntos. Com 2, 3 ou 4 em campo, o bônus cresce." },
+    { id: 7, title: "Seu Arquiteto", action: "meteor", target: "#bSpell", pose: "aponta",
+      text: "Abater inimigos enche a minha carga. Ela já está cheia: toque no botão do Meteoro.",
       aimTitle: "Escolha o alvo", aimTarget: "enemies",
       aimText: "Agora toque nos inimigos marcados para o Meteoro cair sobre eles." },
-    { id: 8, title: "Prévia: Fusão Divina", action: "fuse5", target: "fuseGodA", target2: "fuseGodB",
-      text: "Veja aonde a forja leva: dois Nível 4 Lendários da dupla certa despertam um Deus. Arraste um sobre o outro." },
-    { id: 9, title: "Uma promessa", action: "final", target: "godUnit",
-      text: "Isto foi só uma prévia: os Deuses despertam a partir do Reino 6. Agora forje o seu próprio caminho!" }
+    { id: 8, title: "Prévia: Fusão Divina", action: "fuse5", target: "fuseGodA", target2: "fuseGodB", voice: "fala_07", pose: "surpreso",
+      text: "Veja aonde a forja leva. Dois Nível 4 Lendários da dupla certa despertam um Deus: arraste um sobre o outro." },
+    { id: 9, title: "Uma promessa", action: "final", target: "godUnit", voice: "fala_08", pose: "sorri",
+      text: "Prévia — os Deuses despertam no Reino 6. Agora forje o seu próprio caminho!" }
   ];
 
   function makeStage() {
@@ -86,7 +88,8 @@
       block: ack,
       next: st.action === "ack" ? "Entendi ▸" : st.action === "final" ? "Continuar ▸" : null,
       onNext: () => { if (window.TUT) window.TUT.onAck(); },
-      dots: { i: stepIdx, n: STEPS.length }
+      dots: { i: stepIdx, n: STEPS.length },
+      pose: st.pose, voice: st.voice
     });
   }
 
@@ -130,6 +133,7 @@
     waiting = "";
     clearTimers();
     hideCoach();
+    if (window.COACH && window.COACH.stopVoice) window.COACH.stopVoice();
     if (api) api.onComplete(skipped);
   }
 
@@ -154,6 +158,7 @@
       waiting = "";
       clearTimers();
       hideCoach();
+      if (window.COACH && window.COACH.stopVoice) window.COACH.stopVoice();
       if (api && api.release) api.release();
     },
     skip() {
