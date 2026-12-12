@@ -1,0 +1,943 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const PUB_IMG = path.join(ROOT, 'public', 'img');
+const HEROES_JS = path.join(ROOT, 'src', 'data', 'heroes.js');
+const AURA_JS = path.join(ROOT, 'src', 'render', 'aura.js');
+const PORT = Number(process.env.STUDIO_PORT || 4173);
+
+function readHeroes() {
+  const src = fs.readFileSync(HEROES_JS, 'utf8');
+  const m = src.match(/const ROSTER=\[([\s\S]*?)\];/);
+  if (!m) throw new Error('ROSTER não encontrado em src/data/heroes.js');
+  const ROSTER = new Function(`return [${m[1]}];`)();
+  return ROSTER.map(r => ({
+    id: r[0],
+    tier: r[1],
+    s: r[2],
+    n: r[3],
+    rec: r[1] > 1 && r[1] < 5 ? r[12] : '',
+    rar: r[1] === 1 ? r[12] : (r[1] === 5 ? 'D' : 'CREL')
+  }));
+}
+
+function readCleanArt() {
+  const src = fs.readFileSync(AURA_JS, 'utf8');
+  const m = src.match(/const CLEAN_ART=\{([\s\S]*?)\};/);
+  if (!m) return {};
+  const obj = {};
+  for (const match of m[1].matchAll(/([a-zA-Z0-9_]+)\s*:\s*1/g)) obj[match[1]] = 1;
+  return obj;
+}
+
+function readHeroFx() {
+  const src = fs.readFileSync(AURA_JS, 'utf8');
+  const m = src.match(/const HERO_FX=(\{[\s\S]*?\});/);
+  if (!m) return {};
+  try { return new Function(`return ${m[1]};`)(); } catch { return {}; }
+}
+
+function writeAuraTables(cleanMap, fxMap) {
+  let src = fs.readFileSync(AURA_JS, 'utf8');
+  if (cleanMap) {
+    const keys = Object.keys(cleanMap).filter(k => cleanMap[k]).sort();
+    const body = keys.length ? '\n  ' + keys.map(k => `${k}:1`).join(',\n  ') + '\n' : '\n';
+    src = src.replace(/const CLEAN_ART=\{[\s\S]*?\};/, `const CLEAN_ART={${body}};`);
+  }
+  if (fxMap) {
+    const keys = Object.keys(fxMap).filter(k => {
+      const v = fxMap[k];
+      return v && (v.bg || v.gnd || (v.front && v.front !== 'escola'));
+    }).sort();
+    const lines = keys.map(k => {
+      const v = fxMap[k];
+      return `${k}:{bg:${JSON.stringify(v.bg || '')},gnd:${JSON.stringify(v.gnd || '')},front:${JSON.stringify(v.front || 'escola')}}`;
+    });
+    const body = lines.length ? '\n  ' + lines.join(',\n  ') + '\n' : '\n';
+    src = src.replace(/const HERO_FX=\{[\s\S]*?\};/, `const HERO_FX={${body}};`);
+  }
+  fs.writeFileSync(AURA_JS, src, 'utf8');
+  return { cleanArt: readCleanArt(), heroFx: readHeroFx() };
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', c => {
+      size += c.length;
+      if (size > 40 * 1024 * 1024) { reject(new Error('Payload muito grande')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
+      catch (e) { reject(e); }
+    });
+    req.on('error', reject);
+  });
+}
+
+const STUDIO_HTML = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estúdio de Sprites & Camadas — Forja de Linhagens</title>
+  <style>
+    :root {
+      --bg: #0f131a; --card: #171c26; --card2: #11161f; --border: #283142;
+      --fg: #e5eaf2; --muted: #93a0b4; --primary: #ff8a3c; --ok: #22c55e; --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 13px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+    .wrap { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .hdr h1 { margin: 0; font-size: 17px; }
+    .hdr p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 370px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    input[type=text], select { background: var(--card2); color: var(--fg); border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; font-size: 12px; outline: none; }
+    input[type=text]:focus, select:focus { border-color: var(--primary); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .between { justify-content: space-between; }
+    button { cursor: pointer; background: var(--card2); color: var(--fg); border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; font-size: 12px; font-weight: 600; transition: .12s; }
+    button:hover:not(:disabled) { border-color: var(--primary); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-save { background: #16a34a; border-color: #22c55e; color: #fff; padding: 6px 13px; }
+    .btn-save:hover:not(:disabled) { background: #15803d; border-color: #4ade80; }
+    .btn-fx { background: #2563eb; border-color: #3b82f6; color: #fff; padding: 6px 12px; }
+    .btn-fx:hover:not(:disabled) { background: #1d4ed8; }
+    .pill.on { background: var(--primary); border-color: var(--primary); color: #160c04; }
+    .list { max-height: 610px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--card2); }
+    .hrow { width: 100%; text-align: left; border: 0; border-bottom: 1px solid #1f2735; border-radius: 0; background: transparent; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hrow:hover, .hrow.sel { background: #1e2636; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .badge.ok { background: #22c55e22; color: #4ade80; border: 1px solid #22c55e55; }
+    .badge.todo { background: #f59e0b1a; color: #fbbf24; border: 1px solid #f59e0b44; }
+    .drop { border: 2px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; background: var(--card2); }
+    .drop:hover, .drop.over { border-color: var(--primary); }
+    .layers-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; }
+    @media (max-width: 640px) { .layers-bar { grid-template-columns: 1fr; } }
+    .layer-box { display: flex; flex-direction: column; gap: 4px; }
+    .layer-box label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .toast { padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; display: none; }
+    .toast.ok { display: block; background: #14532d; border: 1px solid #22c55e; color: #dcfce7; }
+    .toast.err { display: block; background: #7f1d1d; border: 1px solid #ef4444; color: #fee2e2; }
+    canvas { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <div>
+        <h1>Estúdio de Sprites &amp; Camadas de Efeito — Forja de Linhagens</h1>
+        <p>Monte as <strong>3 camadas (Fundo / Chão / Frente)</strong> e substitua os sprites limpos direto em <span class="mono">public/img/</span> + <span class="mono">src/render/aura.js</span>.</p>
+      </div>
+      <div class="row">
+        <span class="mono" id="stats-pill" style="background:var(--card);border:1px solid var(--border);padding:5px 10px;border-radius:7px;">Carregando...</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Catálogo -->
+      <div class="panel">
+        <input id="search" type="text" placeholder="Buscar por nome ou id (ex: dragoaArq, necro, avatar)..." />
+        <div class="row" id="f-school"></div>
+        <div class="row between">
+          <div class="row" id="f-tier">
+            <button data-val="all" class="pill">Todos</button>
+            <button data-val="1" class="pill">T1</button>
+            <button data-val="2" class="pill">T2</button>
+            <button data-val="3" class="pill">T3</button>
+            <button data-val="4" class="pill">T4</button>
+            <button data-val="5" class="pill">T5</button>
+          </div>
+          <div class="row" id="f-status">
+            <button data-val="all" class="pill">Todos</button>
+            <button data-val="clean" class="pill">Limpos</button>
+            <button data-val="todo" class="pill">Pendentes</button>
+          </div>
+        </div>
+        <div id="hero-list" class="list"></div>
+      </div>
+
+      <!-- Editor -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="panel">
+          <div class="row between">
+            <div>
+              <div class="row">
+                <strong id="h-name" style="font-size:15px;">—</strong>
+                <span id="h-id" class="mono" style="background:var(--card2);border:1px solid var(--border);padding:2px 6px;border-radius:5px;color:var(--muted);">—</span>
+                <span id="h-badge" class="badge todo">—</span>
+              </div>
+              <div id="h-meta" class="muted" style="margin-top:3px;">—</div>
+            </div>
+            <div class="row">
+              <button id="btn-toggle-clean">Alternar Limpo</button>
+              <button id="btn-copy-prompt">Copiar sufixo de prompt</button>
+            </div>
+          </div>
+
+          <!-- Editor de 3 camadas -->
+          <div class="layers-bar">
+            <div class="layer-box">
+              <label for="fx-bg">1. Camada Fundo (atrás)</label>
+              <select id="fx-bg">
+                <option value="">Nenhum</option>
+                <option value="chama_anim">Chama Animada (vídeo 18 frames)</option>
+                <option value="chama">Chama Grande (estática)</option>
+                <option value="vapor">Vapor / Névoa subindo</option>
+                <option value="halo">Halo Solar girando</option>
+                <option value="abismo">Vórtice Abissal</option>
+                <option value="tempestade">Nuvem de Tempestade</option>
+                <option value="eclipse">Eclipse Arcano</option>
+                <option value="asas">Asas de Energia</option>
+              </select>
+            </div>
+            <div class="layer-box">
+              <label for="fx-gnd">2. Camada Chão (pés)</label>
+              <select id="fx-gnd">
+                <option value="">Nenhum</option>
+                <option value="mao">Mãos Esqueléticas</option>
+                <option value="raizes">Raízes com Espinhos</option>
+                <option value="gelo">Cristais de Gelo</option>
+                <option value="magma">Rochas de Magma</option>
+                <option value="veneno">Poça / Bolhas Tóxicas</option>
+                <option value="areia">Redemoinho de Areia</option>
+              </select>
+            </div>
+            <div class="layer-box">
+              <label for="fx-front">3. Camada Frente (partículas)</label>
+              <select id="fx-front">
+                <option value="escola">Automático (escola / fusão)</option>
+                <option value="elem4">Elemental (4 escolas: F/G/R/N)</option>
+                <option value="elem8">Elemental (todas as 8 escolas)</option>
+                <option value="mariposa">Mariposas da Praga</option>
+                <option value="runa">Runas Arcanas</option>
+                <option value="pena">Penas Luminosas</option>
+                <option value="F">Só Fogo</option>
+                <option value="G">Só Gelo</option>
+                <option value="L">Só Luz</option>
+                <option value="N">Só Natureza</option>
+                <option value="R">Só Raio</option>
+                <option value="S">Só Sombra</option>
+                <option value="T">Só Terra</option>
+                <option value="W">Só Ar</option>
+                <option value="nenhum">Sem partículas na frente</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row between">
+            <div id="h-files" class="mono muted">—</div>
+            <button id="btn-save-fx" class="btn-fx">Salvar só efeitos no jogo</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <label id="dropzone" class="drop">
+            <div style="font-weight:700;font-size:13px;">Clique ou arraste a nova folha PNG/JPG aqui (opcional se quiser só ajustar efeitos)</div>
+            <div id="drop-hint" class="muted" style="margin-top:3px;">Folha 2×2 (Comum / Raro / Épico / Lendário) ou imagem única</div>
+            <input id="file-in" type="file" accept="image/*" style="display:none" />
+          </label>
+
+          <div class="row between">
+            <div class="row">
+              <label class="muted">Modo:
+                <select id="opt-mode">
+                  <option value="grid2x2">Folha 2×2 (C / R / E / L)</option>
+                  <option value="single">Imagem única</option>
+                </select>
+              </label>
+              <label class="muted">Fundo:
+                <select id="opt-key">
+                  <option value="magenta">Magenta (#FF00FF)</option>
+                  <option value="green">Verde (#00FF00)</option>
+                  <option value="none">Já transparente</option>
+                </select>
+              </label>
+              <label class="muted">Tolerância:
+                <input id="opt-tol" type="range" min="25" max="85" value="46" style="width:80px;vertical-align:middle;" />
+              </label>
+            </div>
+            <div class="row">
+              <button id="btn-scale">Escala: Grande</button>
+              <button id="btn-save" class="btn-save" disabled>Salvar sprites + efeitos no jogo</button>
+            </div>
+          </div>
+
+          <div id="toast" class="toast"></div>
+          <div id="prev-wrap"><canvas id="prev"></canvas></div>
+
+          <div class="row between">
+            <div class="muted" id="prev-caption">Mostrando sprites atuais de <span class="mono">public/img/</span></div>
+            <div class="row" id="dl-buttons"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCH = {
+      F:{n:"Fogo",c:"#ff8a3c",fx:"fx_aura_fogo.png"},
+      G:{n:"Gelo",c:"#8fd3ff",fx:"fx_aura_gelo.png"},
+      L:{n:"Luz",c:"#ffe27a",fx:"fx_aura_luz.png"},
+      N:{n:"Natureza",c:"#86d957",fx:"fx_aura_natureza.png"},
+      R:{n:"Raio",c:"#b9a3ff",fx:"fx_aura_raio.png"},
+      S:{n:"Sombra",c:"#c06bd9",fx:"fx_aura_sombra.png"},
+      T:{n:"Terra",c:"#c48a4a",fx:"fx_aura_terra.png"},
+      W:{n:"Ar",c:"#bff6ea",fx:"fx_aura_ar.png"}
+    };
+    const BG_FILES = { chama_anim:"fx_bg_chama_anim.png", chama:"fx_bg_chama.png", vapor:"fx_bg_vapor.png", halo:"fx_bg_halo.png", abismo:"fx_bg_abismo.png", tempestade:"fx_bg_tempestade.png", eclipse:"fx_bg_eclipse.png", asas:"fx_bg_asas.png" };
+    const GND_FILES = { mao:"fx_gnd_mao.png", raizes:"fx_gnd_raizes.png", gelo:"fx_gnd_gelo.png", magma:"fx_gnd_magma.png", veneno:"fx_gnd_veneno.png", areia:"fx_gnd_areia.png" };
+    const EXTRA_FRONT = { mariposa:{c:"#86d957",fx:"fx_front_mariposa.png"}, runa:{c:"#6ff2ff",fx:"fx_front_runa.png"}, pena:{c:"#ffe27a",fx:"fx_front_pena.png"} };
+    const RAR_COL = { C:"#b8c0b8", R:"#5aa9ff", E:"#c07bff", L:"#ffb83d", D:"#fff0a6" };
+    const RAR_NAME = { C:"Comum", R:"Raro", E:"Épico", L:"Lendário", D:"Divino" };
+    const RAR_MUL = { C:{bg:0,gnd:0}, R:{bg:0.55,gnd:0.65}, E:{bg:0.82,gnd:0.85}, L:{bg:1.05,gnd:1.05}, D:{bg:1.05,gnd:1.05} };
+    const PROMPT_SUFFIX = "sem efeitos mágicos, sem fogo, sem partículas, sem brilho ou aura em volta do personagem; só o personagem e a arma, contorno limpo, fundo magenta chapado #FF00FF";
+
+    const auraImgs = {}, bgImgs = {}, gndImgs = {};
+    for (const k in SCH) { const im = new Image(); im.onload = () => auraImgs[k] = im; im.src = "/img/fx/" + SCH[k].fx; }
+    for (const k in EXTRA_FRONT) { const im = new Image(); im.onload = () => auraImgs[k] = im; im.src = "/img/fx/" + EXTRA_FRONT[k].fx; }
+    for (const k in BG_FILES) { const im = new Image(); im.onload = () => bgImgs[k] = im; im.src = "/img/fx/" + BG_FILES[k]; }
+    for (const k in GND_FILES) { const im = new Image(); im.onload = () => gndImgs[k] = im; im.src = "/img/fx/" + GND_FILES[k]; }
+
+    const st = {
+      heroes: [], cleanArt: {}, heroFx: {},
+      search: "", school: "all", tier: "all", status: "all",
+      sel: null, rawImg: null, cutSprites: [], curSprites: [],
+      fx: { bg: "", gnd: "", front: "escola" },
+      scale: "large", cacheBust: Date.now()
+    };
+
+    const fSch = document.getElementById("f-school");
+    const bAll = document.createElement("button");
+    bAll.dataset.val = "all"; bAll.className = "pill"; bAll.textContent = "Todas";
+    fSch.appendChild(bAll);
+    for (const k in SCH) {
+      const b = document.createElement("button");
+      b.dataset.val = k; b.className = "pill";
+      b.innerHTML = '<span class="dot" style="background:'+SCH[k].c+'"></span>' + SCH[k].n;
+      fSch.appendChild(b);
+    }
+
+    function heroBaseSchools(h) {
+      if (h.tier >= 2 && h.tier <= 4 && h.rec && h.rec.length === 2 && h.rec[0] !== h.rec[1] && SCH[h.rec[0]] && SCH[h.rec[1]]) return [h.rec[0], h.rec[1]];
+      return [h.s];
+    }
+    function frontSchools(h, frontOpt) {
+      if (frontOpt === "nenhum") return [];
+      if (frontOpt === "elem4") return ["F","G","R","N"];
+      if (frontOpt === "elem8") return ["F","G","L","N","R","S","T","W"];
+      if (EXTRA_FRONT[frontOpt]) return [frontOpt];
+      if (frontOpt && frontOpt !== "escola" && SCH[frontOpt]) return [frontOpt];
+      return heroBaseSchools(h);
+    }
+    function heroFiles(h) {
+      return (h.tier >= 2 && h.tier <= 4) ? ["C","R","E","L"].map(r => h.id + "_" + r + ".png") : [h.id + ".png"];
+    }
+    function showToast(msg, ok) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + (ok ? "ok" : "err");
+    }
+
+    function syncFilters() {
+      const cleanCnt = st.heroes.filter(h => st.cleanArt[h.id]).length;
+      document.getElementById("stats-pill").textContent = cleanCnt + " / " + st.heroes.length + " limpos";
+      [["f-school", st.school],["f-tier", st.tier],["f-status", st.status]].forEach(([id, cur]) => {
+        document.querySelectorAll("#" + id + " button").forEach(b => b.classList.toggle("on", b.dataset.val === cur));
+      });
+    }
+
+    function renderList() {
+      const q = st.search.trim().toLowerCase();
+      const filtered = st.heroes.filter(h => {
+        if (st.school !== "all" && !heroBaseSchools(h).includes(st.school)) return false;
+        if (st.tier !== "all" && String(h.tier) !== st.tier) return false;
+        if (st.status === "clean" && !st.cleanArt[h.id]) return false;
+        if (st.status === "todo" && st.cleanArt[h.id]) return false;
+        if (q && !h.n.toLowerCase().includes(q) && !h.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const el = document.getElementById("hero-list");
+      el.innerHTML = "";
+      for (const h of filtered) {
+        const scs = heroBaseSchools(h), isClean = !!st.cleanArt[h.id], hasFx = !!st.heroFx[h.id];
+        const btn = document.createElement("button");
+        btn.className = "hrow" + (st.sel && st.sel.id === h.id ? " sel" : "");
+        btn.innerHTML = '<div><div>' + scs.map(k => '<span class="dot" style="background:'+SCH[k].c+'"></span>').join("") +
+          '<strong>' + h.n + '</strong></div><div class="mono muted">' + h.id + ' · T' + h.tier + (hasFx ? ' · FX' : '') + '</div></div>' +
+          '<span class="badge ' + (isClean ? 'ok' : 'todo') + '">' + (isClean ? 'Limpo' : 'Pendente') + '</span>';
+        btn.onclick = () => selectHero(h);
+        el.appendChild(btn);
+      }
+    }
+
+    function loadCurrentHeroSprites(h) {
+      st.curSprites = [];
+      const rars = (h.tier >= 2 && h.tier <= 4) ? ["C","R","E","L"] : [h.tier === 1 ? h.rar : "D"];
+      rars.forEach(rar => {
+        const file = (h.tier >= 2 && h.tier <= 4) ? (h.id + "_" + rar + ".png") : (h.id + ".png");
+        const entry = { rar, name: file, img: null };
+        st.curSprites.push(entry);
+        const im = new Image();
+        im.onload = () => entry.img = im;
+        im.src = "/img/" + file + "?t=" + st.cacheBust;
+      });
+    }
+
+    function selectHero(h) {
+      st.sel = h; st.rawImg = null; st.cutSprites = [];
+      document.getElementById("file-in").value = "";
+      document.getElementById("toast").className = "toast";
+      document.getElementById("btn-save").disabled = true;
+      document.getElementById("dl-buttons").innerHTML = "";
+
+      const savedFx = st.heroFx[h.id] || { bg: "", gnd: "", front: "escola" };
+      st.fx = { bg: savedFx.bg || "", gnd: savedFx.gnd || "", front: savedFx.front || "escola" };
+      document.getElementById("fx-bg").value = st.fx.bg;
+      document.getElementById("fx-gnd").value = st.fx.gnd;
+      document.getElementById("fx-front").value = st.fx.front;
+
+      const scs = heroBaseSchools(h), isClean = !!st.cleanArt[h.id];
+      document.getElementById("h-name").textContent = h.n;
+      document.getElementById("h-id").textContent = h.id;
+      const b = document.getElementById("h-badge");
+      b.textContent = isClean ? "Arte limpa ativa" : "Pendente";
+      b.className = "badge " + (isClean ? "ok" : "todo");
+      document.getElementById("h-meta").textContent = "Tier " + h.tier + " · Escola: " + scs.map(k => SCH[k].n).join(" + ");
+      document.getElementById("h-files").textContent = "Arquivos: " + heroFiles(h).join(", ");
+      document.getElementById("opt-mode").value = (h.tier >= 2 && h.tier <= 4) ? "grid2x2" : "single";
+      document.getElementById("prev-caption").innerHTML = 'Mostrando sprites <strong>atuais</strong> em <span class="mono">public/img/</span> com as 3 camadas ao vivo';
+      loadCurrentHeroSprites(h);
+      renderList();
+    }
+
+    ["fx-bg","fx-gnd","fx-front"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        st.fx.bg = document.getElementById("fx-bg").value;
+        st.fx.gnd = document.getElementById("fx-gnd").value;
+        st.fx.front = document.getElementById("fx-front").value;
+      });
+    });
+
+    function keyAndTrim(img, sx, sy, sw, sh, keyMode, tol) {
+      const off = document.createElement("canvas");
+      off.width = sw; off.height = sh;
+      const g = off.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+      if (keyMode === "none") return off;
+
+      const data = g.getImageData(0, 0, sw, sh);
+      const d = data.data;
+      let minX = sw, minY = sh, maxX = 0, maxY = 0;
+
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const i = (y * sw + x) * 4;
+          const r = d[i], gr = d[i + 1], b = d[i + 2];
+          if (keyMode === "green") {
+            const rb = r > b ? r : b, exc = gr - rb;
+            if (exc > tol && gr > 90) {
+              const t = Math.min(1, Math.max(0, (exc - tol) / 65));
+              const a = Math.round((1 - t) * 255);
+              d[i + 3] = a;
+              if (a > 0 && a < 255) d[i + 1] = Math.min(gr, rb);
+            } else if (exc > tol * 0.38 && gr > 80) {
+              const sp = Math.min(1, (exc - tol * 0.38) / 40);
+              d[i + 1] = Math.round(gr - (gr - rb) * sp * 0.72);
+            }
+          } else {
+            const rb = r < b ? r : b, mag = rb - gr, diff = Math.abs(r - b);
+            if (mag > tol && diff < 92 && rb > 100) {
+              const t = Math.min(1, Math.max(0, (mag - tol) / 68));
+              const a = Math.round((1 - t) * 255);
+              d[i + 3] = a;
+              if (a > 0 && a < 255) {
+                const avg = Math.min(rb, Math.max(gr, 40));
+                d[i] = Math.min(r, Math.round(r * (1 - t * 0.65) + avg * (t * 0.65)));
+                d[i + 2] = Math.min(b, Math.round(b * (1 - t * 0.65) + avg * (t * 0.65)));
+              }
+            } else if (mag > tol * 0.42 && diff < 70 && b > 95 && r > 95) {
+              const sp = Math.min(1, (mag - tol * 0.42) / 45);
+              d[i + 2] = Math.round(b - (b - gr) * sp * 0.58);
+              d[i] = Math.round(r - (r - gr) * sp * 0.25);
+            }
+          }
+          if (d[i + 3] > 24) {
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+          }
+        }
+      }
+      g.putImageData(data, 0, 0);
+      if (maxX <= minX || maxY <= minY) return off;
+      const bw = maxX - minX + 1, bh = maxY - minY + 1;
+      const sc = Math.max(bw, bh) > 384 ? 384 / Math.max(bw, bh) : 1;
+      const ow = Math.max(1, Math.round(bw * sc)), oh = Math.max(1, Math.round(bh * sc));
+      const out = document.createElement("canvas");
+      out.width = ow; out.height = oh;
+      const og = out.getContext("2d");
+      og.imageSmoothingEnabled = true; og.imageSmoothingQuality = "high";
+      og.drawImage(off, minX, minY, bw, bh, 0, 0, ow, oh);
+      return out;
+    }
+
+    function processRaw() {
+      if (!st.rawImg || !st.sel) return;
+      const mode = document.getElementById("opt-mode").value;
+      const key = document.getElementById("opt-key").value;
+      const tol = Number(document.getElementById("opt-tol").value);
+      st.cutSprites = [];
+      if (mode === "grid2x2") {
+        const hw = Math.floor(st.rawImg.width / 2), hh = Math.floor(st.rawImg.height / 2);
+        const pad = Math.max(8, Math.floor(hw * 0.025));
+        for (const [rar, qx, qy] of [["C",0,0],["R",1,0],["E",0,1],["L",1,1]]) {
+          const sx = qx * hw + (qx === 1 ? pad : 0);
+          const sy = qy * hh + (qy === 1 ? pad : 0);
+          st.cutSprites.push({ rar, name: st.sel.id + "_" + rar + ".png", canvas: keyAndTrim(st.rawImg, sx, sy, hw - pad, hh - pad, key, tol) });
+        }
+      } else {
+        const rar = st.sel.tier === 1 ? st.sel.rar : (st.sel.tier === 5 ? "D" : "L");
+        st.cutSprites.push({ rar, name: st.sel.id + ".png", canvas: keyAndTrim(st.rawImg, 0, 0, st.rawImg.width, st.rawImg.height, key, tol) });
+      }
+      document.getElementById("btn-save").disabled = false;
+      document.getElementById("prev-caption").innerHTML = 'Prévia da <strong>nova arte recortada</strong> + 3 camadas';
+      const dl = document.getElementById("dl-buttons");
+      dl.innerHTML = "";
+      for (const item of st.cutSprites) {
+        const b = document.createElement("button");
+        b.textContent = "Baixar " + item.rar;
+        b.onclick = () => { const a = document.createElement("a"); a.download = item.name; a.href = item.canvas.toDataURL("image/png"); a.click(); };
+        dl.appendChild(b);
+      }
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { const im = new Image(); im.onload = () => { st.rawImg = im; processRaw(); }; im.src = r.result; };
+      r.readAsDataURL(file);
+    }
+
+    document.getElementById("file-in").addEventListener("change", e => handleFile(e.target.files[0]));
+    const dz = document.getElementById("dropzone");
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("over"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+    dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("over"); handleFile(e.dataTransfer.files[0]); });
+
+    ["opt-mode","opt-key","opt-tol"].forEach(id => document.getElementById(id).addEventListener("input", processRaw));
+    document.getElementById("btn-scale").addEventListener("click", () => {
+      st.scale = st.scale === "large" ? "field" : "large";
+      document.getElementById("btn-scale").textContent = st.scale === "large" ? "Escala: Grande" : "Escala: Campo (~62px)";
+    });
+    document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+      navigator.clipboard?.writeText(PROMPT_SUFFIX);
+      const b = document.getElementById("btn-copy-prompt"); b.textContent = "Copiado!";
+      setTimeout(() => b.textContent = "Copiar sufixo de prompt", 1200);
+    });
+
+    document.getElementById("btn-save-fx").addEventListener("click", async () => {
+      if (!st.sel) return;
+      try {
+        const res = await fetch("/api/save-fx", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ heroId: st.sel.id, fx: st.fx })
+        });
+        const j = await res.json();
+        if (!res.ok || !j.ok) throw new Error(j.error || "Erro");
+        st.heroFx = j.heroFx; st.cleanArt = j.cleanArt;
+        syncFilters(); renderList();
+        showToast("Receita de 3 camadas salva em HERO_FX para " + st.sel.id + "!", true);
+      } catch (e) { showToast("Erro: " + e.message, false); }
+    });
+
+    document.getElementById("btn-save").addEventListener("click", async () => {
+      if (!st.sel || !st.cutSprites.length) return;
+      const btn = document.getElementById("btn-save");
+      btn.disabled = true; btn.textContent = "Salvando...";
+      try {
+        const files = st.cutSprites.map(it => ({ name: it.name, dataUrl: it.canvas.toDataURL("image/png") }));
+        const res = await fetch("/api/save", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ heroId: st.sel.id, markClean: true, fx: st.fx, files })
+        });
+        const j = await res.json();
+        if (!res.ok || !j.ok) throw new Error(j.error || "Falha ao salvar");
+        st.cleanArt = j.cleanArt; st.heroFx = j.heroFx; st.cacheBust = Date.now();
+        syncFilters(); loadCurrentHeroSprites(st.sel);
+        const b = document.getElementById("h-badge"); b.textContent = "Arte limpa ativa"; b.className = "badge ok";
+        renderList();
+        showToast("Salvo em public/img/: " + j.saved.join(", ") + " · CLEAN_ART + HERO_FX atualizados!", true);
+      } catch (e) { showToast("Erro: " + e.message, false); }
+      finally { btn.disabled = false; btn.textContent = "Salvar sprites + efeitos no jogo"; }
+    });
+
+    document.getElementById("btn-toggle-clean").addEventListener("click", async () => {
+      if (!st.sel) return;
+      const res = await fetch("/api/toggle-clean", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ heroId: st.sel.id })
+      });
+      const j = await res.json();
+      if (j.ok) {
+        st.cleanArt = j.cleanArt; syncFilters();
+        const isClean = !!st.cleanArt[st.sel.id];
+        const b = document.getElementById("h-badge"); b.textContent = isClean ? "Arte limpa ativa" : "Pendente"; b.className = "badge " + (isClean ? "ok" : "todo");
+        renderList();
+      }
+    });
+
+    document.getElementById("search").addEventListener("input", e => { st.search = e.target.value; renderList(); });
+    [["f-school","school"],["f-tier","tier"],["f-status","status"]].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        st[key] = b.dataset.val; syncFilters(); renderList();
+      });
+    });
+
+    // ==================== PREVIEW AO VIVO (3 CAMADAS) ====================
+    const cv = document.getElementById("prev");
+    const ctx = cv.getContext("2d");
+    let PW = 640, PH = 250, dpr = 1;
+    function resizePrev() {
+      PW = Math.max(300, Math.floor(document.getElementById("prev-wrap").clientWidth));
+      PH = 248; dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = PW * dpr; cv.height = PH * dpr; cv.style.height = PH + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizePrev);
+    resizePrev();
+
+    function drawBgLayer(bgKey, x, base, fh, now, mul, seed) {
+      const im = bgImgs[bgKey];
+      if (!im || mul <= 0.01) return;
+      ctx.save();
+      if (bgKey === "chama_anim") {
+        const nf = 18, fw = im.width / nf, fh0 = im.height;
+        const fi = Math.floor((now * 14 + seed * 3) % nf);
+        const h = fh * 1.32 * mul, w = h * (fw / fh0);
+        ctx.globalAlpha = 0.94;
+        ctx.drawImage(im, fi * fw, 0, fw, fh0, x - w / 2, base - h + fh * 0.04, w, h);
+        if (mul >= 0.95) {
+          ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.26;
+          ctx.drawImage(im, fi * fw, 0, fw, fh0, x - w * 0.44, base - h * 1.04 + fh * 0.04, w * 0.88, h * 1.04);
+        }
+      } else if (bgKey === "chama") {
+        const h = fh * 1.18 * mul, w = h * (im.width / im.height);
+        const sx = 1 + 0.06 * Math.sin(now * 6.5 + seed), sy = 0.92 + 0.12 * Math.sin(now * 8.2 + seed * 1.7);
+        ctx.translate(x + Math.sin(now * 4.2 + seed) * fh * 0.03, base + fh * 0.03);
+        ctx.scale(sx, sy); ctx.globalAlpha = 0.88;
+        ctx.drawImage(im, -w / 2, -h, w, h);
+        if (mul >= 0.95) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.35; ctx.scale(0.84, 1.08); ctx.drawImage(im, -w / 2, -h, w, h); }
+      } else if (bgKey === "vapor") {
+        const cnt = mul >= 0.9 ? 3 : 2;
+        for (let i = 0; i < cnt; i++) {
+          const p = (now * 0.38 + i / cnt + seed * 0.13) % 1;
+          const sc = (0.55 + p * 0.65) * mul;
+          const w = fh * 0.95 * sc, h = w * (im.height / im.width);
+          ctx.globalAlpha = Math.sin(p * 3.1416) * 0.68;
+          ctx.drawImage(im, x + Math.sin(p * 6.28 + i * 2.1) * fh * 0.16 - w / 2, base - fh * (0.15 + p * 0.85) - h / 2, w, h);
+        }
+      } else if (bgKey === "halo") {
+        const sz = fh * 1.12 * mul, pulse = 0.95 + 0.07 * Math.sin(now * 3.2 + seed);
+        ctx.translate(x, base - fh * 0.58); ctx.rotate(now * 0.55); ctx.scale(pulse, pulse); ctx.globalAlpha = 0.86;
+        ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);
+      } else if (bgKey === "abismo") {
+        const sz = fh * 1.18 * mul, pulse = 0.92 + 0.09 * Math.sin(now * 3.8 + seed);
+        ctx.translate(x, base - fh * 0.5); ctx.rotate(-now * 0.9); ctx.scale(pulse, pulse); ctx.globalAlpha = 0.86;
+        ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);
+      } else if (bgKey === "tempestade") {
+        const w = fh * 1.28 * mul, h = w * (im.height / im.width);
+        const flash = Math.sin(now * 7.5 + seed * 3) > 0.92 ? 1 : 0;
+        ctx.translate(x + Math.sin(now * 2.2 + seed) * fh * 0.05, base - fh * 0.72 + Math.sin(now * 3.1 + seed) * fh * 0.03);
+        ctx.globalAlpha = flash ? 1 : 0.88;
+        ctx.drawImage(im, -w / 2, -h / 2, w, h);
+        if (flash) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45; ctx.drawImage(im, -w / 2, -h / 2, w, h); }
+      } else if (bgKey === "eclipse") {
+        const sz = fh * 1.16 * mul, pulse = 0.94 + 0.07 * Math.sin(now * 2.8 + seed);
+        ctx.translate(x, base - fh * 0.56); ctx.rotate(now * 0.32); ctx.scale(pulse, pulse); ctx.globalAlpha = 0.9;
+        ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);
+      } else if (bgKey === "asas") {
+        const w = fh * 1.48 * mul, h = w * (im.height / im.width);
+        ctx.translate(x, base - fh * 0.56);
+        ctx.scale(0.9 + 0.12 * Math.sin(now * 3.8 + seed), 0.96 + 0.06 * Math.cos(now * 3.8 + seed));
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      }
+      ctx.restore();
+    }
+
+    function drawGndLayer(gndKey, x, base, cw, fh, now, mul, seed, frontPass) {
+      const im = gndImgs[gndKey];
+      if (!im || mul <= 0.01) return;
+      ctx.save();
+      if (gndKey === "mao") {
+        const slots = mul >= 0.95 ? [
+          {ox:-cw*0.32,oy:2,sc:0.46,ph:0,flip:false,front:false},
+          {ox:cw*0.34,oy:3,sc:0.44,ph:2.1,flip:true,front:false},
+          {ox:-cw*0.16,oy:7,sc:0.38,ph:4.2,flip:true,front:true}
+        ] : [
+          {ox:-cw*0.3,oy:2,sc:0.42,ph:0,flip:false,front:false},
+          {ox:cw*0.3,oy:4,sc:0.40,ph:2.5,flip:true,front:true}
+        ];
+        for (const sl of slots) {
+          if (sl.front !== frontPass) continue;
+          const cyc = 0.5 + 0.5 * Math.sin(now * 1.9 + sl.ph + seed);
+          const h = fh * sl.sc * mul, w = h * (im.width / im.height), gy = base + sl.oy;
+          const rise = (0.35 + 0.65 * cyc) * h;
+          ctx.save(); ctx.beginPath(); ctx.rect(x + sl.ox - w, gy - h * 1.3, w * 2, h * 1.3); ctx.clip();
+          ctx.translate(x + sl.ox, gy + h - rise); ctx.rotate(Math.sin(now * 2.8 + sl.ph) * 0.09);
+          if (sl.flip) ctx.scale(-1, 1);
+          ctx.globalAlpha = 0.6 + 0.38 * cyc;
+          ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+        }
+      } else if (gndKey === "raizes" && !frontPass) {
+        const h = fh * 0.58 * mul, w = h * (im.width / im.height);
+        ctx.translate(x, base + fh * 0.04); ctx.rotate(Math.sin(now * 2.4 + seed) * 0.04); ctx.globalAlpha = 0.9;
+        ctx.drawImage(im, -w / 2, -h, w, h);
+      } else if (gndKey === "gelo" && !frontPass) {
+        const h = fh * (mul >= 0.95 ? 0.56 : 0.46), w = h * (im.width / im.height);
+        ctx.globalAlpha = 0.88;
+        ctx.drawImage(im, x - cw * 0.32 - w * 0.5, base - h + fh * 0.04, w, h);
+        ctx.save(); ctx.translate(x + cw * 0.32, base + fh * 0.04); ctx.scale(-1, 1); ctx.drawImage(im, -w * 0.5, -h, w, h); ctx.restore();
+      } else if (gndKey === "magma" && !frontPass) {
+        const w = cw * 0.92 * mul, h = w * (im.height / im.width);
+        ctx.globalAlpha = 0.88 + 0.12 * Math.sin(now * 4.5 + seed);
+        ctx.drawImage(im, x - w / 2, base - h + fh * 0.08, w, h);
+      } else if (gndKey === "veneno" && !frontPass) {
+        const w = cw * 0.94 * mul, h = w * (im.height / im.width);
+        ctx.translate(x, base + fh * 0.06); ctx.scale(1, 0.9 + 0.12 * Math.sin(now * 5.2 + seed)); ctx.globalAlpha = 0.9;
+        ctx.drawImage(im, -w / 2, -h, w, h);
+      } else if (gndKey === "areia" && frontPass) {
+        const w = cw * 1.08 * mul, h = w * (im.height / im.width);
+        ctx.translate(x + Math.sin(now * 5.5 + seed) * cw * 0.08, base + fh * 0.06);
+        ctx.scale(0.92 + 0.1 * Math.cos(now * 6.2 + seed), 1); ctx.globalAlpha = 0.86;
+        ctx.drawImage(im, -w / 2, -h * 0.72, w, h);
+      }
+      ctx.restore();
+    }
+
+    function drawPreview(nowMs) {
+      const now = nowMs / 1000;
+      ctx.fillStyle = "#121720"; ctx.fillRect(0, 0, PW, PH);
+      ctx.strokeStyle = "#ffffff10"; ctx.lineWidth = 1;
+      for (let x = 40; x < PW; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, PH); ctx.stroke(); }
+      for (let y = 40; y < PH; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PW, y); ctx.stroke(); }
+
+      if (st.sel) {
+        const scs = frontSchools(st.sel, st.fx.front);
+        const list = st.cutSprites.length ? st.cutSprites : st.curSprites;
+        const n = Math.max(1, list.length);
+        const fh = st.scale === "field" ? 62 : (n === 4 ? 118 : 138);
+        const slotW = PW / n, base = PH * 0.77;
+
+        list.forEach((it, i) => {
+          const cx = slotW * (i + 0.5), cw = fh * 0.92;
+          const rarc = RAR_COL[it.rar] || "#ffb83d";
+          const schc = scs.length ? ((SCH[scs[0]] || EXTRA_FRONT[scs[0]]).c) : SCH[st.sel.s].c;
+          const isLeg = it.rar === "L" || it.rar === "D", isEpic = it.rar === "E" || isLeg;
+          const rm = RAR_MUL[it.rar] || RAR_MUL.L;
+
+          ctx.beginPath(); ctx.ellipse(cx, base, cw * 0.36, fh * 0.12, 0, 0, 6.2832); ctx.fillStyle = "#0008"; ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx, base - 2, cw * 0.34, fh * 0.11, 0, 0, 6.2832); ctx.fillStyle = rarc + "36"; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = rarc; ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(cx, base - 2, cw * 0.27, fh * 0.082, 0, 0, 6.2832); ctx.lineWidth = 1.2; ctx.strokeStyle = schc; ctx.stroke();
+
+          if (isEpic && scs.length) {
+            ctx.save(); ctx.globalCompositeOperation = scs[0] === "S" ? "source-over" : "lighter";
+            ctx.globalAlpha = isLeg ? 0.34 : 0.2;
+            const gr = ctx.createRadialGradient(cx, base - fh * 0.46, 2, cx, base - fh * 0.46, fh * 0.68);
+            gr.addColorStop(0, schc); gr.addColorStop(1, schc + "00");
+            ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, base - fh * 0.46, fh * 0.68, 0, 6.2832); ctx.fill(); ctx.restore();
+          }
+
+          // Camada 1 (Fundo) e Camada 2 (Chão atrás)
+          drawBgLayer(st.fx.bg, cx, base, fh, now, rm.bg, i * 1.7);
+          drawGndLayer(st.fx.gnd, cx, base, cw, fh, now, rm.gnd, i * 1.7, false);
+
+          // Partículas vivas com comportamento próprio por escola (sem "giro de satélite")
+          const drawAliveParticles = (back) => {
+            if (!scs.length) return;
+            const cnt = it.rar === "C" ? 3 : it.rar === "R" ? 5 : it.rar === "E" ? 8 : Math.max(11, scs.length + 4);
+            for (let k = 0; k < cnt; k++) {
+              const isBack = (k % 3 !== 0);
+              if (isBack !== back) continue;
+              const sch = scs[k % scs.length], im = auraImgs[sch];
+              const h1 = Math.sin(k * 12.9898 + i * 7.13) * 43758.5453;
+              const rnd1 = h1 - Math.floor(h1);
+              const h2 = Math.sin(k * 78.233 + i * 3.71) * 43758.5453;
+              const rnd2 = h2 - Math.floor(h2);
+              const speed = sch === "R" ? 2.4 : sch === "W" ? 1.35 : sch === "G" || sch === "pena" ? 0.42 : 0.65;
+              const t = (now * speed + rnd1 * 4.3) % 1;
+              let px = cx, py = base, rot = 0, sc = 1, al = Math.sin(t * 3.1416);
+
+              if (sch === "R") {
+                // Estalos elétricos curtos que piscam em pontos diferentes ao redor do corpo
+                const step = Math.floor(now * 6 + k * 2.7);
+                const rx = Math.sin(step * 17.3 + k) * fh * 0.42;
+                const ry = -fh * (0.18 + Math.abs(Math.cos(step * 11.1 + k)) * 0.72);
+                px = cx + rx; py = base + ry;
+                rot = Math.sin(step * 5.7 + k) * 0.9;
+                al = (t < 0.35 ? 1 : 0.15) * (it.rar === "C" ? 0.55 : 0.95);
+                sc = 0.75 + rnd2 * 0.5;
+              } else if (sch === "G" || sch === "pena") {
+                // Caem suavemente balançando em pêndulo
+                px = cx + (rnd2 - 0.5) * fh * 0.88 + Math.sin(now * 2.2 + k * 2) * fh * 0.12;
+                py = base - fh * (1.05 - t * 0.95);
+                rot = Math.sin(now * 2.5 + k) * 0.45;
+                sc = 0.65 + 0.35 * Math.sin(t * 3.1416);
+              } else if (sch === "W") {
+                // Rajadas horizontais cortando o ar
+                const dir = k % 2 === 0 ? 1 : -1;
+                px = cx + dir * fh * (-0.52 + t * 1.04);
+                py = base - fh * (0.18 + rnd2 * 0.75) - Math.sin(t * 3.1416) * fh * 0.12;
+                rot = dir * -0.15;
+                sc = 0.8 + 0.35 * Math.sin(t * 3.1416);
+              } else if (sch === "L" || sch === "runa") {
+                // Piscam e pulsam em pontos orgânicos subindo devagar
+                px = cx + (rnd2 - 0.5) * fh * 0.82;
+                py = base - fh * (0.16 + rnd1 * 0.62 + t * 0.24);
+                rot = sch === "runa" ? Math.sin(now * 1.4 + k) * 0.25 : (now * 0.6 + k);
+                sc = 0.45 + 0.65 * Math.sin(t * 3.1416);
+              } else if (sch === "mariposa") {
+                // Voo errático de mariposa batendo asas
+                px = cx + Math.sin(now * (1.4 + rnd1) + k * 2.1) * fh * 0.46;
+                py = base - fh * (0.35 + 0.45 * (0.5 + 0.5 * Math.cos(now * (1.1 + rnd2) + k)));
+                rot = Math.cos(now * 2 + k) * 0.25;
+                al = 0.92;
+              } else {
+                // Fogo, Natureza, Sombra, Terra: sobem com turbulência orgânica (nunca em círculo fixo)
+                px = cx + (rnd2 - 0.5) * fh * 0.78 + Math.sin(now * (2.6 + rnd1 * 2) + k * 3) * fh * 0.09;
+                py = base - fh * (0.06 + t * 0.92);
+                rot = (sch === "N" || sch === "T") ? (now * (rnd1 > 0.5 ? 1.6 : -1.6) + k) : Math.sin(now * 3 + k) * 0.22;
+                sc = (1 - t * 0.45) * (0.72 + rnd2 * 0.42);
+              }
+
+              al *= (it.rar === "C" ? 0.52 : 0.92);
+              const sz = fh * (isLeg ? 0.21 : 0.16) * sc;
+              if (im && al > 0.02) {
+                const mx = Math.max(im.width, im.height);
+                const dw = (im.width / mx) * sz, dh = (im.height / mx) * sz;
+                const flap = sch === "mariposa" ? (0.38 + 0.62 * Math.abs(Math.sin(now * 15 + k))) : 1;
+                ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.scale(flap, 1); ctx.globalAlpha = al;
+                ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh); ctx.restore();
+              }
+            }
+          };
+
+          drawAliveParticles(true);
+          const sp = it.canvas || it.img;
+          if (sp) {
+            const th = fh * 1.08, tw = th * (sp.width / sp.height);
+            ctx.drawImage(sp, cx - tw / 2, base - th + fh * 0.02, tw, th);
+          }
+          // Camada 2 (Chão na frente) e Camada 3 (Frente)
+          drawGndLayer(st.fx.gnd, cx, base, cw, fh, now, rm.gnd, i * 1.7, true);
+          drawAliveParticles(false);
+
+          ctx.fillStyle = rarc; ctx.font = "700 12px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(RAR_NAME[it.rar] || it.rar, cx, base + 22);
+        });
+      }
+      requestAnimationFrame(drawPreview);
+    }
+
+    async function boot() {
+      const res = await fetch("/api/catalog");
+      const data = await res.json();
+      st.heroes = data.heroes; st.cleanArt = data.cleanArt; st.heroFx = data.heroFx || {};
+      syncFilters();
+      selectHero(st.heroes.find(h => h.id === "dragoaArq") || st.heroes[0]);
+      requestAnimationFrame(drawPreview);
+    }
+    boot();
+  </script>
+</body>
+</html>`;
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
+    if (req.method === 'GET' && url.pathname === '/') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(STUDIO_HTML);
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/catalog') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ heroes: readHeroes(), cleanArt: readCleanArt(), heroFx: readHeroFx() }));
+      return;
+    }
+    if (req.method === 'GET' && url.pathname.startsWith('/img/')) {
+      const rel = url.pathname.slice('/img/'.length).replace(/\.\./g, '');
+      const full = path.resolve(PUB_IMG, rel);
+      if (!full.startsWith(PUB_IMG) || !fs.existsSync(full)) { res.writeHead(404); res.end('Not found'); return; }
+      const ext = path.extname(full).toLowerCase();
+      const ct = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+      res.writeHead(200, { 'Content-Type': ct, 'Cache-Control': 'no-store' });
+      fs.createReadStream(full).pipe(res);
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/save-fx') {
+      const { heroId, fx } = await readJsonBody(req);
+      if (!/^[a-zA-Z0-9_]+$/.test(heroId || '')) throw new Error('heroId inválido');
+      const fxMap = readHeroFx();
+      fxMap[heroId] = { bg: fx?.bg || '', gnd: fx?.gnd || '', front: fx?.front || 'escola' };
+      const out = writeAuraTables(null, fxMap);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, ...out }));
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/save') {
+      const { heroId, markClean, fx, files } = await readJsonBody(req);
+      if (!/^[a-zA-Z0-9_]+$/.test(heroId || '')) throw new Error('heroId inválido');
+      if (!Array.isArray(files) || !files.length) throw new Error('Nenhum arquivo enviado');
+      const saved = [];
+      for (const f of files) {
+        if (!/^[a-zA-Z0-9_]+\.png$/.test(f.name || '')) throw new Error('Nome inválido: ' + f.name);
+        const m = String(f.dataUrl || '').match(/^data:image\/png;base64,(.+)$/);
+        if (!m) throw new Error('PNG inválido: ' + f.name);
+        fs.writeFileSync(path.join(PUB_IMG, f.name), Buffer.from(m[1], 'base64'));
+        saved.push(f.name);
+      }
+      const cleanMap = readCleanArt();
+      if (markClean) cleanMap[heroId] = 1;
+      const fxMap = readHeroFx();
+      if (fx) fxMap[heroId] = { bg: fx.bg || '', gnd: fx.gnd || '', front: fx.front || 'escola' };
+      const out = writeAuraTables(cleanMap, fxMap);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, saved, ...out }));
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/toggle-clean') {
+      const { heroId } = await readJsonBody(req);
+      if (!/^[a-zA-Z0-9_]+$/.test(heroId || '')) throw new Error('heroId inválido');
+      const cleanMap = readCleanArt();
+      if (cleanMap[heroId]) delete cleanMap[heroId]; else cleanMap[heroId] = 1;
+      const out = writeAuraTables(cleanMap, null);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, ...out }));
+      return;
+    }
+    res.writeHead(404); res.end('Not found');
+  } catch (e) {
+    res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: false, error: e.message }));
+  }
+});
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`[sprite-studio] Rodando em http://127.0.0.1:${PORT}`);
+});

@@ -47,6 +47,7 @@
   "src/render/warriors.js",
   "src/render/art.js",
   "src/render/fx.js",
+  "src/render/aura.js",
   "src/render/sprites-bg.js",
   "src/render/scene.js",
   "src/render/reach.js",

@@ -152,6 +152,7 @@ function drawUnit(u,x,y,ghost){
     ctx.save();ctx.translate(x,base-fh*0.48);ctx.rotate(now*0.75);ctx.globalAlpha=(ghost?0.8:1)*(0.78+0.18*Math.sin(now*Math.PI*2/1.5));
     ctx.drawImage(ac,-dw/2,-dw/2,dw,dw);ctx.restore();ctx.globalAlpha=ghost?0.9:1;
   }else if(leg&&!u.down){ctx.globalAlpha=(ghost?0.9:1)*(0.45+0.2*Math.sin(now*3.5+u.col));const gr=ctx.createRadialGradient(x,base-fh*0.48,fh*0.05,x,base-fh*0.48,fh*0.72);gr.addColorStop(0,"#ffb83daa");gr.addColorStop(0.6,"#ffe27a44");gr.addColorStop(1,"#ffb83d00");ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,base-fh*0.48,fh*0.72,0,7);ctx.fill();ctx.globalAlpha=ghost?0.9:1}
+  if(typeof drawUnitAuraBack==="function")drawUnitAuraBack(u,c,ur,x,base,cw,fh,now,ghost);
   const sz=fh*1.32*(1+u.pop*0.2),im=artSrc(c,ur);
   if(im){
     const ar=ur==="S"?"L":ur,own=!!((c.tier>=2&&c.tier<5&&IMG[c.id+"_"+ar])||IMG[c.id]);
@@ -207,6 +208,7 @@ function drawUnit(u,x,y,ghost){
   if(cast&&sw>0.2){ctx.globalAlpha=sw*0.6;ctx.fillStyle=`hsl(${c.h2} 90% 70%)`;ctx.beginPath();ctx.arc(hx,hy-(a==="cajado"?0.4:0.17)*sz,sz*0.13*sw,0,7);ctx.fill()}
   ctx.restore();
   }
+  if(typeof drawUnitAuraFront==="function")drawUnitAuraFront(u,c,ur,x,base,cw,fh,now,ghost);
   ctx.globalAlpha=ghost?0.9:1;
   if(u.stun>0){ctx.fillStyle="#ffe55c";for(let i=0;i<3;i++){const a2=now*6+i*2.094;ctx.beginPath();ctx.arc(x+Math.cos(a2)*cw*0.22,y-fh*0.62+Math.sin(a2)*fh*0.06,2.5,0,7);ctx.fill()}}
   if(G.sancT>0){ctx.strokeStyle="#ffe9a399";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-fh*0.1,fh*0.5,0,7);ctx.stroke()}

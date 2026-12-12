@@ -111,7 +111,35 @@ const FXART={
   alma_S:{src:"img/fx/fx_alma_abismo.png",add:1},
   pilar:{src:"img/fx/fx_pilar_divino.png",add:1},
   onda:{src:"img/fx/fx_onda_divina.png",add:1},
-  meteoro:{src:"img/fx/fx_meteoro.png",add:1}
+  meteoro:{src:"img/fx/fx_meteoro.png",add:1},
+  // auras de escola sobre heróis de arte limpa (96 px, PNG transparente)
+  aura_F:{src:"img/fx/fx_aura_fogo.png"},
+  aura_G:{src:"img/fx/fx_aura_gelo.png"},
+  aura_L:{src:"img/fx/fx_aura_luz.png"},
+  aura_N:{src:"img/fx/fx_aura_natureza.png"},
+  aura_R:{src:"img/fx/fx_aura_raio.png"},
+  aura_S:{src:"img/fx/fx_aura_sombra.png"},
+  aura_T:{src:"img/fx/fx_aura_terra.png"},
+  aura_W:{src:"img/fx/fx_aura_ar.png"},
+  // camadas de fundo e chão por herói (160 px, PNG transparente)
+  bg_chama:{src:"img/fx/fx_bg_chama.png"},
+  bg_chama_anim:{src:"img/fx/fx_bg_chama_anim.png"},
+  bg_vapor:{src:"img/fx/fx_bg_vapor.png"},
+  bg_halo:{src:"img/fx/fx_bg_halo.png"},
+  bg_abismo:{src:"img/fx/fx_bg_abismo.png"},
+  gnd_mao:{src:"img/fx/fx_gnd_mao.png"},
+  gnd_raizes:{src:"img/fx/fx_gnd_raizes.png"},
+  gnd_gelo:{src:"img/fx/fx_gnd_gelo.png"},
+  gnd_magma:{src:"img/fx/fx_gnd_magma.png"},
+  // Lote 2: fundo, chão e partículas especiais (PNG transparente)
+  bg_tempestade:{src:"img/fx/fx_bg_tempestade.png"},
+  bg_eclipse:{src:"img/fx/fx_bg_eclipse.png"},
+  bg_asas:{src:"img/fx/fx_bg_asas.png"},
+  gnd_veneno:{src:"img/fx/fx_gnd_veneno.png"},
+  gnd_areia:{src:"img/fx/fx_gnd_areia.png"},
+  aura_mariposa:{src:"img/fx/fx_front_mariposa.png"},
+  aura_runa:{src:"img/fx/fx_front_runa.png"},
+  aura_pena:{src:"img/fx/fx_front_pena.png"}
 };
 const FXIMG={};
 for(const k in FXART){const im=new Image();im.onload=()=>{FXIMG[k]=im};im.onerror=()=>{if(typeof warnOnce==="function")warnOnce("fx_"+k,"[forja] sprite FX ausente (fallback procedural): "+FXART[k].src)};im.src=FXART[k].src}
