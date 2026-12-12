@@ -25,7 +25,7 @@ for(const id in C){
 function fusionFamily(a,b){
   const isCat=id=>(typeof heroTRole==="function"?heroTRole(id):((FROLE[id]&&FROLE[id].tr)||(ABIL[id]&&ABIL[id].role)))==="CAT";
   const ca=isCat(a.cls),cb=isCat(b.cls);
-  if(ca&&cb)return"di";
+  if(ca&&cb)return FAMILY[b.cls]||"di";
   if(cb)return FAMILY[a.cls]||"di";
   return FAMILY[b.cls]||"di";
 }

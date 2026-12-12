@@ -12,6 +12,7 @@
     "app:open": "npx cap open android",
     "preview": "vite preview --host 127.0.0.1 --port 8765 --strictPort",
     "studio": "node tools/sprite-studio.mjs",
+    "import:fx": "node tools/import-fx-videos.mjs",
     "check": "node tools/verify/check-split.js && node tools/verify/check-css.js && node tools/verify/check-html.js",
     "verify": "node tools/verify/run-all.js http://127.0.0.1:8765/index.html atual",
     "deploy": "wrangler deploy",

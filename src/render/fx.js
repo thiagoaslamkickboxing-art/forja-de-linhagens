@@ -139,7 +139,14 @@ const FXART={
   gnd_areia:{src:"img/fx/fx_gnd_areia.png"},
   aura_mariposa:{src:"img/fx/fx_front_mariposa.png"},
   aura_runa:{src:"img/fx/fx_front_runa.png"},
-  aura_pena:{src:"img/fx/fx_front_pena.png"}
+  aura_pena:{src:"img/fx/fx_front_pena.png"},
+  // Lote 3: selos de chão aditivos, asas sombrias, pena de corvo e sangue
+  bg_asas_sombrias:{src:"img/fx/fx_bg_asas_sombrias.png"},
+  gnd_selo_sagrado:{src:"img/fx/fx_gnd_selo_sagrado.png",add:1},
+  gnd_circulo_necro:{src:"img/fx/fx_gnd_circulo_necro.png",add:1},
+  gnd_selo_trovao:{src:"img/fx/fx_gnd_selo_trovao.png",add:1},
+  aura_pena_corvo:{src:"img/fx/fx_front_pena_corvo.png"},
+  aura_sangue:{src:"img/fx/fx_front_sangue.png",add:1}
 };
 const FXIMG={};
 for(const k in FXART){const im=new Image();im.onload=()=>{FXIMG[k]=im};im.onerror=()=>{if(typeof warnOnce==="function")warnOnce("fx_"+k,"[forja] sprite FX ausente (fallback procedural): "+FXART[k].src)};im.src=FXART[k].src}

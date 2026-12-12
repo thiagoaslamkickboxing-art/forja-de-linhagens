@@ -3,28 +3,356 @@
 // Receitas personalizadas por herói ficam em HERO_FX: { bg, gnd, front } (editável pelo Estúdio).
 // Usa Math.random() e performance.now(): nunca toca na lógica da batalha nem em rnd() (PvP repetível).
 const CLEAN_ART={
-  dragoaArq:1
+  artilheira:1,
+  dragoaArq:1,
+  eclipseL:1,
+  marteloTrov:1,
+  pestilente:1,
+  sombra:1
 };
 const HERO_FX={
-  dragoaArq:{bg:"chama_anim",gnd:"",front:"escola"}
+  abismo:{bg:"v_vortice_abismo",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  abismoD:{bg:"v_vortice_abismo",gnd:"v_maos_esqueleto",front:"v_cortes_sombra",bgS:1.2,bgA:0.9,gndS:1.15,gndA:0.9,frS:1.15,frA:0.75},
+  aeronauta:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  alado:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  alquimista:{bg:"v_nevoa_veneno",gnd:"v_poca_veneno",front:"v_mariposas_praga",bgA:0.75,gndA:0.85,frA:0.65},
+  altacleriga:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  anao:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65},
+  anciao:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  aprendizT:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65},
+  aprendizV:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  arautoAbismo:{bg:"v_vortice_abismo",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arautoJ:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arcanjo:{bg:"v_asas_sombrias",gnd:"v_nevoa_espectral",front:"v_penas_corvo",bgA:0.75,gndA:0.85,frA:0.65},
+  arcanjoR:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arcanjoV:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  areia:{bg:"v_tempestade_areia",gnd:"v_redemoinho_areia",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arpoadora:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arqueiraAlada:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arqueiraC:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  arqueiraEcl:{bg:"v_eclipse_vivo",gnd:"v_circulo_necro",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arqueiraF:{bg:"v_asas_fenix",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65},
+  arqueiraRoc:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arqueiraV:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arqueiroT:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arquimago:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  artilheira:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",front:"nenhum",frS:0.85,frA:0.45},R:{bg:"",gndA:1,frS:0.65,frA:0.55,frX:0.48,frY:-0.34},E:{bgS:1.3,bgA:0.6,gndA:0.9,gndX:-0.04,gndY:0.1,frS:1.45,frA:0.25},L:{bgS:1.3,bgA:0.6,bgY:-0.2,gndS:0.95,gndA:0.75,gndX:-0.06,gndY:0.1,frS:1.3,frA:0.2}}},
+  artilheiroV:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  arvoreS:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  atirador:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  atiradorF:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  atiradoraTrov:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  avatar:{bg:"v_aura_elemental",gnd:"v_selo_sagrado",front:"v_elemental_4",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  balestreira:{bg:"v_tempestade_areia",gnd:"v_onda_sismica",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  balistaObs:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  banshee:{bg:"v_asas_sombrias",gnd:"v_nevoa_espectral",front:"v_penas_corvo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  bardo:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65},
+  behemoth:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  besteira:{bg:"v_nevasca_espiral",gnd:"v_geada_chao",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65},
+  besteiraT:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  boreal:{bg:"v_aurora_boreal",gnd:"v_geada_chao",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  bosque:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  brasa:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65},
+  bruxaCrep:{bg:"v_fumaca_sombria",gnd:"v_nevoa_espectral",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  bruxaInferno:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  bruxaPermafrost:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cacadorMamute:{bg:"v_nevasca_espiral",gnd:"v_geada_chao",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cacadorT:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cacadora:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65},
+  cacadoraF:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  caldeireiro:{bg:"v_vapor_caldeira",gnd:"v_nevoa_gelida",front:"v_vapor_leve",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  campeaoAurora:{bg:"v_aurora_boreal",gnd:"v_geada_chao",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  campeaoD:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  campeaoElem:{bg:"v_aura_elemental",gnd:"v_selo_sagrado",front:"v_elemental_4",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  canhoneira:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  capelao:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  carpideira:{bg:"v_fumaca_sombria",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  carrasco:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cavaleiraBanshee:{bg:"v_asas_sombrias",gnd:"v_nevoa_espectral",front:"v_penas_corvo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cavaleiroE:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cavaleiroFenix:{bg:"v_asas_fenix",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cavaleiroG:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cavaleiroLich:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cavaleiroPegaso:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cavaleiroPraga:{bg:"v_nevoa_veneno",gnd:"v_poca_veneno",front:"v_mariposas_praga",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cavaleiroT:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cavaleiroWyrm:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  ceifador:{bg:"v_fumaca_sombria",gnd:"v_nevoa_espectral",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cinzas:{bg:"v_chama_viva",gnd:"v_cinzas_brasas",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cleriga:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65},
+  cogumelos:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  colosso:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  colossoOuro:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cometa:{bg:"v_supernova",gnd:"v_nevoa_dourada",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  contrabandista:{bg:"v_plasma_vivo",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65},
+  corvos:{bg:"v_asas_sombrias",gnd:"v_nevoa_espectral",front:"v_penas_corvo",bgA:0.75,gndA:0.85,frA:0.65},
+  crio:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65},
+  cripta:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cripta4:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  cruzada:{bg:"v_aurora_boreal",gnd:"v_geada_chao",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  dervixe:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  djinn:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65},
+  djinnaBrasa:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  domadora:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  dragao:{bg:"v_chama_viva",gnd:"",front:"v_brasas_subindo",bgS:1.15,bgA:0.8,frS:1.25,frA:0.7},
+  dragoaArq:{bg:"v_chama_viva",gnd:"",front:"v_brasas_subindo",bgS:1.25,bgA:0.7,gndS:1.15,gndA:0.8,frS:1.45,frA:0.45},
+  dragonesa:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65},
+  druida:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  druidaV:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  eclipse:{bg:"v_eclipse_vivo",gnd:"v_circulo_necro",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  eclipseL:{bg:"v_eclipse_vivo",gnd:"v_circulo_necro",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",bgX:-0.1,bgY:-0.2,frS:0.85,frA:0.45},R:{gnd:"",bgS:1.5,bgX:-0.16,bgY:-0.28,gndS:1.7,gndA:0.7,frA:0.55},E:{gnd:"selo_sagrado",bgS:1.25,bgX:-0.12,bgY:-0.24,gndS:0.75,gndA:1,gndY:-0.04,frS:1.1,frA:0.8},L:{gnd:"v_onda_sismica",front:"v_supremo_prismatico",bgS:1.15,bgA:0.9,bgX:-0.06,bgY:-0.2,gndS:0.85,gndA:1,gndX:-0.02,gndY:0.12,frS:1.1,frA:0.4,frY:0.12}}},
+  elfa:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  ent:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  entGuerreiro:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  escudeiraB:{bg:"v_aurora_boreal",gnd:"v_geada_chao",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  espadachimF:{bg:"v_fumaca_sombria",gnd:"v_nevoa_espectral",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  espectro:{bg:"v_fumaca_sombria",gnd:"v_nevoa_espectral",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  espinheira:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  esporeira:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  exorcista:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65},
+  facaS:{bg:"v_fumaca_sombria",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  falcoeira:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  fantasma:{bg:"v_fumaca_sombria",gnd:"v_nevoa_espectral",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  farao:{bg:"v_tempestade_areia",gnd:"v_redemoinho_areia",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  feitVentoNegro:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  feiticeira:{bg:"v_vortice_abismo",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65},
+  fenix:{bg:"v_asas_fenix",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  fenixI:{bg:"v_asas_fenix",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  feras:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  forja:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  fornalha:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65},
+  fundeiro:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65},
+  fundibularia:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  furacao:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  gaiaD:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgS:1.2,bgA:0.9,gndS:1.15,gndA:0.9,frS:1.15,frA:0.8},
+  gelido:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  geomante:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65},
+  geomanteAnc:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  gigantG:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  glacial:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  gnoma:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65},
+  golemT:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  golemante:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65},
+  grifo:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  guardaFarao:{bg:"v_tempestade_areia",gnd:"v_redemoinho_areia",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  guardaFenix:{bg:"v_asas_fenix",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  guardaNevasca:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  guardaSilfide:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  guardaVento:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  guardiaoArc:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  guardiaoM:{bg:"v_tempestade_areia",gnd:"v_onda_sismica",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  guardiaoP:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65},
+  guardiaoRaiz:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  guerreiroLev:{bg:"v_nevasca_espiral",gnd:"v_geada_chao",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  guerreiroTufao:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  hidra:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  hidraGuerra:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  hierofante:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  ifrit:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  inferno:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  infernoD:{bg:"v_supernova",gnd:"v_lava_borbulhando",front:"v_supremo_prismatico",bgS:1.2,bgA:0.9,gndS:1.15,gndA:0.9,frS:1.15,frA:0.75},
+  inquisidor:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  invernoD:{bg:"v_nevasca_espiral",gnd:"v_espinhos_gelo",front:"v_flocos_gelo",bgS:1.2,bgA:0.9,gndS:1.15,gndA:0.9,frS:1.15,frA:0.8},
+  juiz:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  ladino:{bg:"v_fumaca_sombria",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65},
+  lamina:{bg:"v_fumaca_sombria",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  laminaCristal:{bg:"v_cristais_flutuando",gnd:"v_espinhos_gelo",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  lanceira:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65},
+  lanceiraCel:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  lanceiroR:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  lanceiroT:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  lanterna:{bg:"v_fumaca_sombria",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65},
+  lenhador:{bg:"v_chama_viva",gnd:"v_cinzas_brasas",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  leviata:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  lich:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  magma:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  magoSolar:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  mamute:{bg:"v_nevasca_espiral",gnd:"v_geada_chao",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  marteloTrov:{bg:"v_raio_arcos",gnd:"selo_trovao",front:"v_raios_corpo",bgS:1.1,bgA:0.6,frS:0.85,frA:0.45},
+  mercador:{bg:"v_fumaca_sombria",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65},
+  miragem:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  monge:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65},
+  mongeT:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  mongeV:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  montanha:{bg:"v_tempestade_areia",gnd:"v_onda_sismica",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65},
+  mosqueteira:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65},
+  musgo:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  necro:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65},
+  necrolatra:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  nevasca:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  ninjaR:{bg:"v_fumaca_sombria",gnd:"v_nevoa_espectral",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  novica:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65},
+  obsidiana:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  oraculo:{bg:"v_cristais_flutuando",gnd:"v_espinhos_gelo",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  oraculoEcl:{bg:"v_eclipse_vivo",gnd:"v_circulo_necro",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  paiFloresta:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  paladino:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65},
+  passaroT:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  pegaso:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  permafrost:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  pestilente:{bg:"v_nevoa_veneno",gnd:"v_poca_veneno",front:"v_mariposas_praga",bgA:0.75,gndA:0.85,frS:0.4,frX:0.32,frY:-0.54,byRar:{C:{bg:"",gnd:"",front:"nenhum",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},E:{bgS:1.15,gndY:0.04},L:{bgS:0.9,bgA:0.65,bgX:-0.06,bgY:-0.18,gndS:0.95,gndA:1,gndY:0.14,frX:0.26,frY:-0.42}}},
+  piro:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65},
+  plasma:{bg:"v_plasma_vivo",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  podre:{bg:"v_nevoa_veneno",gnd:"v_poca_veneno",front:"v_mariposas_praga",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  praga:{bg:"v_nevoa_veneno",gnd:"v_poca_veneno",front:"v_mariposas_praga",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  profetaRel:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  profetisaV:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  punhoPlasma:{bg:"v_plasma_vivo",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  querubins:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65},
+  rainha:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65},
+  rainhaE:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  raizes:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  relicario:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65},
+  ressoadora:{bg:"v_tempestade_areia",gnd:"v_onda_sismica",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  roc:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  rochedo:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  runas:{bg:"v_halo_raio",gnd:"v_selo_trovao",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65},
+  runistaTrov:{bg:"v_halo_raio",gnd:"v_selo_trovao",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  sacerdOuro:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  sacerdV:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  salamandras:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65},
+  sapadora:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65},
+  senhorObs:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  senhoraCripta:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  sentinela:{bg:"v_cristais_flutuando",gnd:"v_espinhos_gelo",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65},
+  sentinelaB:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  serafim:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  serafina:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65},
+  shuriken:{bg:"v_fumaca_sombria",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  silfide:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  siroco:{bg:"v_chama_viva",gnd:"v_anel_fogo_chao",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  sismico:{bg:"v_tempestade_areia",gnd:"v_onda_sismica",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  solD:{bg:"v_feixes_divinos",gnd:"v_selo_sagrado",front:"v_supremo_prismatico",bgS:1.2,bgA:0.9,gndS:1.15,gndA:0.9,frS:1.15,frA:0.75},
+  solar:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  sombra:{bg:"",gnd:"circulo_necro",front:"v_energia_vampiro",frS:1.15},
+  sultao:{bg:"v_tempestade_areia",gnd:"v_redemoinho_areia",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  supernova:{bg:"v_supernova",gnd:"v_nevoa_dourada",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  sussurro:{bg:"v_fumaca_sombria",gnd:"v_nevoa_espectral",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  tamboreiro:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65},
+  tartaruga:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  tempestade:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65},
+  templario:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  terraD:{bg:"v_tempestade_areia",gnd:"v_onda_sismica",front:"v_areia_brilho",bgS:1.2,bgA:0.9,gndS:1.15,gndA:0.9,frS:1.15,frA:0.8},
+  tita:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  trovao:{bg:"",gnd:"",front:"v_raios_corpo"},
+  trovaoD:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgS:1.2,bgA:0.9,gndS:1.15,gndA:0.9,frS:1.15,frA:0.75},
+  tufao:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  urso:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65},
+  ursoBoreal:{bg:"v_aurora_boreal",gnd:"v_geada_chao",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  valqC:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  valquiria:{bg:"v_asas_luz",gnd:"v_selo_sagrado",front:"v_penas_douradas",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  vapor:{bg:"v_vapor_caldeira",gnd:"v_nevoa_gelida",front:"v_vapor_leve",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  ventania:{bg:"v_esporos_floresta",gnd:"v_raizes_vivas",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  ventoNegro:{bg:"v_fumaca_sombria",gnd:"v_nevoa_espectral",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  ventosD:{bg:"v_aura_elemental",gnd:"v_anel_vento",front:"v_supremo_prismatico",bgS:1.2,bgA:0.9,gndS:1.15,gndA:0.9,frS:1.15,frA:0.75},
+  vida:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  vidreira:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  vizir:{bg:"v_tempestade_areia",gnd:"v_redemoinho_areia",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  vulcano:{bg:"v_almas_chamas",gnd:"v_maos_esqueleto",front:"v_runas_flutuando",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  wyrm:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  xama:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65},
+  xamaGlacial:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  xamaIlha:{bg:"v_esporos_floresta",gnd:"v_flores_brilho",front:"v_folhas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  xamaMagma:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
+  xamaP:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",bgA:0.75,gndA:0.85,frA:0.65},
+  yeti:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65},
+  zarabatana:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}}
 };
+// Tiras extraídas de vídeos do Flow via tools/import-fx-videos.mjs (preenchido automaticamente)
+const VIDEO_FX={
+  "v_almas_chamas":{layer:"bg",key:"bg_v_almas_chamas",label:"Almas Chamas (vídeo)",frames:18,fps:14,add:1},
+  "v_anel_fogo":{layer:"bg",key:"bg_v_anel_fogo",label:"Anel Fogo (vídeo)",frames:18,fps:14,add:1},
+  "v_anel_fogo_chao":{layer:"gnd",key:"gnd_v_anel_fogo_chao",label:"Anel Fogo Chao (vídeo)",frames:18,fps:14,add:1},
+  "v_anel_vento":{layer:"gnd",key:"gnd_v_anel_vento",label:"Anel Vento (vídeo)",frames:18,fps:14,add:1},
+  "v_areia_brilho":{layer:"front",key:"front_v_areia_brilho",label:"Areia Brilho (vídeo)",frames:18,fps:14,add:1},
+  "v_asas_fenix":{layer:"bg",key:"bg_v_asas_fenix",label:"Asas Fenix (vídeo)",frames:18,fps:14,add:1},
+  "v_asas_luz":{layer:"bg",key:"bg_v_asas_luz",label:"Asas Luz (vídeo)",frames:18,fps:14,add:1},
+  "v_asas_sombrias":{layer:"bg",key:"bg_v_asas_sombrias",label:"Asas Sombrias (vídeo)",frames:18,fps:14,add:0},
+  "v_aura_elemental":{layer:"bg",key:"bg_v_aura_elemental",label:"Aura Elemental (vídeo)",frames:18,fps:14,add:1},
+  "v_aurora_boreal":{layer:"bg",key:"bg_v_aurora_boreal",label:"Aurora Boreal (vídeo)",frames:18,fps:14,add:1},
+  "v_brasas_subindo":{layer:"front",key:"front_v_brasas_subindo",label:"Brasas Subindo (vídeo)",frames:18,fps:14,add:1},
+  "v_chama_viva":{layer:"bg",key:"bg_v_chama_viva",label:"Chama Viva (vídeo)",frames:18,fps:14,add:1},
+  "v_cinzas_brasas":{layer:"gnd",key:"gnd_v_cinzas_brasas",label:"Cinzas Brasas (vídeo)",frames:18,fps:14,add:1},
+  "v_circulo_necro":{layer:"gnd",key:"gnd_v_circulo_necro",label:"Circulo Necro (vídeo)",frames:18,fps:14,add:1},
+  "v_cortes_sombra":{layer:"front",key:"front_v_cortes_sombra",label:"Cortes Sombra (vídeo)",frames:18,fps:14,add:1},
+  "v_cristais_flutuando":{layer:"bg",key:"bg_v_cristais_flutuando",label:"Cristais Flutuando (vídeo)",frames:18,fps:14,add:1},
+  "v_eclipse_vivo":{layer:"bg",key:"bg_v_eclipse_vivo",label:"Eclipse Vivo (vídeo)",frames:18,fps:14,add:0},
+  "v_elemental_4":{layer:"front",key:"front_v_elemental_4",label:"Elemental 4 (vídeo)",frames:18,fps:14,add:1},
+  "v_energia_vampiro":{layer:"front",key:"front_v_energia_vampiro",label:"Energia Vampiro (vídeo)",frames:18,fps:14,add:1},
+  "v_espinhos_gelo":{layer:"gnd",key:"gnd_v_espinhos_gelo",label:"Espinhos Gelo (vídeo)",frames:18,fps:14,add:0},
+  "v_esporos_floresta":{layer:"bg",key:"bg_v_esporos_floresta",label:"Esporos Floresta (vídeo)",frames:18,fps:14,add:1},
+  "v_estrelas_luz":{layer:"front",key:"front_v_estrelas_luz",label:"Estrelas Luz (vídeo)",frames:18,fps:14,add:1},
+  "v_feixes_divinos":{layer:"bg",key:"bg_v_feixes_divinos",label:"Feixes Divinos (vídeo)",frames:18,fps:14,add:1},
+  "v_fitas_vento":{layer:"front",key:"front_v_fitas_vento",label:"Fitas Vento (vídeo)",frames:18,fps:14,add:1},
+  "v_flocos_gelo":{layer:"front",key:"front_v_flocos_gelo",label:"Flocos Gelo (vídeo)",frames:18,fps:14,add:1},
+  "v_flores_brilho":{layer:"gnd",key:"gnd_v_flores_brilho",label:"Flores Brilho (vídeo)",frames:18,fps:14,add:1},
+  "v_flores_brilho_2":{layer:"gnd",key:"gnd_v_flores_brilho_2",label:"Flores Brilho 2 (vídeo)",frames:18,fps:14,add:1},
+  "v_flores_brilho_3":{layer:"gnd",key:"gnd_v_flores_brilho_3",label:"Flores Brilho 3 (vídeo)",frames:18,fps:14,add:1},
+  "v_folhas_vento":{layer:"front",key:"front_v_folhas_vento",label:"Folhas Vento (vídeo)",frames:18,fps:14,add:0},
+  "v_fumaca_sombria":{layer:"bg",key:"bg_v_fumaca_sombria",label:"Fumaca Sombria (vídeo)",frames:18,fps:14,add:0},
+  "v_geada_chao":{layer:"gnd",key:"gnd_v_geada_chao",label:"Geada Chao (vídeo)",frames:18,fps:14,add:1},
+  "v_halo_raio":{layer:"bg",key:"bg_v_halo_raio",label:"Halo Raio (vídeo)",frames:18,fps:14,add:1},
+  "v_halo_raio_2":{layer:"bg",key:"bg_v_halo_raio_2",label:"Halo Raio 2 (vídeo)",frames:18,fps:14,add:1},
+  "v_halo_runico":{layer:"bg",key:"bg_v_halo_runico",label:"Halo Runico (vídeo)",frames:18,fps:14,add:1},
+  "v_lava_borbulhando":{layer:"gnd",key:"gnd_v_lava_borbulhando",label:"Lava Borbulhando (vídeo)",frames:18,fps:14,add:1},
+  "v_maos_esqueleto":{layer:"gnd",key:"gnd_v_maos_esqueleto",label:"Maos Esqueleto (vídeo)",frames:18,fps:14,add:0},
+  "v_mariposas_praga":{layer:"front",key:"front_v_mariposas_praga",label:"Mariposas Praga (vídeo)",frames:18,fps:14,add:0},
+  "v_nevasca_espiral":{layer:"bg",key:"bg_v_nevasca_espiral",label:"Nevasca Espiral (vídeo)",frames:18,fps:14,add:1},
+  "v_nevoa_dourada":{layer:"gnd",key:"gnd_v_nevoa_dourada",label:"Nevoa Dourada (vídeo)",frames:18,fps:14,add:1},
+  "v_nevoa_espectral":{layer:"gnd",key:"gnd_v_nevoa_espectral",label:"Nevoa Espectral (vídeo)",frames:18,fps:14,add:1},
+  "v_nevoa_gelida":{layer:"gnd",key:"gnd_v_nevoa_gelida",label:"Nevoa Gelida (vídeo)",frames:18,fps:14,add:1},
+  "v_nevoa_veneno":{layer:"bg",key:"bg_v_nevoa_veneno",label:"Nevoa Veneno (vídeo)",frames:18,fps:14,add:1},
+  "v_nuvem_tempestade":{layer:"bg",key:"bg_v_nuvem_tempestade",label:"Nuvem Tempestade (vídeo)",frames:18,fps:14,add:0},
+  "v_onda_sismica":{layer:"gnd",key:"gnd_v_onda_sismica",label:"Onda Sismica (vídeo)",frames:18,fps:14,add:1},
+  "v_pedras_flutuando":{layer:"gnd",key:"gnd_v_pedras_flutuando",label:"Pedras Flutuando (vídeo)",frames:18,fps:14,add:0},
+  "v_penas_corvo":{layer:"front",key:"front_v_penas_corvo",label:"Penas Corvo (vídeo)",frames:18,fps:14,add:0},
+  "v_penas_douradas":{layer:"front",key:"front_v_penas_douradas",label:"Penas Douradas (vídeo)",frames:18,fps:14,add:1},
+  "v_plasma_vivo":{layer:"bg",key:"bg_v_plasma_vivo",label:"Plasma Vivo (vídeo)",frames:18,fps:14,add:1},
+  "v_poca_veneno":{layer:"gnd",key:"gnd_v_poca_veneno",label:"Poca Veneno (vídeo)",frames:18,fps:14,add:0},
+  "v_raio_arcos":{layer:"bg",key:"bg_v_raio_arcos",label:"Raio Arcos (vídeo)",frames:18,fps:14,add:1},
+  "v_raios_corpo":{layer:"front",key:"front_v_raios_corpo",label:"Raios Corpo (vídeo)",frames:18,fps:14,add:1},
+  "v_raizes_vivas":{layer:"gnd",key:"gnd_v_raizes_vivas",label:"Raizes Vivas (vídeo)",frames:18,fps:14,add:0},
+  "v_redemoinho_areia":{layer:"gnd",key:"gnd_v_redemoinho_areia",label:"Redemoinho Areia (vídeo)",frames:18,fps:14,add:0},
+  "v_runas_flutuando":{layer:"front",key:"front_v_runas_flutuando",label:"Runas Flutuando (vídeo)",frames:18,fps:14,add:1},
+  "v_selo_sagrado":{layer:"gnd",key:"gnd_v_selo_sagrado",label:"Selo Sagrado (vídeo)",frames:18,fps:14,add:1},
+  "v_selo_trovao":{layer:"gnd",key:"gnd_v_selo_trovao",label:"Selo Trovao (vídeo)",frames:18,fps:14,add:1},
+  "v_supernova":{layer:"bg",key:"bg_v_supernova",label:"Supernova (vídeo)",frames:18,fps:14,add:1},
+  "v_supremo_prismatico":{layer:"front",key:"front_v_supremo_prismatico",label:"Supremo Prismatico (vídeo)",frames:18,fps:14,add:1},
+  "v_surto_eletrico":{layer:"gnd",key:"gnd_v_surto_eletrico",label:"Surto Eletrico (vídeo)",frames:18,fps:14,add:1},
+  "v_tempestade_areia":{layer:"bg",key:"bg_v_tempestade_areia",label:"Tempestade Areia (vídeo)",frames:18,fps:14,add:1},
+  "v_vapor_caldeira":{layer:"bg",key:"bg_v_vapor_caldeira",label:"Vapor Caldeira (vídeo)",frames:18,fps:14,add:1},
+  "v_vapor_leve":{layer:"front",key:"front_v_vapor_leve",label:"Vapor Leve (vídeo)",frames:18,fps:14,add:1},
+  "v_vortice_abismo":{layer:"bg",key:"bg_v_vortice_abismo",label:"Vortice Abismo (vídeo)",frames:18,fps:14,add:0}
+};
+// Carrega automaticamente todas as tiras de VIDEO_FX para FXIMG (sem depender de cadastro duplicado em fx.js)
+if(typeof FXIMG!=="undefined"){
+  for(const vk in VIDEO_FX){
+    const vf=VIDEO_FX[vk];
+    if(vf&&vf.key&&!FXIMG[vf.key]){
+      const im=new Image();
+      im.onload=()=>{FXIMG[vf.key]=im};
+      im.onerror=()=>{if(typeof warnOnce==="function")warnOnce("vfx_"+vf.key,"[forja] video FX ausente: img/fx/fx_"+vf.key+".png")};
+      im.src="img/fx/fx_"+vf.key+".png";
+    }
+  }
+}
 
-const AURA_GLOW_SCH={F:1,G:1,L:1,R:1,W:1,runa:1,pena:1};
-const AURA_EXTRA_COL={mariposa:"#86d957",runa:"#6ff2ff",pena:"#ffe27a"};
+const AURA_GLOW_SCH={F:1,G:1,L:1,R:1,W:1,runa:1,pena:1,sangue:1};
+const AURA_EXTRA_COL={mariposa:"#86d957",runa:"#6ff2ff",pena:"#ffe27a",pena_corvo:"#c06bd9",sangue:"#ff3b5c"};
 const AURA_CFG={
-  C:{rate:1.8,maxP:3, gRate:0,  gMax:0, ring:0, halo:0,    orb:0, burst:0, bgMul:0.0,  gndMul:0.0},
-  R:{rate:4.2,maxP:6, gRate:3.0,gMax:4, ring:0, halo:0,    orb:0, burst:0, bgMul:0.55, gndMul:0.65},
-  E:{rate:8.0,maxP:11,gRate:5.2,gMax:6, ring:1, halo:0.24, orb:0, burst:0, bgMul:0.82, gndMul:0.85},
+  C:{rate:1.8,maxP:3, gRate:0,  gMax:0, ring:0, halo:0,    orb:0, burst:0, bgMul:0.45, gndMul:0.45},
+  R:{rate:4.2,maxP:6, gRate:3.0,gMax:4, ring:0, halo:0,    orb:0, burst:0, bgMul:0.65, gndMul:0.68},
+  E:{rate:8.0,maxP:11,gRate:5.2,gMax:6, ring:1, halo:0.24, orb:0, burst:0, bgMul:0.86, gndMul:0.86},
   L:{rate:11.5,maxP:15,gRate:7.5,gMax:8,ring:2, halo:0.38, orb:7, burst:1, bgMul:1.05, gndMul:1.05}
 };
 const AURA_MAX_TOTAL=240; // teto global para 20+ heróis no campo
 let _auraFrameT=-1,_auraFrameCount=0;
 
 function auraSchoolsOf(c,frontOpt){
-  if(frontOpt==="nenhum")return [];
+  if(frontOpt==="nenhum"||(frontOpt&&VIDEO_FX[frontOpt]))return [];
   if(frontOpt==="elem4")return ["F","G","R","N"];
   if(frontOpt==="elem8")return ["F","G","L","N","R","S","T","W"];
-  if(frontOpt==="mariposa"||frontOpt==="runa"||frontOpt==="pena")return [frontOpt];
+  if(frontOpt==="mariposa"||frontOpt==="runa"||frontOpt==="pena"||frontOpt==="pena_corvo"||frontOpt==="sangue")return [frontOpt];
   if(frontOpt&&frontOpt!=="escola"&&SCH[frontOpt])return [frontOpt];
   const s1=c.s;
   if(c.tier>=2&&c.tier<=4&&c.rec&&c.rec.length===2){
@@ -97,6 +425,7 @@ function drawAuraArtSprite(sch,x,y,sz,al,rot,flipX,qm,now){
     ctx.rotate(rot);
     const flap=sch==="mariposa"?(0.42+0.58*Math.abs(Math.sin((now||0)*14+x))):1;
     ctx.scale((flipX?-1:1)*flap,1);
+    if(typeof FXART!=="undefined"&&FXART["aura_"+sch]&&FXART["aura_"+sch].add)ctx.globalCompositeOperation="lighter";
     ctx.globalAlpha=al;
     ctx.drawImage(im,-dw/2,-dh/2,dw,dh);
     ctx.restore();
@@ -126,8 +455,31 @@ function drawAuraSpark(sch,x,y,r,al){
 }
 
 // ==================== CAMADA 1: FUNDO (atrás do personagem) ====================
+function drawVideoStripFx(vf,x,base,cw,fh,now,mul,alMul,seed){
+  const im=typeof FXIMG!=="undefined"?FXIMG[vf.key]:null;
+  if(!im||!im.width)return;
+  const nf=vf.frames||18,fw=im.width/nf,fh0=im.height;
+  const fi=Math.floor((now*(vf.fps||14)+seed*3)%nf);
+  ctx.save();
+  if(vf.add)ctx.globalCompositeOperation="lighter";
+  ctx.globalAlpha=Math.min(1,0.92*alMul);
+  if(vf.layer==="gnd"){
+    const w=cw*1.18*mul,h=w*(fh0/fw);
+    ctx.drawImage(im,fi*fw,0,fw,fh0,x-w/2,base-h+fh*0.13,w,h);
+  }else{
+    // Encaixa proporcionalmente na silhueta do herói (sem estourar para os vizinhos em vídeos 16:9)
+    const maxW=fh*1.38*mul,maxH=fh*1.32*mul;
+    const sc=Math.min(maxW/fw,maxH/fh0);
+    const w=fw*sc,h=fh0*sc;
+    const cy=base-fh*0.52;
+    ctx.drawImage(im,fi*fw,0,fw,fh0,x-w/2,cy-h/2,w,h);
+  }
+  ctx.restore();
+}
+
 function drawAuraBgLayer(bgKey,x,base,fh,now,mul,alMul,seed){
   if(!bgKey||mul<=0.01)return;
+  if(VIDEO_FX[bgKey]){drawVideoStripFx(VIDEO_FX[bgKey],x,base,fh*0.92,fh,now,mul,alMul,seed);return}
   const im=typeof FXIMG!=="undefined"?FXIMG["bg_"+bgKey]:null;
   if(!im||!im.width)return;
   ctx.save();
@@ -210,8 +562,8 @@ function drawAuraBgLayer(bgKey,x,base,fh,now,mul,alMul,seed){
     ctx.scale(pulse,pulse);
     ctx.globalAlpha=0.9*alMul;
     ctx.drawImage(im,-sz/2,-sz/2,sz,sz);
-  }else if(bgKey==="asas"){
-    // Asas douradas batendo suavemente atrás das costas
+  }else if(bgKey==="asas"||bgKey==="asas_sombrias"){
+    // Asas douradas ou sombrias batendo suavemente atrás das costas
     const w=fh*1.48*mul,h=w*(im.height/im.width);
     const flapX=0.9+0.12*Math.sin(now*3.8+seed),flapY=0.96+0.06*Math.cos(now*3.8+seed);
     ctx.translate(x,base-fh*0.56);
@@ -225,6 +577,7 @@ function drawAuraBgLayer(bgKey,x,base,fh,now,mul,alMul,seed){
 // ==================== CAMADA 2: CHÃO (na base dos pés) ====================
 function drawAuraGndLayer(gndKey,x,base,cw,fh,now,mul,alMul,seed,frontPass){
   if(!gndKey||mul<=0.01)return;
+  if(VIDEO_FX[gndKey]){if(!frontPass)drawVideoStripFx(VIDEO_FX[gndKey],x,base,cw,fh,now,mul,alMul,seed);return}
   const im=typeof FXIMG!=="undefined"?FXIMG["gnd_"+gndKey]:null;
   if(!im||!im.width)return;
   ctx.save();
@@ -303,6 +656,15 @@ function drawAuraGndLayer(gndKey,x,base,cw,fh,now,mul,alMul,seed,frontPass){
       ctx.scale(sx,1);
       ctx.globalAlpha=0.86*alMul;
       ctx.drawImage(im,-w/2,-h*0.72,w,h);
+    }
+  }else if(gndKey==="selo_sagrado"||gndKey==="circulo_necro"||gndKey==="selo_trovao"){
+    // Selos rúnicos elípticos aditivos pulsando na base dos pés
+    if(!frontPass){
+      const w=cw*1.12*mul,h=w*(im.height/im.width);
+      const pulse=0.82+0.18*Math.sin(now*3.6+seed);
+      ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha=pulse*alMul;
+      ctx.drawImage(im,x-w/2,base-h*0.52,w,h);
     }
   }
   ctx.restore();
@@ -454,21 +816,22 @@ function stepUnitAura(u,c,ur,fh,now,fxRec){
   return {st,schools,cfg,qm};
 }
 
-function drawAuraLayer(st,schools,qm,cx,base,fh,now,back,alMul){
+function drawAuraLayer(st,schools,qm,cx,base,fh,now,back,alMul,scMul){
   if(!schools.length)return;
+  const sm=scMul||1;
   for(let i=0;i<st.parts.length;i++){
     const p=st.parts[i];
     if(p.back!==back)continue;
     const t=p.age/p.life,a=(t<0.18?t/0.18:1-(t-0.18)/0.82)*alMul;
-    const px=cx+p.x+Math.sin(p.age*p.freq+p.ph)*p.sway,py=base+p.y;
-    if(p.isArt)drawAuraArtSprite(p.sch,px,py,p.sz*(0.72+0.36*Math.sin(t*3.1416)),a*0.95,p.rot,p.fx,qm,now);
-    else drawAuraSpark(p.sch,px,py,p.sz*(1-t*0.4),a*0.9);
+    const px=cx+p.x*sm+Math.sin(p.age*p.freq+p.ph)*p.sway*sm,py=base+p.y*sm;
+    if(p.isArt)drawAuraArtSprite(p.sch,px,py,p.sz*sm*(0.72+0.36*Math.sin(t*3.1416)),a*0.95,p.rot,p.fx,qm,now);
+    else drawAuraSpark(p.sch,px,py,p.sz*sm*(1-t*0.4),a*0.9);
   }
   for(let i=0;i<st.gFx.length;i++){
     const g=st.gFx[i];
     if(g.back!==back)continue;
     const t=g.age/g.life,a=(t<0.2?t/0.2:1-(t-0.2)/0.8)*alMul;
-    drawAuraArtSprite(g.sch,cx+g.x,base+g.y,g.sz*(0.72+0.4*Math.sin(t*3.1416)),a*0.92,g.tilt,g.fx,qm,now);
+    drawAuraArtSprite(g.sch,cx+g.x*sm,base+g.y*sm,g.sz*sm*(0.72+0.4*Math.sin(t*3.1416)),a*0.92,g.tilt,g.fx,qm,now);
   }
   if(st.orbs.length>0){
     const nO=Math.max(2,Math.round(st.orbs.length*qm));
@@ -477,67 +840,81 @@ function drawAuraLayer(st,schools,qm,cx,base,fh,now,back,alMul){
       if((back&&depth>=0)||(!back&&depth<0))continue;
       const sch=auraPickSch(schools,o.si);
       const hN=sch==="T"?(0.35+0.15*Math.sin(now*2+o.seed)):o.hp;
-      const rad=fh*(0.42-(sch==="T"?0:hN*0.12));
+      const rad=fh*sm*(0.42-(sch==="T"?0:hN*0.12));
       const ox=Math.cos(o.ang)*rad,oy=-fh*(0.14+hN*0.76)+depth*fh*0.055;
       const fade=sch==="T"?0.94:Math.sin(hN*3.1416);
       const dSc=0.78+0.34*((depth+1)*0.5);
-      const sz=fh*0.26*o.szm*dSc*(0.72+0.34*fade);
+      const sz=fh*0.26*sm*o.szm*dSc*(0.72+0.34*fade);
       const tilt=(sch==="N"||sch==="T"||sch==="pena")?Math.sin(now*3+o.seed)*0.45:-Math.sin(o.ang)*0.22;
       drawAuraArtSprite(sch,cx+ox,base+oy,sz,fade*0.95*alMul,tilt,sch==="W"?Math.cos(o.ang)<0:false,qm,now);
     }
   }
 }
 
+function resolveHeroFx(id,ur,c){
+  const base=HERO_FX[id]||{bg:"",gnd:"",front:"escola"};
+  const rk=auraTierKey(ur,c);
+  const ov=base.byRar&&base.byRar[rk];
+  return ov?Object.assign({},base,ov):base;
+}
+
 function drawUnitAuraBack(u,c,ur,x,base,cw,fh,now,ghost){
   if(!c||!CLEAN_ART[c.id]||u.minion||u.down)return;
   try{
-    const fxRec=HERO_FX[c.id]||{bg:"",gnd:"",front:"escola"};
+    const fxRec=resolveHeroFx(c.id,ur,c);
     const{st,schools,cfg,qm}=stepUnitAura(u,c,ur,fh,now,fxRec);
     const alMul=ghost?0.75:1,seed=(u.col||0)*1.7+(u.r||0)*0.9;
+    const bgS=fxRec.bgS||1,bgA=fxRec.bgA!=null?fxRec.bgA:1,bgX=(fxRec.bgX||0)*fh,bgY=(fxRec.bgY||0)*fh;
+    const gndS=fxRec.gndS||1,gndA=fxRec.gndA!=null?fxRec.gndA:1,gndX=(fxRec.gndX||0)*fh,gndY=(fxRec.gndY||0)*fh;
+    const frS=fxRec.frS||1,frA=fxRec.frA!=null?fxRec.frA:1,frX=(fxRec.frX||0)*fh,frY=(fxRec.frY||0)*fh;
     if(cfg.ring>0&&schools.length>0){
-      drawAuraGroundRing(schools[0],x,base,cw,fh,cfg.ring>=2,now,alMul);
-      if(schools.length>1)drawAuraGroundRing(schools[1],x,base,cw*0.92,fh*0.92,false,now+1.1,alMul);
+      drawAuraGroundRing(schools[0],x+gndX,base+gndY,cw,fh,cfg.ring>=2,now,alMul*frA);
+      if(schools.length>1)drawAuraGroundRing(schools[1],x+gndX,base+gndY,cw*0.92,fh*0.92,false,now+1.1,alMul*frA);
     }
     if(cfg.halo>0&&schools.length>0){
       const c1=auraColOf(schools[0]),c2=schools.length>1?auraColOf(schools[1]):c1;
       const pulse=0.84+0.18*Math.sin(now*4+u.col);
       ctx.save();
       ctx.globalCompositeOperation=schools[0]==="S"?"source-over":"lighter";
-      ctx.globalAlpha=cfg.halo*pulse*alMul*(qm<=0.3?0.6:1);
-      const rad=fh*(cfg.ring>=2?0.7:0.54),gy=base-fh*0.46;
-      const gr=ctx.createRadialGradient(x,gy,fh*0.04,x,gy,rad);
+      ctx.globalAlpha=cfg.halo*pulse*alMul*frA*(qm<=0.3?0.6:1);
+      const rad=fh*frS*(cfg.ring>=2?0.7:0.54),hx=x+frX,gy=base+frY-fh*0.46;
+      const gr=ctx.createRadialGradient(hx,gy,fh*0.04,hx,gy,rad);
       gr.addColorStop(0,c1);gr.addColorStop(0.55,c2+"55");gr.addColorStop(1,c1+"00");
-      ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,gy,rad,0,6.2832);ctx.fill();
+      ctx.fillStyle=gr;ctx.beginPath();ctx.arc(hx,gy,rad,0,6.2832);ctx.fill();
       ctx.restore();
     }
     // Camada 1 (Fundo) e parte traseira da Camada 2 (Chão)
-    if(fxRec.bg&&cfg.bgMul>0)drawAuraBgLayer(fxRec.bg,x,base,fh,now,cfg.bgMul,alMul,seed);
-    if(fxRec.gnd&&cfg.gndMul>0)drawAuraGndLayer(fxRec.gnd,x,base,cw,fh,now,cfg.gndMul,alMul,seed,false);
+    if(fxRec.bg&&cfg.bgMul>0)drawAuraBgLayer(fxRec.bg,x+bgX,base+bgY,fh,now,cfg.bgMul*bgS,alMul*bgA,seed);
+    if(fxRec.gnd&&cfg.gndMul>0)drawAuraGndLayer(fxRec.gnd,x+gndX,base+gndY,cw,fh,now,cfg.gndMul*gndS,alMul*gndA,seed,false);
     // Camada 3 (parte traseira das partículas)
-    drawAuraLayer(st,schools,qm,x,base,fh,now,true,alMul);
+    drawAuraLayer(st,schools,qm,x+frX,base+frY,fh,now,true,alMul*frA,frS);
   }catch(e){if(typeof warnOnce==="function")warnOnce("aura_b","[forja] erro aura back: "+e.message)}
 }
 
 function drawUnitAuraFront(u,c,ur,x,base,cw,fh,now,ghost){
   if(!c||!CLEAN_ART[c.id]||u.minion||u.down||!u._aura)return;
   try{
-    const fxRec=HERO_FX[c.id]||{bg:"",gnd:"",front:"escola"};
+    const fxRec=resolveHeroFx(c.id,ur,c);
     const st=u._aura,schools=auraSchoolsOf(c,fxRec.front),qm=auraQualityMul(),alMul=ghost?0.75:1;
     const cfg=AURA_CFG[st.rk]||AURA_CFG.C,seed=(u.col||0)*1.7+(u.r||0)*0.9;
-    // Parte frontal da Camada 2 (ex: mão esquelética na frente dos pés)
-    if(fxRec.gnd&&cfg.gndMul>0)drawAuraGndLayer(fxRec.gnd,x,base,cw,fh,now,cfg.gndMul,alMul,seed,true);
+    const gndS=fxRec.gndS||1,gndA=fxRec.gndA!=null?fxRec.gndA:1,gndX=(fxRec.gndX||0)*fh,gndY=(fxRec.gndY||0)*fh;
+    const frS=fxRec.frS||1,frA=fxRec.frA!=null?fxRec.frA:1,frX=(fxRec.frX||0)*fh,frY=(fxRec.frY||0)*fh;
+    // Parte frontal da Camada 2 (ex: mão esquelética / areia na frente dos pés)
+    if(fxRec.gnd&&cfg.gndMul>0)drawAuraGndLayer(fxRec.gnd,x+gndX,base+gndY,cw,fh,now,cfg.gndMul*gndS,alMul*gndA,seed,true);
+    // Sobreposição em vídeo na Camada 3 (quando selecionada)
+    if(fxRec.front&&VIDEO_FX[fxRec.front]&&cfg.bgMul>0)drawVideoStripFx(VIDEO_FX[fxRec.front],x+frX,base+frY,cw,fh,now,cfg.bgMul*frS,alMul*frA,seed);
     // Parte frontal da Camada 3 (partículas + órbitas + arcos)
-    drawAuraLayer(st,schools,qm,x,base,fh,now,false,alMul);
+    drawAuraLayer(st,schools,qm,x+frX,base+frY,fh,now,false,alMul*frA,frS);
     for(let i=0;i<st.bolts.length;i++){
       const b=st.bolts[i],t=b.age/b.life;
       if(b.kind){
-        ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=(1-t)*alMul;
+        ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=(1-t)*alMul*frA;
         ctx.strokeStyle="#ffffff";ctx.lineWidth=Math.max(1.4,fh*0.02);
         ctx.beginPath();
-        for(let k=0;k<b.pts.length;k++){const pt=b.pts[k];if(k===0)ctx.moveTo(x+pt.x,base+pt.y);else ctx.lineTo(x+pt.x,base+pt.y)}
+        for(let k=0;k<b.pts.length;k++){const pt=b.pts[k];if(k===0)ctx.moveTo(x+frX+pt.x*frS,base+frY+pt.y*frS);else ctx.lineTo(x+frX+pt.x*frS,base+frY+pt.y*frS)}
         ctx.stroke();ctx.restore();
       }else{
-        drawAuraSpark(b.sch,x+b.x,base+b.y,b.r*(1-t*0.45),(1-t)*0.92*alMul);
+        drawAuraSpark(b.sch,x+frX+b.x*frS,base+frY+b.y*frS,b.r*frS*(1-t*0.45),(1-t)*0.92*alMul*frA);
       }
     }
   }catch(e){if(typeof warnOnce==="function")warnOnce("aura_f","[forja] erro aura front: "+e.message)}

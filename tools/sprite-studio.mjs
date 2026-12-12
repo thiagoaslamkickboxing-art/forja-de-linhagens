@@ -41,6 +41,80 @@ function readHeroFx() {
   try { return new Function(`return ${m[1]};`)(); } catch { return {}; }
 }
 
+function readVideoFx() {
+  const src = fs.readFileSync(AURA_JS, 'utf8');
+  const m = src.match(/const VIDEO_FX=(\{[\s\S]*?\});/);
+  if (!m) return {};
+  try { return new Function(`return ${m[1]};`)(); } catch { return {}; }
+}
+
+const r2 = n => Math.round(Number(n) * 100) / 100;
+const FX_NUM_DEF = { bgS:1, bgA:1, bgX:0, bgY:0, gndS:1, gndA:1, gndX:0, gndY:0, frS:1, frA:1, frX:0, frY:0 };
+
+function normalizeFxEntry(raw) {
+  const e = {
+    bg: raw?.bg || '', gnd: raw?.gnd || '', front: raw?.front || 'escola',
+    bgS: r2(raw?.bgS ?? 1), bgA: r2(raw?.bgA ?? 1), bgX: r2(raw?.bgX ?? 0), bgY: r2(raw?.bgY ?? 0),
+    gndS: r2(raw?.gndS ?? 1), gndA: r2(raw?.gndA ?? 1), gndX: r2(raw?.gndX ?? 0), gndY: r2(raw?.gndY ?? 0),
+    frS: r2(raw?.frS ?? 1), frA: r2(raw?.frA ?? 1), frX: r2(raw?.frX ?? 0), frY: r2(raw?.frY ?? 0)
+  };
+  if (raw?.byRar && typeof raw.byRar === 'object') {
+    const byRar = {};
+    for (const rar of ['C','R','E','L']) {
+      const ov = raw.byRar[rar];
+      if (!ov || typeof ov !== 'object') continue;
+      const clean = {};
+      for (const k of ['bg','gnd','front']) {
+        if (ov[k] !== undefined && ov[k] !== e[k]) clean[k] = String(ov[k]);
+      }
+      for (const k of Object.keys(FX_NUM_DEF)) {
+        if (ov[k] !== undefined && r2(ov[k]) !== e[k]) clean[k] = r2(ov[k]);
+      }
+      if (Object.keys(clean).length) byRar[rar] = clean;
+    }
+    if (Object.keys(byRar).length) e.byRar = byRar;
+  }
+  return e;
+}
+
+function serializeFxObj(v, isOverride) {
+  const parts = [];
+  if (!isOverride) {
+    parts.push(`bg:${JSON.stringify(v.bg || '')}`);
+    parts.push(`gnd:${JSON.stringify(v.gnd || '')}`);
+    parts.push(`front:${JSON.stringify(v.front || 'escola')}`);
+  } else {
+    if (v.bg !== undefined) parts.push(`bg:${JSON.stringify(v.bg)}`);
+    if (v.gnd !== undefined) parts.push(`gnd:${JSON.stringify(v.gnd)}`);
+    if (v.front !== undefined) parts.push(`front:${JSON.stringify(v.front)}`);
+  }
+  for (const [k, def] of Object.entries(FX_NUM_DEF)) {
+    if (v[k] !== undefined && (isOverride || r2(v[k]) !== def)) parts.push(`${k}:${r2(v[k])}`);
+  }
+  if (!isOverride && v.byRar && Object.keys(v.byRar).length) {
+    const rp = [];
+    for (const rar of ['C','R','E','L']) {
+      if (v.byRar[rar] && Object.keys(v.byRar[rar]).length) rp.push(`${rar}:{${serializeFxObj(v.byRar[rar], true)}}`);
+    }
+    if (rp.length) parts.push(`byRar:{${rp.join(',')}}`);
+  }
+  return parts.join(',');
+}
+
+function serializeFxEntry(k, v) {
+  return `${k}:{${serializeFxObj(normalizeFxEntry(v), false)}}`;
+}
+
+function hasCustomFx(v) {
+  if (!v) return false;
+  if (v.bg || v.gnd || (v.front && v.front !== 'escola')) return true;
+  if (v.byRar && Object.keys(v.byRar).length) return true;
+  for (const [k, def] of Object.entries(FX_NUM_DEF)) {
+    if (v[k] !== undefined && r2(v[k]) !== def) return true;
+  }
+  return false;
+}
+
 function writeAuraTables(cleanMap, fxMap) {
   let src = fs.readFileSync(AURA_JS, 'utf8');
   if (cleanMap) {
@@ -49,14 +123,8 @@ function writeAuraTables(cleanMap, fxMap) {
     src = src.replace(/const CLEAN_ART=\{[\s\S]*?\};/, `const CLEAN_ART={${body}};`);
   }
   if (fxMap) {
-    const keys = Object.keys(fxMap).filter(k => {
-      const v = fxMap[k];
-      return v && (v.bg || v.gnd || (v.front && v.front !== 'escola'));
-    }).sort();
-    const lines = keys.map(k => {
-      const v = fxMap[k];
-      return `${k}:{bg:${JSON.stringify(v.bg || '')},gnd:${JSON.stringify(v.gnd || '')},front:${JSON.stringify(v.front || 'escola')}}`;
-    });
+    const keys = Object.keys(fxMap).filter(k => hasCustomFx(fxMap[k])).sort();
+    const lines = keys.map(k => serializeFxEntry(k, fxMap[k]));
     const body = lines.length ? '\n  ' + lines.join(',\n  ') + '\n' : '\n';
     src = src.replace(/const HERO_FX=\{[\s\S]*?\};/, `const HERO_FX={${body}};`);
   }
@@ -124,8 +192,11 @@ const STUDIO_HTML = `<!DOCTYPE html>
     .drop:hover, .drop.over { border-color: var(--primary); }
     .layers-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; }
     @media (max-width: 640px) { .layers-bar { grid-template-columns: 1fr; } }
-    .layer-box { display: flex; flex-direction: column; gap: 4px; }
+    .layer-box { display: flex; flex-direction: column; gap: 5px; }
     .layer-box label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .srow { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+    .srow input[type=range] { flex: 1; accent-color: var(--primary); height: 14px; }
+    .srow span.val { font-family: ui-monospace, Consolas, monospace; min-width: 34px; text-align: right; color: var(--fg); }
     .mono { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
     .muted { color: var(--muted); font-size: 12px; }
     .toast { padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; display: none; }
@@ -187,6 +258,24 @@ const STUDIO_HTML = `<!DOCTYPE html>
             </div>
           </div>
 
+          <!-- Seletor de raridade para edição individual -->
+          <div class="row between" style="margin-top:8px;padding:7px 9px;background:var(--card2);border:1px solid var(--border);border-radius:8px;">
+            <div class="row" id="rar-bar" style="gap:5px;">
+              <span class="muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Editando:</span>
+              <button class="pill on" data-rar="ALL">Base (Todas)</button>
+              <button class="pill" data-rar="C" style="border-color:#b8c0b866;">Comum (C)</button>
+              <button class="pill" data-rar="R" style="border-color:#5aa9ff66;">Raro (R)</button>
+              <button class="pill" data-rar="E" style="border-color:#c07bff66;">Épico (E)</button>
+              <button class="pill" data-rar="L" style="border-color:#ffb83d66;">Lendário (L)</button>
+            </div>
+            <div class="row" style="gap:8px;">
+              <label class="muted" style="font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;">
+                <input id="opt-focus-rar" type="checkbox" /> Focar só esta
+              </label>
+              <button id="btn-reset-rar" disabled title="Volta esta raridade a herdar da Base">Resetar raridade</button>
+            </div>
+          </div>
+
           <!-- Editor de 3 camadas -->
           <div class="layers-bar">
             <div class="layer-box">
@@ -200,8 +289,13 @@ const STUDIO_HTML = `<!DOCTYPE html>
                 <option value="abismo">Vórtice Abissal</option>
                 <option value="tempestade">Nuvem de Tempestade</option>
                 <option value="eclipse">Eclipse Arcano</option>
-                <option value="asas">Asas de Energia</option>
+                <option value="asas">Asas de Energia (luz)</option>
+                <option value="asas_sombrias">Asas Sombrias (corvo)</option>
               </select>
+              <div class="srow"><span>Escala</span><input id="fx-bgS" type="range" min="0.4" max="1.8" step="0.05" value="1" /><span class="val" id="v-bgS">1.00×</span></div>
+              <div class="srow"><span>Opac.</span><input id="fx-bgA" type="range" min="0.1" max="1" step="0.05" value="1" /><span class="val" id="v-bgA">100%</span></div>
+              <div class="srow"><span>Pos X</span><input id="fx-bgX" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-bgX">0.00</span></div>
+              <div class="srow"><span>Pos Y</span><input id="fx-bgY" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-bgY">0.00</span></div>
             </div>
             <div class="layer-box">
               <label for="fx-gnd">2. Camada Chão (pés)</label>
@@ -213,7 +307,14 @@ const STUDIO_HTML = `<!DOCTYPE html>
                 <option value="magma">Rochas de Magma</option>
                 <option value="veneno">Poça / Bolhas Tóxicas</option>
                 <option value="areia">Redemoinho de Areia</option>
+                <option value="selo_sagrado">Selo Sagrado (aditivo)</option>
+                <option value="circulo_necro">Círculo Necromântico (aditivo)</option>
+                <option value="selo_trovao">Selo do Trovão (aditivo)</option>
               </select>
+              <div class="srow"><span>Escala</span><input id="fx-gndS" type="range" min="0.4" max="1.8" step="0.05" value="1" /><span class="val" id="v-gndS">1.00×</span></div>
+              <div class="srow"><span>Opac.</span><input id="fx-gndA" type="range" min="0.1" max="1" step="0.05" value="1" /><span class="val" id="v-gndA">100%</span></div>
+              <div class="srow"><span>Pos X</span><input id="fx-gndX" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-gndX">0.00</span></div>
+              <div class="srow"><span>Pos Y</span><input id="fx-gndY" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-gndY">0.00</span></div>
             </div>
             <div class="layer-box">
               <label for="fx-front">3. Camada Frente (partículas)</label>
@@ -224,6 +325,8 @@ const STUDIO_HTML = `<!DOCTYPE html>
                 <option value="mariposa">Mariposas da Praga</option>
                 <option value="runa">Runas Arcanas</option>
                 <option value="pena">Penas Luminosas</option>
+                <option value="pena_corvo">Penas de Corvo</option>
+                <option value="sangue">Energia Vampírica (sangue)</option>
                 <option value="F">Só Fogo</option>
                 <option value="G">Só Gelo</option>
                 <option value="L">Só Luz</option>
@@ -234,6 +337,10 @@ const STUDIO_HTML = `<!DOCTYPE html>
                 <option value="W">Só Ar</option>
                 <option value="nenhum">Sem partículas na frente</option>
               </select>
+              <div class="srow"><span>Escala</span><input id="fx-frS" type="range" min="0.4" max="1.8" step="0.05" value="1" /><span class="val" id="v-frS">1.00×</span></div>
+              <div class="srow"><span>Opac.</span><input id="fx-frA" type="range" min="0.1" max="1" step="0.05" value="1" /><span class="val" id="v-frA">100%</span></div>
+              <div class="srow"><span>Pos X</span><input id="fx-frX" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-frX">0.00</span></div>
+              <div class="srow"><span>Pos Y</span><input id="fx-frY" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-frY">0.00</span></div>
             </div>
           </div>
 
@@ -298,12 +405,13 @@ const STUDIO_HTML = `<!DOCTYPE html>
       T:{n:"Terra",c:"#c48a4a",fx:"fx_aura_terra.png"},
       W:{n:"Ar",c:"#bff6ea",fx:"fx_aura_ar.png"}
     };
-    const BG_FILES = { chama_anim:"fx_bg_chama_anim.png", chama:"fx_bg_chama.png", vapor:"fx_bg_vapor.png", halo:"fx_bg_halo.png", abismo:"fx_bg_abismo.png", tempestade:"fx_bg_tempestade.png", eclipse:"fx_bg_eclipse.png", asas:"fx_bg_asas.png" };
-    const GND_FILES = { mao:"fx_gnd_mao.png", raizes:"fx_gnd_raizes.png", gelo:"fx_gnd_gelo.png", magma:"fx_gnd_magma.png", veneno:"fx_gnd_veneno.png", areia:"fx_gnd_areia.png" };
-    const EXTRA_FRONT = { mariposa:{c:"#86d957",fx:"fx_front_mariposa.png"}, runa:{c:"#6ff2ff",fx:"fx_front_runa.png"}, pena:{c:"#ffe27a",fx:"fx_front_pena.png"} };
+    const BG_FILES = { chama_anim:"fx_bg_chama_anim.png", chama:"fx_bg_chama.png", vapor:"fx_bg_vapor.png", halo:"fx_bg_halo.png", abismo:"fx_bg_abismo.png", tempestade:"fx_bg_tempestade.png", eclipse:"fx_bg_eclipse.png", asas:"fx_bg_asas.png", asas_sombrias:"fx_bg_asas_sombrias.png" };
+    const GND_FILES = { mao:"fx_gnd_mao.png", raizes:"fx_gnd_raizes.png", gelo:"fx_gnd_gelo.png", magma:"fx_gnd_magma.png", veneno:"fx_gnd_veneno.png", areia:"fx_gnd_areia.png", selo_sagrado:"fx_gnd_selo_sagrado.png", circulo_necro:"fx_gnd_circulo_necro.png", selo_trovao:"fx_gnd_selo_trovao.png" };
+    const EXTRA_FRONT = { mariposa:{c:"#86d957",fx:"fx_front_mariposa.png"}, runa:{c:"#6ff2ff",fx:"fx_front_runa.png"}, pena:{c:"#ffe27a",fx:"fx_front_pena.png"}, pena_corvo:{c:"#c06bd9",fx:"fx_front_pena_corvo.png"}, sangue:{c:"#ff3b5c",fx:"fx_front_sangue.png",add:1} };
+    const videoImgs = {};
     const RAR_COL = { C:"#b8c0b8", R:"#5aa9ff", E:"#c07bff", L:"#ffb83d", D:"#fff0a6" };
     const RAR_NAME = { C:"Comum", R:"Raro", E:"Épico", L:"Lendário", D:"Divino" };
-    const RAR_MUL = { C:{bg:0,gnd:0}, R:{bg:0.55,gnd:0.65}, E:{bg:0.82,gnd:0.85}, L:{bg:1.05,gnd:1.05}, D:{bg:1.05,gnd:1.05} };
+    const RAR_MUL = { C:{bg:0.45,gnd:0.45}, R:{bg:0.62,gnd:0.65}, E:{bg:0.86,gnd:0.86}, L:{bg:1.05,gnd:1.05}, D:{bg:1.05,gnd:1.05} };
     const PROMPT_SUFFIX = "sem efeitos mágicos, sem fogo, sem partículas, sem brilho ou aura em volta do personagem; só o personagem e a arma, contorno limpo, fundo magenta chapado #FF00FF";
 
     const auraImgs = {}, bgImgs = {}, gndImgs = {};
@@ -312,13 +420,22 @@ const STUDIO_HTML = `<!DOCTYPE html>
     for (const k in BG_FILES) { const im = new Image(); im.onload = () => bgImgs[k] = im; im.src = "/img/fx/" + BG_FILES[k]; }
     for (const k in GND_FILES) { const im = new Image(); im.onload = () => gndImgs[k] = im; im.src = "/img/fx/" + GND_FILES[k]; }
 
+    const FX_NUM_KEYS = ["bgS","bgA","bgX","bgY","gndS","gndA","gndX","gndY","frS","frA","frX","frY"];
+    const FX_NUM_DEF = { bgS:1, bgA:1, bgX:0, bgY:0, gndS:1, gndA:1, gndX:0, gndY:0, frS:1, frA:1, frX:0, frY:0 };
+
     const st = {
-      heroes: [], cleanArt: {}, heroFx: {},
+      heroes: [], cleanArt: {}, heroFx: {}, videoFx: {},
       search: "", school: "all", tier: "all", status: "all",
       sel: null, rawImg: null, cutSprites: [], curSprites: [],
-      fx: { bg: "", gnd: "", front: "escola" },
+      editRar: "ALL", focusRar: false,
+      fx: { bg: "", gnd: "", front: "escola", bgS: 1, bgA: 1, bgX: 0, bgY: 0, gndS: 1, gndA: 1, gndX: 0, gndY: 0, frS: 1, frA: 1, frX: 0, frY: 0, byRar: {} },
       scale: "large", cacheBust: Date.now()
     };
+
+    function effectiveFx(rar) {
+      const ov = st.fx.byRar && st.fx.byRar[rar];
+      return ov ? Object.assign({}, st.fx, ov) : st.fx;
+    }
 
     const fSch = document.getElementById("f-school");
     const bAll = document.createElement("button");
@@ -336,7 +453,7 @@ const STUDIO_HTML = `<!DOCTYPE html>
       return [h.s];
     }
     function frontSchools(h, frontOpt) {
-      if (frontOpt === "nenhum") return [];
+      if (frontOpt === "nenhum" || (frontOpt && st.videoFx[frontOpt])) return [];
       if (frontOpt === "elem4") return ["F","G","R","N"];
       if (frontOpt === "elem8") return ["F","G","L","N","R","S","T","W"];
       if (EXTRA_FRONT[frontOpt]) return [frontOpt];
@@ -404,11 +521,22 @@ const STUDIO_HTML = `<!DOCTYPE html>
       document.getElementById("btn-save").disabled = true;
       document.getElementById("dl-buttons").innerHTML = "";
 
-      const savedFx = st.heroFx[h.id] || { bg: "", gnd: "", front: "escola" };
-      st.fx = { bg: savedFx.bg || "", gnd: savedFx.gnd || "", front: savedFx.front || "escola" };
-      document.getElementById("fx-bg").value = st.fx.bg;
-      document.getElementById("fx-gnd").value = st.fx.gnd;
-      document.getElementById("fx-front").value = st.fx.front;
+      const savedFx = st.heroFx[h.id] || {};
+      const byRarCopy = {};
+      if (savedFx.byRar) {
+        for (const r of ["C","R","E","L"]) {
+          if (savedFx.byRar[r]) byRarCopy[r] = Object.assign({}, savedFx.byRar[r]);
+        }
+      }
+      st.fx = {
+        bg: savedFx.bg || "", gnd: savedFx.gnd || "", front: savedFx.front || "escola",
+        bgS: savedFx.bgS || 1, bgA: savedFx.bgA != null ? savedFx.bgA : 1, bgX: savedFx.bgX || 0, bgY: savedFx.bgY || 0,
+        gndS: savedFx.gndS || 1, gndA: savedFx.gndA != null ? savedFx.gndA : 1, gndX: savedFx.gndX || 0, gndY: savedFx.gndY || 0,
+        frS: savedFx.frS || 1, frA: savedFx.frA != null ? savedFx.frA : 1, frX: savedFx.frX || 0, frY: savedFx.frY || 0,
+        byRar: byRarCopy
+      };
+      st.editRar = (h.tier >= 2 && h.tier <= 4) ? "ALL" : "ALL";
+      syncFxControls();
 
       const scs = heroBaseSchools(h), isClean = !!st.cleanArt[h.id];
       document.getElementById("h-name").textContent = h.n;
@@ -419,17 +547,100 @@ const STUDIO_HTML = `<!DOCTYPE html>
       document.getElementById("h-meta").textContent = "Tier " + h.tier + " · Escola: " + scs.map(k => SCH[k].n).join(" + ");
       document.getElementById("h-files").textContent = "Arquivos: " + heroFiles(h).join(", ");
       document.getElementById("opt-mode").value = (h.tier >= 2 && h.tier <= 4) ? "grid2x2" : "single";
-      document.getElementById("prev-caption").innerHTML = 'Mostrando sprites <strong>atuais</strong> em <span class="mono">public/img/</span> com as 3 camadas ao vivo';
+      document.getElementById("prev-caption").innerHTML = 'Mostrando sprites <strong>atuais</strong> em <span class="mono">public/img/</span> (clique em uma raridade para editar só ela)';
       loadCurrentHeroSprites(h);
       renderList();
     }
 
-    ["fx-bg","fx-gnd","fx-front"].forEach(id => {
-      document.getElementById(id).addEventListener("change", () => {
-        st.fx.bg = document.getElementById("fx-bg").value;
-        st.fx.gnd = document.getElementById("fx-gnd").value;
-        st.fx.front = document.getElementById("fx-front").value;
+    function syncFxControls() {
+      const cur = st.editRar === "ALL" ? st.fx : effectiveFx(st.editRar);
+      document.getElementById("fx-bg").value = cur.bg || "";
+      document.getElementById("fx-gnd").value = cur.gnd || "";
+      document.getElementById("fx-front").value = cur.front || "escola";
+      for (const k of ["bgS","gndS","frS"]) {
+        document.getElementById("fx-" + k).value = cur[k];
+        document.getElementById("v-" + k).textContent = Number(cur[k]).toFixed(2) + "×";
+      }
+      for (const k of ["bgA","gndA","frA"]) {
+        document.getElementById("fx-" + k).value = cur[k];
+        document.getElementById("v-" + k).textContent = Math.round(Number(cur[k]) * 100) + "%";
+      }
+      for (const k of ["bgX","bgY","gndX","gndY","frX","frY"]) {
+        const val = Number(cur[k] || 0);
+        document.getElementById("fx-" + k).value = val;
+        document.getElementById("v-" + k).textContent = (val > 0 ? "+" : "") + val.toFixed(2);
+      }
+      const isMulti = st.sel && st.sel.tier >= 2 && st.sel.tier <= 4;
+      document.querySelectorAll("#rar-bar button").forEach(btn => {
+        const r = btn.dataset.rar;
+        btn.classList.toggle("on", r === st.editRar);
+        btn.style.display = (r === "ALL" || isMulti) ? "" : "none";
+        const hasOv = r !== "ALL" && st.fx.byRar && st.fx.byRar[r] && Object.keys(st.fx.byRar[r]).length > 0;
+        const baseLbl = r === "ALL" ? "Base (Todas)" : (RAR_NAME[r] + " (" + r + ")");
+        btn.textContent = hasOv ? (baseLbl + " ●") : baseLbl;
       });
+      const canReset = st.editRar !== "ALL" && st.fx.byRar && st.fx.byRar[st.editRar] && Object.keys(st.fx.byRar[st.editRar]).length > 0;
+      document.getElementById("btn-reset-rar").disabled = !canReset;
+    }
+
+    function applyControlChange() {
+      const vals = {
+        bg: document.getElementById("fx-bg").value,
+        gnd: document.getElementById("fx-gnd").value,
+        front: document.getElementById("fx-front").value,
+        bgS: Number(document.getElementById("fx-bgS").value),
+        bgA: Number(document.getElementById("fx-bgA").value),
+        bgX: Number(document.getElementById("fx-bgX").value),
+        bgY: Number(document.getElementById("fx-bgY").value),
+        gndS: Number(document.getElementById("fx-gndS").value),
+        gndA: Number(document.getElementById("fx-gndA").value),
+        gndX: Number(document.getElementById("fx-gndX").value),
+        gndY: Number(document.getElementById("fx-gndY").value),
+        frS: Number(document.getElementById("fx-frS").value),
+        frA: Number(document.getElementById("fx-frA").value),
+        frX: Number(document.getElementById("fx-frX").value),
+        frY: Number(document.getElementById("fx-frY").value)
+      };
+      if (st.editRar === "ALL") {
+        Object.assign(st.fx, vals);
+      } else {
+        const ov = {};
+        for (const k of ["bg","gnd","front"]) {
+          if (vals[k] !== st.fx[k]) ov[k] = vals[k];
+        }
+        for (const k of FX_NUM_KEYS) {
+          if (Math.round(vals[k] * 100) !== Math.round(st.fx[k] * 100)) ov[k] = vals[k];
+        }
+        if (Object.keys(ov).length) st.fx.byRar[st.editRar] = ov;
+        else delete st.fx.byRar[st.editRar];
+      }
+      syncFxControls();
+    }
+
+    ["fx-bg","fx-gnd","fx-front","fx-bgS","fx-bgA","fx-bgX","fx-bgY","fx-gndS","fx-gndA","fx-gndX","fx-gndY","fx-frS","fx-frA","fx-frX","fx-frY"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", applyControlChange);
+      if (el.type === "range") {
+        const k = id.slice(3);
+        el.title = "Duplo clique para resetar";
+        el.addEventListener("dblclick", () => { el.value = FX_NUM_DEF[k]; applyControlChange(); });
+      }
+    });
+
+    document.querySelectorAll("#rar-bar button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        st.editRar = btn.dataset.rar;
+        syncFxControls();
+      });
+    });
+    document.getElementById("opt-focus-rar").addEventListener("change", e => {
+      st.focusRar = e.target.checked;
+    });
+    document.getElementById("btn-reset-rar").addEventListener("click", () => {
+      if (st.editRar !== "ALL" && st.fx.byRar) {
+        delete st.fx.byRar[st.editRar];
+        syncFxControls();
+      }
     });
 
     function keyAndTrim(img, sx, sy, sw, sh, keyMode, tol) {
@@ -559,7 +770,8 @@ const STUDIO_HTML = `<!DOCTYPE html>
         if (!res.ok || !j.ok) throw new Error(j.error || "Erro");
         st.heroFx = j.heroFx; st.cleanArt = j.cleanArt;
         syncFilters(); renderList();
-        showToast("Receita de 3 camadas salva em HERO_FX para " + st.sel.id + "!", true);
+        if (j.record) navigator.clipboard?.writeText(j.record).catch(() => {});
+        showToast("Salvo em HERO_FX e registro copiado: " + (j.record || st.sel.id), true);
       } catch (e) { showToast("Erro: " + e.message, false); }
     });
 
@@ -579,7 +791,8 @@ const STUDIO_HTML = `<!DOCTYPE html>
         syncFilters(); loadCurrentHeroSprites(st.sel);
         const b = document.getElementById("h-badge"); b.textContent = "Arte limpa ativa"; b.className = "badge ok";
         renderList();
-        showToast("Salvo em public/img/: " + j.saved.join(", ") + " · CLEAN_ART + HERO_FX atualizados!", true);
+        if (j.record) navigator.clipboard?.writeText(j.record).catch(() => {});
+        showToast("Salvo (" + j.saved.join(", ") + ") e registro copiado: " + (j.record || st.sel.id), true);
       } catch (e) { showToast("Erro: " + e.message, false); }
       finally { btn.disabled = false; btn.textContent = "Salvar sprites + efeitos no jogo"; }
     });
@@ -620,69 +833,94 @@ const STUDIO_HTML = `<!DOCTYPE html>
     window.addEventListener("resize", resizePrev);
     resizePrev();
 
-    function drawBgLayer(bgKey, x, base, fh, now, mul, seed) {
+    function drawVideoStrip(vf, x, base, cw, fh, now, mul, alMul, seed) {
+      const im = videoImgs[vf.key];
+      if (!im || !im.width || mul <= 0.01) return;
+      const nf = vf.frames || 18, fw = im.width / nf, fh0 = im.height;
+      const fi = Math.floor((now * (vf.fps || 14) + seed * 3) % nf);
+      ctx.save();
+      if (vf.add) ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = Math.min(1, 0.92 * alMul);
+      if (vf.layer === "gnd") {
+        const w = cw * 1.18 * mul, h = w * (fh0 / fw);
+        ctx.drawImage(im, fi * fw, 0, fw, fh0, x - w / 2, base - h + fh * 0.13, w, h);
+      } else {
+        const maxW = fh * 1.38 * mul, maxH = fh * 1.32 * mul;
+        const sc = Math.min(maxW / fw, maxH / fh0);
+        const w = fw * sc, h = fh0 * sc;
+        const cy = base - fh * 0.52;
+        ctx.drawImage(im, fi * fw, 0, fw, fh0, x - w / 2, cy - h / 2, w, h);
+      }
+      ctx.restore();
+    }
+
+    function drawBgLayer(bgKey, x, base, fh, now, mul, alMul, seed) {
+      if (bgKey && st.videoFx[bgKey]) { drawVideoStrip(st.videoFx[bgKey], x, base, fh * 0.92, fh, now, mul, alMul, seed); return; }
       const im = bgImgs[bgKey];
       if (!im || mul <= 0.01) return;
       ctx.save();
+      ctx.globalAlpha = alMul;
       if (bgKey === "chama_anim") {
         const nf = 18, fw = im.width / nf, fh0 = im.height;
         const fi = Math.floor((now * 14 + seed * 3) % nf);
         const h = fh * 1.32 * mul, w = h * (fw / fh0);
-        ctx.globalAlpha = 0.94;
+        ctx.globalAlpha = 0.94 * alMul;
         ctx.drawImage(im, fi * fw, 0, fw, fh0, x - w / 2, base - h + fh * 0.04, w, h);
         if (mul >= 0.95) {
-          ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.26;
+          ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.26 * alMul;
           ctx.drawImage(im, fi * fw, 0, fw, fh0, x - w * 0.44, base - h * 1.04 + fh * 0.04, w * 0.88, h * 1.04);
         }
       } else if (bgKey === "chama") {
         const h = fh * 1.18 * mul, w = h * (im.width / im.height);
         const sx = 1 + 0.06 * Math.sin(now * 6.5 + seed), sy = 0.92 + 0.12 * Math.sin(now * 8.2 + seed * 1.7);
         ctx.translate(x + Math.sin(now * 4.2 + seed) * fh * 0.03, base + fh * 0.03);
-        ctx.scale(sx, sy); ctx.globalAlpha = 0.88;
+        ctx.scale(sx, sy); ctx.globalAlpha = 0.88 * alMul;
         ctx.drawImage(im, -w / 2, -h, w, h);
-        if (mul >= 0.95) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.35; ctx.scale(0.84, 1.08); ctx.drawImage(im, -w / 2, -h, w, h); }
+        if (mul >= 0.95) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.35 * alMul; ctx.scale(0.84, 1.08); ctx.drawImage(im, -w / 2, -h, w, h); }
       } else if (bgKey === "vapor") {
         const cnt = mul >= 0.9 ? 3 : 2;
         for (let i = 0; i < cnt; i++) {
           const p = (now * 0.38 + i / cnt + seed * 0.13) % 1;
           const sc = (0.55 + p * 0.65) * mul;
           const w = fh * 0.95 * sc, h = w * (im.height / im.width);
-          ctx.globalAlpha = Math.sin(p * 3.1416) * 0.68;
+          ctx.globalAlpha = Math.sin(p * 3.1416) * 0.68 * alMul;
           ctx.drawImage(im, x + Math.sin(p * 6.28 + i * 2.1) * fh * 0.16 - w / 2, base - fh * (0.15 + p * 0.85) - h / 2, w, h);
         }
       } else if (bgKey === "halo") {
         const sz = fh * 1.12 * mul, pulse = 0.95 + 0.07 * Math.sin(now * 3.2 + seed);
-        ctx.translate(x, base - fh * 0.58); ctx.rotate(now * 0.55); ctx.scale(pulse, pulse); ctx.globalAlpha = 0.86;
+        ctx.translate(x, base - fh * 0.58); ctx.rotate(now * 0.55); ctx.scale(pulse, pulse); ctx.globalAlpha = 0.86 * alMul;
         ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);
       } else if (bgKey === "abismo") {
         const sz = fh * 1.18 * mul, pulse = 0.92 + 0.09 * Math.sin(now * 3.8 + seed);
-        ctx.translate(x, base - fh * 0.5); ctx.rotate(-now * 0.9); ctx.scale(pulse, pulse); ctx.globalAlpha = 0.86;
+        ctx.translate(x, base - fh * 0.5); ctx.rotate(-now * 0.9); ctx.scale(pulse, pulse); ctx.globalAlpha = 0.86 * alMul;
         ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);
       } else if (bgKey === "tempestade") {
         const w = fh * 1.28 * mul, h = w * (im.height / im.width);
         const flash = Math.sin(now * 7.5 + seed * 3) > 0.92 ? 1 : 0;
         ctx.translate(x + Math.sin(now * 2.2 + seed) * fh * 0.05, base - fh * 0.72 + Math.sin(now * 3.1 + seed) * fh * 0.03);
-        ctx.globalAlpha = flash ? 1 : 0.88;
+        ctx.globalAlpha = (flash ? 1 : 0.88) * alMul;
         ctx.drawImage(im, -w / 2, -h / 2, w, h);
-        if (flash) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45; ctx.drawImage(im, -w / 2, -h / 2, w, h); }
+        if (flash) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.45 * alMul; ctx.drawImage(im, -w / 2, -h / 2, w, h); }
       } else if (bgKey === "eclipse") {
         const sz = fh * 1.16 * mul, pulse = 0.94 + 0.07 * Math.sin(now * 2.8 + seed);
-        ctx.translate(x, base - fh * 0.56); ctx.rotate(now * 0.32); ctx.scale(pulse, pulse); ctx.globalAlpha = 0.9;
+        ctx.translate(x, base - fh * 0.56); ctx.rotate(now * 0.32); ctx.scale(pulse, pulse); ctx.globalAlpha = 0.9 * alMul;
         ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz);
-      } else if (bgKey === "asas") {
+      } else if (bgKey === "asas" || bgKey === "asas_sombrias") {
         const w = fh * 1.48 * mul, h = w * (im.height / im.width);
         ctx.translate(x, base - fh * 0.56);
         ctx.scale(0.9 + 0.12 * Math.sin(now * 3.8 + seed), 0.96 + 0.06 * Math.cos(now * 3.8 + seed));
-        ctx.globalAlpha = 0.92;
+        ctx.globalAlpha = 0.92 * alMul;
         ctx.drawImage(im, -w / 2, -h / 2, w, h);
       }
       ctx.restore();
     }
 
-    function drawGndLayer(gndKey, x, base, cw, fh, now, mul, seed, frontPass) {
+    function drawGndLayer(gndKey, x, base, cw, fh, now, mul, alMul, seed, frontPass) {
+      if (gndKey && st.videoFx[gndKey]) { if (!frontPass) drawVideoStrip(st.videoFx[gndKey], x, base, cw, fh, now, mul, alMul, seed); return; }
       const im = gndImgs[gndKey];
       if (!im || mul <= 0.01) return;
       ctx.save();
+      ctx.globalAlpha = alMul;
       if (gndKey === "mao") {
         const slots = mul >= 0.95 ? [
           {ox:-cw*0.32,oy:2,sc:0.46,ph:0,flip:false,front:false},
@@ -700,31 +938,36 @@ const STUDIO_HTML = `<!DOCTYPE html>
           ctx.save(); ctx.beginPath(); ctx.rect(x + sl.ox - w, gy - h * 1.3, w * 2, h * 1.3); ctx.clip();
           ctx.translate(x + sl.ox, gy + h - rise); ctx.rotate(Math.sin(now * 2.8 + sl.ph) * 0.09);
           if (sl.flip) ctx.scale(-1, 1);
-          ctx.globalAlpha = 0.6 + 0.38 * cyc;
+          ctx.globalAlpha = (0.6 + 0.38 * cyc) * alMul;
           ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
         }
       } else if (gndKey === "raizes" && !frontPass) {
         const h = fh * 0.58 * mul, w = h * (im.width / im.height);
-        ctx.translate(x, base + fh * 0.04); ctx.rotate(Math.sin(now * 2.4 + seed) * 0.04); ctx.globalAlpha = 0.9;
+        ctx.translate(x, base + fh * 0.04); ctx.rotate(Math.sin(now * 2.4 + seed) * 0.04); ctx.globalAlpha = 0.9 * alMul;
         ctx.drawImage(im, -w / 2, -h, w, h);
       } else if (gndKey === "gelo" && !frontPass) {
         const h = fh * (mul >= 0.95 ? 0.56 : 0.46), w = h * (im.width / im.height);
-        ctx.globalAlpha = 0.88;
+        ctx.globalAlpha = 0.88 * alMul;
         ctx.drawImage(im, x - cw * 0.32 - w * 0.5, base - h + fh * 0.04, w, h);
         ctx.save(); ctx.translate(x + cw * 0.32, base + fh * 0.04); ctx.scale(-1, 1); ctx.drawImage(im, -w * 0.5, -h, w, h); ctx.restore();
       } else if (gndKey === "magma" && !frontPass) {
         const w = cw * 0.92 * mul, h = w * (im.height / im.width);
-        ctx.globalAlpha = 0.88 + 0.12 * Math.sin(now * 4.5 + seed);
+        ctx.globalAlpha = (0.88 + 0.12 * Math.sin(now * 4.5 + seed)) * alMul;
         ctx.drawImage(im, x - w / 2, base - h + fh * 0.08, w, h);
       } else if (gndKey === "veneno" && !frontPass) {
         const w = cw * 0.94 * mul, h = w * (im.height / im.width);
-        ctx.translate(x, base + fh * 0.06); ctx.scale(1, 0.9 + 0.12 * Math.sin(now * 5.2 + seed)); ctx.globalAlpha = 0.9;
+        ctx.translate(x, base + fh * 0.06); ctx.scale(1, 0.9 + 0.12 * Math.sin(now * 5.2 + seed)); ctx.globalAlpha = 0.9 * alMul;
         ctx.drawImage(im, -w / 2, -h, w, h);
       } else if (gndKey === "areia" && frontPass) {
         const w = cw * 1.08 * mul, h = w * (im.height / im.width);
         ctx.translate(x + Math.sin(now * 5.5 + seed) * cw * 0.08, base + fh * 0.06);
-        ctx.scale(0.92 + 0.1 * Math.cos(now * 6.2 + seed), 1); ctx.globalAlpha = 0.86;
+        ctx.scale(0.92 + 0.1 * Math.cos(now * 6.2 + seed), 1); ctx.globalAlpha = 0.86 * alMul;
         ctx.drawImage(im, -w / 2, -h * 0.72, w, h);
+      } else if ((gndKey === "selo_sagrado" || gndKey === "circulo_necro" || gndKey === "selo_trovao") && !frontPass) {
+        const w = cw * 1.12 * mul, h = w * (im.height / im.width);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = (0.82 + 0.18 * Math.sin(now * 3.6 + seed)) * alMul;
+        ctx.drawImage(im, x - w / 2, base - h * 0.52, w, h);
       }
       ctx.restore();
     }
@@ -737,18 +980,35 @@ const STUDIO_HTML = `<!DOCTYPE html>
       for (let y = 40; y < PH; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PW, y); ctx.stroke(); }
 
       if (st.sel) {
-        const scs = frontSchools(st.sel, st.fx.front);
-        const list = st.cutSprites.length ? st.cutSprites : st.curSprites;
+        const allList = st.cutSprites.length ? st.cutSprites : st.curSprites;
+        const list = (st.focusRar && st.editRar !== "ALL")
+          ? allList.filter(it => it.rar === st.editRar)
+          : allList;
         const n = Math.max(1, list.length);
-        const fh = st.scale === "field" ? 62 : (n === 4 ? 118 : 138);
+        const fh = st.scale === "field" ? 62 : (n === 4 ? 118 : 148);
         const slotW = PW / n, base = PH * 0.77;
 
         list.forEach((it, i) => {
+          const rfx = effectiveFx(it.rar);
+          const scs = frontSchools(st.sel, rfx.front);
           const cx = slotW * (i + 0.5), cw = fh * 0.92;
           const rarc = RAR_COL[it.rar] || "#ffb83d";
           const schc = scs.length ? ((SCH[scs[0]] || EXTRA_FRONT[scs[0]]).c) : SCH[st.sel.s].c;
           const isLeg = it.rar === "L" || it.rar === "D", isEpic = it.rar === "E" || isLeg;
           const rm = RAR_MUL[it.rar] || RAR_MUL.L;
+
+          const bgX = (rfx.bgX || 0) * fh, bgY = (rfx.bgY || 0) * fh;
+          const gndX = (rfx.gndX || 0) * fh, gndY = (rfx.gndY || 0) * fh;
+          const frX = (rfx.frX || 0) * fh, frY = (rfx.frY || 0) * fh;
+
+          if (st.editRar === it.rar && n > 1) {
+            ctx.save();
+            ctx.strokeStyle = rarc + "99";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
+            ctx.strokeRect(slotW * i + 6, 6, slotW - 12, PH - 12);
+            ctx.restore();
+          }
 
           ctx.beginPath(); ctx.ellipse(cx, base, cw * 0.36, fh * 0.12, 0, 0, 6.2832); ctx.fillStyle = "#0008"; ctx.fill();
           ctx.beginPath(); ctx.ellipse(cx, base - 2, cw * 0.34, fh * 0.11, 0, 0, 6.2832); ctx.fillStyle = rarc + "36"; ctx.fill();
@@ -757,15 +1017,15 @@ const STUDIO_HTML = `<!DOCTYPE html>
 
           if (isEpic && scs.length) {
             ctx.save(); ctx.globalCompositeOperation = scs[0] === "S" ? "source-over" : "lighter";
-            ctx.globalAlpha = isLeg ? 0.34 : 0.2;
-            const gr = ctx.createRadialGradient(cx, base - fh * 0.46, 2, cx, base - fh * 0.46, fh * 0.68);
+            ctx.globalAlpha = (isLeg ? 0.34 : 0.2) * rfx.frA;
+            const gr = ctx.createRadialGradient(cx + frX, base + frY - fh * 0.46, 2, cx + frX, base + frY - fh * 0.46, fh * 0.68 * rfx.frS);
             gr.addColorStop(0, schc); gr.addColorStop(1, schc + "00");
-            ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, base - fh * 0.46, fh * 0.68, 0, 6.2832); ctx.fill(); ctx.restore();
+            ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx + frX, base + frY - fh * 0.46, fh * 0.68 * rfx.frS, 0, 6.2832); ctx.fill(); ctx.restore();
           }
 
           // Camada 1 (Fundo) e Camada 2 (Chão atrás)
-          drawBgLayer(st.fx.bg, cx, base, fh, now, rm.bg, i * 1.7);
-          drawGndLayer(st.fx.gnd, cx, base, cw, fh, now, rm.gnd, i * 1.7, false);
+          drawBgLayer(rfx.bg, cx + bgX, base + bgY, fh, now, rm.bg * rfx.bgS, rfx.bgA, i * 1.7);
+          drawGndLayer(rfx.gnd, cx + gndX, base + gndY, cw, fh, now, rm.gnd * rfx.gndS, rfx.gndA, i * 1.7, false);
 
           // Partículas vivas com comportamento próprio por escola (sem "giro de satélite")
           const drawAliveParticles = (back) => {
@@ -781,57 +1041,53 @@ const STUDIO_HTML = `<!DOCTYPE html>
               const rnd2 = h2 - Math.floor(h2);
               const speed = sch === "R" ? 2.4 : sch === "W" ? 1.35 : sch === "G" || sch === "pena" ? 0.42 : 0.65;
               const t = (now * speed + rnd1 * 4.3) % 1;
-              let px = cx, py = base, rot = 0, sc = 1, al = Math.sin(t * 3.1416);
+              let px = cx + frX, py = base + frY, rot = 0, sc = 1, al = Math.sin(t * 3.1416);
 
               if (sch === "R") {
-                // Estalos elétricos curtos que piscam em pontos diferentes ao redor do corpo
                 const step = Math.floor(now * 6 + k * 2.7);
                 const rx = Math.sin(step * 17.3 + k) * fh * 0.42;
                 const ry = -fh * (0.18 + Math.abs(Math.cos(step * 11.1 + k)) * 0.72);
-                px = cx + rx; py = base + ry;
+                px = cx + frX + rx; py = base + frY + ry;
                 rot = Math.sin(step * 5.7 + k) * 0.9;
                 al = (t < 0.35 ? 1 : 0.15) * (it.rar === "C" ? 0.55 : 0.95);
                 sc = 0.75 + rnd2 * 0.5;
               } else if (sch === "G" || sch === "pena") {
-                // Caem suavemente balançando em pêndulo
-                px = cx + (rnd2 - 0.5) * fh * 0.88 + Math.sin(now * 2.2 + k * 2) * fh * 0.12;
-                py = base - fh * (1.05 - t * 0.95);
+                px = cx + frX + (rnd2 - 0.5) * fh * 0.88 + Math.sin(now * 2.2 + k * 2) * fh * 0.12;
+                py = base + frY - fh * (1.05 - t * 0.95);
                 rot = Math.sin(now * 2.5 + k) * 0.45;
                 sc = 0.65 + 0.35 * Math.sin(t * 3.1416);
               } else if (sch === "W") {
-                // Rajadas horizontais cortando o ar
                 const dir = k % 2 === 0 ? 1 : -1;
-                px = cx + dir * fh * (-0.52 + t * 1.04);
-                py = base - fh * (0.18 + rnd2 * 0.75) - Math.sin(t * 3.1416) * fh * 0.12;
+                px = cx + frX + dir * fh * (-0.52 + t * 1.04);
+                py = base + frY - fh * (0.18 + rnd2 * 0.75) - Math.sin(t * 3.1416) * fh * 0.12;
                 rot = dir * -0.15;
                 sc = 0.8 + 0.35 * Math.sin(t * 3.1416);
               } else if (sch === "L" || sch === "runa") {
-                // Piscam e pulsam em pontos orgânicos subindo devagar
-                px = cx + (rnd2 - 0.5) * fh * 0.82;
-                py = base - fh * (0.16 + rnd1 * 0.62 + t * 0.24);
+                px = cx + frX + (rnd2 - 0.5) * fh * 0.82;
+                py = base + frY - fh * (0.16 + rnd1 * 0.62 + t * 0.24);
                 rot = sch === "runa" ? Math.sin(now * 1.4 + k) * 0.25 : (now * 0.6 + k);
                 sc = 0.45 + 0.65 * Math.sin(t * 3.1416);
               } else if (sch === "mariposa") {
-                // Voo errático de mariposa batendo asas
-                px = cx + Math.sin(now * (1.4 + rnd1) + k * 2.1) * fh * 0.46;
-                py = base - fh * (0.35 + 0.45 * (0.5 + 0.5 * Math.cos(now * (1.1 + rnd2) + k)));
+                px = cx + frX + Math.sin(now * (1.4 + rnd1) + k * 2.1) * fh * 0.46;
+                py = base + frY - fh * (0.35 + 0.45 * (0.5 + 0.5 * Math.cos(now * (1.1 + rnd2) + k)));
                 rot = Math.cos(now * 2 + k) * 0.25;
                 al = 0.92;
               } else {
-                // Fogo, Natureza, Sombra, Terra: sobem com turbulência orgânica (nunca em círculo fixo)
-                px = cx + (rnd2 - 0.5) * fh * 0.78 + Math.sin(now * (2.6 + rnd1 * 2) + k * 3) * fh * 0.09;
-                py = base - fh * (0.06 + t * 0.92);
+                px = cx + frX + (rnd2 - 0.5) * fh * 0.78 + Math.sin(now * (2.6 + rnd1 * 2) + k * 3) * fh * 0.09;
+                py = base + frY - fh * (0.06 + t * 0.92);
                 rot = (sch === "N" || sch === "T") ? (now * (rnd1 > 0.5 ? 1.6 : -1.6) + k) : Math.sin(now * 3 + k) * 0.22;
                 sc = (1 - t * 0.45) * (0.72 + rnd2 * 0.42);
               }
 
-              al *= (it.rar === "C" ? 0.52 : 0.92);
-              const sz = fh * (isLeg ? 0.21 : 0.16) * sc;
+              al *= (it.rar === "C" ? 0.52 : 0.92) * rfx.frA;
+              const sz = fh * (isLeg ? 0.21 : 0.16) * sc * rfx.frS;
               if (im && al > 0.02) {
                 const mx = Math.max(im.width, im.height);
                 const dw = (im.width / mx) * sz, dh = (im.height / mx) * sz;
                 const flap = sch === "mariposa" ? (0.38 + 0.62 * Math.abs(Math.sin(now * 15 + k))) : 1;
-                ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.scale(flap, 1); ctx.globalAlpha = al;
+                ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.scale(flap, 1);
+                if (EXTRA_FRONT[sch] && EXTRA_FRONT[sch].add) ctx.globalCompositeOperation = "lighter";
+                ctx.globalAlpha = al;
                 ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh); ctx.restore();
               }
             }
@@ -844,20 +1100,46 @@ const STUDIO_HTML = `<!DOCTYPE html>
             ctx.drawImage(sp, cx - tw / 2, base - th + fh * 0.02, tw, th);
           }
           // Camada 2 (Chão na frente) e Camada 3 (Frente)
-          drawGndLayer(st.fx.gnd, cx, base, cw, fh, now, rm.gnd, i * 1.7, true);
+          drawGndLayer(rfx.gnd, cx + gndX, base + gndY, cw, fh, now, rm.gnd * rfx.gndS, rfx.gndA, i * 1.7, true);
+          if (rfx.front && st.videoFx[rfx.front]) drawVideoStrip(st.videoFx[rfx.front], cx + frX, base + frY, cw, fh, now, rm.bg * rfx.frS, rfx.frA, i * 1.7);
           drawAliveParticles(false);
 
+          const hasOv = st.fx.byRar && st.fx.byRar[it.rar] && Object.keys(st.fx.byRar[it.rar]).length > 0;
           ctx.fillStyle = rarc; ctx.font = "700 12px system-ui, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(RAR_NAME[it.rar] || it.rar, cx, base + 22);
+          ctx.fillText((RAR_NAME[it.rar] || it.rar) + (hasOv ? " ●" : ""), cx, base + 22);
         });
       }
       requestAnimationFrame(drawPreview);
     }
 
+    cv.addEventListener("click", e => {
+      if (!st.sel || st.sel.tier < 2 || st.sel.tier > 4 || st.focusRar) return;
+      const rect = cv.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (PW / rect.width);
+      const list = st.cutSprites.length ? st.cutSprites : st.curSprites;
+      if (list.length <= 1) return;
+      const idx = Math.min(list.length - 1, Math.max(0, Math.floor(x / (PW / list.length))));
+      const clickedRar = list[idx].rar;
+      st.editRar = (st.editRar === clickedRar) ? "ALL" : clickedRar;
+      syncFxControls();
+    });
+
     async function boot() {
       const res = await fetch("/api/catalog");
       const data = await res.json();
-      st.heroes = data.heroes; st.cleanArt = data.cleanArt; st.heroFx = data.heroFx || {};
+      st.heroes = data.heroes; st.cleanArt = data.cleanArt; st.heroFx = data.heroFx || {}; st.videoFx = data.videoFx || {};
+      // Adiciona automaticamente vídeos importados via tools/import-fx-videos.mjs nos seletores
+      for (const [id, vf] of Object.entries(st.videoFx)) {
+        const selId = vf.layer === "gnd" ? "fx-gnd" : vf.layer === "front" ? "fx-front" : "fx-bg";
+        const sel = document.getElementById(selId);
+        if (sel && !sel.querySelector('option[value="' + id + '"]')) {
+          const opt = document.createElement("option");
+          opt.value = id; opt.textContent = vf.label || id;
+          sel.appendChild(opt);
+        }
+        const im = new Image(); im.onload = () => videoImgs[vf.key] = im;
+        im.src = "/img/fx/fx_" + vf.key + ".png";
+      }
       syncFilters();
       selectHero(st.heroes.find(h => h.id === "dragoaArq") || st.heroes[0]);
       requestAnimationFrame(drawPreview);
@@ -877,7 +1159,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/api/catalog') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ heroes: readHeroes(), cleanArt: readCleanArt(), heroFx: readHeroFx() }));
+      res.end(JSON.stringify({ heroes: readHeroes(), cleanArt: readCleanArt(), heroFx: readHeroFx(), videoFx: readVideoFx() }));
       return;
     }
     if (req.method === 'GET' && url.pathname.startsWith('/img/')) {
@@ -894,10 +1176,11 @@ const server = http.createServer(async (req, res) => {
       const { heroId, fx } = await readJsonBody(req);
       if (!/^[a-zA-Z0-9_]+$/.test(heroId || '')) throw new Error('heroId inválido');
       const fxMap = readHeroFx();
-      fxMap[heroId] = { bg: fx?.bg || '', gnd: fx?.gnd || '', front: fx?.front || 'escola' };
+      const entry = normalizeFxEntry(fx);
+      fxMap[heroId] = entry;
       const out = writeAuraTables(null, fxMap);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: true, ...out }));
+      res.end(JSON.stringify({ ok: true, record: serializeFxEntry(heroId, entry), ...out }));
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/save') {
@@ -915,10 +1198,15 @@ const server = http.createServer(async (req, res) => {
       const cleanMap = readCleanArt();
       if (markClean) cleanMap[heroId] = 1;
       const fxMap = readHeroFx();
-      if (fx) fxMap[heroId] = { bg: fx.bg || '', gnd: fx.gnd || '', front: fx.front || 'escola' };
+      let record = '';
+      if (fx) {
+        const entry = normalizeFxEntry(fx);
+        fxMap[heroId] = entry;
+        record = serializeFxEntry(heroId, entry);
+      }
       const out = writeAuraTables(cleanMap, fxMap);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: true, saved, ...out }));
+      res.end(JSON.stringify({ ok: true, saved, record, ...out }));
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/toggle-clean') {

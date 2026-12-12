@@ -98,16 +98,25 @@ try {
       rawFrames.push(cg.getImageData(0, 0, vw, vh));
     }
 
-    // Detecta modo do fundo automaticamente pelos 4 cantos do 1º quadro
+    // Detecta modo do fundo automaticamente pela mediana de 12 pontos (evita faísca no canto enganar o preto)
     let detected = mode;
     if (detected === 'auto') {
       const d = rawFrames[0].data;
-      const samples = [0, (vw - 1) * 4, ((vh - 1) * vw) * 4, ((vh - 1) * vw + vw - 1) * 4];
-      let avgR = 0, avgG = 0, avgB = 0;
-      for (const idx of samples) { avgR += d[idx]; avgG += d[idx + 1]; avgB += d[idx + 2]; }
-      avgR /= 4; avgG /= 4; avgB /= 4;
-      if (avgR < 35 && avgG < 35 && avgB < 35) detected = 'black';
-      else if (avgG - Math.max(avgR, avgB) > 50) detected = 'green';
+      const pts = [
+        [2,2],[vw-3,2],[2,vh-3],[vw-3,vh-3],
+        [vw>>1,2],[vw>>1,vh-3],[2,vh>>1],[vw-3,vh>>1],
+        [vw>>1,vh>>1],[vw>>2,vh>>2],[(vw*3)>>2,vh>>2],[vw>>2,(vh*3)>>2]
+      ];
+      let darkCnt = 0, greenCnt = 0, magCnt = 0;
+      for (const [px, py] of pts) {
+        const idx = (py * vw + px) * 4;
+        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        if (Math.max(r, g, b) < 40) darkCnt++;
+        else if (g - Math.max(r, b) > 50) greenCnt++;
+        else if (Math.min(r, b) - g > 50) magCnt++;
+      }
+      if (darkCnt >= greenCnt && darkCnt >= magCnt) detected = 'black';
+      else if (greenCnt >= magCnt) detected = 'green';
       else detected = 'magenta';
     }
 
@@ -188,7 +197,7 @@ try {
       }
     }
 
-    // Dimensão final de cada quadro da tira
+    // Dimensão final de cada quadro da tira (enquadramento proporcional ao herói + máscara elíptica nas bordas)
     const sc = targetSize / Math.max(bw, bh);
     const fw = Math.max(16, Math.round(bw * sc));
     const fh = Math.max(16, Math.round(bh * sc));
@@ -204,10 +213,43 @@ try {
     tmp.width = vw; tmp.height = vh;
     const tg = tmp.getContext('2d');
 
+    const fcan = document.createElement('canvas');
+    fcan.width = fw; fcan.height = fh;
+    const fg = fcan.getContext('2d', { willReadFrequently: true });
+
     for (let i = 0; i < numFrames; i++) {
       tg.clearRect(0, 0, vw, vh);
       tg.putImageData(cleaned[i], 0, 0);
-      sg.drawImage(tmp, minX, minY, bw, bh, i * fw, 0, fw, fh);
+
+      fg.clearRect(0, 0, fw, fh);
+      fg.drawImage(tmp, minX, minY, bw, bh, 0, 0, fw, fh);
+
+      // Máscara elíptica suave nas bordas (elimina 100% qualquer margem reta/quadrada do vídeo!)
+      const fd = fg.getImageData(0, 0, fw, fh);
+      const p = fd.data;
+      const cx = (fw - 1) * 0.5, cy = (fh - 1) * 0.5;
+      const rx = Math.max(1, fw * 0.49), ry = Math.max(1, fh * 0.49);
+      for (let y = 0; y < fh; y++) {
+        const dy = (y - cy) / ry;
+        const dy2 = dy * dy;
+        for (let x = 0; x < fw; x++) {
+          const dx = (x - cx) / rx;
+          const dist = Math.sqrt(dx * dx + dy2);
+          if (dist > 0.62) {
+            const k = dist >= 1 ? 0 : Math.pow(1 - (dist - 0.62) / 0.38, 1.8);
+            const idx = (y * fw + x) * 4;
+            if (detected === 'black') {
+              p[idx] = Math.round(p[idx] * k);
+              p[idx + 1] = Math.round(p[idx + 1] * k);
+              p[idx + 2] = Math.round(p[idx + 2] * k);
+            } else {
+              p[idx + 3] = Math.round(p[idx + 3] * k);
+            }
+          }
+        }
+      }
+      fg.putImageData(fd, 0, 0);
+      sg.drawImage(fcan, i * fw, 0);
     }
 
     return {

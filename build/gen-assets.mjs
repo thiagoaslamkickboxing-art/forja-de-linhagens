@@ -12,6 +12,17 @@ const SCAN_DIRS = ['fonts', 'img', 'music', 'videos', 'video', 'sfx', 'audio', '
 const ALLOWED = new Set(['.html', '.css', '.woff2', '.js', '.mjs', '.json', '.webmanifest', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp4', '.webm', '.m4a', '.mp3', '.ogg', '.wav']);
 const shortHash = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
 
+// Heróis marcados em CLEAN_ART (src/render/aura.js) entram no Essencial (inApk: true) para que o APK use as artes limpas direto sem cair no cache antigo do site.
+const CLEAN_IDS = (() => {
+  const s = new Set();
+  try {
+    const src = fs.readFileSync(path.resolve(process.cwd(), 'src/render/aura.js'), 'utf8');
+    const m = src.match(/const CLEAN_ART=\{([\s\S]*?)\};/);
+    if (m) for (const k of m[1].matchAll(/([a-zA-Z0-9_]+)\s*:\s*1/g)) s.add(k[1]);
+  } catch {}
+  return s;
+})();
+
 function classify(rel, core) {
   if (core.has(rel)) return { pack: 'essential' };
   // Atenção: a regra _[CREL] é sensível a maiúsculas para não mandar inimigos (img/e_l.png, img/e_r.png) para o Completo (corrigido em 09/12/2026).
@@ -25,7 +36,8 @@ function classify(rel, core) {
   if (foe) { const th = foe[1].toLowerCase(); return { pack: th === 'swamp' ? 'essential' : 'complete', realm: th }; }
   if (/^img\/fundos\/menu_/i.test(rel)) return { pack: 'essential' };
   if (/^img\/menu_bg\./i.test(rel) || /^img\/icon-/i.test(rel) || /^img\/fx\//i.test(rel)) return { pack: 'essential' };
-  if (/^img\/.+_[CREL]\.(png|jpg|webp)$/.test(rel)) return { pack: 'complete' };
+  const rarM = /^img\/([a-zA-Z0-9_]+)_[CREL]\.(png|jpg|webp)$/.exec(rel);
+  if (rarM) return { pack: CLEAN_IDS.has(rarM[1]) ? 'essential' : 'complete' };
   return { pack: 'essential' };
 }
 

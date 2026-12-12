@@ -6,7 +6,7 @@
 ## 0. Decisões (Thiago, 09/12/2026)
 - Cada dupla de escolas, em cada nível 2/3/4, forma **2 heróis**: família **frente** (Vanguarda, corpo a corpo) e família **distância** (Atirador, Mago ou Suporte). Deuses não mudam.
 - **Fusão mista:** a família do resultado é a do **herói alvo** (o que recebe o arrasto: `b` em `fuse(a,b)`; `t` no replay `fz`).
-- **Catalisador é coringa:** CAT + X → família de X; CAT + CAT → distância. "CAT" = papel mostrado (`heroTRole`) igual a `"CAT"`.
+- **Catalisador é coringa:** CAT + X → família de X; CAT + CAT → família do alvo (`b`). "CAT" = papel mostrado (`heroTRole`) igual a `"CAT"`.
 - **Par temático:** cada novo é a "outra metade" de um herói existente: mesma escola, mesma receita (`rec`), mesma paleta (`h`,`h2`), nome que conversa com o do par. No Grimório, os dois ficam lado a lado.
 - **Toda escola tem ao menos 1 Atirador em cada nível 2/3/4** (§5 confere).
 - **Habilidades reaproveitam mecânicas que o código já tem** (campos de `ABIL`/`FROLE`); nenhuma mecânica nova além da regra Alado (§1.3).
