@@ -122,7 +122,7 @@ function startTutorial(){
       P.tut=1;
       if(firstTime){P.chests.m=(P.chests.m||0)+1;persist(true)}
       else persist();
-      if(skipped){goHome();if(firstTime)openChest("m");return}
+      if(skipped){goHome();if(typeof cidCenterOn==="function"&&typeof CID_B!=="undefined")cidCenterOn(CID_B.forja.x,true);if(firstTime)openChest("m");return}
       tutEndChest=firstTime;
       $("tutEndRew").textContent=firstTime?"Sua recompensa: 1 Baú de Madeira.":"Tutorial revisado.";
       $("tutEndOk").textContent=firstTime?"Abrir meu baú ▸":"Ir para o menu";

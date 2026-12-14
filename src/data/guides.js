@@ -26,12 +26,20 @@ const guideVerCard=()=>document.querySelector("#gList .tcgCell:not(.lock) .tcgDo
 const guidePantheon=()=>[...document.querySelectorAll("#gList h3")].find(h=>h.textContent.includes("Panteão"));
 
 const GUIDES=[
+  {id:"cid",when:()=>true,steps:[
+    {title:"A Cidadela",target:"#cidB_forja",pose:"sorri",
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidCenterOn==="function")cidCenterOn(CID_B.forja.x,true)},
+      text:"Bem-vindo à Cidadela da Partilha! Arraste para os lados para ver a Forja, o Mercado, a Biblioteca, o Coliseu e a Muralha."},
+    {title:"Ilhas no horizonte",target:"#cidIsle_0",pose:"aponta",
+      go:()=>{if(typeof cidCenterOn==="function")cidCenterOn(24,true)},
+      text:"Os reinos flutuam no horizonte. Toque numa ilha para ver as fases ou use JOGAR para ir direto à próxima."}]},
   {id:"g1",when:()=>true,steps:[
     {title:"Nível da conta",target:".lvl",pose:"sorri", // fala_09 fora: diz "dois Nível 4" no nível 6 da conta; o certo é dois Nível 3
-      go:()=>{closeRealmMap();setTab("F")},
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F")},
       text:()=>"Jogar faz sua conta subir de nível e libera fusões: no nível "+FUSE_LV[3]+", dois Nível 2 se unem; no nível "+FUSE_LV[4]+", dois Nível 3."},
-    {title:"O Reino",target:"#isleCard",voice:"fala_10",pose:"aponta",tap:1,done:()=>$("rMapOv").classList.contains("on"),
-      text:"Toque para abrir o mapa."},
+    {title:"O Reino",target:"#cidIsle_0",voice:"fala_10",pose:"aponta",tap:1,done:()=>$("rMapOv").classList.contains("on"),
+      go:()=>{if(typeof cidCenterOn==="function")cidCenterOn(24,true)},
+      text:"Toque na ilha para abrir o mapa."},
     {title:"Primeira fase",target:"#rNodes .mnode.next",voice:"g1_fase",pose:"aponta",tap:1,done:()=>$("pre").classList.contains("on"),
       text:"Comece pela primeira fase. Ela brilha no mapa."},
     {title:"Preparação",target:"#prePlay",pose:"aponta",tap:1,done:()=>!document.body.classList.contains("home"), // voice: "g1_prep" (falta gravar)
@@ -64,9 +72,12 @@ const GUIDES=[
       target:()=>[...document.querySelectorAll("#chests .secT")].find(e=>e.textContent.includes("Prontos"))?.nextElementSibling,
       text:"Baús prontos abrem na hora. É só tocar em Abrir."}]},
   {id:"g3",when:()=>guideWins()>=1,steps:[
-    {title:"Evoluir heróis",target:guideTabBtn("H"),voice:"g3_evoluir",pose:"aponta",tap:1,done:guideTab("H"),iff:()=>!guideTab("H")(),
-      text:"Cartas e moedas evoluem um herói. Toque em Heróis."},
-    {title:"Sua coleção",pose:"aponta",tap:1,done:()=>$("hero").classList.contains("on"),go:()=>setHView("H"),
+    {title:"Evoluir heróis",target:"#cidB_forja",voice:"g3_evoluir",pose:"aponta",tap:1,
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidCenterOn==="function")cidCenterOn(CID_B.forja.x,true)},
+      done:()=>($("cidModal")&&$("cidModal").classList.contains("on"))||guideTab("H")(),iff:()=>!guideTab("H")(),
+      text:"Cartas e moedas evoluem um herói. Toque na Forja."},
+    {title:"Sua coleção",pose:"aponta",tap:1,done:()=>$("hero").classList.contains("on"),
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();setTab("H");setHView("H")},
       target:()=>document.querySelector("#coll .hInfo.up")||document.querySelector("#coll .hc:not(.lock) .hInfo"),
       text:"Toque aqui para abrir o herói. A seta ⬆ avisa quando ele pode evoluir."},
     {title:"Evoluir",target:"#heroUp",pose:"sorri",
@@ -100,19 +111,24 @@ const GUIDES=[
       text:"Com a barra cheia e moedas, evolua aqui. Alguns níveis liberam melhorias."}]},
 
   {id:"u3",when:()=>realmDone(0),old:()=>realmDone(0),steps:[
-    {title:"Desafios",target:guideTabBtn("D"),pose:"aponta",tap:1,done:guideTab("D"),iff:()=>!guideTab("D")(),
-      text:"Os Desafios abriram. Toque para ver."},
+    {title:"Desafios",target:"#cidB_coliseu",pose:"aponta",tap:1,
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidCenterOn==="function")cidCenterOn(CID_B.coliseu.x,true)},
+      done:()=>($("cidModal")&&$("cidModal").classList.contains("on"))||guideTab("D")(),iff:()=>!guideTab("D")(),
+      text:"Os Desafios abriram no Coliseu. Toque para ver."},
     {title:"Sete modos",target:"#dDots",voice:"u3_desafios",pose:"sorri",
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();setTab("D")},
       text:"Desafios: sete modos com regras próprias. A Escalada vem depois."}]},
   {id:"u4",when:()=>escUnlocked(),old:()=>escUnlocked(),steps:[
     {title:"Escalada",target:"#dCar .dCard .dTop",voice:"u4_escalada",pose:"surpreso",go:()=>{setTab("D");goChalCard(0)},
       text:"A Escalada abriu. Até onde você sobe? Vitórias dão Brasões e fazem subir de liga."}]},
   {id:"u5",when:()=>REALMS.some((x,r)=>realmDone(r)&&realmStars(r)>=30),old:()=>REALMS.some((x,r)=>realmDone(r)&&realmStars(r)>=30),steps:[
-    {title:"Modo Difícil",target:"#rHard",voice:"u5_dificil",pose:"aponta",
-      go:()=>{const r=REALMS.findIndex((x,i)=>realmDone(i)&&realmStars(i)>=30);if(r>=0)curRealm=r;closeRealmMap();setTab("F")},
-      text:"Trinta estrelas. O Modo Difícil te espera: inimigos mais fortes e recompensas em dobro."}]},
+    {title:"Modo Difícil",target:"#rMapHard",voice:"u5_dificil",pose:"aponta",
+      go:()=>{const r=REALMS.findIndex((x,i)=>realmDone(i)&&realmStars(i)>=30);if(r>=0)curRealm=r;setTab("F");openRealmMap()},
+      text:"Trinta estrelas. O Modo Difícil te espera: inimigos mais fortes e recompensas em dobro."}],
+    end:()=>closeRealmMap()},
   {id:"u6",when:()=>realmDone(5),old:()=>realmDone(5),steps:[
-    {title:"Fenda Sem Fim",target:"#isleCard",voice:"u6_fenda",pose:"surpreso",go:()=>{setTab("F");curRealm=REALMS.length;renderRealmMap()},
+    {title:"Fenda Sem Fim",target:"#cidIsle_6",voice:"u6_fenda",pose:"surpreso",
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidCenterOn==="function")cidCenterOn(76,true)},
       text:"A Fenda não tem fim. Bata o seu recorde."}]},
   {id:"g6",when:()=>guideWins()>=1&&!!guideQuestReady(),steps:[
     {title:"Missões",target:guideTabBtn("M"),pose:"aponta",tap:1,done:guideTab("M"),iff:()=>!guideTab("M")(),

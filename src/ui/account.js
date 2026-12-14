@@ -283,6 +283,7 @@ $("tutEndOk").onclick=()=>{
   $("tutEnd").classList.remove("on");
   const ch=tutEndChest;tutEndChest=false;
   goHome();
+  if(typeof cidCenterOn==="function"&&typeof CID_B!=="undefined")cidCenterOn(CID_B.forja.x,true);
   if(ch&&P.chests&&P.chests.m>0)openChest("m"); // fim do tutorial: o baú de recompensa abre na hora
 };
 

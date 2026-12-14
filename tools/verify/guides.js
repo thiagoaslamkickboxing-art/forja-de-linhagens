@@ -98,7 +98,7 @@ async function runGuide(page, id, dir) {
     let p = await open(browser, 390, 844);
     const base = await p.evaluate(() => JSON.parse(JSON.stringify(P)));
     const all = await p.evaluate(() => ({ g: GUIDES.map(g => g.id), old: GUIDES.filter(g => g.old).map(g => g.id), t: BATTLE_TIPS.map(t => t.id), gd: P.gd, v: SAVE_VER }));
-    ok(all.v === 12 && Object.keys(all.gd).length === 0, 'conta nova: v12 e nenhum guia visto');
+    ok(all.v === 13 && Object.keys(all.gd).length === 0, 'conta nova: v13 e nenhum guia visto');
     await p.context().close();
     const v11 = JSON.parse(JSON.stringify(base)); delete v11.gd; v11.v = 11; v11.tut = 1; v11.xp = 900; v11.coins = 1234; v11.gems = 77; v11.st = Object.assign({}, v11.st, { wins: 12 });
     for (let s = 1; s <= 10; s++) v11.stars['0-' + s] = 2;

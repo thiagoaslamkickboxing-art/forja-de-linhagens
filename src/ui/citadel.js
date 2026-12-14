@@ -287,13 +287,13 @@ function cidTapBuilding(id){
 
 // Ilhas dos 6 reinos + Fenda Sem Fim no horizonte (Camada 2)
 const CID_ISLE_POS=[
-  {x:16,y:24}, // R1 Floresta
-  {x:28,y:19}, // R2 Pântano
-  {x:40,y:23}, // R3 Areia
-  {x:53,y:18}, // R4 Neve
-  {x:66,y:22}, // R5 Vulcão
-  {x:78,y:19}, // R6 Abismo
-  {x:89,y:24}  // Fenda Sem Fim
+  {x:24,y:24}, // R1 Floresta
+  {x:33,y:19}, // R2 Pântano
+  {x:42,y:23}, // R3 Areia
+  {x:51,y:18}, // R4 Neve
+  {x:60,y:22}, // R5 Vulcão
+  {x:68,y:19}, // R6 Abismo
+  {x:76,y:24}  // Fenda Sem Fim
 ];
 
 function renderCitadelIsles(){

@@ -185,6 +185,11 @@ const INIT = (fixture) => {
     await shot('09_config'); await page.click('#cfgClose');
   });
   await step('abas do hub', async () => {
+    await page.evaluate(() => { setTab('F'); if (typeof cidCenterOn === 'function') cidCenterOn(CID_B.forja.x, true); });
+    await frames(2);
+    await page.click('#cidB_forja'); await page.waitForTimeout(150); await frames(2);
+    if (!(await visible('#cidModal'))) throw new Error('painel da Forja não abriu');
+    await page.click('#cidMClose'); await page.waitForTimeout(100);
     for (const t of ['D', 'B', 'L', 'M', 'F']) { await page.evaluate(t => setTab(t), t); await frames(2); await shot('10_aba_' + t); }
   });
   await step('Escalada', async () => {
