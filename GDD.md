@@ -42,7 +42,7 @@
 
 - **8 escolas:** F Fogo · G Gelo · L Luz · N Natureza · R Raio · S Sombra · **T Terra** · **W Ar** (Fase B, 01/12/2026). Ar é **W**, não "A" (código do papel Atirador).
 - **Chave de receita:** as letras do par em ordem alfabética (F<G<L<N<R<S<T<W): Fogo+Terra = "FT", Ar+Terra = "TW", Ar+Ar = "WW". São 36 duplas.
-- **Regra de fusão (Famílias, 09/12/2026):** dois heróis do **mesmo nível**; o resultado é definido pela **dupla de escolas + família** (`RES[nível][dupla] = {fr, di}` em `src/battle/field.js`, exceto Deuses `RES[5]`). Família `fr` (frente) = papel de combate `V`; família `di` (distância) = `A`/`M`/`SUPP`. Em fusão mista, **o herói alvo** (`b` em `fuse(a,b)`) define a família; **Catalisador é coringa** (`CAT+X → família de X`; `CAT+CAT → di`). Especificação completa em `docs/PLANO_FAMILIAS.md`.
+- **Regra de fusão (Famílias, 09/12/2026):** dois heróis do **mesmo nível**; o resultado é definido pela **dupla de escolas + família** (`RES[nível][dupla] = {fr, di}` em `src/battle/field.js`, exceto Deuses `RES[5]`). Família `fr` (frente) = papel de combate `V`; família `di` (distância) = `A`/`M`/`SUPP`. Em fusão mista, **o herói alvo** (`b` em `fuse(a,b)`) define a família; **Catalisador é coringa** (`CAT+X → família de X`; `CAT+CAT → família do alvo`, desde 13/12/2026: com `→ di`, dois Forjadores viravam distância e a linha de frente do Fogo — e dos outros 5 Catalisadores de frente — parava no nível 2). Especificação completa em `docs/PLANO_FAMILIAS.md`.
 - **Níveis:**
 
 | Nível | Quantidade | Origem |
