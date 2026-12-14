@@ -1,0 +1,324 @@
+/* ================= Cidadela da Partilha (2,5D DOM + CSS translate3d) ================= */
+#citadel{
+  position:relative;
+  width:100%;
+  flex:1 1 auto;
+  min-height:320px;
+  overflow:hidden;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+  background:radial-gradient(ellipse at 50% 35%,#25364a 0%,#0f1822 70%,#090e14 100%);
+  border-radius:0;
+}
+#citadel.dragging{cursor:grabbing}
+.cid-layer{
+  position:absolute;
+  top:0;bottom:0;left:0;
+  will-change:transform;
+  pointer-events:none;
+}
+.cid-layer img{
+  display:block;
+  pointer-events:none;
+  -webkit-user-drag:none;
+}
+
+/* Camada 1: Céu */
+.cid-sky{width:140%;left:-20%;z-index:1}
+.cid-sky img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+
+/* Camada 2: Ilhas no horizonte (Etapa 4) */
+.cid-isles{width:170%;left:-35%;z-index:2;pointer-events:none}
+.cid-isle{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  background:none;border:0;padding:4px;
+  cursor:pointer;pointer-events:auto;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  min-width:56px;min-height:56px;
+  transition:transform .18s ease,filter .18s ease;
+}
+.cid-isle:active{transform:translate(-50%,-50%) scale(.93)}
+.cid-isle-img{
+  width:clamp(74px,16vw,122px);
+  height:auto;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));
+  transition:transform .25s ease,filter .25s ease;
+}
+.cid-isle.perf .cid-isle-img{
+  filter:drop-shadow(0 0 12px rgba(255,224,130,.75)) drop-shadow(0 6px 12px rgba(0,0,0,.5));
+}
+.cid-isle.locked .cid-isle-img{
+  filter:grayscale(.72) brightness(.58) drop-shadow(0 4px 10px rgba(0,0,0,.6));
+}
+.cid-isle-mist{
+  position:absolute;
+  inset:-18%;
+  width:136%;height:136%;
+  object-fit:contain;
+  mix-blend-mode:screen;
+  opacity:.72;
+  pointer-events:none;
+  animation:cidMistFloat 9s ease-in-out infinite alternate;
+}
+.cid-isle-lock{
+  position:absolute;
+  top:34%;left:50%;
+  transform:translate(-50%,-50%);
+  font-size:18px;
+  text-shadow:0 2px 6px #000,0 0 10px rgba(0,0,0,.9);
+  pointer-events:none;
+}
+.cid-isle-lbl{
+  font:700 11px/1.15 "Alegreya Sans",system-ui,sans-serif;
+  color:#f5ebd4;
+  text-align:center;
+  white-space:nowrap;
+  background:none;border:0;padding:0;
+  text-shadow:0 1px 4px #000,0 0 8px #000,0 0 12px rgba(255,214,120,.55);
+}
+.cid-isle-stars{
+  font:700 10px/1 "Alegreya Sans",system-ui,sans-serif;
+  color:#ffd978;
+  text-shadow:0 1px 4px #000,0 0 6px #000;
+}
+@keyframes cidMistFloat{
+  0%{transform:translate3d(-3%,-2%,0) scale(.97)}
+  100%{transform:translate3d(3%,2%,0) scale(1.04)}
+}
+
+/* Camada 3: Montanhas espelhadas */
+.cid-mtns{
+  width:210%;left:-55%;z-index:3;
+  display:flex;align-items:flex-end;
+  bottom:22%;top:auto;height:44%;
+}
+.cid-mtns img{
+  width:34%;height:100%;object-fit:cover;object-position:bottom;flex:0 0 34%;
+  margin-right:-1px;
+}
+.cid-mtns img.flip{transform:scaleX(-1)}
+
+/* Camada 4: Prédios de trás (0,75) */
+.cid-back{width:240%;left:-70%;z-index:4;pointer-events:none}
+
+/* Camada 5: Chão + Prédios da frente (1,00) */
+.cid-mid{width:270%;left:-85%;z-index:5;pointer-events:none}
+.cid-ground{
+  position:absolute;
+  left:50%;bottom:0;
+  transform:translateX(-50%);
+  width:100%;height:58%;
+  object-fit:cover;object-position:center top;
+  pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.55) 14%,#000 32%,#000 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.55) 14%,#000 32%,#000 100%);
+}
+
+/* Camada 6: Muralha + Pátio (1,15) */
+.cid-front-b{width:290%;left:-95%;z-index:6;pointer-events:none}
+.cid-courtyard{
+  position:absolute;
+  left:50%;bottom:13%;
+  transform:translateX(-50%);
+  display:flex;align-items:flex-end;justify-content:center;gap:10px;
+  pointer-events:none;z-index:3;
+}
+.cid-chest{
+  position:relative;
+  background:none;border:0;padding:4px;
+  cursor:pointer;pointer-events:auto;
+  min-width:48px;min-height:48px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;
+  transition:transform .16s ease;
+}
+.cid-chest:active{transform:scale(.92)}
+.cid-chest.ready{animation:cidChestGlow 1.6s ease-in-out infinite alternate}
+.cid-chest-t{
+  font:700 10px/1 "Alegreya Sans",system-ui,sans-serif;
+  color:#fff3cf;
+  text-shadow:0 1px 4px #000,0 0 8px #000;
+  white-space:nowrap;
+}
+.cid-chest.ready .cid-chest-t{color:#9ef57a}
+@keyframes cidChestGlow{
+  0%{filter:drop-shadow(0 0 4px rgba(255,214,96,.55))}
+  100%{filter:drop-shadow(0 0 14px rgba(255,232,128,.95)) translateY(-3px)}
+}
+
+/* Camada 7: Primeiro plano (1,35) — só faixa baixa, desligado em fx-low e reduced-motion */
+.cid-fg{
+  width:320%;left:-110%;z-index:7;
+  top:auto;bottom:0;height:20%;
+  overflow:hidden;opacity:.88;
+}
+.cid-fg img{
+  width:100%;height:260%;object-fit:cover;object-position:center top;
+}
+body.fx-low .cid-fg,
+body.fx-low .cid-isle-mist{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .cid-fg{display:none!important}
+  .cid-isle-mist,.cid-chest.ready{animation:none!important}
+}
+
+/* Prédios (hitboxes retangulares >= 48px, nomes com brilho SEM caixa/pílula) */
+.cid-b{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  background:none;border:0;padding:0;margin:0;
+  cursor:pointer;pointer-events:auto;
+  min-width:64px;min-height:64px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:transform .18s ease;
+}
+.cid-b.pulse{animation:cidPulse .34s ease}
+@keyframes cidPulse{
+  0%{transform:translate(-50%,-50%) scale(1)}
+  45%{transform:translate(-50%,-50%) scale(1.07)}
+  100%{transform:translate(-50%,-50%) scale(1)}
+}
+.cid-b-art{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:100%;
+  pointer-events:none;
+}
+.cid-b-img{
+  width:100%;height:auto;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));
+}
+.cid-b.locked .cid-b-img{
+  filter:grayscale(.65) brightness(.6) drop-shadow(0 6px 12px rgba(0,0,0,.6));
+}
+.cid-b-scaf{
+  position:absolute;
+  inset:0;width:100%;height:100%;
+  object-fit:contain;
+  pointer-events:none;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.6));
+}
+.cid-b-fb{
+  display:none;
+  width:92px;height:78px;
+  border-radius:12px;
+  background:linear-gradient(160deg,rgba(44,58,76,.92),rgba(18,26,38,.94));
+  border:1px solid rgba(255,214,120,.45);
+  box-shadow:0 8px 18px rgba(0,0,0,.55);
+  align-items:center;justify-content:center;
+  font-size:28px;color:#ffd98a;
+}
+.cid-b.is-fb .cid-b-img{display:none}
+.cid-b.is-fb .cid-b-fb{display:flex}
+
+/* Nome e selo do prédio: texto com brilho, SEM caixa nem pílula */
+.cid-b-lbl{
+  position:absolute;
+  bottom:6%;left:50%;
+  transform:translateX(-50%);
+  font:700 13px/1.15 "Cinzel","Alegreya Sans",serif;
+  letter-spacing:.02em;
+  color:#fff4d4;
+  white-space:nowrap;
+  background:none;border:0;padding:0;
+  text-shadow:0 2px 4px #000,0 0 8px #000,0 0 14px rgba(255,198,92,.85);
+  pointer-events:none;
+}
+.cid-b-stg{
+  display:block;
+  font:700 10px/1.1 "Alegreya Sans",system-ui,sans-serif;
+  color:#ffd984;
+  text-align:center;
+  text-shadow:0 1px 4px #000,0 0 6px #000;
+}
+.cid-b-badge{
+  position:absolute;
+  top:14%;right:16%;
+  min-width:16px;height:16px;
+  font:800 11px/16px "Alegreya Sans",system-ui,sans-serif;
+  color:#fff7d6;
+  text-align:center;
+  background:none;border:0;padding:0;
+  text-shadow:0 0 6px #ff5a1f,0 0 12px #ffb83d,0 2px 4px #000;
+  pointer-events:none;
+  animation:cidBadgePulse 1.3s ease-in-out infinite alternate;
+}
+@keyframes cidBadgePulse{
+  0%{transform:scale(.95);opacity:.88}
+  100%{transform:scale(1.18);opacity:1}
+}
+.cid-b-lock{
+  position:absolute;
+  top:42%;left:50%;
+  transform:translate(-50%,-50%);
+  font-size:22px;
+  text-shadow:0 2px 8px #000,0 0 12px #000;
+  pointer-events:none;
+}
+
+/* Faixa sutil de dica de arrasto no topo da cena */
+.cid-hint{
+  position:absolute;
+  top:8px;left:50%;transform:translateX(-50%);
+  z-index:8;pointer-events:none;
+  font:700 11px/1.2 "Alegreya Sans",system-ui,sans-serif;
+  color:#f5e6c4;
+  text-shadow:0 1px 4px #000,0 0 8px #000;
+  opacity:.82;
+  white-space:nowrap;
+  transition:opacity .4s ease;
+}
+.cid-hint.gone{opacity:0}
+
+/* Botão "◀ Cidadela" nas telas abertas por prédios */
+.cid-back-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 10px 4px;
+}
+.cid-back-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:6px 12px;border-radius:10px;
+  background:rgba(16,24,34,.82);
+  border:1px solid rgba(255,214,120,.38);
+  color:#fff2cf;
+  font:700 13px/1 "Alegreya Sans",system-ui,sans-serif;
+  cursor:pointer;
+}
+.cid-back-btn:active{transform:scale(.96)}
+
+/* Painel (modal) do prédio */
+#cidModal .card{max-width:410px;width:92vw}
+.cid-m-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.cid-m-thumb{
+  width:78px;height:78px;object-fit:contain;flex:0 0 78px;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));
+}
+.cid-m-title{font:700 19px/1.15 "Cinzel",serif;color:#ffe9b5;margin:0}
+.cid-m-stg{font:700 12px/1.2 "Alegreya Sans",sans-serif;color:#ffd27a;margin-top:2px}
+.cid-m-desc{font-size:13px;color:#d6deea;margin:4px 0 0;line-height:1.35}
+.cid-m-act{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cid-m-up{
+  margin-top:12px;padding:10px 12px;
+  border-radius:12px;
+  background:rgba(10,16,24,.68);
+  border:1px solid rgba(255,214,120,.22);
+  display:flex;flex-direction:column;gap:7px;
+}
+.cid-m-up h4{margin:0;font:700 13px/1.2 "Cinzel",serif;color:#ffd984}
+.cid-m-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#dbe4f0}
+.cid-m-req.ok{color:#8ff085}
+.cid-m-req.no{color:#ff9b85}
+.cid-m-timer{font:700 15px/1.2 "Alegreya Sans",sans-serif;color:#ffe29a;text-align:center}
+.cid-m-dev{font-size:11px;color:#93c5fd;font-weight:700}
+
+/* Barra reduzida na Fase 1 (3 botões: JOGAR, Passe, Missões) */
+#home .tabs.cid-tabs3{
+  grid-template-columns:1fr 1.25fr 1fr;
+}
+
+@media (max-width:420px){
+  .cid-b-lbl{font-size:12px}
+  .cid-isle-lbl{font-size:10px}
+}

@@ -24,12 +24,18 @@ function renderHome(){
   {const bdg=document.querySelector("#home .lvl .badge");if(bdg)bdg.classList.toggle("cos-t1",!!(P.cos&&P.cos.lvlFrame==="t1"))}
   {const nx=nextOpenStage(),ps=$("tPlayS");if(ps)ps.textContent=nx?("Fase "+(nx.r+1)+"-"+nx.s):""}
   renderRealmMap();renderChallenges();
+  if(typeof renderCitadel==="function")renderCitadel();
 }
 const mBgCv=$("menuBgFx"),mBgCtx=mBgCv.getContext("2d");
 const mRedMQ=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
 let mBgW=0,mBgH=0,mBgDp=1,mEmbers=[],mFlies=[],mBgTime=0,mBgShown=false;
 function mReduced(){return !!(mRedMQ&&mRedMQ.matches)}
 function forgePos(){
+  const fb=$("cidB_forja");
+  if(fb&&fb.offsetParent&&$("home")&&$("home").dataset.tab==="F"){
+    const rc=fb.getBoundingClientRect();
+    if(rc.width>0&&rc.height>0)return[rc.left+rc.width*0.5,rc.top+rc.height*0.44,Math.min(rc.width,rc.height)*2.2];
+  }
   const iw=1080,ih=1920,sc2=Math.max(mBgW/iw,mBgH/ih),dw=iw*sc2,dh=ih*sc2;
   const ox=(mBgW-dw)/2,oy=(mBgH-dh)/2;
   return[ox+dw*0.415,oy+dh*0.515,Math.min(dw,dh)];

@@ -68,6 +68,7 @@
   "src/ui/realm-map.js",
   "src/ui/challenges.js",
   "src/ui/pass.js",
+  "src/ui/citadel.js",
   "src/ui/home.js",
   "src/battle/start.js",
   "src/ui/cards.js",

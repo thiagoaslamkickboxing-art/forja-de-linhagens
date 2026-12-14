@@ -1,0 +1,293 @@
+/* ================= Cidadela da Partilha: cena 2,5D, arrasto, giroscópio e painel ================= */
+let _cidCam=0.5,_cidVel=0,_cidTarget=null,_cidDrag=null,_cidRaf=0,_cidGx=0,_cidGy=0;
+let _cidBuilt=false,_cidPanelId=null,_cidHintHidden=false;
+
+function _cidReduced(){
+  try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return false}
+}
+function _cidLowFx(){
+  return !!(document.body&&document.body.classList.contains("fx-low"));
+}
+
+// Velocidades de paralaxe das 7 camadas (relativas ao arrasto de -0.5..+0.5)
+const CID_SPEEDS=[
+  {sel:".cid-sky",     sp:0.15, g:4},
+  {sel:".cid-isles",   sp:0.30, g:7},
+  {sel:".cid-mtns",    sp:0.50, g:11},
+  {sel:".cid-back",    sp:0.75, g:15},
+  {sel:".cid-mid",     sp:1.00, g:20},
+  {sel:".cid-front-b", sp:1.15, g:25},
+  {sel:".cid-fg",      sp:1.35, g:32}
+];
+
+function cidApplyTransform(){
+  const root=$("citadel");if(!root)return;
+  const vw=root.clientWidth||window.innerWidth||360;
+  // Deslocamento horizontal base em px (panorama ~2.7x da tela -> margem de arrasto ~0.85*vw para cada lado)
+  const maxPan=Math.max(220,vw*0.82);
+  const norm=(0.5-_cidCam)*2; // +1 (esquerda) .. 0 (centro) .. -1 (direita)
+  const useG=(!_cidReduced()&&!_cidLowFx());
+  const gx=useG?_cidGx:0,gy=useG?_cidGy:0;
+  for(const l of CID_SPEEDS){
+    const el=root.querySelector(l.sel);
+    if(!el)continue;
+    const tx=norm*maxPan*l.sp+gx*l.g;
+    const ty=gy*(l.g*0.35);
+    el.style.transform=`translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0)`;
+  }
+}
+
+function _cidLoop(){
+  _cidRaf=0;
+  let moved=false;
+  if(_cidTarget!=null&&!_cidDrag){
+    const diff=_cidTarget-_cidCam;
+    if(Math.abs(diff)<0.002){_cidCam=_cidTarget;_cidTarget=null}
+    else{_cidCam+=diff*0.16;moved=true}
+  }else if(!_cidDrag&&Math.abs(_cidVel)>0.00025){
+    _cidCam+=_cidVel;
+    _cidVel*=0.90;
+    if(_cidCam<0){_cidCam=0;_cidVel=0}
+    else if(_cidCam>1){_cidCam=1;_cidVel=0}
+    moved=true;
+  }
+  cidApplyTransform();
+  if(moved)_cidRaf=requestAnimationFrame(_cidLoop);
+}
+function _cidKick(){if(!_cidRaf)_cidRaf=requestAnimationFrame(_cidLoop)}
+
+function cidCenterOn(xPct,instant){
+  // Converte posição x (0..100 no panorama) para câmera (0..1)
+  const tgt=Math.max(0,Math.min(1,(xPct-15)/70));
+  _cidVel=0;
+  if(instant){_cidTarget=null;_cidCam=tgt;cidApplyTransform()}
+  else{_cidTarget=tgt;_cidKick()}
+}
+
+function cidBuildingWidthPx(id){
+  const root=$("citadel");
+  const vw=root?(root.clientWidth||360):360;
+  const b=CID_B[id];if(!b)return 160;
+  const baseW=Math.min(280,Math.max(155,vw*0.58));
+  return Math.round(baseW*(b.scale||1));
+}
+
+function cidBadgeFor(id){
+  const cs=cidState();
+  if(cs.obra&&cs.obra.id===id){
+    return cs.obra.end<=Date.now()?"✦":"⚒";
+  }
+  if(!cidUnlocked(id))return"";
+  if(id==="mercado"){
+    // Selo quando a loja tem itens disponíveis no dia ou renovou
+    if(P.shop&&P.shop.day!==today())return"!";
+    const bought=P.shop&&P.shop.bought?Object.keys(P.shop.bought).length:0;
+    if(bought===0)return"!";
+  }
+  if(id==="biblio"){
+    const hn=$("hGrim");
+    if(hn&&hn.classList.contains("hasNew"))return"✦";
+  }
+  if(id==="forja"){
+    // Avisa se algum herói do deck pode evoluir
+    for(const hid of (P.deck||[])){
+      const h=P.heroes&&P.heroes[hid];
+      if(h&&typeof needCards==="function"&&typeof upCost==="function"){
+        if(h.lv<LV_HARD&&h.cards>=needCards(h.lv)&&P.coins>=upCost(h.lv))return"▲";
+      }
+    }
+  }
+  if(id==="coliseu"){
+    const ch=typeof ensureChalState==="function"?ensureChalState():null;
+    if(ch&&ch.dailyDay!==today())return"!";
+  }
+  return"";
+}
+
+function cidBuildScene(){
+  const root=$("citadel");if(!root||_cidBuilt)return;
+  _cidBuilt=true;
+  root.textContent="";
+
+  // 1. Céu
+  const sky=document.createElement("div");sky.className="cid-layer cid-sky";
+  const skyImg=document.createElement("img");skyImg.src="img/cid/ceu.webp";skyImg.alt="";skyImg.decoding="async";
+  skyImg.onerror=()=>{skyImg.style.display="none"};
+  sky.appendChild(skyImg);
+
+  // 2. Ilhas no horizonte (preenchidas por renderCitadelIsles na Etapa 4)
+  const isles=document.createElement("div");isles.className="cid-layer cid-isles";isles.id="cidIsles";
+
+  // 3. Montanhas (3 cópias alternando espelhado)
+  const mtns=document.createElement("div");mtns.className="cid-layer cid-mtns";
+  for(let i=0;i<3;i++){
+    const m=document.createElement("img");m.src="img/cid/montanhas.webp";m.alt="";m.decoding="async";
+    if(i%2===1)m.className="flip";
+    m.onerror=()=>{m.style.display="none"};
+    mtns.appendChild(m);
+  }
+
+  // 4. Prédios de trás (0,75)
+  const back=document.createElement("div");back.className="cid-layer cid-back";back.id="cidBack";
+
+  // 5. Chão + Prédios do meio (1,00)
+  const mid=document.createElement("div");mid.className="cid-layer cid-mid";mid.id="cidMid";
+  const gnd=document.createElement("img");gnd.className="cid-ground";gnd.src="img/cid/chao.webp";gnd.alt="";gnd.decoding="async";
+  gnd.onerror=()=>{gnd.style.display="none"};
+  mid.appendChild(gnd);
+
+  // 6. Muralha + Pátio (1,15)
+  const frontB=document.createElement("div");frontB.className="cid-layer cid-front-b";frontB.id="cidFrontB";
+  const court=document.createElement("div");court.className="cid-courtyard";court.id="cidCourtyard";
+  frontB.appendChild(court);
+
+  // 7. Primeiro plano (1,35)
+  const fg=document.createElement("div");fg.className="cid-layer cid-fg";
+  const fgImg=document.createElement("img");fgImg.src="img/cid/frente.webp";fgImg.alt="";fgImg.decoding="async";
+  fgImg.onerror=()=>{fgImg.style.display="none"};
+  fg.appendChild(fgImg);
+
+  // Dica inicial de arrasto
+  const hint=document.createElement("div");hint.className="cid-hint";hint.id="cidHint";
+  hint.textContent="◀ Arraste para explorar a Cidadela ▶";
+
+  root.append(sky,isles,mtns,back,mid,frontB,fg,hint);
+
+  // Monta os 5 prédios da Fase 1 (phase:2 não aparecem na cena)
+  for(const id of CID_PHASE1){
+    const b=CID_B[id];
+    const host=b.depth==="back"?back:b.depth==="front"?frontB:mid;
+    const btn=document.createElement("button");
+    btn.type="button";btn.className="cid-b";btn.id="cidB_"+id;btn.dataset.cid=id;
+    btn.style.left=b.x+"%";btn.style.top=b.y+"%";
+    btn.setAttribute("aria-label",b.n);
+
+    const art=document.createElement("div");art.className="cid-b-art";
+    const im=document.createElement("img");im.className="cid-b-img";im.alt="";im.decoding="async";
+    im.onerror=()=>{btn.classList.add("is-fb")};
+    const fb=document.createElement("div");fb.className="cid-b-fb";
+    if(typeof uiIcoEl==="function")fb.appendChild(uiIcoEl(b.ico||"nav_herois","cidFbIco"));
+    else fb.textContent="🏛";
+    const scaf=document.createElement("img");scaf.className="cid-b-scaf";scaf.src="img/cid/andaimes.webp";scaf.alt="";scaf.hidden=true;
+    scaf.onerror=()=>{scaf.style.display="none"};
+    art.append(im,fb,scaf);
+
+    const lbl=document.createElement("span");lbl.className="cid-b-lbl";
+    const nm=document.createElement("span");nm.textContent=b.n;
+    const stg=document.createElement("span");stg.className="cid-b-stg";
+    lbl.append(nm,stg);
+
+    const bdg=document.createElement("span");bdg.className="cid-b-badge";bdg.hidden=true;
+    const lk=document.createElement("span");lk.className="cid-b-lock";lk.textContent="🔒";lk.hidden=true;
+
+    btn.append(art,lbl,bdg,lk);
+    btn.onclick=e=>{
+      if(_cidDrag&&_cidDrag.moved)return;
+      e.stopPropagation();
+      cidTapBuilding(id);
+    };
+    host.appendChild(btn);
+  }
+
+  // Arrasto com inércia (mouse + toque via Pointer Events)
+  root.addEventListener("pointerdown",e=>{
+    if(e.button>0)return;
+    _cidTarget=null;_cidVel=0;
+    _cidDrag={id:e.pointerId,x0:e.clientX,lx:e.clientX,t:performance.now(),moved:false};
+    root.classList.add("dragging");
+  });
+  root.addEventListener("pointermove",e=>{
+    if(!_cidDrag||e.pointerId!==_cidDrag.id)return;
+    const dx=e.clientX-_cidDrag.lx;
+    if(!_cidDrag.moved&&Math.abs(e.clientX-_cidDrag.x0)>8){
+      _cidDrag.moved=true;
+      if(!_cidHintHidden){_cidHintHidden=true;const h=$("cidHint");if(h)h.classList.add("gone")}
+    }
+    if(!_cidDrag.moved)return;
+    const vw=root.clientWidth||360;
+    const step=-dx/(vw*1.45);
+    let nxt=_cidCam+step;
+    // freio suave nas bordas
+    if(nxt<0)nxt=0;else if(nxt>1)nxt=1;
+    _cidVel=nxt-_cidCam;
+    _cidCam=nxt;
+    _cidDrag.lx=e.clientX;
+    cidApplyTransform();
+  });
+  const endDrag=e=>{
+    if(!_cidDrag||e.pointerId!==_cidDrag.id)return;
+    const wasMoved=_cidDrag.moved;
+    root.classList.remove("dragging");
+    setTimeout(()=>{if(_cidDrag&&_cidDrag.id===e.pointerId)_cidDrag=null},0);
+    if(wasMoved&&Math.abs(_cidVel)>0.001)_cidKick();
+  };
+  root.addEventListener("pointerup",endDrag);
+  root.addEventListener("pointercancel",endDrag);
+  root.addEventListener("wheel",e=>{
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){
+      e.preventDefault();
+      const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY);
+      _cidTarget=null;_cidCam=Math.max(0,Math.min(1,_cidCam+d/900));
+      cidApplyTransform();
+    }
+  },{passive:false});
+
+  if(typeof gyroSub==="function"){
+    gyroSub((gx,gy)=>{
+      _cidGx=gx;_cidGy=gy;
+      if(document.body.classList.contains("home")&&$("home").dataset.tab==="F")cidApplyTransform();
+    });
+  }
+  window.addEventListener("resize",()=>{if(_cidBuilt){cidSizeBuildings();cidApplyTransform()}});
+
+  cidSizeBuildings();
+  cidCenterOn(CID_B.forja.x,true);
+}
+
+function cidSizeBuildings(){
+  for(const id of CID_PHASE1){
+    const btn=$("cidB_"+id);if(!btn)continue;
+    const w=cidBuildingWidthPx(id);
+    btn.style.width=w+"px";
+  }
+}
+
+function cidTapBuilding(id){
+  const b=CID_B[id];if(!b)return;
+  const btn=$("cidB_"+id);
+  if(btn){btn.classList.remove("pulse");void btn.offsetWidth;btn.classList.add("pulse")}
+  if(typeof sfx==="function")sfx("summon");
+  cidCenterOn(b.x,false);
+  if(typeof openCidPanel==="function")openCidPanel(id);
+}
+
+function renderCitadel(){
+  if(!$("citadel"))return;
+  cidBuildScene();
+  const done=cidTick();
+  if(done&&typeof cidShowDoneReward==="function")cidShowDoneReward(done);
+  const cs=cidState();
+  for(const id of CID_PHASE1){
+    const b=CID_B[id],btn=$("cidB_"+id);if(!btn)continue;
+    const st=cidStage(id),unl=cidUnlocked(id);
+    btn.classList.toggle("locked",!unl);
+    const im=btn.querySelector(".cid-b-img");
+    const want="img/cid/"+id+"_"+st+".webp";
+    if(im&&im.dataset.src!==want){btn.classList.remove("is-fb");im.dataset.src=want;im.src=want}
+    const scaf=btn.querySelector(".cid-b-scaf");
+    const inObra=!!(cs.obra&&cs.obra.id===id);
+    if(scaf)scaf.hidden=unl&&!inObra;
+    const lk=btn.querySelector(".cid-b-lock");
+    if(lk)lk.hidden=unl;
+    const stg=btn.querySelector(".cid-b-stg");
+    if(stg)stg.textContent=!unl?"Bloqueado":inObra?("Obra "+fmtLeft(Math.max(0,cs.obra.end-Date.now()))):("Estágio "+st+"/4");
+    const bdg=btn.querySelector(".cid-b-badge");
+    const bTxt=cidBadgeFor(id);
+    if(bdg){bdg.textContent=bTxt;bdg.hidden=!bTxt}
+  }
+  if(typeof renderCitadelIsles==="function")renderCitadelIsles();
+  if(typeof renderCitadelCourtyard==="function")renderCitadelCourtyard();
+  cidSizeBuildings();
+  cidApplyTransform();
+  if(_cidPanelId&&$("cidModal")&&$("cidModal").classList.contains("on")&&typeof renderCidPanel==="function")renderCidPanel(_cidPanelId);
+}
