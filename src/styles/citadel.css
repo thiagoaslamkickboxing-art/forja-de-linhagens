@@ -7,6 +7,16 @@
   padding:0!important;
   overflow:hidden;
 }
+/* Tela cheia: a cena fica atrás da barra de cima, do nível e da barra de baixo (14/12/2026) */
+#home[data-tab="F"]{overflow:hidden}
+#home[data-tab="F"] .top,#home[data-tab="F"] .lvl{position:relative;z-index:2}
+#home[data-tab="F"] .lvl{padding:6px 12px;gap:10px}
+#home[data-tab="F"] .lvl .badge{width:40px;height:40px;border-width:2px}
+#home[data-tab="F"] .lvl .badge small{display:none}
+#home[data-tab="F"] .lvl .badge b{font-size:18px}
+#home[data-tab="F"] #hNext{display:none}
+#home[data-tab="F"] #hXpT{font-size:11px}
+#home[data-tab="F"] #tabF{position:fixed;inset:0;z-index:0}
 #citadel{
   position:relative;
   width:100%;
@@ -41,7 +51,8 @@
 .cid-sky img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
 
 /* Camada 2: Ilhas no horizonte (Etapa 4) */
-.cid-isles{width:150%;left:-25%;z-index:2;pointer-events:none}
+/* Faixa fixa logo abaixo do cartão de nível (não depende da altura da tela) */
+.cid-isles{width:150%;left:-25%;z-index:2;pointer-events:none;top:calc(170px + env(safe-area-inset-top));bottom:auto;height:96px}
 .cid-isle{
   position:absolute;
   transform:translate(-50%,-50%);
@@ -55,7 +66,7 @@
 .cid-isle:not(.locked){z-index:2}
 .cid-isle:active{transform:translate(-50%,-50%) scale(.93)}
 .cid-isle-img{
-  width:clamp(54px,14vw,108px);
+  width:clamp(40px,10vw,84px);
   height:auto;
   filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));
   transition:transform .25s ease,filter .25s ease;
@@ -66,7 +77,9 @@
 .cid-isle.locked .cid-isle-img{
   filter:grayscale(.72) brightness(.58) drop-shadow(0 4px 10px rgba(0,0,0,.6));
 }
+/* A névoa (fundo preto + screen) vira um disco escuro dentro do botão, que isola a mistura: desligada */
 .cid-isle-mist{
+  display:none!important;
   position:absolute;
   inset:-14%;
   width:128%;height:128%;
@@ -86,7 +99,9 @@
   text-shadow:0 2px 6px #000,0 0 10px rgba(0,0,0,.9);
   pointer-events:none;
 }
+/* Nome das ilhas: só no toque (o mapa abre com o nome); na cena ficam ilha, cadeado e estrelas */
 .cid-isle-lbl{
+  display:none;
   font:700 11px/1.15 "Alegreya Sans",system-ui,sans-serif;
   color:#f5ebd4;
   text-align:center;
@@ -136,7 +151,7 @@
 .cid-front-b{width:290%;left:-95%;z-index:6;pointer-events:none}
 .cid-courtyard{
   position:absolute;
-  left:50%;bottom:16%;
+  left:50%;bottom:calc(190px + env(safe-area-inset-bottom));
   transform:translateX(-50%);
   display:flex;align-items:flex-end;justify-content:center;gap:10px;
   pointer-events:none;z-index:4;
@@ -283,7 +298,7 @@ body.fx-low .cid-isle-mist{display:none!important}
 /* Faixa sutil de dica de arrasto no topo da cena */
 .cid-hint{
   position:absolute;
-  top:8px;left:50%;transform:translateX(-50%);
+  top:calc(148px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
   z-index:8;pointer-events:none;
   font:700 11px/1.2 "Alegreya Sans",system-ui,sans-serif;
   color:#f5e6c4;

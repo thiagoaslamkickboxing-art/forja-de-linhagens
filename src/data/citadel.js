@@ -41,7 +41,7 @@ const CID_B={
     desc:"A segunda muralha. Cada estágio muda a aparência da muralha na batalha.",
     req:{kind:"stars",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:50,y:88,depth:"front",scale:1.18
+    x:50,y:73,depth:"front",scale:1.18
   },
   // Fase 2 (phase:2 — não aparecem na cena da Fase 1, nem como ruína)
   tronos:{
