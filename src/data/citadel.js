@@ -13,35 +13,35 @@ const CID_B={
     desc:"A primeira bigorna da Cidadela. Gerencie seus heróis, decks e Arquitetos.",
     req:{kind:"heroesLv",lv:5,vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:50,y:62,depth:"mid",scale:1.05
+    x:50,y:58,depth:"mid",scale:1.08
   },
   mercado:{
     id:"mercado",n:"Mercado da Partilha",phase:1,opens:"L",ico:"nav_loja",
     desc:"Barracas das escolas com cartas diárias, baús e ofertas.",
     req:{kind:"plvl",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:24,y:65,depth:"mid",scale:0.86
+    x:24,y:62,depth:"mid",scale:0.86
   },
   biblio:{
     id:"biblio",n:"Biblioteca do Grimório",phase:1,opens:"grim",ico:"ico_grimorio",
     desc:"As estantes guardam todas as linhagens e versões descobertas.",
     req:{kind:"foundVer",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:35,y:50,depth:"back",scale:0.64
+    x:34,y:44,depth:"back",scale:0.62
   },
   coliseu:{
     id:"coliseu",n:"Coliseu das Forjas",phase:1,opens:"D",ico:"nav_desafios",
     desc:"Arena dos desafios, da Escalada e das provas da Cidadela.",
     req:{kind:"escLg",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:72,y:54,depth:"back",scale:0.92
+    x:72,y:47,depth:"back",scale:0.90
   },
   muralha:{
     id:"muralha",n:"Muralha da Cidadela",phase:1,opens:"muralha",ico:"ico_escudo",
     desc:"A segunda muralha. Cada estágio muda a aparência da muralha na batalha.",
     req:{kind:"stars",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:50,y:85,depth:"front",scale:1.18
+    x:50,y:88,depth:"front",scale:1.18
   },
   // Fase 2 (phase:2 — não aparecem na cena da Fase 1, nem como ruína)
   tronos:{

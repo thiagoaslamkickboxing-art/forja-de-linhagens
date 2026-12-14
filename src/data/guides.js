@@ -26,24 +26,24 @@ const guideVerCard=()=>document.querySelector("#gList .tcgCell:not(.lock) .tcgDo
 const guidePantheon=()=>[...document.querySelectorAll("#gList h3")].find(h=>h.textContent.includes("Panteão"));
 
 const GUIDES=[
-  {id:"cid",when:()=>true,steps:[
-    {title:"A Cidadela",target:"#cidB_forja",pose:"sorri",
-      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidCenterOn==="function")cidCenterOn(CID_B.forja.x,true)},
-      text:"Bem-vindo à Cidadela da Partilha! Arraste para os lados para ver a Forja, o Mercado, a Biblioteca, o Coliseu e a Muralha."},
-    {title:"Ilhas no horizonte",target:"#cidIsle_0",pose:"aponta",
-      go:()=>{if(typeof cidCenterOn==="function")cidCenterOn(24,true)},
-      text:"Os reinos flutuam no horizonte. Toque numa ilha para ver as fases ou use JOGAR para ir direto à próxima."}]},
   {id:"g1",when:()=>true,steps:[
     {title:"Nível da conta",target:".lvl",pose:"sorri", // fala_09 fora: diz "dois Nível 4" no nível 6 da conta; o certo é dois Nível 3
       go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F")},
       text:()=>"Jogar faz sua conta subir de nível e libera fusões: no nível "+FUSE_LV[3]+", dois Nível 2 se unem; no nível "+FUSE_LV[4]+", dois Nível 3."},
     {title:"O Reino",target:"#cidIsle_0",voice:"fala_10",pose:"aponta",tap:1,done:()=>$("rMapOv").classList.contains("on"),
-      go:()=>{if(typeof cidCenterOn==="function")cidCenterOn(24,true)},
+      go:()=>{if(typeof cidCenterOn==="function")cidCenterOn(20,true)},
       text:"Toque na ilha para abrir o mapa."},
     {title:"Primeira fase",target:"#rNodes .mnode.next",voice:"g1_fase",pose:"aponta",tap:1,done:()=>$("pre").classList.contains("on"),
       text:"Comece pela primeira fase. Ela brilha no mapa."},
     {title:"Preparação",target:"#prePlay",pose:"aponta",tap:1,done:()=>!document.body.classList.contains("home"), // voice: "g1_prep" (falta gravar)
       text:"Escolha o deck, depois jogue. O Arquiteto do deck vai junto."}]},
+  {id:"cid",when:()=>true,steps:[
+    {title:"A Cidadela",target:"#cidB_forja",pose:"sorri",
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidCenterOn==="function")cidCenterOn(CID_B.forja.x,true)},
+      text:"Bem-vindo à Cidadela da Partilha! Arraste para os lados para ver a Forja, o Mercado, a Biblioteca, o Coliseu e a Muralha."},
+    {title:"Ilhas no horizonte",target:"#cidIsle_0",pose:"aponta",
+      go:()=>{if(typeof cidCenterOn==="function")cidCenterOn(20,true)},
+      text:"Os reinos flutuam no horizonte. Toque numa ilha para ver as fases ou use JOGAR para ir direto à próxima."}]},
 
   {id:"u1",when:()=>realmDone(0),old:()=>realmDone(0),steps:[
     {title:"Nova escola",voice:"u1_escola",pose:"surpreso",go:()=>guideGoH("H"),

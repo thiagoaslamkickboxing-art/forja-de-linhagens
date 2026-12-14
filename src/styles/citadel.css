@@ -1,9 +1,18 @@
 /* ================= Cidadela da Partilha (2,5D DOM + CSS translate3d) ================= */
+#home[data-tab="F"] #tabF{
+  display:flex!important;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:0;
+  padding:0!important;
+  overflow:hidden;
+}
 #citadel{
   position:relative;
   width:100%;
   flex:1 1 auto;
-  min-height:320px;
+  min-height:360px;
+  height:100%;
   overflow:hidden;
   touch-action:pan-y;
   user-select:none;
@@ -24,25 +33,29 @@
   pointer-events:none;
   -webkit-user-drag:none;
 }
+.cid-layer img[hidden],
+#citadel [hidden]{display:none!important}
 
 /* Camada 1: Céu */
 .cid-sky{width:140%;left:-20%;z-index:1}
 .cid-sky img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
 
 /* Camada 2: Ilhas no horizonte (Etapa 4) */
-.cid-isles{width:170%;left:-35%;z-index:2;pointer-events:none}
+.cid-isles{width:150%;left:-25%;z-index:2;pointer-events:none}
 .cid-isle{
   position:absolute;
   transform:translate(-50%,-50%);
   background:none;border:0;padding:4px;
   cursor:pointer;pointer-events:auto;
   display:flex;flex-direction:column;align-items:center;gap:2px;
-  min-width:56px;min-height:56px;
+  min-width:52px;min-height:52px;
+  z-index:1;
   transition:transform .18s ease,filter .18s ease;
 }
+.cid-isle:not(.locked){z-index:2}
 .cid-isle:active{transform:translate(-50%,-50%) scale(.93)}
 .cid-isle-img{
-  width:clamp(74px,16vw,122px);
+  width:clamp(54px,14vw,108px);
   height:auto;
   filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));
   transition:transform .25s ease,filter .25s ease;
@@ -55,11 +68,13 @@
 }
 .cid-isle-mist{
   position:absolute;
-  inset:-18%;
-  width:136%;height:136%;
+  inset:-14%;
+  width:128%;height:128%;
   object-fit:contain;
   mix-blend-mode:screen;
-  opacity:.72;
+  -webkit-mask-image:radial-gradient(circle,rgba(0,0,0,.95) 28%,rgba(0,0,0,.45) 52%,transparent 72%);
+  mask-image:radial-gradient(circle,rgba(0,0,0,.95) 28%,rgba(0,0,0,.45) 52%,transparent 72%);
+  opacity:.78;
   pointer-events:none;
   animation:cidMistFloat 9s ease-in-out infinite alternate;
 }
@@ -121,10 +136,10 @@
 .cid-front-b{width:290%;left:-95%;z-index:6;pointer-events:none}
 .cid-courtyard{
   position:absolute;
-  left:50%;bottom:13%;
+  left:50%;bottom:16%;
   transform:translateX(-50%);
   display:flex;align-items:flex-end;justify-content:center;gap:10px;
-  pointer-events:none;z-index:3;
+  pointer-events:none;z-index:4;
 }
 .cid-chest{
   position:relative;
@@ -173,6 +188,13 @@ body.fx-low .cid-isle-mist{display:none!important}
   min-width:64px;min-height:64px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   transition:transform .18s ease;
+}
+#cidB_muralha{
+  height:76px;
+  overflow:visible;
+}
+#cidB_muralha .cid-b-art{
+  height:auto;
 }
 .cid-b.pulse{animation:cidPulse .34s ease}
 @keyframes cidPulse{
