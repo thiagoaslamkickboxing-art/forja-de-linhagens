@@ -252,6 +252,29 @@ function cidSizeBuildings(){
   }
 }
 
+function cidOpenTarget(id){
+  const b=CID_B[id];if(!b)return;
+  if(!cidUnlocked(id)){if(typeof sfx==="function")sfx("no");if(typeof hToast==="function")hToast(cidLockReason(id));return}
+  const op=b.opens;
+  if(op==="H"){setTab("H");return}
+  if(op==="L"){setTab("L");return}
+  if(op==="grim"){if(typeof openGrimoire==="function")openGrimoire();return}
+  if(op==="profile"){if(typeof openProfile==="function")openProfile();return}
+  if(op==="arch"){setTab("H");const ab=document.querySelector('#hSeg button[data-hv="A"]');if(ab)ab.click();return}
+  if(op==="D"||op.startsWith("D:")){
+    if(typeof setChalFilter==="function"){
+      if(op==="D:treino")setChalFilter(["puzzle","loan","onehp","speed"]);
+      else if(op==="D:weekly")setChalFilter(["weekly"]);
+      else if(op==="D:boss")setChalFilter(["boss"]);
+      else if(op==="D:daily")setChalFilter(["daily"]);
+      else setChalFilter(null);
+    }
+    setTab("D");
+    if(typeof goChalCard==="function")goChalCard(0);
+    return;
+  }
+}
+
 function cidTapBuilding(id){
   const b=CID_B[id];if(!b)return;
   const btn=$("cidB_"+id);
@@ -259,6 +282,7 @@ function cidTapBuilding(id){
   if(typeof sfx==="function")sfx("summon");
   cidCenterOn(b.x,false);
   if(typeof openCidPanel==="function")openCidPanel(id);
+  else cidOpenTarget(id);
 }
 
 function renderCitadel(){

@@ -1,5 +1,6 @@
 function applyMenuTabBg(tab){
   const tb=$("menuTabBg"),sh=$("menuTabShade");if(!tb||!sh)return;
+  if(tab==="F"){tb.classList.remove("on");sh.classList.remove("on");return}
   const url=MENUBG[tab];
   if(!url){tb.classList.remove("on");sh.classList.remove("on");return}
   const show=im=>{
@@ -17,11 +18,12 @@ function setTab(t){
   applyMenuTabBg(t);
   if(window.MENUFX&&window.MENUFX.on)window.MENUFX.tab(t);
   if(t!=="F"&&typeof closeRealmMap==="function")closeRealmMap();
-  if(t==="F")renderRealmMap();
+  if(t==="F"){renderRealmMap();if(typeof renderCitadel==="function")renderCitadel()}
   if(t==="P"&&typeof renderPass==="function")renderPass();
   if(t==="D")renderChallenges();
 }
 document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{if(b.dataset.t==="F"&&$("home").dataset.tab==="F"){playNext();return}setTab(b.dataset.t)});
+document.querySelectorAll("[data-cid-back]").forEach(b=>b.onclick=()=>{if(typeof sfx==="function")sfx("summon");setTab("F")});
 // Botão JOGAR: na aba do mapa, abre a próxima fase ainda não vencida
 function nextOpenStage(){for(let r=0;r<REALMS.length;r++)for(let s=1;s<=10;s++)if(isStageOpen(r,s,false)&&stageStars(r,s,false)===0)return{r,s};return null}
 function playNext(){const nx=nextOpenStage();if(!nx){hToast("Campanha concluída! Escolha uma fase no mapa.");return}openPre(nx.r,nx.s,false)}

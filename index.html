@@ -117,8 +117,8 @@
   </div>
   <div id="dock">
     <div id="altar" aria-label="Altar de baús"></div>
-    <div class="tabs" role="tablist" aria-label="Navegação principal">
-      <button data-t="L" role="tab" aria-label="Loja" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_loja">🛒</span></span><span class="tabLbl">Loja</span></button><button data-t="H" role="tab" aria-label="Heróis" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_herois">⚔️</span></span><span class="tabLbl">Heróis</span></button><button data-t="F" role="tab" aria-label="Jogar" class="play" id="tPlay" aria-selected="true"><span class="tabIco"><span data-ui-ico="nav_jogar">🔥</span><em id="tfN"></em></span><span class="tabLbl">JOGAR</span><small id="tPlayS"></small></button><button data-t="P" role="tab" aria-label="Passe da Forja" id="tPass" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_passe">⚒️</span><em id="tpN"></em></span><span class="tabLbl">Passe</span></button><button data-t="D" role="tab" aria-label="Desafios" id="tDes" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_desafios">🏆</span></span><span class="tabLbl">Desafios</span></button><button data-t="M" role="tab" aria-label="Missões" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_missoes">📜</span><em id="tmN"></em></span><span class="tabLbl">Missões</span></button>
+    <div class="tabs cid-tabs3" role="tablist" aria-label="Navegação principal">
+      <button data-t="P" role="tab" aria-label="Passe da Forja" id="tPass" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_passe">⚒️</span><em id="tpN"></em></span><span class="tabLbl">Passe</span></button><button data-t="F" role="tab" aria-label="Jogar" class="play" id="tPlay" aria-selected="true"><span class="tabIco"><span data-ui-ico="nav_jogar">🔥</span><em id="tfN"></em></span><span class="tabLbl">JOGAR</span><small id="tPlayS"></small></button><button data-t="M" role="tab" aria-label="Missões" aria-selected="false"><span class="tabIco"><span data-ui-ico="nav_missoes">📜</span><em id="tmN"></em></span><span class="tabLbl">Missões</span></button>
     </div>
   </div>
   <div id="tabF">
@@ -167,6 +167,7 @@
   </div>
   <div id="tabP"></div>
   <div id="tabD">
+    <div class="cid-back-bar"><button type="button" class="cid-back-btn" data-cid-back>◀ Cidadela</button></div>
     <div id="dLocked" class="dLockBox" hidden><b>Desafios bloqueados</b>Conclua a fase 10 da Clareira dos Vaga-lumes (Reino 1) para liberar os 7 modos de Desafio.</div>
     <div id="dWrap">
       <div class="dNav">
@@ -178,6 +179,7 @@
     </div>
   </div>
   <div id="tabH">
+    <div class="cid-back-bar"><button type="button" class="cid-back-btn" data-cid-back>◀ Cidadela</button></div>
     <div class="cfgSeg hSeg" id="hSeg" role="tablist" aria-label="Heróis ou Arquitetos">
       <button type="button" data-hv="H" aria-pressed="true">Heróis</button>
       <button type="button" data-hv="A" aria-pressed="false">Arquitetos</button>
@@ -227,8 +229,9 @@
     </div>
     <div id="coll"></div>
   </div>
-  <div id="tabB"><div id="chests" style="display:flex;flex-direction:column;gap:8px"></div></div>
+  <div id="tabB"><div class="cid-back-bar"><button type="button" class="cid-back-btn" data-cid-back>◀ Cidadela</button></div><div id="chests" style="display:flex;flex-direction:column;gap:8px"></div></div>
   <div id="tabL">
+    <div class="cid-back-bar"><button type="button" class="cid-back-btn" data-cid-back>◀ Cidadela</button></div>
     <div class="shopBar">
       <div>Renova em <b class="num" id="shopTimer">--:--:--</b></div>
       <button class="btn" id="bShopRef"></button>

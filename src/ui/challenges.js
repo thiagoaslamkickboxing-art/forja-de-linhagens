@@ -1,4 +1,8 @@
-let curChal=0,selPuz=1,selBoss="forest",escShowLg=false;
+let curChal=0,selPuz=1,selBoss="forest",escShowLg=false,chalFilter=null;
+function setChalFilter(modes){
+  chalFilter=Array.isArray(modes)&&modes.length?modes.slice():null;
+  curChal=0;
+}
 // Lista das 15 ligas (aparece mesmo com a Escalada bloqueada)
 function escLeagueList(curLg){
   const box=document.createElement("div");box.style.cssText="display:flex;flex-direction:column;gap:3px;margin:6px 0;font-size:12px";
