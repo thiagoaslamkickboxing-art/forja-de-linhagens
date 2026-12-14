@@ -123,36 +123,17 @@
   </div>
   <div id="tabF">
     <div id="citadel" aria-label="Cidadela da Partilha"></div>
-    <div class="rHead">
-      <button class="rArr" id="rPrev" aria-label="Reino anterior">◀</button>
-      <div class="rMid"><div class="rTitle" id="rTitle"></div><div class="rDots" id="rDots"></div></div>
-      <button class="rArr" id="rNext" aria-label="Próximo reino">▶</button>
-    </div>
-    <div id="isleStage" aria-label="Ilha do reino">
-      <button type="button" id="isleCard" class="isleCard">
-        <div class="isleFloat">
-          <img id="isleImg" class="isleImg" alt="" decoding="async">
-          <div id="isleFb" class="isleFb" hidden></div>
-        </div>
-        <div class="isleShadow" aria-hidden="true"></div>
-        <div id="isleLock" class="isleLock" hidden>
-          <span class="isleLockIco" data-ui-ico="pas_cadeado">🔒</span>
-          <span id="isleLockTxt"></span>
-        </div>
-      </button>
-      <div id="isleHint" class="isleHint">Toque na ilha para abrir o mapa</div>
-    </div>
-    <div class="rBar" id="rBar">
-      <div class="rSt num" id="rStars">★ 0/30</div>
-      <div class="rProg"><i id="rProg"></i></div>
-      <div class="rChs" id="rChests"></div>
-      <button class="rHard" id="rHard" aria-pressed="false">Normal</button>
-    </div>
     <div id="rMapOv" class="rMapOv" aria-modal="true" role="dialog">
       <div class="rMapBar">
         <button type="button" class="btn" id="rMapBack">◀ Voltar</button>
         <div class="rMapTitle" id="rMapTitle"></div>
         <button type="button" class="rHard" id="rMapHard" aria-pressed="false">Normal</button>
+      </div>
+      <div class="rBar" id="rBar">
+        <div class="rSt num" id="rStars">★ 0/30</div>
+        <div class="rProg"><i id="rProg"></i></div>
+        <div class="rChs" id="rChests"></div>
+        <button class="rHard" id="rHard" aria-pressed="false" hidden>Normal</button>
       </div>
       <div id="rMap">
         <div class="rTag" id="rTag"></div>

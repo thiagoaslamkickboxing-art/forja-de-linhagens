@@ -285,6 +285,82 @@ function cidTapBuilding(id){
   else cidOpenTarget(id);
 }
 
+// Ilhas dos 6 reinos + Fenda Sem Fim no horizonte (Camada 2)
+const CID_ISLE_POS=[
+  {x:16,y:24}, // R1 Floresta
+  {x:28,y:19}, // R2 Pântano
+  {x:40,y:23}, // R3 Areia
+  {x:53,y:18}, // R4 Neve
+  {x:66,y:22}, // R5 Vulcão
+  {x:78,y:19}, // R6 Abismo
+  {x:89,y:24}  // Fenda Sem Fim
+];
+
+function renderCitadelIsles(){
+  const host=$("cidIsles");if(!host)return;
+  host.textContent="";
+  for(let i=0;i<=REALMS.length;i++){
+    const isFenda=i>=REALMS.length;
+    const rm=isFenda?null:REALMS[i];
+    const thKey=isFenda?"endless":rm.th;
+    const rOpen=isFenda?realmDone(5):isStageOpen(i,1,false);
+    const st=isFenda?0:realmStars(i);
+    const perf=!isFenda&&st>=30;
+    const pos=CID_ISLE_POS[i]||{x:15+i*12,y:22};
+    const title=isFenda?"Fenda Sem Fim":rm.n;
+
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="cid-isle"+(rOpen?"":" locked")+(perf?" perf":"");
+    btn.id="cidIsle_"+i;
+    btn.style.left=pos.x+"%";btn.style.top=pos.y+"%";
+    btn.setAttribute("aria-label",title+(rOpen?" (toque para abrir)":" (bloqueado)"));
+
+    const im=document.createElement("img");
+    im.className="cid-isle-img";im.alt="";im.decoding="async";
+    const isleKey=(typeof ISLE!=="undefined"&&ISLE[thKey])||("ilha_"+thKey);
+    im.src=(typeof UIART!=="undefined"&&UIART[isleKey]&&UIART[isleKey].src)?UIART[isleKey].src:("img/ui/ilha_"+thKey+".png");
+    im.onerror=()=>{im.style.opacity="0.3"};
+    btn.appendChild(im);
+
+    if(!perf){
+      const mist=document.createElement("img");
+      mist.className="cid-isle-mist";mist.src="img/cid/nevoa.webp";mist.alt="";mist.decoding="async";
+      mist.onerror=()=>{mist.style.display="none"};
+      btn.appendChild(mist);
+    }
+    if(!rOpen){
+      const lk=document.createElement("span");lk.className="cid-isle-lock";lk.textContent="🔒";
+      btn.appendChild(lk);
+    }
+    const lbl=document.createElement("span");lbl.className="cid-isle-lbl";lbl.textContent=title;
+    btn.appendChild(lbl);
+    if(!isFenda&&rOpen){
+      const starsEl=document.createElement("span");starsEl.className="cid-isle-stars";starsEl.textContent="★ "+st+"/30";
+      btn.appendChild(starsEl);
+    }
+
+    btn.onclick=e=>{
+      if(_cidDrag&&_cidDrag.moved)return;
+      e.stopPropagation();
+      if(!rOpen){
+        const prevNm=isFenda?REALMS[5].n:(i>0?REALMS[i-1].n:REALMS[0].n);
+        if(typeof sfx==="function")sfx("no");
+        if(typeof hToast==="function")hToast("Libera ao vencer a fase 10 de "+prevNm);
+        return;
+      }
+      if(isFenda){
+        if(typeof pvpOn==="function"&&pvpOn()){openPvpMenu();return}
+        startPhase({endless:true});return;
+      }
+      curRealm=i;
+      if(typeof sfx==="function")sfx("summon");
+      openRealmMap();
+    };
+    host.appendChild(btn);
+  }
+}
+
 function renderCitadel(){
   if(!$("citadel"))return;
   cidBuildScene();

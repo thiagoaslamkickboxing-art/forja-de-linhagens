@@ -113,9 +113,9 @@ function renderRealmMap(){
   const done=!isFenda&&realmDone(curRealm);
   const rOpen=isFenda?realmDone(5):isStageOpen(curRealm,1,false);
   const titleTxt=isFenda?"∞ Fenda Sem Fim":((curRealm+1)+". "+rm.n);
-  $("rTitle").textContent=titleTxt;
+  if($("rTitle"))$("rTitle").textContent=titleTxt;
   if($("rMapTitle"))$("rMapTitle").textContent=titleTxt;
-  $("rPrev").disabled=curRealm<=0;$("rNext").disabled=curRealm>=REALMS.length;
+  if($("rPrev"))$("rPrev").disabled=curRealm<=0;if($("rNext"))$("rNext").disabled=curRealm>=REALMS.length;
 
   const syncHardBtn=hb=>{
     if(!hb)return;
@@ -125,14 +125,17 @@ function renderRealmMap(){
   };
   syncHardBtn($("rHard"));syncHardBtn($("rMapHard"));
 
-  const dots=$("rDots");dots.textContent="";
-  for(let i=0;i<=REALMS.length;i++){
-    const d=document.createElement("button");
-    const openI=i<REALMS.length?isStageOpen(i,1,false):realmDone(5);
-    d.className=(i===curRealm?"on":"")+(openI?"":" lk")+(i===REALMS.length?" fenda":"");
-    d.setAttribute("aria-label",i<REALMS.length?REALMS[i].n:"Fenda Sem Fim");
-    d.onclick=()=>switchRealm(i,i>curRealm?1:-1);
-    dots.appendChild(d);
+  const dots=$("rDots");
+  if(dots){
+    dots.textContent="";
+    for(let i=0;i<=REALMS.length;i++){
+      const d=document.createElement("button");
+      const openI=i<REALMS.length?isStageOpen(i,1,false):realmDone(5);
+      d.className=(i===curRealm?"on":"")+(openI?"":" lk")+(i===REALMS.length?" fenda":"");
+      d.setAttribute("aria-label",i<REALMS.length?REALMS[i].n:"Fenda Sem Fim");
+      d.onclick=()=>switchRealm(i,i>curRealm?1:-1);
+      dots.appendChild(d);
+    }
   }
 
   // Ilha flutuante na home (7B)
@@ -335,10 +338,10 @@ function openPre(r,s,hard){
 $("preClose").onclick=()=>$("pre").classList.remove("on");
 $("pre").onclick=e=>{if(e.target===$("pre"))$("pre").classList.remove("on")};
 $("preEdit").onclick=()=>{$("pre").classList.remove("on");setTab("H")};
-$("rPrev").onclick=()=>switchRealm(curRealm-1,-1);
-$("rNext").onclick=()=>switchRealm(curRealm+1,1);
+if($("rPrev"))$("rPrev").onclick=()=>switchRealm(curRealm-1,-1);
+if($("rNext"))$("rNext").onclick=()=>switchRealm(curRealm+1,1);
 const _toggleHard=()=>{if(curRealm>=REALMS.length||!realmDone(curRealm))return;curHard=!curHard;sfx("summon");renderRealmMap()};
-$("rHard").onclick=_toggleHard;
+if($("rHard"))$("rHard").onclick=_toggleHard;
 if($("rMapHard"))$("rMapHard").onclick=_toggleHard;
 if($("rMapBack"))$("rMapBack").onclick=closeRealmMap;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRealmMap()});
