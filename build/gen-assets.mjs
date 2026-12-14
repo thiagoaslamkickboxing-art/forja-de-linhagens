@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { applyToDist } from './spirits-webp.mjs';
 
 const SCAN_DIRS = ['fonts', 'img', 'music', 'videos', 'video', 'sfx', 'audio', 'vendor']; // vendor/: PixiJS (camada de efeitos), pacote Essencial
 const ALLOWED = new Set(['.html', '.css', '.woff2', '.js', '.mjs', '.json', '.webmanifest', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp4', '.webm', '.m4a', '.mp3', '.ogg', '.wav']);
@@ -167,9 +168,12 @@ export default function genAssets({ swTemplate }) {
     closeBundle: {
       order: 'post',
       sequential: true,
-      handler() {
+      async handler() {
         if (!isBuild) return;
         for (const rel of EXCLUDE_FROM_DIST) fs.rmSync(path.join(outDir, rel), { recursive: true, force: true });
+        // spirits: o WebP em dia substitui o PNG (build/spirits-webp.mjs)
+        const sw = await applyToDist(root, outDir);
+        console.log(`\n[forja] spirits em WebP: ${sw.swapped} (${sw.rebuilt} refeitos no build), ${sw.keptPng} em PNG · -${(sw.saved / 1048576).toFixed(1)} MB`);
         const uiDir = path.join(outDir, 'img', 'ui');
         fs.mkdirSync(uiDir, { recursive: true });
         fs.writeFileSync(path.join(uiDir, 'manifest.js'), buildUiArtManifestJs(outDir));

@@ -3,8 +3,7 @@ function tryRarArt(rk){
   RIMG_TRY[rk]=1;
   const im=new Image();
   im.onload=()=>{IMG[rk]=im;ART_CACHE.clear();if(document.body.classList.contains("home"))renderHome();if($("grim").classList.contains("on"))openGrim();if($("tipc").classList.contains("on")){$("tipc").dataset.u="";placeTip()}};
-  im.onerror=()=>{};
-  im.src="img/"+rk+".png";
+  sprImg(im,"img/"+rk);
 }
 function hasOwnArt(c,rar){
   if(!c)return false;

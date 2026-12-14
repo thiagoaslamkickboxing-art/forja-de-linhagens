@@ -1,11 +1,23 @@
 {
-  "version": "0.0.1",
-  "configurations": [
-    {
-      "name": "preview",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "preview"],
-      "port": 8765
-    }
-  ]
+    "version":  "0.0.1",
+    "configurations":  [
+                           {
+                               "name":  "preview",
+                               "runtimeExecutable":  "npm",
+                               "runtimeArgs":  [
+                                                   "run",
+                                                   "preview"
+                                               ],
+                               "port":  8765
+                           },
+                           {
+                               "name":  "studio",
+                               "runtimeExecutable":  "npm",
+                               "runtimeArgs":  [
+                                                   "run",
+                                                   "studio"
+                                               ],
+                               "port":  4173
+                           }
+                       ]
 }

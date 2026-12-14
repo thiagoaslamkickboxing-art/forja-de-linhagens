@@ -1,7 +1,9 @@
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncSpirits } from '../build/spirits-webp.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -49,11 +51,12 @@ function readVideoFx() {
 }
 
 const r2 = n => Math.round(Number(n) * 100) / 100;
-const FX_NUM_DEF = { bgS:1, bgA:1, bgX:0, bgY:0, gndS:1, gndA:1, gndX:0, gndY:0, frS:1, frA:1, frX:0, frY:0 };
+const FX_NUM_DEF = { spS:1, spX:0, spY:0, bgS:1, bgA:1, bgX:0, bgY:0, gndS:1, gndA:1, gndX:0, gndY:0, frS:1, frA:1, frX:0, frY:0 };
 
 function normalizeFxEntry(raw) {
   const e = {
     bg: raw?.bg || '', gnd: raw?.gnd || '', front: raw?.front || 'escola',
+    spS: r2(raw?.spS ?? 1), spX: r2(raw?.spX ?? 0), spY: r2(raw?.spY ?? 0),
     bgS: r2(raw?.bgS ?? 1), bgA: r2(raw?.bgA ?? 1), bgX: r2(raw?.bgX ?? 0), bgY: r2(raw?.bgY ?? 0),
     gndS: r2(raw?.gndS ?? 1), gndA: r2(raw?.gndA ?? 1), gndX: r2(raw?.gndX ?? 0), gndY: r2(raw?.gndY ?? 0),
     frS: r2(raw?.frS ?? 1), frA: r2(raw?.frA ?? 1), frX: r2(raw?.frX ?? 0), frY: r2(raw?.frY ?? 0)
@@ -191,7 +194,13 @@ const STUDIO_HTML = `<!DOCTYPE html>
     .drop { border: 2px dashed var(--border); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; background: var(--card2); }
     .drop:hover, .drop.over { border-color: var(--primary); }
     .layers-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; }
-    @media (max-width: 640px) { .layers-bar { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .list { max-height: 210px; }
+      .layers-bar { grid-template-columns: 1fr; }
+      .srow input[type=range] { height: 24px; }
+      button { padding: 7px 10px; }
+    }
     .layer-box { display: flex; flex-direction: column; gap: 5px; }
     .layer-box label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
     .srow { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
@@ -273,6 +282,28 @@ const STUDIO_HTML = `<!DOCTYPE html>
                 <input id="opt-focus-rar" type="checkbox" /> Focar só esta
               </label>
               <button id="btn-reset-rar" disabled title="Volta esta raridade a herdar da Base">Resetar raridade</button>
+            </div>
+          </div>
+
+          <!-- Controle de Escala e Posição do Personagem + Régua de Altura -->
+          <div style="margin-top:6px;padding:8px 10px;background:var(--card2);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;gap:7px;">
+            <div class="row between">
+              <div class="row" style="gap:5px;">
+                <span class="muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Personagem:</span>
+                <button class="pill" data-stature="0.72" style="border-color:#86efac66;color:#86efac;">Goblin</button>
+                <button class="pill" data-stature="0.86" style="border-color:#fcd34d66;color:#fcd34d;">Anão</button>
+                <button class="pill" data-stature="1.00" style="border-color:#93c5fd66;color:#93c5fd;">Humano</button>
+                <button class="pill" data-stature="1.24" style="border-color:#fb923c66;color:#fb923c;">Titã</button>
+                <button class="pill" data-stature="1.42" style="border-color:#fef08a66;color:#fef08a;">Deus</button>
+              </div>
+              <label class="muted" style="font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;">
+                <input id="opt-ruler" type="checkbox" checked /> Régua de altura
+              </label>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+              <div class="srow"><span>Escala</span><input id="fx-spS" type="range" min="0.5" max="1.65" step="0.02" value="1" /><span class="val" id="v-spS">1.00×</span></div>
+              <div class="srow"><span>Pos X</span><input id="fx-spX" type="range" min="-0.5" max="0.5" step="0.02" value="0" /><span class="val" id="v-spX">0.00</span></div>
+              <div class="srow"><span>Pos Y</span><input id="fx-spY" type="range" min="-0.5" max="0.5" step="0.02" value="0" /><span class="val" id="v-spY">0.00</span></div>
             </div>
           </div>
 
@@ -420,15 +451,22 @@ const STUDIO_HTML = `<!DOCTYPE html>
     for (const k in BG_FILES) { const im = new Image(); im.onload = () => bgImgs[k] = im; im.src = "/img/fx/" + BG_FILES[k]; }
     for (const k in GND_FILES) { const im = new Image(); im.onload = () => gndImgs[k] = im; im.src = "/img/fx/" + GND_FILES[k]; }
 
-    const FX_NUM_KEYS = ["bgS","bgA","bgX","bgY","gndS","gndA","gndX","gndY","frS","frA","frX","frY"];
-    const FX_NUM_DEF = { bgS:1, bgA:1, bgX:0, bgY:0, gndS:1, gndA:1, gndX:0, gndY:0, frS:1, frA:1, frX:0, frY:0 };
+    const FX_NUM_KEYS = ["spS","spX","spY","bgS","bgA","bgX","bgY","gndS","gndA","gndX","gndY","frS","frA","frX","frY"];
+    const FX_NUM_DEF = { spS:1, spX:0, spY:0, bgS:1, bgA:1, bgX:0, bgY:0, gndS:1, gndA:1, gndX:0, gndY:0, frS:1, frA:1, frX:0, frY:0 };
+    const STATURE_MARKS = [
+      { id: "Goblin", mul: 0.72, col: "#86efac" },
+      { id: "Anão",   mul: 0.86, col: "#fcd34d" },
+      { id: "Humano", mul: 1.00, col: "#93c5fd" },
+      { id: "Titã",   mul: 1.24, col: "#fb923c" },
+      { id: "Deus",   mul: 1.42, col: "#fef08a" }
+    ];
 
     const st = {
       heroes: [], cleanArt: {}, heroFx: {}, videoFx: {},
       search: "", school: "all", tier: "all", status: "all",
       sel: null, rawImg: null, cutSprites: [], curSprites: [],
-      editRar: "ALL", focusRar: false,
-      fx: { bg: "", gnd: "", front: "escola", bgS: 1, bgA: 1, bgX: 0, bgY: 0, gndS: 1, gndA: 1, gndX: 0, gndY: 0, frS: 1, frA: 1, frX: 0, frY: 0, byRar: {} },
+      editRar: "ALL", focusRar: false, showRuler: true,
+      fx: { bg: "", gnd: "", front: "escola", spS: 1, spX: 0, spY: 0, bgS: 1, bgA: 1, bgX: 0, bgY: 0, gndS: 1, gndA: 1, gndX: 0, gndY: 0, frS: 1, frA: 1, frX: 0, frY: 0, byRar: {} },
       scale: "large", cacheBust: Date.now()
     };
 
@@ -530,6 +568,7 @@ const STUDIO_HTML = `<!DOCTYPE html>
       }
       st.fx = {
         bg: savedFx.bg || "", gnd: savedFx.gnd || "", front: savedFx.front || "escola",
+        spS: savedFx.spS || 1, spX: savedFx.spX || 0, spY: savedFx.spY || 0,
         bgS: savedFx.bgS || 1, bgA: savedFx.bgA != null ? savedFx.bgA : 1, bgX: savedFx.bgX || 0, bgY: savedFx.bgY || 0,
         gndS: savedFx.gndS || 1, gndA: savedFx.gndA != null ? savedFx.gndA : 1, gndX: savedFx.gndX || 0, gndY: savedFx.gndY || 0,
         frS: savedFx.frS || 1, frA: savedFx.frA != null ? savedFx.frA : 1, frX: savedFx.frX || 0, frY: savedFx.frY || 0,
@@ -557,7 +596,7 @@ const STUDIO_HTML = `<!DOCTYPE html>
       document.getElementById("fx-bg").value = cur.bg || "";
       document.getElementById("fx-gnd").value = cur.gnd || "";
       document.getElementById("fx-front").value = cur.front || "escola";
-      for (const k of ["bgS","gndS","frS"]) {
+      for (const k of ["spS","bgS","gndS","frS"]) {
         document.getElementById("fx-" + k).value = cur[k];
         document.getElementById("v-" + k).textContent = Number(cur[k]).toFixed(2) + "×";
       }
@@ -565,7 +604,7 @@ const STUDIO_HTML = `<!DOCTYPE html>
         document.getElementById("fx-" + k).value = cur[k];
         document.getElementById("v-" + k).textContent = Math.round(Number(cur[k]) * 100) + "%";
       }
-      for (const k of ["bgX","bgY","gndX","gndY","frX","frY"]) {
+      for (const k of ["spX","spY","bgX","bgY","gndX","gndY","frX","frY"]) {
         const val = Number(cur[k] || 0);
         document.getElementById("fx-" + k).value = val;
         document.getElementById("v-" + k).textContent = (val > 0 ? "+" : "") + val.toFixed(2);
@@ -588,6 +627,9 @@ const STUDIO_HTML = `<!DOCTYPE html>
         bg: document.getElementById("fx-bg").value,
         gnd: document.getElementById("fx-gnd").value,
         front: document.getElementById("fx-front").value,
+        spS: Number(document.getElementById("fx-spS").value),
+        spX: Number(document.getElementById("fx-spX").value),
+        spY: Number(document.getElementById("fx-spY").value),
         bgS: Number(document.getElementById("fx-bgS").value),
         bgA: Number(document.getElementById("fx-bgA").value),
         bgX: Number(document.getElementById("fx-bgX").value),
@@ -617,7 +659,7 @@ const STUDIO_HTML = `<!DOCTYPE html>
       syncFxControls();
     }
 
-    ["fx-bg","fx-gnd","fx-front","fx-bgS","fx-bgA","fx-bgX","fx-bgY","fx-gndS","fx-gndA","fx-gndX","fx-gndY","fx-frS","fx-frA","fx-frX","fx-frY"].forEach(id => {
+    ["fx-bg","fx-gnd","fx-front","fx-spS","fx-spX","fx-spY","fx-bgS","fx-bgA","fx-bgX","fx-bgY","fx-gndS","fx-gndA","fx-gndX","fx-gndY","fx-frS","fx-frA","fx-frX","fx-frY"].forEach(id => {
       const el = document.getElementById(id);
       el.addEventListener("input", applyControlChange);
       if (el.type === "range") {
@@ -625,6 +667,16 @@ const STUDIO_HTML = `<!DOCTYPE html>
         el.title = "Duplo clique para resetar";
         el.addEventListener("dblclick", () => { el.value = FX_NUM_DEF[k]; applyControlChange(); });
       }
+    });
+
+    document.querySelectorAll("[data-stature]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("fx-spS").value = Number(btn.dataset.stature);
+        applyControlChange();
+      });
+    });
+    document.getElementById("opt-ruler").addEventListener("change", e => {
+      st.showRuler = e.target.checked;
     });
 
     document.querySelectorAll("#rar-bar button").forEach(btn => {
@@ -823,10 +875,10 @@ const STUDIO_HTML = `<!DOCTYPE html>
     // ==================== PREVIEW AO VIVO (3 CAMADAS) ====================
     const cv = document.getElementById("prev");
     const ctx = cv.getContext("2d");
-    let PW = 640, PH = 250, dpr = 1;
+    let PW = 640, PH = 290, dpr = 1;
     function resizePrev() {
       PW = Math.max(300, Math.floor(document.getElementById("prev-wrap").clientWidth));
-      PH = 248; dpr = Math.min(window.devicePixelRatio || 1, 2);
+      PH = 290; dpr = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = PW * dpr; cv.height = PH * dpr; cv.style.height = PH + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
@@ -985,8 +1037,33 @@ const STUDIO_HTML = `<!DOCTYPE html>
           ? allList.filter(it => it.rar === st.editRar)
           : allList;
         const n = Math.max(1, list.length);
-        const fh = st.scale === "field" ? 62 : (n === 4 ? 118 : 148);
-        const slotW = PW / n, base = PH * 0.77;
+        const fh = st.scale === "field" ? 62 : (n === 4 ? 116 : 142);
+        const slotW = PW / n, base = PH * 0.81;
+
+        if (st.showRuler) {
+          ctx.save();
+          // Linha do chão (pés)
+          ctx.strokeStyle = "#ffffff28"; ctx.lineWidth = 1; ctx.setLineDash([]);
+          ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(PW, base); ctx.stroke();
+          // Marcas de estatura (Goblin, Anão, Humano, Titã, Deus)
+          ctx.font = "700 10px system-ui, sans-serif";
+          ctx.textBaseline = "bottom";
+          for (const mk of STATURE_MARKS) {
+            const ly = base - fh * 1.08 * mk.mul + fh * 0.02;
+            if (ly < 8) continue;
+            ctx.strokeStyle = mk.col + "66";
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(PW, ly); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = "#0f131acc";
+            ctx.fillRect(4, ly - 13, 52, 13);
+            ctx.fillStyle = mk.col;
+            ctx.textAlign = "left";
+            ctx.fillText(mk.id, 7, ly - 1);
+          }
+          ctx.restore();
+        }
 
         list.forEach((it, i) => {
           const rfx = effectiveFx(it.rar);
@@ -1096,8 +1173,9 @@ const STUDIO_HTML = `<!DOCTYPE html>
           drawAliveParticles(true);
           const sp = it.canvas || it.img;
           if (sp) {
-            const th = fh * 1.08, tw = th * (sp.width / sp.height);
-            ctx.drawImage(sp, cx - tw / 2, base - th + fh * 0.02, tw, th);
+            const spS = rfx.spS || 1, spX = (rfx.spX || 0) * fh, spY = (rfx.spY || 0) * fh;
+            const th = fh * 1.08 * spS, tw = th * (sp.width / sp.height);
+            ctx.drawImage(sp, cx + spX - tw / 2, base + spY - th + fh * 0.02, tw, th);
           }
           // Camada 2 (Chão na frente) e Camada 3 (Frente)
           drawGndLayer(rfx.gnd, cx + gndX, base + gndY, cw, fh, now, rm.gnd * rfx.gndS, rfx.gndA, i * 1.7, true);
@@ -1195,6 +1273,10 @@ const server = http.createServer(async (req, res) => {
         fs.writeFileSync(path.join(PUB_IMG, f.name), Buffer.from(m[1], 'base64'));
         saved.push(f.name);
       }
+      // WebP ao lado do PNG (é o que o jogo carrega); se falhar, o build publica o PNG
+      let webp = '';
+      try { const r = await syncSpirits(ROOT, { names: saved }); webp = r.made + ' WebP'; }
+      catch (e) { webp = 'WebP não gerado: ' + e.message; console.warn('[sprite-studio] ' + webp); }
       const cleanMap = readCleanArt();
       if (markClean) cleanMap[heroId] = 1;
       const fxMap = readHeroFx();
@@ -1206,7 +1288,7 @@ const server = http.createServer(async (req, res) => {
       }
       const out = writeAuraTables(cleanMap, fxMap);
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: true, saved, record, ...out }));
+      res.end(JSON.stringify({ ok: true, saved, webp, record, ...out }));
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/toggle-clean') {
@@ -1226,6 +1308,14 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`[sprite-studio] Rodando em http://127.0.0.1:${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`[sprite-studio] PC:      http://127.0.0.1:${PORT}`);
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const ni of nets[name] || []) {
+      if (ni.family === 'IPv4' && !ni.internal) {
+        console.log(`[sprite-studio] Celular: http://${ni.address}:${PORT} (${name})`);
+      }
+    }
+  }
 });

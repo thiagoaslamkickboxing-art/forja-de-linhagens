@@ -21,8 +21,8 @@ function cardArtSrcs(c,rar){
   if(typeof PAIR_OF!=="undefined"&&PAIR_OF[c.id]&&!(ar&&typeof ART!=="undefined"&&ART[c.id+"_"+ar])&&!(typeof ART!=="undefined"&&ART[c.id])){
     return cardArtSrcs(C[PAIR_OF[c.id]],rar);
   }
-  if(c.tier>=2&&c.tier<5&&ar)out.push("img/"+c.id+"_"+ar+".png");
-  out.push("img/"+c.id+".png");
+  if(c.tier>=2&&c.tier<5&&ar)out.push("img/"+c.id+"_"+ar+".webp","img/"+c.id+"_"+ar+".png"); // WebP primeiro (build/spirits-webp.mjs)
+  out.push("img/"+c.id+".webp","img/"+c.id+".png");
   const fb=typeof artSrc==="function"?artSrc(c,rar):null;if(fb&&fb.src)out.push(fb.src);
   return out;
 }
