@@ -53,7 +53,66 @@ function readVideoFx() {
 const r2 = n => Math.round(Number(n) * 100) / 100;
 const FX_NUM_DEF = { spS:1, spX:0, spY:0, bgS:1, bgA:1, bgX:0, bgY:0, gndS:1, gndA:1, gndX:0, gndY:0, frS:1, frA:1, frX:0, frY:0 };
 
+// ---- Formato de lista (até 10 efeitos livres) ----
+const FX_MAX = 10;
+const LIST_NUM_DEF = { spS:1, spX:0, spY:0, frS:1, frA:1, frX:0, frY:0 };
+const clampN = (v, lo, hi, def) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def; };
+function normItem(it) {
+  if (!it || !/^[a-zA-Z0-9_]+$/.test(String(it.k || ''))) return null;
+  return {
+    k: String(it.k), p: it.p === 'g' || it.p === 'f' ? it.p : 'b',
+    s: r2(clampN(it.s, 0.05, 4, 1)), a: r2(clampN(it.a, 0, 1, 1)),
+    x: r2(clampN(it.x, -2, 2, 0)), y: r2(clampN(it.y, -2, 2, 0)),
+    r: Math.round(clampN(it.r, -180, 180, 0)), m: it.m ? 1 : 0, h: it.h ? 1 : 0
+  };
+}
+const normList = l => (Array.isArray(l) ? l : []).map(normItem).filter(Boolean).slice(0, FX_MAX);
+function serItem(it) {
+  const p = [`k:${JSON.stringify(it.k)}`, `p:${JSON.stringify(it.p)}`];
+  if (it.s !== 1) p.push(`s:${it.s}`);
+  if (it.a !== 1) p.push(`a:${it.a}`);
+  if (it.x) p.push(`x:${it.x}`);
+  if (it.y) p.push(`y:${it.y}`);
+  if (it.r) p.push(`r:${it.r}`);
+  if (it.m) p.push('m:1');
+  if (it.h) p.push('h:1');
+  return `{${p.join(',')}}`;
+}
+function normalizeListEntry(raw) {
+  const e = { front: raw.front || 'escola', fx: normList(raw.fx) };
+  for (const [k, def] of Object.entries(LIST_NUM_DEF)) e[k] = r2(raw[k] ?? def);
+  if (raw.byRar && typeof raw.byRar === 'object') {
+    const byRar = {};
+    for (const rar of ['C','R','E','L']) {
+      const ov = raw.byRar[rar];
+      if (!ov || typeof ov !== 'object') continue;
+      const c = {};
+      if (ov.front !== undefined && ov.front !== e.front) c.front = String(ov.front);
+      for (const k of Object.keys(LIST_NUM_DEF)) if (ov[k] !== undefined && r2(ov[k]) !== e[k]) c[k] = r2(ov[k]);
+      if (Array.isArray(ov.fx)) { const l = normList(ov.fx); if (JSON.stringify(l) !== JSON.stringify(e.fx)) c.fx = l; }
+      if (Object.keys(c).length) byRar[rar] = c;
+    }
+    if (Object.keys(byRar).length) e.byRar = byRar;
+  }
+  return e;
+}
+function serializeListObj(v, isOverride) {
+  const parts = [];
+  if (!isOverride || v.front !== undefined) parts.push(`front:${JSON.stringify(v.front || 'escola')}`);
+  for (const [k, def] of Object.entries(LIST_NUM_DEF)) {
+    if (v[k] !== undefined && (isOverride || r2(v[k]) !== def)) parts.push(`${k}:${r2(v[k])}`);
+  }
+  if (Array.isArray(v.fx)) parts.push(`fx:[${v.fx.map(serItem).join(',')}]`);
+  if (!isOverride && v.byRar) {
+    const rp = [];
+    for (const rar of ['C','R','E','L']) if (v.byRar[rar]) rp.push(`${rar}:{${serializeListObj(v.byRar[rar], true)}}`);
+    if (rp.length) parts.push(`byRar:{${rp.join(',')}}`);
+  }
+  return parts.join(',');
+}
+
 function normalizeFxEntry(raw) {
+  if (Array.isArray(raw?.fx)) return normalizeListEntry(raw);
   const e = {
     bg: raw?.bg || '', gnd: raw?.gnd || '', front: raw?.front || 'escola',
     spS: r2(raw?.spS ?? 1), spX: r2(raw?.spX ?? 0), spY: r2(raw?.spY ?? 0),
@@ -105,11 +164,17 @@ function serializeFxObj(v, isOverride) {
 }
 
 function serializeFxEntry(k, v) {
-  return `${k}:{${serializeFxObj(normalizeFxEntry(v), false)}}`;
+  const n = normalizeFxEntry(v);
+  return `${k}:{${Array.isArray(n.fx) ? serializeListObj(n, false) : serializeFxObj(n, false)}}`;
 }
 
 function hasCustomFx(v) {
   if (!v) return false;
+  if (Array.isArray(v.fx)) {
+    if (v.fx.length || (v.front && v.front !== 'escola')) return true;
+    if (v.byRar && Object.keys(v.byRar).length) return true;
+    return Object.entries(LIST_NUM_DEF).some(([k, def]) => v[k] !== undefined && r2(v[k]) !== def);
+  }
   if (v.bg || v.gnd || (v.front && v.front !== 'escola')) return true;
   if (v.byRar && Object.keys(v.byRar).length) return true;
   for (const [k, def] of Object.entries(FX_NUM_DEF)) {
@@ -212,6 +277,23 @@ const STUDIO_HTML = `<!DOCTYPE html>
     .toast.ok { display: block; background: #14532d; border: 1px solid #22c55e; color: #dcfce7; }
     .toast.err { display: block; background: #7f1d1d; border: 1px solid #ef4444; color: #fee2e2; }
     canvas { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+    .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .fxl { display: flex; flex-direction: column; gap: 8px; background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 10px; }
+    .gal { display: flex; flex-direction: column; gap: 8px; border: 1px solid #3b82f655; border-radius: 8px; padding: 8px; background: #0c1018; }
+    .galgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; max-height: 330px; overflow-y: auto; }
+    .gtile { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; font-size: 10.5px; font-weight: 600; line-height: 1.15; text-align: center; }
+    .gtile canvas { width: 72px; height: 72px; border: 0; border-radius: 6px; background: #05070b; }
+    .fxi { border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+    .fxi.sel { border-color: var(--primary); }
+    .fxi.off { opacity: .5; }
+    .fxi-h { display: flex; align-items: center; gap: 6px; padding: 6px 8px; cursor: pointer; }
+    .fxi-h .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .fxi-h button { padding: 3px 7px; }
+    .fxi-b { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; padding: 4px 10px 10px; }
+    .pos3 { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+    .pos3 button { border: 0; border-radius: 0; padding: 3px 7px; }
+    .pos3 button.on { background: var(--primary); color: #160c04; }
+    @media (max-width: 640px) { .pgrid, .fxi-b { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -219,7 +301,7 @@ const STUDIO_HTML = `<!DOCTYPE html>
     <div class="hdr">
       <div>
         <h1>Estúdio de Sprites &amp; Camadas de Efeito — Forja de Linhagens</h1>
-        <p>Monte as <strong>3 camadas (Fundo / Chão / Frente)</strong> e substitua os sprites limpos direto em <span class="mono">public/img/</span> + <span class="mono">src/render/aura.js</span>.</p>
+        <p>Monte até <strong>10 efeitos por herói (atrás, no chão ou na frente)</strong> e substitua os sprites limpos direto em <span class="mono">public/img/</span> + <span class="mono">src/render/aura.js</span>.</p>
       </div>
       <div class="row">
         <span class="mono" id="stats-pill" style="background:var(--card);border:1px solid var(--border);padding:5px 10px;border-radius:7px;">Carregando...</span>
@@ -307,48 +389,10 @@ const STUDIO_HTML = `<!DOCTYPE html>
             </div>
           </div>
 
-          <!-- Editor de 3 camadas -->
-          <div class="layers-bar">
+          <!-- Partículas soltas da escola + lista livre de efeitos -->
+          <div class="layers-bar" style="grid-template-columns:1fr;">
             <div class="layer-box">
-              <label for="fx-bg">1. Camada Fundo (atrás)</label>
-              <select id="fx-bg">
-                <option value="">Nenhum</option>
-                <option value="chama_anim">Chama Animada (vídeo 18 frames)</option>
-                <option value="chama">Chama Grande (estática)</option>
-                <option value="vapor">Vapor / Névoa subindo</option>
-                <option value="halo">Halo Solar girando</option>
-                <option value="abismo">Vórtice Abissal</option>
-                <option value="tempestade">Nuvem de Tempestade</option>
-                <option value="eclipse">Eclipse Arcano</option>
-                <option value="asas">Asas de Energia (luz)</option>
-                <option value="asas_sombrias">Asas Sombrias (corvo)</option>
-              </select>
-              <div class="srow"><span>Escala</span><input id="fx-bgS" type="range" min="0.4" max="1.8" step="0.05" value="1" /><span class="val" id="v-bgS">1.00×</span></div>
-              <div class="srow"><span>Opac.</span><input id="fx-bgA" type="range" min="0.1" max="1" step="0.05" value="1" /><span class="val" id="v-bgA">100%</span></div>
-              <div class="srow"><span>Pos X</span><input id="fx-bgX" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-bgX">0.00</span></div>
-              <div class="srow"><span>Pos Y</span><input id="fx-bgY" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-bgY">0.00</span></div>
-            </div>
-            <div class="layer-box">
-              <label for="fx-gnd">2. Camada Chão (pés)</label>
-              <select id="fx-gnd">
-                <option value="">Nenhum</option>
-                <option value="mao">Mãos Esqueléticas</option>
-                <option value="raizes">Raízes com Espinhos</option>
-                <option value="gelo">Cristais de Gelo</option>
-                <option value="magma">Rochas de Magma</option>
-                <option value="veneno">Poça / Bolhas Tóxicas</option>
-                <option value="areia">Redemoinho de Areia</option>
-                <option value="selo_sagrado">Selo Sagrado (aditivo)</option>
-                <option value="circulo_necro">Círculo Necromântico (aditivo)</option>
-                <option value="selo_trovao">Selo do Trovão (aditivo)</option>
-              </select>
-              <div class="srow"><span>Escala</span><input id="fx-gndS" type="range" min="0.4" max="1.8" step="0.05" value="1" /><span class="val" id="v-gndS">1.00×</span></div>
-              <div class="srow"><span>Opac.</span><input id="fx-gndA" type="range" min="0.1" max="1" step="0.05" value="1" /><span class="val" id="v-gndA">100%</span></div>
-              <div class="srow"><span>Pos X</span><input id="fx-gndX" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-gndX">0.00</span></div>
-              <div class="srow"><span>Pos Y</span><input id="fx-gndY" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-gndY">0.00</span></div>
-            </div>
-            <div class="layer-box">
-              <label for="fx-front">3. Camada Frente (partículas)</label>
+              <label for="fx-front">Partículas soltas (escola)</label>
               <select id="fx-front">
                 <option value="escola">Automático (escola / fusão)</option>
                 <option value="elem4">Elemental (4 escolas: F/G/R/N)</option>
@@ -366,16 +410,34 @@ const STUDIO_HTML = `<!DOCTYPE html>
                 <option value="S">Só Sombra</option>
                 <option value="T">Só Terra</option>
                 <option value="W">Só Ar</option>
-                <option value="nenhum">Sem partículas na frente</option>
+                <option value="nenhum">Sem partículas</option>
               </select>
-              <div class="srow"><span>Escala</span><input id="fx-frS" type="range" min="0.4" max="1.8" step="0.05" value="1" /><span class="val" id="v-frS">1.00×</span></div>
-              <div class="srow"><span>Opac.</span><input id="fx-frA" type="range" min="0.1" max="1" step="0.05" value="1" /><span class="val" id="v-frA">100%</span></div>
-              <div class="srow"><span>Pos X</span><input id="fx-frX" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-frX">0.00</span></div>
-              <div class="srow"><span>Pos Y</span><input id="fx-frY" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-frY">0.00</span></div>
+              <div class="pgrid">
+                <div class="srow"><span>Escala</span><input id="fx-frS" type="range" min="0.4" max="1.8" step="0.05" value="1" /><span class="val" id="v-frS">1.00×</span></div>
+                <div class="srow"><span>Opac.</span><input id="fx-frA" type="range" min="0.1" max="1" step="0.05" value="1" /><span class="val" id="v-frA">100%</span></div>
+                <div class="srow"><span>Pos X</span><input id="fx-frX" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-frX">0.00</span></div>
+                <div class="srow"><span>Pos Y</span><input id="fx-frY" type="range" min="-0.6" max="0.6" step="0.02" value="0" /><span class="val" id="v-frY">0.00</span></div>
+              </div>
             </div>
           </div>
 
-          <div class="row between">
+          <div class="fxl">
+            <div class="row between">
+              <div class="row" style="gap:8px;">
+                <strong>Efeitos <span id="fxl-count" class="mono">0/10</span></strong>
+                <span id="fxl-scope" class="muted"></span>
+              </div>
+              <button id="fxl-add" class="btn-fx">+ Adicionar efeito</button>
+            </div>
+            <div id="fxl-gal" class="gal" style="display:none;">
+              <div class="row" id="gal-sch"></div>
+              <div id="gal-grid" class="galgrid"></div>
+            </div>
+            <div id="fxl-list"></div>
+            <div class="muted" style="font-size:11px;">Atrás e Chão ficam atrás do personagem (Chão deita o efeito nos pés); Frente fica por cima. A ordem da lista é a ordem do desenho. Toque num efeito para ajustar; o ponto amarelo na prévia mostra onde ele está.</div>
+          </div>
+
+<div class="row between">
             <div id="h-files" class="mono muted">—</div>
             <button id="btn-save-fx" class="btn-fx">Salvar só efeitos no jogo</button>
           </div>
@@ -451,8 +513,28 @@ const STUDIO_HTML = `<!DOCTYPE html>
     for (const k in BG_FILES) { const im = new Image(); im.onload = () => bgImgs[k] = im; im.src = "/img/fx/" + BG_FILES[k]; }
     for (const k in GND_FILES) { const im = new Image(); im.onload = () => gndImgs[k] = im; im.src = "/img/fx/" + GND_FILES[k]; }
 
-    const FX_NUM_KEYS = ["spS","spX","spY","bgS","bgA","bgX","bgY","gndS","gndA","gndX","gndY","frS","frA","frX","frY"];
-    const FX_NUM_DEF = { spS:1, spX:0, spY:0, bgS:1, bgA:1, bgX:0, bgY:0, gndS:1, gndA:1, gndX:0, gndY:0, frS:1, frA:1, frX:0, frY:0 };
+    const FX_NUM_KEYS = ["spS","spX","spY","frS","frA","frX","frY"];
+    const FX_NUM_DEF = { spS:1, spX:0, spY:0, frS:1, frA:1, frX:0, frY:0 };
+    const FX_MAX = 10;
+    // Efeitos desenhados à mão (antigos), com escola para o filtro; g:1 = nasceu para o chão
+    const LEGACY_FX = {
+      chama_anim:{n:"Chama animada",sch:"F"}, chama:{n:"Chama grande",sch:"F"}, vapor:{n:"Vapor subindo",sch:"W"},
+      halo:{n:"Halo solar",sch:"L"}, abismo:{n:"Vórtice abissal",sch:"S"}, tempestade:{n:"Nuvem de tempestade",sch:"R"},
+      eclipse:{n:"Eclipse arcano",sch:"S"}, asas:{n:"Asas de luz",sch:"L"}, asas_sombrias:{n:"Asas sombrias",sch:"S"},
+      mao:{n:"Mãos esqueléticas",sch:"S",g:1}, raizes:{n:"Raízes com espinhos",sch:"N",g:1}, gelo:{n:"Cristais de gelo",sch:"G",g:1},
+      magma:{n:"Rochas de magma",sch:"F",g:1}, veneno:{n:"Poça tóxica",sch:"N",g:1}, areia:{n:"Redemoinho de areia",sch:"T",g:1},
+      selo_sagrado:{n:"Selo sagrado",sch:"L",g:1}, circulo_necro:{n:"Círculo necromântico",sch:"S",g:1}, selo_trovao:{n:"Selo do trovão",sch:"R",g:1}
+    };
+    const SCH_X = { n:"Misto", c:"#e879f9" };
+    function fxInfo(k) {
+      const vf = st.videoFx[k];
+      if (vf) return { n: (vf.label || k).replace(/ \\(vídeo\\)$/, ""), sch: vf.sch || "X", layer: vf.layer, video: true };
+      const lg = LEGACY_FX[k];
+      if (lg) return { n: lg.n, sch: lg.sch, layer: lg.g ? "gnd" : "bg", video: false };
+      return { n: k, sch: "X", layer: "bg", video: false };
+    }
+    const schCol = s => (SCH[s] || SCH_X).c;
+    const POS_NAME = { b: "Atrás", g: "Chão", f: "Frente" };
     const STATURE_MARKS = [
       { id: "Goblin", mul: 0.72, col: "#86efac" },
       { id: "Anão",   mul: 0.86, col: "#fcd34d" },
@@ -466,9 +548,74 @@ const STUDIO_HTML = `<!DOCTYPE html>
       search: "", school: "all", tier: "all", status: "all",
       sel: null, rawImg: null, cutSprites: [], curSprites: [],
       editRar: "ALL", focusRar: false, showRuler: true,
-      fx: { bg: "", gnd: "", front: "escola", spS: 1, spX: 0, spY: 0, bgS: 1, bgA: 1, bgX: 0, bgY: 0, gndS: 1, gndA: 1, gndX: 0, gndY: 0, frS: 1, frA: 1, frX: 0, frY: 0, byRar: {} },
+      fx: { front: "escola", spS: 1, spX: 0, spY: 0, frS: 1, frA: 1, frX: 0, frY: 0, fx: [], byRar: {} },
+      selFx: -1, galOpen: false, galSch: "all",
       scale: "large", cacheBust: Date.now()
     };
+
+    // ---- Receita antiga (bg/gnd/front fixos) → lista livre ----
+    function mkItem(k, p, s, a, x, y) { return { k, p, s: s ?? 1, a: a ?? 1, x: x || 0, y: y || 0, r: 0, m: 0, h: 0 }; }
+    function legacyList(e) {
+      const L = [];
+      if (e.bg) L.push(mkItem(e.bg, "b", e.bgS, e.bgA, e.bgX, e.bgY));
+      if (e.gnd) L.push(mkItem(e.gnd, "g", e.gndS, e.gndA, e.gndX, e.gndY));
+      if (e.front && st.videoFx[e.front]) L.push(mkItem(e.front, "f", e.frS, e.frA, e.frX, e.frY));
+      return L;
+    }
+    function partOf(e) {
+      if (e.front && st.videoFx[e.front]) return { front: "nenhum", frS: 1, frA: 1, frX: 0, frY: 0 };
+      return { front: e.front || "escola", frS: e.frS ?? 1, frA: e.frA ?? 1, frX: e.frX || 0, frY: e.frY || 0 };
+    }
+    const cloneList = l => (l || []).map(it => Object.assign({ s: 1, a: 1, x: 0, y: 0, r: 0, m: 0, h: 0 }, it));
+    function toModel(saved) {
+      saved = saved || {};
+      const m = { fx: [], byRar: {} };
+      if (Array.isArray(saved.fx)) {
+        m.front = saved.front || "escola"; m.fx = cloneList(saved.fx);
+        for (const k in FX_NUM_DEF) m[k] = saved[k] ?? FX_NUM_DEF[k];
+        for (const r of ["C","R","E","L"]) {
+          const ov = saved.byRar && saved.byRar[r]; if (!ov) continue;
+          const o = Object.assign({}, ov); if (ov.fx) o.fx = cloneList(ov.fx);
+          m.byRar[r] = o;
+        }
+        return m;
+      }
+      const p = partOf(saved);
+      m.front = p.front; m.fx = legacyList(saved);
+      for (const k in FX_NUM_DEF) m[k] = k.startsWith("fr") ? p[k] : (saved[k] ?? FX_NUM_DEF[k]);
+      for (const r of ["C","R","E","L"]) {
+        const ov = saved.byRar && saved.byRar[r]; if (!ov) continue;
+        const eff = Object.assign({}, saved, ov), o = {};
+        const L = legacyList(eff);
+        if (JSON.stringify(L) !== JSON.stringify(m.fx)) o.fx = L;
+        const ep = partOf(eff);
+        for (const k of ["front","frS","frA","frX","frY"]) if (ep[k] !== m[k]) o[k] = ep[k];
+        for (const k of ["spS","spX","spY"]) if (eff[k] != null && eff[k] !== m[k]) o[k] = eff[k];
+        if (Object.keys(o).length) m.byRar[r] = o;
+      }
+      return m;
+    }
+
+    // Lista em edição: a da Base ou a própria da raridade escolhida
+    function curList() {
+      if (st.editRar === "ALL") return st.fx.fx;
+      const ov = st.fx.byRar[st.editRar];
+      return (ov && ov.fx) || st.fx.fx;
+    }
+    function editList() {
+      if (st.editRar === "ALL") return st.fx.fx;
+      const r = st.editRar;
+      if (!st.fx.byRar[r]) st.fx.byRar[r] = {};
+      if (!st.fx.byRar[r].fx) st.fx.byRar[r].fx = cloneList(st.fx.fx);
+      return st.fx.byRar[r].fx;
+    }
+    function tidyRar() {
+      for (const r of Object.keys(st.fx.byRar)) {
+        const ov = st.fx.byRar[r];
+        if (ov.fx && JSON.stringify(ov.fx) === JSON.stringify(st.fx.fx)) delete ov.fx;
+        if (!Object.keys(ov).length) delete st.fx.byRar[r];
+      }
+    }
 
     function effectiveFx(rar) {
       const ov = st.fx.byRar && st.fx.byRar[rar];
@@ -559,22 +706,8 @@ const STUDIO_HTML = `<!DOCTYPE html>
       document.getElementById("btn-save").disabled = true;
       document.getElementById("dl-buttons").innerHTML = "";
 
-      const savedFx = st.heroFx[h.id] || {};
-      const byRarCopy = {};
-      if (savedFx.byRar) {
-        for (const r of ["C","R","E","L"]) {
-          if (savedFx.byRar[r]) byRarCopy[r] = Object.assign({}, savedFx.byRar[r]);
-        }
-      }
-      st.fx = {
-        bg: savedFx.bg || "", gnd: savedFx.gnd || "", front: savedFx.front || "escola",
-        spS: savedFx.spS || 1, spX: savedFx.spX || 0, spY: savedFx.spY || 0,
-        bgS: savedFx.bgS || 1, bgA: savedFx.bgA != null ? savedFx.bgA : 1, bgX: savedFx.bgX || 0, bgY: savedFx.bgY || 0,
-        gndS: savedFx.gndS || 1, gndA: savedFx.gndA != null ? savedFx.gndA : 1, gndX: savedFx.gndX || 0, gndY: savedFx.gndY || 0,
-        frS: savedFx.frS || 1, frA: savedFx.frA != null ? savedFx.frA : 1, frX: savedFx.frX || 0, frY: savedFx.frY || 0,
-        byRar: byRarCopy
-      };
-      st.editRar = (h.tier >= 2 && h.tier <= 4) ? "ALL" : "ALL";
+      st.fx = toModel(st.heroFx[h.id]);
+      st.editRar = "ALL"; st.selFx = -1;
       syncFxControls();
 
       const scs = heroBaseSchools(h), isClean = !!st.cleanArt[h.id];
@@ -593,18 +726,16 @@ const STUDIO_HTML = `<!DOCTYPE html>
 
     function syncFxControls() {
       const cur = st.editRar === "ALL" ? st.fx : effectiveFx(st.editRar);
-      document.getElementById("fx-bg").value = cur.bg || "";
-      document.getElementById("fx-gnd").value = cur.gnd || "";
       document.getElementById("fx-front").value = cur.front || "escola";
-      for (const k of ["spS","bgS","gndS","frS"]) {
+      for (const k of ["spS","frS"]) {
         document.getElementById("fx-" + k).value = cur[k];
         document.getElementById("v-" + k).textContent = Number(cur[k]).toFixed(2) + "×";
       }
-      for (const k of ["bgA","gndA","frA"]) {
+      for (const k of ["frA"]) {
         document.getElementById("fx-" + k).value = cur[k];
         document.getElementById("v-" + k).textContent = Math.round(Number(cur[k]) * 100) + "%";
       }
-      for (const k of ["spX","spY","bgX","bgY","gndX","gndY","frX","frY"]) {
+      for (const k of ["spX","spY","frX","frY"]) {
         const val = Number(cur[k] || 0);
         document.getElementById("fx-" + k).value = val;
         document.getElementById("v-" + k).textContent = (val > 0 ? "+" : "") + val.toFixed(2);
@@ -620,24 +751,15 @@ const STUDIO_HTML = `<!DOCTYPE html>
       });
       const canReset = st.editRar !== "ALL" && st.fx.byRar && st.fx.byRar[st.editRar] && Object.keys(st.fx.byRar[st.editRar]).length > 0;
       document.getElementById("btn-reset-rar").disabled = !canReset;
+      renderFxList();
     }
 
     function applyControlChange() {
       const vals = {
-        bg: document.getElementById("fx-bg").value,
-        gnd: document.getElementById("fx-gnd").value,
         front: document.getElementById("fx-front").value,
         spS: Number(document.getElementById("fx-spS").value),
         spX: Number(document.getElementById("fx-spX").value),
         spY: Number(document.getElementById("fx-spY").value),
-        bgS: Number(document.getElementById("fx-bgS").value),
-        bgA: Number(document.getElementById("fx-bgA").value),
-        bgX: Number(document.getElementById("fx-bgX").value),
-        bgY: Number(document.getElementById("fx-bgY").value),
-        gndS: Number(document.getElementById("fx-gndS").value),
-        gndA: Number(document.getElementById("fx-gndA").value),
-        gndX: Number(document.getElementById("fx-gndX").value),
-        gndY: Number(document.getElementById("fx-gndY").value),
         frS: Number(document.getElementById("fx-frS").value),
         frA: Number(document.getElementById("fx-frA").value),
         frX: Number(document.getElementById("fx-frX").value),
@@ -646,20 +768,19 @@ const STUDIO_HTML = `<!DOCTYPE html>
       if (st.editRar === "ALL") {
         Object.assign(st.fx, vals);
       } else {
-        const ov = {};
-        for (const k of ["bg","gnd","front"]) {
-          if (vals[k] !== st.fx[k]) ov[k] = vals[k];
-        }
+        const ov = {}, old = st.fx.byRar[st.editRar];
+        if (vals.front !== st.fx.front) ov.front = vals.front;
         for (const k of FX_NUM_KEYS) {
           if (Math.round(vals[k] * 100) !== Math.round(st.fx[k] * 100)) ov[k] = vals[k];
         }
+        if (old && old.fx) ov.fx = old.fx; // a lista própria da raridade não se perde
         if (Object.keys(ov).length) st.fx.byRar[st.editRar] = ov;
         else delete st.fx.byRar[st.editRar];
       }
       syncFxControls();
     }
 
-    ["fx-bg","fx-gnd","fx-front","fx-spS","fx-spX","fx-spY","fx-bgS","fx-bgA","fx-bgX","fx-bgY","fx-gndS","fx-gndA","fx-gndX","fx-gndY","fx-frS","fx-frA","fx-frX","fx-frY"].forEach(id => {
+    ["fx-front","fx-spS","fx-spX","fx-spY","fx-frS","fx-frA","fx-frX","fx-frY"].forEach(id => {
       const el = document.getElementById(id);
       el.addEventListener("input", applyControlChange);
       if (el.type === "range") {
@@ -694,6 +815,153 @@ const STUDIO_HTML = `<!DOCTYPE html>
         syncFxControls();
       }
     });
+
+    // ==================== LISTA DE EFEITOS + GALERIA ====================
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+    const sgn = v => (v > 0 ? "+" : "") + v.toFixed(2);
+    const ITEM_SLIDERS = [
+      ["s", "Escala", 0.1, 3, 0.05, v => v.toFixed(2) + "×"],
+      ["a", "Opac.", 0.05, 1, 0.05, v => Math.round(v * 100) + "%"],
+      ["x", "Pos X", -1, 1, 0.02, sgn],
+      ["y", "Pos Y", -1.2, 0.8, 0.02, sgn],
+      ["r", "Giro", -180, 180, 1, v => Math.round(v) + "°"]
+    ];
+    const ITEM_DEF = { s: 1, a: 1, x: 0, y: 0, r: 0 };
+
+    function renderFxList() {
+      const list = curList(), el = document.getElementById("fxl-list");
+      document.getElementById("fxl-count").textContent = list.length + "/" + FX_MAX;
+      document.getElementById("fxl-add").disabled = !st.sel || (list.length >= FX_MAX && !st.galOpen);
+      const own = st.editRar !== "ALL" && st.fx.byRar[st.editRar] && st.fx.byRar[st.editRar].fx;
+      document.getElementById("fxl-scope").textContent = st.editRar === "ALL"
+        ? "da Base (vale para as raridades sem lista própria)"
+        : own ? ("lista própria do " + RAR_NAME[st.editRar])
+        : ("herdando da Base; ao mexer, o " + RAR_NAME[st.editRar] + " ganha lista própria");
+      if (st.selFx >= list.length) st.selFx = -1;
+      el.innerHTML = "";
+      if (!list.length) {
+        el.innerHTML = '<div class="muted" style="padding:6px 2px;">Nenhum efeito. Toque em “+ Adicionar efeito”.</div>';
+      }
+      list.forEach((it, i) => {
+        const inf = fxInfo(it.k);
+        const d = document.createElement("div");
+        d.className = "fxi" + (i === st.selFx ? " sel" : "") + (it.h ? " off" : "");
+        d.dataset.i = i;
+        let html = '<div class="fxi-h" data-act="sel"><span class="dot" style="background:' + schCol(inf.sch) + '"></span>' +
+          '<span class="nm">' + (i + 1) + ". " + esc(inf.n) + '</span>' +
+          '<span class="pos3">' + ["b","g","f"].map(p => '<button data-act="pos" data-p="' + p + '" class="' + (it.p === p ? "on" : "") + '">' + POS_NAME[p] + '</button>').join("") + '</span>' +
+          '<button data-act="hide" title="Mostrar/ocultar">' + (it.h ? "Oculto" : "Ver") + '</button>' +
+          '<button data-act="up" title="Subir (desenha antes)">↑</button><button data-act="dn" title="Descer (desenha depois)">↓</button>' +
+          '<button data-act="dup" title="Duplicar">⧉</button><button data-act="del" title="Excluir">✕</button></div>';
+        if (i === st.selFx) {
+          html += '<div class="fxi-b">' + ITEM_SLIDERS.map(([k, lb, mn, mx, sp, fmt]) => {
+            const v = Number(it[k] ?? ITEM_DEF[k]);
+            return '<div class="srow"><span>' + lb + '</span><input type="range" data-k="' + k + '" min="' + mn + '" max="' + mx + '" step="' + sp + '" value="' + v + '" title="Duplo clique para resetar" /><span class="val" data-v="' + k + '">' + fmt(v) + '</span></div>';
+          }).join("") +
+          '<label class="srow" style="justify-content:flex-start;gap:6px;cursor:pointer;"><input type="checkbox" data-k="m" ' + (it.m ? "checked" : "") + ' /> Espelhar</label></div>';
+        }
+        d.innerHTML = html;
+        el.appendChild(d);
+      });
+    }
+
+    function listChanged() { tidyRar(); syncFxControls(); }
+
+    document.getElementById("fxl-list").addEventListener("click", e => {
+      const actEl = e.target.closest("[data-act]"); if (!actEl) return;
+      const row = e.target.closest(".fxi"); if (!row) return;
+      const i = Number(row.dataset.i), act = actEl.dataset.act;
+      if (act === "sel") { st.selFx = st.selFx === i ? -1 : i; renderFxList(); return; }
+      const list = editList();
+      if (act === "pos") list[i].p = actEl.dataset.p;
+      else if (act === "hide") list[i].h = list[i].h ? 0 : 1;
+      else if (act === "up" && i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; st.selFx = i - 1; }
+      else if (act === "dn" && i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; st.selFx = i + 1; }
+      else if (act === "dup" && list.length < FX_MAX) { list.splice(i + 1, 0, Object.assign({}, list[i])); st.selFx = i + 1; }
+      else if (act === "del") { list.splice(i, 1); st.selFx = -1; }
+      listChanged();
+    });
+    document.getElementById("fxl-list").addEventListener("input", e => {
+      const k = e.target.dataset.k; if (!k) return;
+      const row = e.target.closest(".fxi"), i = Number(row.dataset.i);
+      const list = editList();
+      if (k === "m") { list[i].m = e.target.checked ? 1 : 0; listChanged(); return; }
+      const v = Number(e.target.value);
+      list[i][k] = v;
+      const sl = ITEM_SLIDERS.find(s => s[0] === k);
+      const lab = row.querySelector('[data-v="' + k + '"]'); if (lab && sl) lab.textContent = sl[5](v);
+    });
+    document.getElementById("fxl-list").addEventListener("change", e => { if (e.target.dataset.k && e.target.dataset.k !== "m") listChanged(); });
+    document.getElementById("fxl-list").addEventListener("dblclick", e => {
+      const k = e.target.dataset && e.target.dataset.k; if (!k || !(k in ITEM_DEF)) return;
+      const i = Number(e.target.closest(".fxi").dataset.i);
+      editList()[i][k] = ITEM_DEF[k]; listChanged();
+    });
+
+    function renderGallery() {
+      const g = document.getElementById("fxl-gal");
+      g.style.display = st.galOpen ? "" : "none";
+      document.getElementById("fxl-add").textContent = st.galOpen ? "Fechar galeria" : "+ Adicionar efeito";
+      if (!st.galOpen) return;
+      const sb = document.getElementById("gal-sch");
+      sb.innerHTML = "";
+      [["all", "Todos"]].concat(Object.keys(SCH).map(k => [k, SCH[k].n]), [["X", SCH_X.n]]).forEach(([v, n]) => {
+        const b = document.createElement("button");
+        b.className = "pill" + (st.galSch === v ? " on" : ""); b.dataset.v = v;
+        b.innerHTML = (v !== "all" ? '<span class="dot" style="background:' + schCol(v) + '"></span>' : "") + n;
+        sb.appendChild(b);
+      });
+      const grid = document.getElementById("gal-grid");
+      grid.innerHTML = "";
+      const keys = Object.keys(st.videoFx).concat(Object.keys(LEGACY_FX));
+      for (const k of keys) {
+        const inf = fxInfo(k);
+        if (st.galSch !== "all" && inf.sch !== st.galSch) continue;
+        const b = document.createElement("button");
+        b.className = "gtile"; b.dataset.k = k; b.title = k + (inf.video ? "" : " (desenho fixo)");
+        const c = document.createElement("canvas"); c.width = 72; c.height = 72; c.dataset.k = k;
+        const t = document.createElement("span"); t.textContent = inf.n;
+        b.appendChild(c); b.appendChild(t);
+        grid.appendChild(b);
+      }
+    }
+    document.getElementById("fxl-add").addEventListener("click", () => { st.galOpen = !st.galOpen; renderGallery(); renderFxList(); });
+    document.getElementById("gal-sch").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      st.galSch = b.dataset.v; renderGallery();
+    });
+    document.getElementById("gal-grid").addEventListener("click", e => {
+      const b = e.target.closest(".gtile"); if (!b) return;
+      const list = editList();
+      if (list.length >= FX_MAX) { showToast("Limite de " + FX_MAX + " efeitos por herói.", false); return; }
+      const inf = fxInfo(b.dataset.k);
+      list.push(mkItem(b.dataset.k, inf.layer === "gnd" ? "g" : inf.layer === "front" ? "f" : "b"));
+      st.selFx = list.length - 1; st.galOpen = false;
+      renderGallery(); listChanged();
+    });
+
+    function drawThumbs(now) {
+      if (!st.galOpen) return;
+      document.querySelectorAll("#gal-grid canvas").forEach(c => {
+        const g = c.getContext("2d"), k = c.dataset.k;
+        g.globalCompositeOperation = "source-over";
+        g.fillStyle = "#05070b"; g.fillRect(0, 0, 72, 72);
+        const vf = st.videoFx[k];
+        let im, sx = 0, sw, sh;
+        if (vf) {
+          im = videoImgs[vf.key]; if (!im || !im.width) return;
+          const nf = vf.frames || 18; sw = im.width / nf; sh = im.height;
+          sx = Math.floor((now * (vf.fps || 14)) % nf) * sw;
+        } else {
+          im = bgImgs[k] || gndImgs[k]; if (!im || !im.width) return;
+          if (k === "chama_anim") { sw = im.width / 18; sh = im.height; sx = Math.floor((now * 14) % 18) * sw; }
+          else { sw = im.width; sh = im.height; }
+        }
+        const sc = Math.min(68 / sw, 68 / sh), w = sw * sc, h = sh * sc;
+        if (vf && vf.add) g.globalCompositeOperation = "lighter";
+        g.drawImage(im, sx, 0, sw, sh, 36 - w / 2, 36 - h / 2, w, h);
+      });
+    }
 
     function keyAndTrim(img, sx, sy, sw, sh, keyMode, tol) {
       const off = document.createElement("canvas");
@@ -885,15 +1153,19 @@ const STUDIO_HTML = `<!DOCTYPE html>
     window.addEventListener("resize", resizePrev);
     resizePrev();
 
-    function drawVideoStrip(vf, x, base, cw, fh, now, mul, alMul, seed) {
+    function drawVideoStrip(vf, x, base, cw, fh, now, mul, alMul, seed, mode) {
       const im = videoImgs[vf.key];
       if (!im || !im.width || mul <= 0.01) return;
       const nf = vf.frames || 18, fw = im.width / nf, fh0 = im.height;
       const fi = Math.floor((now * (vf.fps || 14) + seed * 3) % nf);
+      const gnd = mode ? mode === "gnd" : vf.layer === "gnd";
       ctx.save();
       if (vf.add) ctx.globalCompositeOperation = "lighter";
       ctx.globalAlpha = Math.min(1, 0.92 * alMul);
-      if (vf.layer === "gnd") {
+      if (gnd && vf.layer !== "gnd") {
+        const w = cw * 1.18 * mul, h = w * (fh0 / fw) * 0.4;
+        ctx.drawImage(im, fi * fw, 0, fw, fh0, x - w / 2, base - h / 2 + fh * 0.04, w, h);
+      } else if (gnd) {
         const w = cw * 1.18 * mul, h = w * (fh0 / fw);
         ctx.drawImage(im, fi * fw, 0, fw, fh0, x - w / 2, base - h + fh * 0.13, w, h);
       } else {
@@ -1024,8 +1296,42 @@ const STUDIO_HTML = `<!DOCTYPE html>
       ctx.restore();
     }
 
+    // Mesmo desenho do jogo (drawFxItem em src/render/aura.js)
+    function drawStudioItem(it, pass, x, base, cw, fh, now, rm, seed) {
+      if (!it || !it.k || it.h) return;
+      const p = it.p === "g" || it.p === "f" ? it.p : "b";
+      const vf = st.videoFx[it.k], lg = !vf && GND_FILES[it.k];
+      if (pass === "back" && p === "f") return;
+      if (pass === "front" && p !== "f" && !lg) return;
+      const mul = (p === "g" ? rm.gnd : rm.bg) * (it.s ?? 1);
+      if (mul <= 0.01) return;
+      const al = it.a ?? 1, ix = x + (it.x || 0) * fh, ib = base + (it.y || 0) * fh;
+      const py = (p === "g" || lg) ? ib : ib - fh * 0.52, r = (it.r || 0) * Math.PI / 180;
+      ctx.save();
+      if (r || it.m) { ctx.translate(ix, py); if (r) ctx.rotate(r); if (it.m) ctx.scale(-1, 1); ctx.translate(-ix, -py); }
+      if (vf) drawVideoStrip(vf, ix, ib, cw, fh, now, mul, al, seed, p === "g" ? "gnd" : "body");
+      else if (lg) {
+        if (p === "f") { drawGndLayer(it.k, ix, ib, cw, fh, now, mul, al, seed, false); drawGndLayer(it.k, ix, ib, cw, fh, now, mul, al, seed, true); }
+        else drawGndLayer(it.k, ix, ib, cw, fh, now, mul, al, seed, pass === "front");
+      } else drawBgLayer(it.k, ix, ib, fh, now, mul, al, seed);
+      ctx.restore();
+    }
+    function drawStudioList(list, pass, x, base, cw, fh, now, rm, seed) {
+      (list || []).slice(0, FX_MAX).forEach((it, j) => drawStudioItem(it, pass, x, base, cw, fh, now, rm, seed + j * 0.37));
+    }
+    function drawSelMarker(list, x, base, fh) {
+      const it = st.selFx >= 0 && list && list[st.selFx]; if (!it) return;
+      const lg = !st.videoFx[it.k] && GND_FILES[it.k];
+      const px = x + (it.x || 0) * fh, py = base + (it.y || 0) * fh - ((it.p === "g" || lg) ? 0 : fh * 0.52);
+      ctx.save(); ctx.strokeStyle = "#facc15"; ctx.fillStyle = "#facc15"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px, py, 2, 0, 6.2832); ctx.fill();
+      ctx.restore();
+    }
+
     function drawPreview(nowMs) {
       const now = nowMs / 1000;
+      drawThumbs(now);
       ctx.fillStyle = "#121720"; ctx.fillRect(0, 0, PW, PH);
       ctx.strokeStyle = "#ffffff10"; ctx.lineWidth = 1;
       for (let x = 40; x < PW; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, PH); ctx.stroke(); }
@@ -1074,8 +1380,6 @@ const STUDIO_HTML = `<!DOCTYPE html>
           const isLeg = it.rar === "L" || it.rar === "D", isEpic = it.rar === "E" || isLeg;
           const rm = RAR_MUL[it.rar] || RAR_MUL.L;
 
-          const bgX = (rfx.bgX || 0) * fh, bgY = (rfx.bgY || 0) * fh;
-          const gndX = (rfx.gndX || 0) * fh, gndY = (rfx.gndY || 0) * fh;
           const frX = (rfx.frX || 0) * fh, frY = (rfx.frY || 0) * fh;
 
           if (st.editRar === it.rar && n > 1) {
@@ -1101,8 +1405,7 @@ const STUDIO_HTML = `<!DOCTYPE html>
           }
 
           // Camada 1 (Fundo) e Camada 2 (Chão atrás)
-          drawBgLayer(rfx.bg, cx + bgX, base + bgY, fh, now, rm.bg * rfx.bgS, rfx.bgA, i * 1.7);
-          drawGndLayer(rfx.gnd, cx + gndX, base + gndY, cw, fh, now, rm.gnd * rfx.gndS, rfx.gndA, i * 1.7, false);
+          drawStudioList(rfx.fx, "back", cx, base, cw, fh, now, rm, i * 1.7);
 
           // Partículas vivas com comportamento próprio por escola (sem "giro de satélite")
           const drawAliveParticles = (back) => {
@@ -1178,9 +1481,9 @@ const STUDIO_HTML = `<!DOCTYPE html>
             ctx.drawImage(sp, cx + spX - tw / 2, base + spY - th + fh * 0.02, tw, th);
           }
           // Camada 2 (Chão na frente) e Camada 3 (Frente)
-          drawGndLayer(rfx.gnd, cx + gndX, base + gndY, cw, fh, now, rm.gnd * rfx.gndS, rfx.gndA, i * 1.7, true);
-          if (rfx.front && st.videoFx[rfx.front]) drawVideoStrip(st.videoFx[rfx.front], cx + frX, base + frY, cw, fh, now, rm.bg * rfx.frS, rfx.frA, i * 1.7);
+          drawStudioList(rfx.fx, "front", cx, base, cw, fh, now, rm, i * 1.7);
           drawAliveParticles(false);
+          if (rfx.fx === curList()) drawSelMarker(rfx.fx, cx, base, fh);
 
           const hasOv = st.fx.byRar && st.fx.byRar[it.rar] && Object.keys(st.fx.byRar[it.rar]).length > 0;
           ctx.fillStyle = rarc; ctx.font = "700 12px system-ui, sans-serif"; ctx.textAlign = "center";
@@ -1206,15 +1509,8 @@ const STUDIO_HTML = `<!DOCTYPE html>
       const res = await fetch("/api/catalog");
       const data = await res.json();
       st.heroes = data.heroes; st.cleanArt = data.cleanArt; st.heroFx = data.heroFx || {}; st.videoFx = data.videoFx || {};
-      // Adiciona automaticamente vídeos importados via tools/import-fx-videos.mjs nos seletores
+      // Tiras dos vídeos importados (tools/import-fx-videos.mjs): aparecem na galeria de efeitos
       for (const [id, vf] of Object.entries(st.videoFx)) {
-        const selId = vf.layer === "gnd" ? "fx-gnd" : vf.layer === "front" ? "fx-front" : "fx-bg";
-        const sel = document.getElementById(selId);
-        if (sel && !sel.querySelector('option[value="' + id + '"]')) {
-          const opt = document.createElement("option");
-          opt.value = id; opt.textContent = vf.label || id;
-          sel.appendChild(opt);
-        }
         const im = new Image(); im.onload = () => videoImgs[vf.key] = im;
         im.src = "/img/fx/fx_" + vf.key + ".png";
       }

@@ -38,7 +38,7 @@ function writeVideoFxTable(map) {
   const keys = Object.keys(map).sort();
   const lines = keys.map(k => {
     const v = map[k];
-    return `${JSON.stringify(k)}:{layer:${JSON.stringify(v.layer)},key:${JSON.stringify(v.key)},label:${JSON.stringify(v.label)},frames:${v.frames},fps:${v.fps},add:${v.add ? 1 : 0}}`;
+    return `${JSON.stringify(k)}:{layer:${JSON.stringify(v.layer)},sch:${JSON.stringify(v.sch || guessSchool(k))},key:${JSON.stringify(v.key)},label:${JSON.stringify(v.label)},frames:${v.frames},fps:${v.fps},add:${v.add ? 1 : 0}}`;
   });
   const body = lines.length ? '\n  ' + lines.join(',\n  ') + '\n' : '\n';
   src = src.replace(/const VIDEO_FX=\{[\s\S]*?\};/, `const VIDEO_FX={${body}};`);
@@ -55,6 +55,22 @@ function ensureFxArtEntry(fxKey, relPath, add) {
     src = src.replace(/\n\};\s*$/, `,\n  ${entry}\n};\n`);
   }
   fs.writeFileSync(FX_JS, src, 'utf8');
+}
+
+// Escola do efeito (filtro do Estúdio), pelo nome do arquivo; X = misto/outros. Corrija à mão em VIDEO_FX se errar.
+const SCH_WORDS = [
+  ['S', /sombr|abismo|necro|alma|esquelet|espectr|corvo|eclipse|vampir|runa/],
+  ['T', /areia|pedra|sismic|terra|rocha/],
+  ['F', /fogo|chama|brasa|lava|magma|fenix|inferno|cinza|vulcao/],
+  ['G', /gelo|gelid|neve|nevasca|geada|crista|aurora|frio|glacial/],
+  ['L', /luz|divin|sagrad|halo_run|estrela|dourad|solar|sol_|supernova|anjo/],
+  ['N', /floresta|folha|flor|raiz|esporo|veneno|praga|mariposa|planta/],
+  ['R', /raio|trovao|tempestade|eletric|plasma|relampago/],
+  ['W', /vento|ar_|tornado|vapor|nuvem_leve/]
+];
+function guessSchool(id) {
+  for (const [s, re] of SCH_WORDS) if (re.test(id)) return s;
+  return 'X';
 }
 
 function niceLabel(layer, slug) {
@@ -93,6 +109,7 @@ for (const file of files) {
   ensureFxArtEntry(fxKey, `img/fx/${outName}`, add);
   videoFx[`v_${slug}`] = {
     layer,
+    sch: videoFx[`v_${slug}`]?.sch || guessSchool(slug),
     key: fxKey,
     label: niceLabel(layer, slug),
     frames: info.frames,

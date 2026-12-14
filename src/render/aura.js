@@ -301,69 +301,69 @@ const HERO_FX={
 };
 // Tiras extraídas de vídeos do Flow via tools/import-fx-videos.mjs (preenchido automaticamente)
 const VIDEO_FX={
-  "v_almas_chamas":{layer:"bg",key:"bg_v_almas_chamas",label:"Almas Chamas (vídeo)",frames:18,fps:14,add:1},
-  "v_anel_fogo":{layer:"bg",key:"bg_v_anel_fogo",label:"Anel Fogo (vídeo)",frames:18,fps:14,add:1},
-  "v_anel_fogo_chao":{layer:"gnd",key:"gnd_v_anel_fogo_chao",label:"Anel Fogo Chao (vídeo)",frames:18,fps:14,add:1},
-  "v_anel_vento":{layer:"gnd",key:"gnd_v_anel_vento",label:"Anel Vento (vídeo)",frames:18,fps:14,add:1},
-  "v_areia_brilho":{layer:"front",key:"front_v_areia_brilho",label:"Areia Brilho (vídeo)",frames:18,fps:14,add:1},
-  "v_asas_fenix":{layer:"bg",key:"bg_v_asas_fenix",label:"Asas Fenix (vídeo)",frames:18,fps:14,add:1},
-  "v_asas_luz":{layer:"bg",key:"bg_v_asas_luz",label:"Asas Luz (vídeo)",frames:18,fps:14,add:1},
-  "v_asas_sombrias":{layer:"bg",key:"bg_v_asas_sombrias",label:"Asas Sombrias (vídeo)",frames:18,fps:14,add:0},
-  "v_aura_elemental":{layer:"bg",key:"bg_v_aura_elemental",label:"Aura Elemental (vídeo)",frames:18,fps:14,add:1},
-  "v_aurora_boreal":{layer:"bg",key:"bg_v_aurora_boreal",label:"Aurora Boreal (vídeo)",frames:18,fps:14,add:1},
-  "v_brasas_subindo":{layer:"front",key:"front_v_brasas_subindo",label:"Brasas Subindo (vídeo)",frames:18,fps:14,add:1},
-  "v_chama_viva":{layer:"bg",key:"bg_v_chama_viva",label:"Chama Viva (vídeo)",frames:18,fps:14,add:1},
-  "v_cinzas_brasas":{layer:"gnd",key:"gnd_v_cinzas_brasas",label:"Cinzas Brasas (vídeo)",frames:18,fps:14,add:1},
-  "v_circulo_necro":{layer:"gnd",key:"gnd_v_circulo_necro",label:"Circulo Necro (vídeo)",frames:18,fps:14,add:1},
-  "v_cortes_sombra":{layer:"front",key:"front_v_cortes_sombra",label:"Cortes Sombra (vídeo)",frames:18,fps:14,add:1},
-  "v_cristais_flutuando":{layer:"bg",key:"bg_v_cristais_flutuando",label:"Cristais Flutuando (vídeo)",frames:18,fps:14,add:1},
-  "v_eclipse_vivo":{layer:"bg",key:"bg_v_eclipse_vivo",label:"Eclipse Vivo (vídeo)",frames:18,fps:14,add:0},
-  "v_elemental_4":{layer:"front",key:"front_v_elemental_4",label:"Elemental 4 (vídeo)",frames:18,fps:14,add:1},
-  "v_energia_vampiro":{layer:"front",key:"front_v_energia_vampiro",label:"Energia Vampiro (vídeo)",frames:18,fps:14,add:1},
-  "v_espinhos_gelo":{layer:"gnd",key:"gnd_v_espinhos_gelo",label:"Espinhos Gelo (vídeo)",frames:18,fps:14,add:0},
-  "v_esporos_floresta":{layer:"bg",key:"bg_v_esporos_floresta",label:"Esporos Floresta (vídeo)",frames:18,fps:14,add:1},
-  "v_estrelas_luz":{layer:"front",key:"front_v_estrelas_luz",label:"Estrelas Luz (vídeo)",frames:18,fps:14,add:1},
-  "v_feixes_divinos":{layer:"bg",key:"bg_v_feixes_divinos",label:"Feixes Divinos (vídeo)",frames:18,fps:14,add:1},
-  "v_fitas_vento":{layer:"front",key:"front_v_fitas_vento",label:"Fitas Vento (vídeo)",frames:18,fps:14,add:1},
-  "v_flocos_gelo":{layer:"front",key:"front_v_flocos_gelo",label:"Flocos Gelo (vídeo)",frames:18,fps:14,add:1},
-  "v_flores_brilho":{layer:"gnd",key:"gnd_v_flores_brilho",label:"Flores Brilho (vídeo)",frames:18,fps:14,add:1},
-  "v_flores_brilho_2":{layer:"gnd",key:"gnd_v_flores_brilho_2",label:"Flores Brilho 2 (vídeo)",frames:18,fps:14,add:1},
-  "v_flores_brilho_3":{layer:"gnd",key:"gnd_v_flores_brilho_3",label:"Flores Brilho 3 (vídeo)",frames:18,fps:14,add:1},
-  "v_folhas_vento":{layer:"front",key:"front_v_folhas_vento",label:"Folhas Vento (vídeo)",frames:18,fps:14,add:0},
-  "v_fumaca_sombria":{layer:"bg",key:"bg_v_fumaca_sombria",label:"Fumaca Sombria (vídeo)",frames:18,fps:14,add:0},
-  "v_geada_chao":{layer:"gnd",key:"gnd_v_geada_chao",label:"Geada Chao (vídeo)",frames:18,fps:14,add:1},
-  "v_halo_raio":{layer:"bg",key:"bg_v_halo_raio",label:"Halo Raio (vídeo)",frames:18,fps:14,add:1},
-  "v_halo_raio_2":{layer:"bg",key:"bg_v_halo_raio_2",label:"Halo Raio 2 (vídeo)",frames:18,fps:14,add:1},
-  "v_halo_runico":{layer:"bg",key:"bg_v_halo_runico",label:"Halo Runico (vídeo)",frames:18,fps:14,add:1},
-  "v_lava_borbulhando":{layer:"gnd",key:"gnd_v_lava_borbulhando",label:"Lava Borbulhando (vídeo)",frames:18,fps:14,add:1},
-  "v_maos_esqueleto":{layer:"gnd",key:"gnd_v_maos_esqueleto",label:"Maos Esqueleto (vídeo)",frames:18,fps:14,add:0},
-  "v_mariposas_praga":{layer:"front",key:"front_v_mariposas_praga",label:"Mariposas Praga (vídeo)",frames:18,fps:14,add:0},
-  "v_nevasca_espiral":{layer:"bg",key:"bg_v_nevasca_espiral",label:"Nevasca Espiral (vídeo)",frames:18,fps:14,add:1},
-  "v_nevoa_dourada":{layer:"gnd",key:"gnd_v_nevoa_dourada",label:"Nevoa Dourada (vídeo)",frames:18,fps:14,add:1},
-  "v_nevoa_espectral":{layer:"gnd",key:"gnd_v_nevoa_espectral",label:"Nevoa Espectral (vídeo)",frames:18,fps:14,add:1},
-  "v_nevoa_gelida":{layer:"gnd",key:"gnd_v_nevoa_gelida",label:"Nevoa Gelida (vídeo)",frames:18,fps:14,add:1},
-  "v_nevoa_veneno":{layer:"bg",key:"bg_v_nevoa_veneno",label:"Nevoa Veneno (vídeo)",frames:18,fps:14,add:1},
-  "v_nuvem_tempestade":{layer:"bg",key:"bg_v_nuvem_tempestade",label:"Nuvem Tempestade (vídeo)",frames:18,fps:14,add:0},
-  "v_onda_sismica":{layer:"gnd",key:"gnd_v_onda_sismica",label:"Onda Sismica (vídeo)",frames:18,fps:14,add:1},
-  "v_pedras_flutuando":{layer:"gnd",key:"gnd_v_pedras_flutuando",label:"Pedras Flutuando (vídeo)",frames:18,fps:14,add:0},
-  "v_penas_corvo":{layer:"front",key:"front_v_penas_corvo",label:"Penas Corvo (vídeo)",frames:18,fps:14,add:0},
-  "v_penas_douradas":{layer:"front",key:"front_v_penas_douradas",label:"Penas Douradas (vídeo)",frames:18,fps:14,add:1},
-  "v_plasma_vivo":{layer:"bg",key:"bg_v_plasma_vivo",label:"Plasma Vivo (vídeo)",frames:18,fps:14,add:1},
-  "v_poca_veneno":{layer:"gnd",key:"gnd_v_poca_veneno",label:"Poca Veneno (vídeo)",frames:18,fps:14,add:0},
-  "v_raio_arcos":{layer:"bg",key:"bg_v_raio_arcos",label:"Raio Arcos (vídeo)",frames:18,fps:14,add:1},
-  "v_raios_corpo":{layer:"front",key:"front_v_raios_corpo",label:"Raios Corpo (vídeo)",frames:18,fps:14,add:1},
-  "v_raizes_vivas":{layer:"gnd",key:"gnd_v_raizes_vivas",label:"Raizes Vivas (vídeo)",frames:18,fps:14,add:0},
-  "v_redemoinho_areia":{layer:"gnd",key:"gnd_v_redemoinho_areia",label:"Redemoinho Areia (vídeo)",frames:18,fps:14,add:0},
-  "v_runas_flutuando":{layer:"front",key:"front_v_runas_flutuando",label:"Runas Flutuando (vídeo)",frames:18,fps:14,add:1},
-  "v_selo_sagrado":{layer:"gnd",key:"gnd_v_selo_sagrado",label:"Selo Sagrado (vídeo)",frames:18,fps:14,add:1},
-  "v_selo_trovao":{layer:"gnd",key:"gnd_v_selo_trovao",label:"Selo Trovao (vídeo)",frames:18,fps:14,add:1},
-  "v_supernova":{layer:"bg",key:"bg_v_supernova",label:"Supernova (vídeo)",frames:18,fps:14,add:1},
-  "v_supremo_prismatico":{layer:"front",key:"front_v_supremo_prismatico",label:"Supremo Prismatico (vídeo)",frames:18,fps:14,add:1},
-  "v_surto_eletrico":{layer:"gnd",key:"gnd_v_surto_eletrico",label:"Surto Eletrico (vídeo)",frames:18,fps:14,add:1},
-  "v_tempestade_areia":{layer:"bg",key:"bg_v_tempestade_areia",label:"Tempestade Areia (vídeo)",frames:18,fps:14,add:1},
-  "v_vapor_caldeira":{layer:"bg",key:"bg_v_vapor_caldeira",label:"Vapor Caldeira (vídeo)",frames:18,fps:14,add:1},
-  "v_vapor_leve":{layer:"front",key:"front_v_vapor_leve",label:"Vapor Leve (vídeo)",frames:18,fps:14,add:1},
-  "v_vortice_abismo":{layer:"bg",key:"bg_v_vortice_abismo",label:"Vortice Abismo (vídeo)",frames:18,fps:14,add:0}
+  "v_almas_chamas":{layer:"bg",sch:"S",key:"bg_v_almas_chamas",label:"Almas Chamas (vídeo)",frames:18,fps:14,add:1},
+  "v_anel_fogo":{layer:"bg",sch:"F",key:"bg_v_anel_fogo",label:"Anel Fogo (vídeo)",frames:18,fps:14,add:1},
+  "v_anel_fogo_chao":{layer:"gnd",sch:"F",key:"gnd_v_anel_fogo_chao",label:"Anel Fogo Chao (vídeo)",frames:18,fps:14,add:1},
+  "v_anel_vento":{layer:"gnd",sch:"W",key:"gnd_v_anel_vento",label:"Anel Vento (vídeo)",frames:18,fps:14,add:1},
+  "v_areia_brilho":{layer:"front",sch:"T",key:"front_v_areia_brilho",label:"Areia Brilho (vídeo)",frames:18,fps:14,add:1},
+  "v_asas_fenix":{layer:"bg",sch:"F",key:"bg_v_asas_fenix",label:"Asas Fenix (vídeo)",frames:18,fps:14,add:1},
+  "v_asas_luz":{layer:"bg",sch:"L",key:"bg_v_asas_luz",label:"Asas Luz (vídeo)",frames:18,fps:14,add:1},
+  "v_asas_sombrias":{layer:"bg",sch:"S",key:"bg_v_asas_sombrias",label:"Asas Sombrias (vídeo)",frames:18,fps:14,add:0},
+  "v_aura_elemental":{layer:"bg",sch:"X",key:"bg_v_aura_elemental",label:"Aura Elemental (vídeo)",frames:18,fps:14,add:1},
+  "v_aurora_boreal":{layer:"bg",sch:"G",key:"bg_v_aurora_boreal",label:"Aurora Boreal (vídeo)",frames:18,fps:14,add:1},
+  "v_brasas_subindo":{layer:"front",sch:"F",key:"front_v_brasas_subindo",label:"Brasas Subindo (vídeo)",frames:18,fps:14,add:1},
+  "v_chama_viva":{layer:"bg",sch:"F",key:"bg_v_chama_viva",label:"Chama Viva (vídeo)",frames:18,fps:14,add:1},
+  "v_cinzas_brasas":{layer:"gnd",sch:"F",key:"gnd_v_cinzas_brasas",label:"Cinzas Brasas (vídeo)",frames:18,fps:14,add:1},
+  "v_circulo_necro":{layer:"gnd",sch:"S",key:"gnd_v_circulo_necro",label:"Circulo Necro (vídeo)",frames:18,fps:14,add:1},
+  "v_cortes_sombra":{layer:"front",sch:"S",key:"front_v_cortes_sombra",label:"Cortes Sombra (vídeo)",frames:18,fps:14,add:1},
+  "v_cristais_flutuando":{layer:"bg",sch:"G",key:"bg_v_cristais_flutuando",label:"Cristais Flutuando (vídeo)",frames:18,fps:14,add:1},
+  "v_eclipse_vivo":{layer:"bg",sch:"S",key:"bg_v_eclipse_vivo",label:"Eclipse Vivo (vídeo)",frames:18,fps:14,add:0},
+  "v_elemental_4":{layer:"front",sch:"X",key:"front_v_elemental_4",label:"Elemental 4 (vídeo)",frames:18,fps:14,add:1},
+  "v_energia_vampiro":{layer:"front",sch:"S",key:"front_v_energia_vampiro",label:"Energia Vampiro (vídeo)",frames:18,fps:14,add:1},
+  "v_espinhos_gelo":{layer:"gnd",sch:"G",key:"gnd_v_espinhos_gelo",label:"Espinhos Gelo (vídeo)",frames:18,fps:14,add:0},
+  "v_esporos_floresta":{layer:"bg",sch:"N",key:"bg_v_esporos_floresta",label:"Esporos Floresta (vídeo)",frames:18,fps:14,add:1},
+  "v_estrelas_luz":{layer:"front",sch:"L",key:"front_v_estrelas_luz",label:"Estrelas Luz (vídeo)",frames:18,fps:14,add:1},
+  "v_feixes_divinos":{layer:"bg",sch:"L",key:"bg_v_feixes_divinos",label:"Feixes Divinos (vídeo)",frames:18,fps:14,add:1},
+  "v_fitas_vento":{layer:"front",sch:"W",key:"front_v_fitas_vento",label:"Fitas Vento (vídeo)",frames:18,fps:14,add:1},
+  "v_flocos_gelo":{layer:"front",sch:"G",key:"front_v_flocos_gelo",label:"Flocos Gelo (vídeo)",frames:18,fps:14,add:1},
+  "v_flores_brilho":{layer:"gnd",sch:"N",key:"gnd_v_flores_brilho",label:"Flores Brilho (vídeo)",frames:18,fps:14,add:1},
+  "v_flores_brilho_2":{layer:"gnd",sch:"N",key:"gnd_v_flores_brilho_2",label:"Flores Brilho 2 (vídeo)",frames:18,fps:14,add:1},
+  "v_flores_brilho_3":{layer:"gnd",sch:"N",key:"gnd_v_flores_brilho_3",label:"Flores Brilho 3 (vídeo)",frames:18,fps:14,add:1},
+  "v_folhas_vento":{layer:"front",sch:"N",key:"front_v_folhas_vento",label:"Folhas Vento (vídeo)",frames:18,fps:14,add:0},
+  "v_fumaca_sombria":{layer:"bg",sch:"S",key:"bg_v_fumaca_sombria",label:"Fumaca Sombria (vídeo)",frames:18,fps:14,add:0},
+  "v_geada_chao":{layer:"gnd",sch:"G",key:"gnd_v_geada_chao",label:"Geada Chao (vídeo)",frames:18,fps:14,add:1},
+  "v_halo_raio":{layer:"bg",sch:"R",key:"bg_v_halo_raio",label:"Halo Raio (vídeo)",frames:18,fps:14,add:1},
+  "v_halo_raio_2":{layer:"bg",sch:"R",key:"bg_v_halo_raio_2",label:"Halo Raio 2 (vídeo)",frames:18,fps:14,add:1},
+  "v_halo_runico":{layer:"bg",sch:"L",key:"bg_v_halo_runico",label:"Halo Runico (vídeo)",frames:18,fps:14,add:1},
+  "v_lava_borbulhando":{layer:"gnd",sch:"F",key:"gnd_v_lava_borbulhando",label:"Lava Borbulhando (vídeo)",frames:18,fps:14,add:1},
+  "v_maos_esqueleto":{layer:"gnd",sch:"S",key:"gnd_v_maos_esqueleto",label:"Maos Esqueleto (vídeo)",frames:18,fps:14,add:0},
+  "v_mariposas_praga":{layer:"front",sch:"N",key:"front_v_mariposas_praga",label:"Mariposas Praga (vídeo)",frames:18,fps:14,add:0},
+  "v_nevasca_espiral":{layer:"bg",sch:"G",key:"bg_v_nevasca_espiral",label:"Nevasca Espiral (vídeo)",frames:18,fps:14,add:1},
+  "v_nevoa_dourada":{layer:"gnd",sch:"L",key:"gnd_v_nevoa_dourada",label:"Nevoa Dourada (vídeo)",frames:18,fps:14,add:1},
+  "v_nevoa_espectral":{layer:"gnd",sch:"S",key:"gnd_v_nevoa_espectral",label:"Nevoa Espectral (vídeo)",frames:18,fps:14,add:1},
+  "v_nevoa_gelida":{layer:"gnd",sch:"G",key:"gnd_v_nevoa_gelida",label:"Nevoa Gelida (vídeo)",frames:18,fps:14,add:1},
+  "v_nevoa_veneno":{layer:"bg",sch:"N",key:"bg_v_nevoa_veneno",label:"Nevoa Veneno (vídeo)",frames:18,fps:14,add:1},
+  "v_nuvem_tempestade":{layer:"bg",sch:"R",key:"bg_v_nuvem_tempestade",label:"Nuvem Tempestade (vídeo)",frames:18,fps:14,add:0},
+  "v_onda_sismica":{layer:"gnd",sch:"T",key:"gnd_v_onda_sismica",label:"Onda Sismica (vídeo)",frames:18,fps:14,add:1},
+  "v_pedras_flutuando":{layer:"gnd",sch:"T",key:"gnd_v_pedras_flutuando",label:"Pedras Flutuando (vídeo)",frames:18,fps:14,add:0},
+  "v_penas_corvo":{layer:"front",sch:"S",key:"front_v_penas_corvo",label:"Penas Corvo (vídeo)",frames:18,fps:14,add:0},
+  "v_penas_douradas":{layer:"front",sch:"L",key:"front_v_penas_douradas",label:"Penas Douradas (vídeo)",frames:18,fps:14,add:1},
+  "v_plasma_vivo":{layer:"bg",sch:"R",key:"bg_v_plasma_vivo",label:"Plasma Vivo (vídeo)",frames:18,fps:14,add:1},
+  "v_poca_veneno":{layer:"gnd",sch:"N",key:"gnd_v_poca_veneno",label:"Poca Veneno (vídeo)",frames:18,fps:14,add:0},
+  "v_raio_arcos":{layer:"bg",sch:"R",key:"bg_v_raio_arcos",label:"Raio Arcos (vídeo)",frames:18,fps:14,add:1},
+  "v_raios_corpo":{layer:"front",sch:"R",key:"front_v_raios_corpo",label:"Raios Corpo (vídeo)",frames:18,fps:14,add:1},
+  "v_raizes_vivas":{layer:"gnd",sch:"N",key:"gnd_v_raizes_vivas",label:"Raizes Vivas (vídeo)",frames:18,fps:14,add:0},
+  "v_redemoinho_areia":{layer:"gnd",sch:"T",key:"gnd_v_redemoinho_areia",label:"Redemoinho Areia (vídeo)",frames:18,fps:14,add:0},
+  "v_runas_flutuando":{layer:"front",sch:"S",key:"front_v_runas_flutuando",label:"Runas Flutuando (vídeo)",frames:18,fps:14,add:1},
+  "v_selo_sagrado":{layer:"gnd",sch:"L",key:"gnd_v_selo_sagrado",label:"Selo Sagrado (vídeo)",frames:18,fps:14,add:1},
+  "v_selo_trovao":{layer:"gnd",sch:"R",key:"gnd_v_selo_trovao",label:"Selo Trovao (vídeo)",frames:18,fps:14,add:1},
+  "v_supernova":{layer:"bg",sch:"L",key:"bg_v_supernova",label:"Supernova (vídeo)",frames:18,fps:14,add:1},
+  "v_supremo_prismatico":{layer:"front",sch:"X",key:"front_v_supremo_prismatico",label:"Supremo Prismatico (vídeo)",frames:18,fps:14,add:1},
+  "v_surto_eletrico":{layer:"gnd",sch:"R",key:"gnd_v_surto_eletrico",label:"Surto Eletrico (vídeo)",frames:18,fps:14,add:1},
+  "v_tempestade_areia":{layer:"bg",sch:"T",key:"bg_v_tempestade_areia",label:"Tempestade Areia (vídeo)",frames:18,fps:14,add:1},
+  "v_vapor_caldeira":{layer:"bg",sch:"W",key:"bg_v_vapor_caldeira",label:"Vapor Caldeira (vídeo)",frames:18,fps:14,add:1},
+  "v_vapor_leve":{layer:"front",sch:"W",key:"front_v_vapor_leve",label:"Vapor Leve (vídeo)",frames:18,fps:14,add:1},
+  "v_vortice_abismo":{layer:"bg",sch:"S",key:"bg_v_vortice_abismo",label:"Vortice Abismo (vídeo)",frames:18,fps:14,add:0}
 };
 // Carrega automaticamente todas as tiras de VIDEO_FX para FXIMG (sem depender de cadastro duplicado em fx.js)
 if(typeof FXIMG!=="undefined"){
@@ -496,15 +496,21 @@ function drawAuraSpark(sch,x,y,r,al){
 }
 
 // ==================== CAMADA 1: FUNDO (atrás do personagem) ====================
-function drawVideoStripFx(vf,x,base,cw,fh,now,mul,alMul,seed){
+// mode: "gnd" (pés) ou "body" (corpo); sem mode, vale a camada de origem do vídeo
+function drawVideoStripFx(vf,x,base,cw,fh,now,mul,alMul,seed,mode){
   const im=typeof FXIMG!=="undefined"?FXIMG[vf.key]:null;
   if(!im||!im.width)return;
   const nf=vf.frames||18,fw=im.width/nf,fh0=im.height;
   const fi=Math.floor((now*(vf.fps||14)+seed*3)%nf);
+  const gnd=mode?mode==="gnd":vf.layer==="gnd";
   ctx.save();
   if(vf.add)ctx.globalCompositeOperation="lighter";
   ctx.globalAlpha=Math.min(1,0.92*alMul);
-  if(vf.layer==="gnd"){
+  if(gnd&&vf.layer!=="gnd"){
+    // Efeito de corpo deitado no chão: achatado em perspectiva sob os pés
+    const w=cw*1.18*mul,h=w*(fh0/fw)*0.4;
+    ctx.drawImage(im,fi*fw,0,fw,fh0,x-w/2,base-h/2+fh*0.04,w,h);
+  }else if(gnd){
     const w=cw*1.18*mul,h=w*(fh0/fw);
     ctx.drawImage(im,fi*fw,0,fw,fh0,x-w/2,base-h+fh*0.13,w,h);
   }else{
@@ -892,6 +898,37 @@ function drawAuraLayer(st,schools,qm,cx,base,fh,now,back,alMul,scMul){
   }
 }
 
+// Lista livre de efeitos (até AURA_FX_MAX por herói), editada no Estúdio:
+// {k:efeito, p:"b" atrás | "g" chão | "f" frente, s:escala, a:opacidade, x,y (em alturas), r:giro em graus, m:espelhar, h:oculto}
+const AURA_FX_MAX=10;
+const AURA_LEGACY_GND={mao:1,raizes:1,gelo:1,magma:1,veneno:1,areia:1,selo_sagrado:1,circulo_necro:1,selo_trovao:1};
+function drawFxItem(it,pass,x,base,cw,fh,now,cfg,alMul,seed){
+  if(!it||!it.k||it.h)return;
+  const p=it.p==="g"||it.p==="f"?it.p:"b";
+  const vf=VIDEO_FX[it.k],lg=!vf&&AURA_LEGACY_GND[it.k];
+  // atrás/chão: antes do sprite (os desenhos antigos de chão têm uma parte na frente dos pés)
+  if(pass==="back"&&p==="f")return;
+  if(pass==="front"&&p!=="f"&&!lg)return;
+  const mul=(p==="g"?cfg.gndMul:cfg.bgMul)*(it.s!=null?it.s:1);
+  if(mul<=0.01)return;
+  const al=alMul*(it.a!=null?it.a:1);
+  const ix=x+(it.x||0)*fh,ib=base+(it.y||0)*fh;
+  const atFeet=p==="g"||lg,py=atFeet?ib:ib-fh*0.52;
+  const r=(it.r||0)*0.0174533;
+  ctx.save();
+  if(r||it.m){ctx.translate(ix,py);if(r)ctx.rotate(r);if(it.m)ctx.scale(-1,1);ctx.translate(-ix,-py)}
+  if(vf)drawVideoStripFx(vf,ix,ib,cw,fh,now,mul,al,seed,p==="g"?"gnd":"body");
+  else if(lg){
+    if(p==="f"){drawAuraGndLayer(it.k,ix,ib,cw,fh,now,mul,al,seed,false);drawAuraGndLayer(it.k,ix,ib,cw,fh,now,mul,al,seed,true)}
+    else drawAuraGndLayer(it.k,ix,ib,cw,fh,now,mul,al,seed,pass==="front");
+  }else drawAuraBgLayer(it.k,ix,ib,fh,now,mul,al,seed);
+  ctx.restore();
+}
+function drawFxList(list,pass,x,base,cw,fh,now,cfg,alMul,seed,qm){
+  const lim=Math.min(list.length,qm<=0.3?3:AURA_FX_MAX);
+  for(let i=0;i<lim;i++)drawFxItem(list[i],pass,x,base,cw,fh,now,cfg,alMul,seed+i*0.37);
+}
+
 function resolveHeroFx(id,ur,c){
   const base=HERO_FX[id]||{bg:"",gnd:"",front:"escola"};
   const rk=auraTierKey(ur,c);
@@ -924,9 +961,12 @@ function drawUnitAuraBack(u,c,ur,x,base,cw,fh,now,ghost){
       ctx.fillStyle=gr;ctx.beginPath();ctx.arc(hx,gy,rad,0,6.2832);ctx.fill();
       ctx.restore();
     }
+    if(Array.isArray(fxRec.fx))drawFxList(fxRec.fx,"back",x,base,cw,fh,now,cfg,alMul,seed,qm);
+    else{
     // Camada 1 (Fundo) e parte traseira da Camada 2 (Chão)
     if(fxRec.bg&&cfg.bgMul>0)drawAuraBgLayer(fxRec.bg,x+bgX,base+bgY,fh,now,cfg.bgMul*bgS,alMul*bgA,seed);
     if(fxRec.gnd&&cfg.gndMul>0)drawAuraGndLayer(fxRec.gnd,x+gndX,base+gndY,cw,fh,now,cfg.gndMul*gndS,alMul*gndA,seed,false);
+    }
     // Camada 3 (parte traseira das partículas)
     drawAuraLayer(st,schools,qm,x+frX,base+frY,fh,now,true,alMul*frA,frS);
   }catch(e){if(typeof warnOnce==="function")warnOnce("aura_b","[forja] erro aura back: "+e.message)}
@@ -940,10 +980,13 @@ function drawUnitAuraFront(u,c,ur,x,base,cw,fh,now,ghost){
     const cfg=AURA_CFG[st.rk]||AURA_CFG.C,seed=(u.col||0)*1.7+(u.r||0)*0.9;
     const gndS=fxRec.gndS||1,gndA=fxRec.gndA!=null?fxRec.gndA:1,gndX=(fxRec.gndX||0)*fh,gndY=(fxRec.gndY||0)*fh;
     const frS=fxRec.frS||1,frA=fxRec.frA!=null?fxRec.frA:1,frX=(fxRec.frX||0)*fh,frY=(fxRec.frY||0)*fh;
+    if(Array.isArray(fxRec.fx))drawFxList(fxRec.fx,"front",x,base,cw,fh,now,cfg,alMul,seed,qm);
+    else{
     // Parte frontal da Camada 2 (ex: mão esquelética / areia na frente dos pés)
     if(fxRec.gnd&&cfg.gndMul>0)drawAuraGndLayer(fxRec.gnd,x+gndX,base+gndY,cw,fh,now,cfg.gndMul*gndS,alMul*gndA,seed,true);
     // Sobreposição em vídeo na Camada 3 (quando selecionada)
     if(fxRec.front&&VIDEO_FX[fxRec.front]&&cfg.bgMul>0)drawVideoStripFx(VIDEO_FX[fxRec.front],x+frX,base+frY,cw,fh,now,cfg.bgMul*frS,alMul*frA,seed);
+    }
     // Parte frontal da Camada 3 (partículas + órbitas + arcos)
     drawAuraLayer(st,schools,qm,x+frX,base+frY,fh,now,false,alMul*frA,frS);
     for(let i=0;i<st.bolts.length;i++){
