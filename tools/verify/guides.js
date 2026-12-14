@@ -135,7 +135,7 @@ async function runGuide(page, id, dir) {
     ok((await state(page)).id === 'g1', 'abre quando o painel fecha');
     // toque fora do alvo não chega ao jogo
     await page.click('#coach .coNext'); await sleep(700);
-    const t0 = await page.evaluate(() => $('home').dataset.tab); const r = await page.evaluate(() => { const b = document.querySelector('.tabs button[data-t="L"]').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+    const t0 = await page.evaluate(() => $('home').dataset.tab); const r = await page.evaluate(() => { const b = document.querySelector('.tabs button[data-t="M"]').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
     await page.mouse.click(r[0], r[1]); await sleep(300);
     ok(await page.evaluate(t => $('home').dataset.tab === t, t0), 'toque fora do alvo não abre outra aba');
     await page.click('#coach .coSkip'); await sleep(1500);
