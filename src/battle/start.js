@@ -16,6 +16,8 @@ function startPhase(spec,snap){
   const sx=spec&&typeof spec==="object"?spec:{},keep={};
   if(sx.seed!=null)keep.seed=sx.seed;if(sx.pvp)keep.pvp=sx.pvp;if(sx.arch)keep.arch=sx.arch;if(sx.archLv)keep.archLv=sx.archLv;
   G=fresh(Object.keys(keep).length?{...sp,...keep}:sp);sel=null;drag=null;SPR.clear();
+  G.wallVis=typeof cidWallStage==="function"?cidWallStage():3;
+  if(typeof hudLoadWallMat==="function")hudLoadWallMat(G.wallVis);
   if(window.AUDIO)window.AUDIO.playMusic(battleMusicId(),1.2);
   $("menuBg").classList.remove("in");
   document.body.className="game";

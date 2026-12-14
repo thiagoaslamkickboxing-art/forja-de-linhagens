@@ -5,7 +5,18 @@
    - molduras das barras de cima/baixo (3 fatias: pontas e ornamento fixos, trecho liso estica),
      botões redondos, botão INVOCAR em pílula e ícones no lugar dos emojis.
    Se alguma arte não carregar, fica o visual anterior (<html> sem a classe "hudArt", muralha desenhada no fundo). */
-const HUDA={base:"img/hud/",ok:false,wall:[],fx:{},ico:{},bars:{},round:null,pill:null,n:0,fail:0};
+const HUDA={base:"img/hud/",ok:false,wall:[],wallMat:{},fx:{},ico:{},bars:{},round:null,pill:null,n:0,fail:0};
+function hudLoadWallMat(stage){
+  const mat=(typeof WALL_STAGE!=="undefined"&&WALL_STAGE[stage])||"atual";
+  if(mat==="atual"||HUDA.wallMat[mat])return;
+  const arr=HUDA.wallMat[mat]=[null,null,null,null];
+  for(let i=0;i<4;i++){
+    const im=new Image();
+    im.onload=()=>{arr[i]=im};
+    im.onerror=()=>{}; // fallback silencioso: usa HUDA.wall[i] (muralha atual)
+    im.src=HUDA.base+"wall_"+mat+"_"+i+".webp";
+  }
+}
 (function hudLoad(){
   const want=[];
   const L=(src,set)=>{const im=new Image();want.push(im);im.onload=()=>{set(im);HUDA.n++;hudCheck()};im.onerror=()=>{HUDA.fail++;warnOnce("hudimg","HUD: arte não carregou ("+src+"); usando o visual antigo")};im.src=HUDA.base+src};
@@ -77,8 +88,10 @@ function drawWallArt(){
   const now=performance.now()/1000,dt=Math.min(0.1,wallLastT?now-wallLastT:0.016);wallLastT=now;
   const wy=eH+FROWS*fh,hh=H-wy,low=document.body.classList.contains("fx-low");
   const s=G.wallSeg;
+  const wMat=(typeof WALL_STAGE!=="undefined"&&WALL_STAGE[G.wallVis||3])||"atual";
+  const wArr=wMat!=="atual"?HUDA.wallMat[wMat]:null;
   for(let c=0;c<LANES;c++){
-    const st=wallState(c),im=HUDA.wall[st],x=c*cw,hit=s?s.t[c]:0;
+    const st=wallState(c),im=(wArr&&wArr[st])||HUDA.wall[st],x=c*cw,hit=s?s.t[c]:0;
     if(s&&s.t[c]>0)s.t[c]=Math.max(0,s.t[c]-(dt||0.016));
     const jx=hit>0?Math.sin(now*70+c)*hit*3:0;
     ctx.save();ctx.translate(x+cw/2+jx,wy);if(c%2)ctx.scale(-1,1); // trechos alternados espelhados (menos repetição)
