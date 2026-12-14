@@ -143,10 +143,18 @@ public class ForjaWebViewClient extends BridgeWebViewClient {
     }
 
     private boolean download(String path, String v, File dest) {
+        if (download(path, path, v, dest)) return true;
+        // O site publicado pode estar atrás do app: artes que o app pede em .webp ainda podem existir lá só em .png.
+        // O WebView reconhece a imagem pelo conteúdo, então o .png gravado no lugar do .webp funciona.
+        if (path.toLowerCase().endsWith(".webp")) return download(path.substring(0, path.length() - 5) + ".png", path, v, dest);
+        return false;
+    }
+
+    private boolean download(String remotePath, String path, String v, File dest) {
         HttpURLConnection c = null;
         File tmp = new File(dest.getPath() + ".tmp");
         try {
-            String url = REMOTE + Uri.encode(path, "/") + (v != null ? "?v=" + Uri.encode(v) : "");
+            String url = REMOTE + Uri.encode(remotePath, "/") + (v != null ? "?v=" + Uri.encode(v) : "");
             c = (HttpURLConnection) new URL(url).openConnection();
             c.setConnectTimeout(8000);
             c.setReadTimeout(30000);

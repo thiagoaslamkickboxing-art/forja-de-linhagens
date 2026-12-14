@@ -36,8 +36,8 @@ function classify(rel, core) {
   const foe = /^img\/e_(swamp|sand|snow|lava|abyss)_[a-z_]+\.(png|jpg|webp)$/i.exec(rel);
   if (foe) { const th = foe[1].toLowerCase(); return { pack: th === 'swamp' ? 'essential' : 'complete', realm: th }; }
   if (/^img\/fundos\/menu_/i.test(rel)) return { pack: 'essential' };
-  // Cidadela = tela principal: vai no APK (Essencial). Só a Torre (Fase 2, ainda escondida) fica no Completo.
-  if (/^img\/cid\//i.test(rel)) return { pack: /^img\/cid\/torre_/i.test(rel) ? 'complete' : 'essential' };
+  // Cidadela = tela principal: vai no APK (Essencial), senão a tela abre vazia antes do download (14/12/2026).
+  if (/^img\/cid\//i.test(rel)) return { pack: 'essential' };
   if (/^img\/menu_bg\./i.test(rel) || /^img\/icon-/i.test(rel) || /^img\/fx\//i.test(rel)) return { pack: 'essential' };
   const rarM = /^img\/([a-zA-Z0-9_]+)_[CREL]\.(png|jpg|webp)$/.exec(rel);
   if (rarM) return { pack: CLEAN_IDS.has(rarM[1]) ? 'essential' : 'complete' };
