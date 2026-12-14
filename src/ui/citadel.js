@@ -20,11 +20,21 @@ const CID_SPEEDS=[
   {sel:".cid-fg",      sp:1.35, g:32}
 ];
 
+// O planalto (camada do meio) tem CID_PLAT_W telas de largura; o arrasto vai de uma ponta à outra dele.
+const CID_PLAT_W=1.2;
+function cidMaxPan(){
+  const root=$("citadel");
+  const vw=(root&&root.clientWidth)||window.innerWidth||360;
+  return vw*(CID_PLAT_W-1)/2;
+}
+// Câmera (0..1) que põe o ponto x% do planalto no meio da tela
+function cidCamForGx(gx){
+  return Math.max(0,Math.min(1,0.5+(gx/100-0.5)*CID_PLAT_W/(CID_PLAT_W-1)));
+}
+
 function cidApplyTransform(){
   const root=$("citadel");if(!root)return;
-  const vw=root.clientWidth||window.innerWidth||360;
-  // Deslocamento horizontal base em px (panorama ~2.7x da tela -> margem de arrasto ~0.85*vw para cada lado)
-  const maxPan=Math.max(220,vw*0.82);
+  const maxPan=cidMaxPan();
   const norm=(0.5-_cidCam)*2; // +1 (esquerda) .. 0 (centro) .. -1 (direita)
   const useG=(!_cidReduced()&&!_cidLowFx());
   const gx=useG?_cidGx:0,gy=useG?_cidGy:0;
@@ -68,6 +78,7 @@ function cidBuildingWidthPx(id){
   const root=$("citadel");
   const vw=root?(root.clientWidth||360):360;
   const b=CID_B[id];if(!b)return 160;
+  if(b.g)return Math.round(vw*CID_PLAT_W*b.g.w);
   const baseW=Math.min(280,Math.max(155,vw*0.58));
   return Math.round(baseW*(b.scale||1));
 }
@@ -132,9 +143,12 @@ function cidBuildScene(){
 
   // 5. Chão + Prédios do meio (1,00)
   const mid=document.createElement("div");mid.className="cid-layer cid-mid";mid.id="cidMid";
-  const gnd=document.createElement("img");gnd.className="cid-ground";gnd.src="img/cid/chao.webp";gnd.alt="";gnd.decoding="async";
-  gnd.onerror=()=>{gnd.style.display="none"};
-  mid.appendChild(gnd);
+  // Planalto: o chão alto vai do horizonte ao pé da tela; os prédios ficam nos lotes dele (CID_B[id].g)
+  const plat=document.createElement("div");plat.className="cid-plateau";plat.id="cidPlateau";
+  const gnd=document.createElement("img");gnd.className="cid-plateau-img";gnd.src="img/cid/chao_alto.webp";gnd.alt="";gnd.decoding="async";
+  gnd.onerror=()=>{gnd.onerror=()=>{gnd.style.display="none"};gnd.src="img/cid/chao.webp"};
+  plat.appendChild(gnd);
+  mid.appendChild(plat);
 
   // 6. Muralha + Pátio (1,15)
   const frontB=document.createElement("div");frontB.className="cid-layer cid-front-b";frontB.id="cidFrontB";
@@ -156,10 +170,11 @@ function cidBuildScene(){
   // Monta os 5 prédios da Fase 1 (phase:2 não aparecem na cena)
   for(const id of CID_PHASE1){
     const b=CID_B[id];
-    const host=b.depth==="back"?back:b.depth==="front"?frontB:mid;
+    const host=b.g?plat:b.depth==="back"?back:b.depth==="front"?frontB:mid;
     const btn=document.createElement("button");
     btn.type="button";btn.className="cid-b";btn.id="cidB_"+id;btn.dataset.cid=id;
-    btn.style.left=b.x+"%";btn.style.top=b.y+"%";
+    const px=b.g?b.g.x:b.x,py=b.g?b.g.y:b.y;
+    btn.style.left=px+"%";btn.style.top=py+"%";
     btn.setAttribute("aria-label",b.n);
 
     const art=document.createElement("div");art.className="cid-b-art";
@@ -204,8 +219,8 @@ function cidBuildScene(){
       if(!_cidHintHidden){_cidHintHidden=true;const h=$("cidHint");if(h)h.classList.add("gone")}
     }
     if(!_cidDrag.moved)return;
-    const vw=root.clientWidth||360;
-    const step=-dx/(vw*1.45);
+    // a camada do planalto anda exatamente o que o dedo anda
+    const step=-dx/(2*cidMaxPan()||1);
     let nxt=_cidCam+step;
     // freio suave nas bordas
     if(nxt<0)nxt=0;else if(nxt>1)nxt=1;
@@ -241,7 +256,8 @@ function cidBuildScene(){
   window.addEventListener("resize",()=>{if(_cidBuilt){cidSizeBuildings();cidApplyTransform()}});
 
   cidSizeBuildings();
-  cidCenterOn(CID_B.forja.x,true);
+  // abre no meio do planalto: os 5 prédios cabem quase todos na tela
+  _cidCam=0.5;cidApplyTransform();
 }
 
 function cidSizeBuildings(){
@@ -280,7 +296,8 @@ function cidTapBuilding(id){
   const btn=$("cidB_"+id);
   if(btn){btn.classList.remove("pulse");void btn.offsetWidth;btn.classList.add("pulse")}
   if(typeof sfx==="function")sfx("summon");
-  cidCenterOn(b.x,false);
+  if(b.g){_cidVel=0;_cidTarget=cidCamForGx(b.g.x);_cidKick()}
+  else cidCenterOn(b.x,false);
   if(typeof openCidPanel==="function")openCidPanel(id);
   else cidOpenTarget(id);
 }

@@ -13,35 +13,40 @@ const CID_B={
     desc:"A primeira bigorna da Cidadela. Gerencie seus heróis, decks e Arquitetos.",
     req:{kind:"heroesLv",lv:5,vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:50,y:58,depth:"mid",scale:1.08
+    x:50,y:58,depth:"mid",scale:1.08,
+    g:{x:75.4,y:36.5,w:0.46} // lote do planalto (chao_alto.webp, % da imagem; w = fração da largura do planalto)
   },
   mercado:{
     id:"mercado",n:"Mercado da Partilha",phase:1,opens:"L",ico:"nav_loja",
     desc:"Barracas das escolas com cartas diárias, baús e ofertas.",
     req:{kind:"plvl",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:24,y:62,depth:"mid",scale:0.86
+    x:24,y:62,depth:"mid",scale:0.86,
+    g:{x:24,y:27.5,w:0.38}
   },
   biblio:{
     id:"biblio",n:"Biblioteca do Grimório",phase:1,opens:"grim",ico:"ico_grimorio",
     desc:"As estantes guardam todas as linhagens e versões descobertas.",
     req:{kind:"foundVer",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:34,y:44,depth:"back",scale:0.62
+    x:34,y:44,depth:"back",scale:0.62,
+    g:{x:21.8,y:8.5,w:0.25}
   },
   coliseu:{
     id:"coliseu",n:"Coliseu das Forjas",phase:1,opens:"D",ico:"nav_desafios",
     desc:"Arena dos desafios, da Escalada e das provas da Cidadela.",
     req:{kind:"escLg",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:72,y:47,depth:"back",scale:0.90
+    x:72,y:47,depth:"back",scale:0.90,
+    g:{x:79,y:8,w:0.29}
   },
   muralha:{
     id:"muralha",n:"Muralha da Cidadela",phase:1,opens:"muralha",ico:"ico_escudo",
     desc:"A segunda muralha. Cada estágio muda a aparência da muralha na batalha.",
     req:{kind:"stars",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:50,y:73,depth:"front",scale:1.18
+    x:50,y:74,depth:"front",scale:1.0,
+    g:{x:42,y:47,w:0.52}
   },
   // Fase 2 (phase:2 — não aparecem na cena da Fase 1, nem como ruína)
   tronos:{
@@ -56,7 +61,8 @@ const CID_B={
     desc:"Três andares do desafio semanal.",
     req:{kind:"semanal",vals:[null,null,null]},
     cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
-    x:83,y:48,depth:"back",scale:0.62
+    x:83,y:48,depth:"back",scale:0.62,
+    g:{x:78.7,y:17,w:0.26} // lote reservado para a Fase 2
   },
   treino:{
     id:"treino",n:"Campo de Treino",phase:2,opens:"D:treino",ico:"ico_espada",
