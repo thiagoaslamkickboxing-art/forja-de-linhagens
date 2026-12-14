@@ -1,7 +1,7 @@
 /* ================= progresso ================= */
 const LS="forja-progresso-v2";
 function defaultGyro(){try{return !(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return true}}
-let P={v:SAVE_VER,legacySchools:[],xp:0,stars:{},rChests:{},chal:{medals:{},dailyDay:0,weeklyWk:0,weeklyStep:0,weeklyHp:100,weeklyDone:0,puzzles:{},bossWk:0,bossWkGot:{},bossBest:{},oneHpDay:0,speedTop:[]},found:{},foundR:{},bestRar:{},best:0,coins:0,gems:0,bosses:{},heroes:{},deck:[],decks:[{name:"Deck 1",cards:[]},{name:"Deck 2",cards:[]},{name:"Deck 3",cards:[]}],activeDeck:0,chests:{m:0,p:0,o:0,l:0},altar:[],altarLast:0,altarWait:null,bag:null,legCtr:0,plvRew:1,devSeed:0,nick:"",devUsed:0,arch:{own:{F:{lv:1,xp:0}},sel:"F"},esc:null,pass:null,cos:{back:"padrao",lvlFrame:"padrao",own:[]},tut:0,gd:{},pity:0,pityL:0,q:null,wq:null,cal:{step:0,last:0,cycles:0},st:{},ach:{},shop:null,codes:[],cfg:{godVid:"first",introVid:"first",sfxVol:1,fxq:"alto",gyro:defaultGyro()}};
+let P={v:SAVE_VER,legacySchools:[],xp:0,stars:{},rChests:{},chal:{medals:{},dailyDay:0,weeklyWk:0,weeklyStep:0,weeklyHp:100,weeklyDone:0,puzzles:{},bossWk:0,bossWkGot:{},bossBest:{},oneHpDay:0,speedTop:[]},found:{},foundR:{},bestRar:{},best:0,coins:0,gems:0,bosses:{},heroes:{},deck:[],decks:[{name:"Deck 1",cards:[]},{name:"Deck 2",cards:[]},{name:"Deck 3",cards:[]}],activeDeck:0,chests:{m:0,p:0,o:0,l:0},altar:[],altarLast:0,altarWait:null,bag:null,legCtr:0,plvRew:1,devSeed:0,nick:"",devUsed:0,arch:{own:{F:{lv:1,xp:0}},sel:"F"},esc:null,pass:null,cos:{back:"padrao",lvlFrame:"padrao",own:[]},cid:makeBlankCid(),tut:0,gd:{},pity:0,pityL:0,q:null,wq:null,cal:{step:0,last:0,cycles:0},st:{},ach:{},shop:null,codes:[],cfg:{godVid:"first",introVid:"first",sfxVol:1,fxq:"alto",gyro:defaultGyro()}};
 let docRef=null,saving=false,dirty=false;
 function mergeP(s){
   if(!s||typeof s!=="object")return;
@@ -146,4 +146,30 @@ function mergeP(s){
   if(!P.gd||typeof P.gd!=="object"||Array.isArray(P.gd))P.gd={};
   if(s.gd&&typeof s.gd==="object")for(const k in s.gd)if(s.gd[k]&&/^[a-z0-9_]{1,12}$/.test(k))P.gd[k]=1;
   if(srcVer<12&&hasRealProgress(s))guidesMigrate(P);
+  // Cidadela (v13): cada prédio começa no estágio 1; mescla mantém o maior estágio, obra ativa válida e contadores
+  if(!P.cid||typeof P.cid!=="object")P.cid=makeBlankCid();
+  if(!P.cid.b||typeof P.cid.b!=="object")P.cid.b={};
+  if(!P.cid.n||typeof P.cid.n!=="object")P.cid.n={diario:0,semanal:0};
+  for(const id of CID_ORDER)P.cid.b[id]=Math.max(1,Math.min(4,Math.floor(Number(P.cid.b[id])||1)));
+  if(s.cid&&typeof s.cid==="object"){
+    if(s.cid.b&&typeof s.cid.b==="object"){
+      for(const id of CID_ORDER){
+        const sv=Math.max(1,Math.min(4,Math.floor(Number(s.cid.b[id])||1)));
+        P.cid.b[id]=Math.max(P.cid.b[id]||1,sv);
+      }
+    }
+    if(s.cid.n&&typeof s.cid.n==="object"){
+      P.cid.n.diario=Math.max(P.cid.n.diario||0,Math.floor(Number(s.cid.n.diario)||0));
+      P.cid.n.semanal=Math.max(P.cid.n.semanal||0,Math.floor(Number(s.cid.n.semanal)||0));
+    }
+    const ob=s.cid.obra;
+    if(ob&&typeof ob==="object"&&CID_B[ob.id]){
+      const to=Math.floor(Number(ob.to)||0),end=Number(ob.end)||0;
+      if(to>=2&&to<=4&&end>0&&(P.cid.b[ob.id]||1)<to){
+        if(!P.cid.obra||end<P.cid.obra.end){
+          P.cid.obra={id:ob.id,to,end,minutes:Math.max(1,Math.floor(Number(ob.minutes)||1)),chest:(ob.chest&&CHESTS[ob.chest])?ob.chest:null};
+        }
+      }
+    }
+  }
 }

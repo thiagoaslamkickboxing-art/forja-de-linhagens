@@ -6,7 +6,7 @@ function finishChallenge(won){
   if(m==="daily"){
     if(won){
       medal=castle>=90?3:castle>=60?2:1;awardMedal(m,medal);
-      if(chSt.dailyDay!==today()){chSt.dailyDay=today();coins=300;gems=10}
+      if(chSt.dailyDay!==today()){chSt.dailyDay=today();coins=300;gems=10;if(typeof cidTrackDaily==="function")cidTrackDaily()}
       else sub="Recompensa diária já resgatada hoje. ";
     }
   }else if(m==="weekly"){
@@ -20,7 +20,7 @@ function finishChallenge(won){
       }else{
         medal=castle>=65?3:2;awardMedal(m,medal);
         chSt.weeklyStep=0;chSt.weeklyHp=100;
-        if(chSt.weeklyDone!==weekId()){chSt.weeklyDone=weekId();chests.push("o");gems=40}
+        if(chSt.weeklyDone!==weekId()){chSt.weeklyDone=weekId();chests.push("o");gems=40;if(typeof cidTrackWeekly==="function")cidTrackWeekly()}
         else sub="Recompensa semanal já resgatada esta semana. ";
       }
     }else{
@@ -67,7 +67,7 @@ function finishChallenge(won){
     if(won){
       const bonus=Math.round(ESC_WALL_BONUS*Math.max(0,Math.min(1,G.lives/G.maxLives)));
       e.pts+=ESC_WIN+bonus;e.w++;coins=ESC_COINS;
-      altarSpeedup(WIN_SPEEDUP_MIN);chests.push(bagNext());
+      altarSpeedup(WIN_SPEEDUP_MIN);if(typeof cidSpeedup==="function")cidSpeedup(CID_SPEEDUP_MIN);chests.push(bagNext());
     }else{
       let np=e.pts-ESC_LOSS;
       if(lg0<=ESC_FLOOR_MAX)np=Math.max(np,ESC_LEAGUES[lg0-1].e);
@@ -157,7 +157,7 @@ function finish(won){
   const replayCut=(!endless&&prev>=3)?REPLAY_COIN_MULT:1; // fase já com 3 estrelas rende menos moedas (src/data/economy.js)
   let coins=Math.round((10*cleared+(won?30*stars:0))*cMult*hMult*replayCut),gemsGain=G.gems||0;const ch=[];
   if(won&&!endless){
-    altarSpeedup(WIN_SPEEDUP_MIN);
+    altarSpeedup(WIN_SPEEDUP_MIN);if(typeof cidSpeedup==="function")cidSpeedup(CID_SPEEDUP_MIN);
     // 1º abate de chefe: Ouro (Reinos 1-5) ou Lendário (Reino 6), no lugar do baú da bolsa
     if(first&&ph.type==="boss")ch.push(ph.r>=5?"l":"o");
     else ch.push(bagNext());
