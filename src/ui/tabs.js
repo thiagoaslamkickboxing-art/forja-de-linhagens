@@ -27,5 +27,5 @@ document.querySelectorAll("[data-cid-back]").forEach(b=>b.onclick=()=>{if(typeof
 // Botão JOGAR: na aba do mapa, abre a próxima fase ainda não vencida
 function nextOpenStage(){for(let r=0;r<REALMS.length;r++)for(let s=1;s<=10;s++)if(isStageOpen(r,s,false)&&stageStars(r,s,false)===0)return{r,s};return null}
 function playNext(){const nx=nextOpenStage();if(!nx){hToast("Campanha concluída! Escolha uma fase no mapa.");return}openPre(nx.r,nx.s,false)}
-setInterval(()=>{try{if(document.body.classList.contains("home")&&!document.hidden)renderAltar()}catch(e){if(!window._altarWarn){window._altarWarn=1;console.warn("altar",e)}}},1000);
+setInterval(()=>{try{if(document.body.classList.contains("home")&&!document.hidden){renderAltar();if(typeof cidTimerTick==="function")cidTimerTick()}}catch(e){if(!window._altarWarn){window._altarWarn=1;console.warn("altar",e)}}},1000);
 {const cb=$("hCodes"),tut=$("cfgReplayTut");if(cb&&tut){tut.after(cb);cb.style.display="inline-flex"}}
