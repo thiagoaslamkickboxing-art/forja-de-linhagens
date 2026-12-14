@@ -50,7 +50,8 @@ Leia `GDD.md` antes de qualquer tarefa: ele descreve os sistemas, os números e 
 11. **Git:** commits pequenos e descritivos em português; não fazer push sem o dono pedir. O git do Windows pode não estar no PATH; use o do GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`).
 
 ## Convenções
-- Ids de heróis e arquivos: ver GDD seções 3 e 10 (`img/<id>.png`, `img/<id>_<C|R|E|L>.png`, `videos/v_<id>.mp4`, `music/*.m4a`; no repositório, dentro de `public/`).
+- Ids de heróis e arquivos: ver GDD seções 3 e 10 (`img/<id>.png`, `img/<id>_<C|R|E|L>.png`, `videos/v_<id>.mp4`, `music/*.m4a`; no repositório, dentro de `public/`). Spirits de herói têm também `.webp` ao lado do PNG: trocou um PNG fora do Estúdio, rode `npm run webp`.
+- Estúdio de spirits: `npm run studio` (porta 4173; no celular, `http://<IP do PC>:4173` na mesma rede Wi-Fi).
 - Tabelas editáveis importantes e onde ficam:
   - `src/data/heroes.js`: `FUSION_SAME`, `FUSION_SUM`, `FUSION_PITY_MAX`, `RAR`.
   - `src/data/economy.js`: `CHESTS`, `PITY_FIRST/PITY_MAX`, `PREP_TIME`, `PREP_GOLD_PER_SEC`.

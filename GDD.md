@@ -342,6 +342,7 @@
   - `img/e_<tema>_<código>.png` e `img/e_<tema>_s_split.png` (exércitos dos Reinos 2–6: `tema` em `swamp|sand|snow|lava|abyss`, `código` em `g|r|b|a|f|h|l|s`, 320 px de altura; `swamp` no pacote Essencial e demais no Completo)
   - `img/<id>_<C|R|E|L>.png` (heróis de fusão; o Supremo usa o L)
   - `img/m_*.png` (lacaios)
+  - **Spirits em WebP (13/12/2026):** cada spirit de herói tem `<nome>.webp` (q90, ~80% menor) ao lado do PNG. O PNG é o original de edição; o jogo carrega o WebP e cai no PNG se faltar. `public/img/spirits-webp.json` guarda o hash do PNG de origem; o build só publica o WebP em dia (senão refaz). O Estúdio gera o WebP ao salvar; `npm run webp` converte o que faltar (`build/spirits-webp.mjs`). Inimigos, chefes e lacaios continuam só em PNG.
 - **Efeitos visuais (`FXART`, `img/fx/`):** brilhos gerados sobre **fundo preto** e desenhados em modo aditivo; objetos sólidos (armadilhas, flecha) sobre magenta.
 - **Fundos:** `img/fundos/` (batalha por reino 1080×1920, mapas de fases 1080×3840, menus).
 - **Animação quadro a quadro:**
