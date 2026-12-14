@@ -17,6 +17,7 @@ const CLEAN_ART={
   carpideira:1,
   cleriga:1,
   cogumelos:1,
+  corvos:1,
   crio:1,
   domadora:1,
   dragoaArq:1,
@@ -209,7 +210,7 @@ const HERO_FX={
   magoSolar:{bg:"v_halo_runico",gnd:"v_selo_sagrado",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gnd:"",gndA:0.7,frS:1.6,frA:0.55},E:{spS:1.06,bgS:1.3,gndS:1.15,gndY:0.2,frS:1.45},L:{spS:1.08,bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.35,frA:0.8}}},
   mamute:{bg:"v_nevasca_espiral",gnd:"v_geada_chao",front:"v_flocos_gelo",spS:1.24,bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
   marteloTrov:{bg:"v_raio_arcos",gnd:"selo_trovao",front:"v_raios_corpo",bgS:1.1,bgA:0.6,frS:0.85,frA:0.45},
-  mercador:{bg:"v_fumaca_sombria",gnd:"v_circulo_necro",front:"v_cortes_sombra",bgA:0.75,gndA:0.85,frA:0.65},
+  mercador:{bg:"",gnd:"",front:"v_estrelas_luz",bgA:0.75,gndA:0.85,frS:0.55,frA:0.95,frX:-0.28,frY:-0.2},
   miragem:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
   monge:{bg:"v_raio_arcos",gnd:"v_surto_eletrico",front:"v_raios_corpo",spS:1.1,bgA:0.75,gndA:0.85,frA:0.65},
   mongeT:{bg:"v_nuvem_tempestade",gnd:"v_selo_trovao",front:"v_raios_corpo",bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}},
@@ -296,7 +297,7 @@ const HERO_FX={
   xamaMagma:{bg:"v_anel_fogo",gnd:"v_lava_borbulhando",front:"v_brasas_subindo",spS:1.24,bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",front:"nenhum",bgS:1.65,gndS:1.45,gndA:0.9,gndY:0.1,frA:0.55},E:{front:"nenhum",bgS:1.2,bgX:-0.14,bgY:-0.18,gndS:1.1,gndA:0.7,gndY:0.08,frA:0.45},L:{bgS:1.15,bgA:0.85,bgX:-0.1,bgY:-0.12,gndS:1.1,gndA:0.65,gndX:-0.02,gndY:0.08,frS:1.15,frA:0.3,frX:-0.08}}},
   xamaP:{bg:"v_tempestade_areia",gnd:"v_pedras_flutuando",front:"v_areia_brilho",spS:1.08,bgA:0.75,gndA:0.85,frA:0.65},
   yeti:{bg:"v_nevasca_espiral",gnd:"v_nevoa_gelida",front:"v_flocos_gelo",bgA:0.75,gndA:0.85,frA:0.65},
-  zarabatana:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",spS:0.86,bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",frS:0.85,frA:0.45},R:{bg:"",gndA:0.7,frA:0.55},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.95,frS:1.15,frA:0.8}}}
+  zarabatana:{bg:"v_vapor_caldeira",gnd:"v_anel_vento",front:"v_fitas_vento",spS:0.86,bgA:0.75,gndA:0.85,frA:0.65,byRar:{C:{bg:"",gnd:"",front:"nenhum",frS:0.85,frA:0.45},R:{bg:"",front:"nenhum",gndA:0.7,frA:0.55},E:{frA:0.25},L:{bgS:1.15,bgA:0.9,gndS:1.1,gndA:0.5,frS:1.15,frA:0.15}}}
 };
 // Tiras extraídas de vídeos do Flow via tools/import-fx-videos.mjs (preenchido automaticamente)
 const VIDEO_FX={
