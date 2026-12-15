@@ -9,7 +9,7 @@ const GUIDE_BLOCK='.sheet.on,#rMapOv.on,#schUnlock.on,#essLoadOv.on';
 const GUIDE_POP='#prOv,#grimPack,#cardView.on,#godReveal.on,#godVidOv.on,#introVidOv.on';
 let guideCur=null,guideArmed=false,guideCalm=0,guideTipAt=0,guideTipT=0;
 function guideSeen(){if(!P.gd||typeof P.gd!=="object"||Array.isArray(P.gd))P.gd={};return P.gd}
-function guideMark(id){guideSeen()[id]=1;try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
+function guideMark(id){const gs=guideSeen();gs[id]=1;const gg=typeof GUIDES!=="undefined"&&GUIDES.find(x=>x.id===id);if(gg&&gg.marks)for(const k of gg.marks)gs[k]=1;try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
 function guideOff(){try{return localStorage.getItem("forja-guias-off")==="1"}catch(e){return false}}
 function guideArm(){guideArmed=true;guideCalm=0}
 function guideWarn(id,e){warnOnce("guide:"+id,"[guias] "+id+": "+e)}

@@ -34,12 +34,14 @@ function cidDevOn(){
 }
 function cidLockReason(id){
   const b=CID_B[id];if(!b)return"Indisponível";
+  // (15/12/2026) Antes chamava challengesUnlocked(), que não existe: os prédios de Desafio nunca ficavam bloqueados.
   if(id==="coliseu"){
-    // Na Fase 1 o Coliseu hospeda todos os 8 Desafios (liberados ao concluir Reino 1 Fase 10)
-    if(typeof challengesUnlocked==="function"&&!challengesUnlocked())return"Conclua o Reino 1 (Fase 10)";
+    // Na Fase 2 o Coliseu é só a Escalada, que libera ao vencer o chefe do Reino 2 (escUnlocked, src/data/escalada.js)
+    if(typeof escUnlocked==="function"&&!escUnlocked())return"Vença o chefe do Reino 2";
   }
   if(id==="torre"||id==="treino"||id==="jaula"||id==="arauto"){
-    if(typeof challengesUnlocked==="function"&&!challengesUnlocked())return"Conclua o Reino 1 (Fase 10)";
+    // Desafios liberam ao concluir o Reino 1 (renderChallenges usa realmDone(0))
+    if(typeof realmDone==="function"&&!realmDone(0))return"Conclua o Reino 1 (Fase 10)";
   }
   return"";
 }
@@ -56,7 +58,8 @@ function cidReqProgress(b,val){
     cur=typeof foundVerCount==="function"?foundVerCount():Object.keys(P.found||{}).length;
     lbl="versões descobertas";
   }else if(req.kind==="archs"){
-    cur=P.arch&&P.arch.own?Object.keys(P.arch.own).length:1;
+    // archOwned (src/data/architects.js): o Arquiteto é do jogador quando a escola dele está liberada
+    cur=typeof archOwned==="function"&&typeof ARCH!=="undefined"?Object.keys(ARCH).filter(archOwned).length:(P.arch&&P.arch.own?Object.keys(P.arch.own).length:1);
     lbl="Arquitetos liberados";
   }else if(req.kind==="plvl"){
     cur=typeof plvl==="function"?plvl():1;

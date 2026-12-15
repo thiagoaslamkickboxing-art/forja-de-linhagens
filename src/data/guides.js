@@ -37,10 +37,10 @@ const GUIDES=[
       text:"Comece pela primeira fase. Ela brilha no mapa."},
     {title:"Preparação",target:"#prePlay",pose:"aponta",tap:1,done:()=>!document.body.classList.contains("home"), // voice: "g1_prep" (falta gravar)
       text:"Escolha o deck, depois jogue. O Arquiteto do deck vai junto."}]},
-  {id:"cid",when:()=>true,steps:[
+  {id:"cid",when:()=>true,marks:["cid2"],steps:[ // marks: quem vê este já conhece a Cidadela inteira; não precisa do "cid2"
     {title:"A Cidadela",target:"#cidB_forja",pose:"sorri",
       go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidFocusBuilding==="function")cidFocusBuilding("forja",true)},
-      text:"Bem-vindo à Cidadela da Partilha! Arraste para os lados para ver a Forja, o Mercado, a Biblioteca, o Coliseu e a Muralha."},
+      text:"Bem-vindo à Cidadela da Partilha! Cada prédio abre uma parte do jogo. Arraste para os lados: à direita ficam os Desafios; à esquerda, os santuários dos Deuses."},
     {title:"Ilhas no horizonte",target:"#cidIsle_0",pose:"aponta",
       go:()=>{if(typeof cidCenterOn==="function")cidCenterOn(20,true)},
       text:"Os reinos flutuam no horizonte. Toque numa ilha para ver as fases ou use JOGAR para ir direto à próxima."}]},

@@ -60,7 +60,7 @@ const CID_CFG=(()=>{
   if(process.env.CIDCFG)return JSON.parse(fs.readFileSync(process.env.CIDCFG,"utf8"));
   const src=fs.readFileSync(path.join(__dirname,"..","src","data","citadel.js"),"utf8");
   const B=vm.runInNewContext(src+"\n;CID_B",{},{filename:"src/data/citadel.js"});
-  const o={};for(const id in B)if(B[id].phase===1)o[id]={kind:B[id].req.kind,lv:B[id].req.lv,vals:B[id].req.vals,cost:B[id].cost,minutes:B[id].minutes,chest:B[id].chest};
+  const o={};for(const id in B)o[id]={kind:B[id].req.kind,lv:B[id].req.lv,vals:B[id].req.vals,cost:B[id].cost,minutes:B[id].minutes,chest:B[id].chest};
   return o;
 })();
 const E=process.env,bagS=(E.BAG||"30,9,1").split(",").map(Number);
@@ -160,8 +160,13 @@ function run(prof,mode){
   const pxDef={2:10,3:30,4:50};
   function cidReqOk(id,to){
     const c=CID_CFG[id],v=c.vals[to-2];
-    if(id==="coliseu"&&S.cleared<10)return false; // challengesUnlocked: Reino 1, Fase 10
+    if(id==="coliseu"&&S.cleared<20)return false; // escUnlocked: chefe do Reino 2 (cidLockReason)
+    if(["torre","treino","jaula","arauto"].includes(id)&&S.cleared<10)return false; // realmDone(0)
     if(v==null)return true;
+    if(c.kind==="archs"){const u=unlockedSchools(S.cleared);return u.length+(u.includes("F")?0:1)>=v} // archOwned: F sempre + escolas liberadas
+    if(c.kind==="maxHeroLv")return Object.keys(S.owned).reduce((m,h)=>Math.max(m,S.lv[h]),1)>=v;
+    if(c.kind==="diario")return (S.cidDays||0)>=v;   // HIP: diário feito todo dia depois do Reino 1 (como no resto do sim)
+    if(c.kind==="semanal")return Math.floor((S.cidDays||0)/7)>=v; // HIP: semanal feito toda semana
     if(c.kind==="heroesLv")return Object.keys(S.owned).filter(h=>S.lv[h]>=(c.lv||5)).length>=v;
     if(c.kind==="plvl")return plvlOf(S.xp)>=v;
     if(c.kind==="stars")return Object.values(S.stars).reduce((a,b)=>a+b,0)>=v;
@@ -244,6 +249,7 @@ function run(prof,mode){
       passStep(mXp,qXp);
     }
     // ----- gasto de moedas (HIP): loja diária de cartas e evolução gulosa -----
+    if(S.cleared>=10)S.cidDays=(S.cidDays||0)+1;
     if(E.CIDPRI!=="last")cidStart();
     const res=Math.min(S.coins,S.cidRes||0);S.coins-=res; // reserva da obra (CIDPRI=save) fica fora da loja e da evolução
     if(E.SHOP!=="0"){ // 2 ofertas de Comum (18 cartas, 150) e 2 de Raro (5 cartas, 350) de heróis que o jogador tem
@@ -266,7 +272,7 @@ function run(prof,mode){
     if(E.CIDPRI==="last")cidStart();
     if(S.day===30){S.coinsD30=S.coins;S.lvD30=avgLv(S)}
     if(S.day===60)S.lvD60=avgLv(S);
-    if([7,14,30,60,90,120].includes(S.day))(S.snapC=S.snapC||{})[S.day]={pl:plvlOf(S.xp),st:Object.values(S.stars).reduce((a,b)=>a+b,0),h5:Object.keys(S.owned).filter(h=>S.lv[h]>=5).length,cl:S.cleared};
+    if([7,14,30,60,90,120].includes(S.day))(S.snapC=S.snapC||{})[S.day]={pl:plvlOf(S.xp),st:Object.values(S.stars).reduce((a,b)=>a+b,0),h5:Object.keys(S.owned).filter(h=>S.lv[h]>=5).length,cl:S.cleared,mx:Object.keys(S.owned).reduce((m,h)=>Math.max(m,S.lv[h]),1)};
     if(S.day===180||S.day===365){const l=ALL_L.filter(id=>S.owned[id]),c=Object.keys(RAR_OF).filter(id=>RAR_OF[id]==="C"&&S.owned[id]);S["snap"+S.day]={L:l.length?l.reduce((a,id)=>a+S.lv[id],0)/l.length:0,C:c.length?c.reduce((a,id)=>a+S.lv[id],0)/c.length:0,coins:S.coins}}
     {const ids=Object.keys(RAR_OF),own=ids.filter(id=>S.owned[id]).length,mx=ids.filter(id=>S.owned[id]&&S.lv[id]>=10).length; // marcos da coleção
      if(S.allOwn===null&&own===ids.length)S.allOwn=S.day;if(S.halfMax===null&&mx>=ids.length/2)S.halfMax=S.day;if(S.allMax===null&&mx===ids.length)S.allMax=S.day}
@@ -288,7 +294,7 @@ for(const pn in PROFILES)for(const mode of(E.ONLY?["novo"]:["atual","novo"])){
     console.log(["   moedas: ganhas",avg(s=>s.coins+s.spentUp+s.spentShop),"gastas evolução",avg(s=>s.spentUp),"gastas loja",avg(s=>s.spentShop),"saldo d30",avg(s=>s.coinsD30),"saldo d60",avg(s=>s.coins),
       "| nível médio d30",a1(s=>s.lvD30).toFixed(2),"d60",a1(s=>avgLv(s)).toFixed(2),"| evoluções",avg(s=>s.ups),"| dias p/ ter todos",pctD(R.map(s=>s.allOwn)),"| metade no nv10",pctD(R.map(s=>s.halfMax)),"| todos no nv10",pctD(R.map(s=>s.allMax)),"| d180 C/L/moedas",a1(s=>s.snap180?s.snap180.C:0).toFixed(1)+"/"+a1(s=>s.snap180?s.snap180.L:0).toFixed(1)+"/"+avg(s=>s.snap180?s.snap180.coins:0),"| d365 C/L/moedas",a1(s=>s.snap365?s.snap365.C:0).toFixed(1)+"/"+a1(s=>s.snap365?s.snap365.L:0).toFixed(1)+"/"+avg(s=>s.snap365?s.snap365.coins:0),"| nv médio d60",a1(s=>s.lvD60||0).toFixed(2),"| forjadas",avg(s=>s.forged||0),"| Lend. nv médio",a1(s=>{const l=ALL_L.filter(id=>s.owned[id]);return l.length?l.reduce((a,id)=>a+s.lv[id],0)/l.length:0}).toFixed(2)].join(" "));}
   if(E.CIDSNAP==="1"){const md=a=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
-    console.log("   marcos (mediana) dia: nível jogador / estrelas / heróis nv5+ / fases",[7,14,30,60,90,120].filter(d=>d<=DAYS).map(d=>d+":"+md(R.map(s=>s.snapC[d].pl))+"/"+md(R.map(s=>s.snapC[d].st))+"/"+md(R.map(s=>s.snapC[d].h5))+"/"+md(R.map(s=>s.snapC[d].cl))).join("  "));}
+    console.log("   marcos (mediana) dia: nível jogador / estrelas / heróis nv5+ / fases / maior herói",[7,14,30,60,90,120].filter(d=>d<=DAYS).map(d=>d+":"+md(R.map(s=>s.snapC[d].pl))+"/"+md(R.map(s=>s.snapC[d].st))+"/"+md(R.map(s=>s.snapC[d].h5))+"/"+md(R.map(s=>s.snapC[d].cl))+"/"+md(R.map(s=>s.snapC[d].mx))).join("  "));}
   if(E.CID==="1"){const md=a=>{const s=a.filter(x=>x!=null).sort((x,y)=>x-y);return s.length<a.length/2?">"+DAYS:s[Math.floor(s.length/2)]};
     console.log("   Cidadela: moedas gastas",avg(s=>s.cid.spent),"| baús m/p/o/l",["m","p","o","l"].map(k=>(R.reduce((a,s)=>a+s.cid.chest[k],0)/R.length).toFixed(1)).join("/"),
       "| dia (mediana) do estágio 2/3/4:",Object.keys(CID_CFG).map(id=>id+" "+[2,3,4].map(t=>md(R.map(s=>s.cid.at[id+t]==null?null:s.cid.at[id+t]))).join("/")).join("  "));}

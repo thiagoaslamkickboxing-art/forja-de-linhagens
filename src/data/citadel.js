@@ -4,7 +4,9 @@
 // (CID=1 CIDPRI=save: o jogador guarda moedas para a obra). Resultado: nível médio dos heróis cai no máximo 0,06
 // (casual/médio/intenso, dias 30/60/120) contra o jogo sem Cidadela. O sim não modela foundVer nem escLg:
 // os requisitos da Biblioteca [10,40,100] e do Coliseu [2,4,7] são HIPÓTESE, a revisar com dados reais.
-// Fase 2: null até ser calibrada junto com o código dela.
+// Fase 2 calibrada em 15/12/2026 no mesmo sim, com os 11 prédios: custos menores [100,300,800] para o total não pesar
+// mais que 0,08 nível médio. HIPÓTESE (o sim não modela): Treino [3,10,20] e Jaula [1,3,5]. Glória [5,7,9] usa o maior
+// herói, que no sim sobe devagar (o sim evolui sempre o herói mais fraco); no jogo deve chegar antes.
 const WALL_STAGE={1:"pedra",2:"reforcada",3:"atual",4:"runas"};
 const CID_SPEEDUP_MIN=typeof WIN_SPEEDUP_MIN!=="undefined"?WIN_SPEEDUP_MIN:15;
 const CID_GEM_PER_MIN=typeof GEM_PER_MIN!=="undefined"?GEM_PER_MIN:0.5;
@@ -38,7 +40,7 @@ const CID_B={
   },
   coliseu:{
     id:"coliseu",n:"Coliseu das Forjas",phase:1,opens:"D",ico:"nav_desafios",
-    desc:"Arena dos desafios, da Escalada e das provas da Cidadela.",
+    desc:"Arena da Escalada: suba de liga e ganhe Brasões.",
     req:{kind:"escLg",vals:[2,4,7]},
     cost:[200,600,1500],minutes:[60,240,720],chest:["p","o","o"],
     x:72,y:47,depth:"back",scale:0.90,
@@ -56,44 +58,44 @@ const CID_B={
   tronos:{
     id:"tronos",n:"Salão dos Nove Tronos",phase:2,opens:"arch",ico:"ico_coroa",
     desc:"Oito tronos dos Arquitetos e o nono trono rachado.",
-    req:{kind:"archs",vals:[null,null,null]},
-    cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
+    req:{kind:"archs",vals:[4,6,8]},
+    cost:[100,300,800],minutes:[60,240,720],chest:["p","o","o"],
     x:61,y:49,depth:"back",scale:0.78
   },
   torre:{
     id:"torre",n:"Torre das Provas",phase:2,opens:"D:weekly",ico:"nav_desafios",
     desc:"Três andares do desafio semanal.",
-    req:{kind:"semanal",vals:[null,null,null]},
-    cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
+    req:{kind:"semanal",vals:[1,4,10]},
+    cost:[100,300,800],minutes:[60,240,720],chest:["p","o","o"],
     x:83,y:48,depth:"back",scale:0.62,
     g:{x:78.7,y:17,w:0.26} // lote reservado para a Fase 2
   },
   treino:{
     id:"treino",n:"Campo de Treino",phase:2,opens:"D:treino",ico:"ico_espada",
     desc:"Quebra-cabeças, Deck Emprestado, Sem Margem e Contra o Tempo.",
-    req:{kind:"treino",vals:[null,null,null]},
-    cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
+    req:{kind:"treino",vals:[3,10,20]},
+    cost:[100,300,800],minutes:[60,240,720],chest:["p","o","o"],
     x:82,y:66,depth:"mid",scale:0.76
   },
   jaula:{
     id:"jaula",n:"Jaula dos Chefes",phase:2,opens:"D:boss",ico:"ico_caveira",
     desc:"Caça ao Chefe semanal.",
-    req:{kind:"bosses",vals:[null,null,null]},
-    cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
+    req:{kind:"bosses",vals:[1,3,5]},
+    cost:[100,300,800],minutes:[60,240,720],chest:["p","o","o"],
     x:13,y:63,depth:"mid",scale:0.76
   },
   arauto:{
     id:"arauto",n:"Quadro do Arauto",phase:2,opens:"D:daily",ico:"ico_pergaminho",
     desc:"Mural com o desafio diário.",
-    req:{kind:"diario",vals:[null,null,null]},
-    cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
+    req:{kind:"diario",vals:[5,20,50]},
+    cost:[100,300,800],minutes:[60,240,720],chest:["p","o","o"],
     x:38,y:67,depth:"mid",scale:0.64
   },
   gloria:{
     id:"gloria",n:"Salão da Glória",phase:2,opens:"profile",ico:"ico_trofeu",
     desc:"Perfil do jogador e ranking da Cidadela.",
-    req:{kind:"maxHeroLv",vals:[null,null,null]},
-    cost:[null,null,null],minutes:[null,null,null],chest:[null,null,null],
+    req:{kind:"maxHeroLv",vals:[5,7,9]},
+    cost:[100,300,800],minutes:[60,240,720],chest:["p","o","o"],
     x:64,y:66,depth:"mid",scale:0.78
   }
 };
