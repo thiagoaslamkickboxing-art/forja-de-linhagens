@@ -138,6 +138,8 @@ As Etapas 2–8 rodam com fallbacks; a arte (10) pode chegar aos poucos, em para
 - **Espaço na cena:** o panorama da Fase 1 já reserva os lugares dos prédios da Fase 2 (com chão, árvores e decoração), para a Fase 2 não ter que remontar a cena.
 - **Critério para a Fase 2:** o Thiago e pelo menos uma pessoa que nunca viu o jogo acham os 5 prédios sem ajuda, e a cena roda liso no celular dele. Só então gerar as 56 artes restantes.
 
+**Layout da Fase 2 (feito em 15/12/2026, `src/data/citadel.js`):** a cena passa a ter 3 planaltos lado a lado: o original no meio e uma cópia espelhada de cada lado, que emenda sem costura. O arrasto cobre 3,6 telas. **Direita:** bairro dos Desafios (Jaula, Campo de Treino, Quadro do Arauto) e o Salão da Glória, ao lado do Coliseu e da Torre. **Esquerda:** o Salão dos Nove Tronos com os 8 santuários em volta. Os lotes ficam em `CID_P2_LOTS` e `CID_SAN_LOTS`; a cena já monta tudo isso quando `CID_P2_ON` é verdadeiro. Hoje ele é falso. Para ver o layout antes, use `localStorage.setItem("cid-p2","1")`. Com ele falso, a cena da Fase 1 não muda. O executor da Fase 2 liga a chave, escreve `cidSanStage(s)` (estágio pela Afinidade) e `openCidShrine(s)` (tela do santuário), que a cena já chama.
+
 **Fase 2: os outros 6 prédios** (Tronos, Torre, Treino, Jaula, Arauto, Glória) **e os 8 santuários.** Os Desafios saem do Coliseu e vão para o prédio de cada um; o perfil e o ranking vão para o Salão da Glória; os Arquitetos ganham o Salão dos Nove Tronos (e continuam também na Forja).
 
 ## 6. Riscos e premissas frágeis

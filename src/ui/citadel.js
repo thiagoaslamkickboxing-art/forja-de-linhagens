@@ -20,16 +20,33 @@ const CID_SPEEDS=[
   {sel:".cid-fg",      sp:1.35, g:32}
 ];
 
-// O planalto (camada do meio) tem CID_PLAT_W telas de largura; o arrasto vai de uma ponta à outra dele.
-const CID_PLAT_W=1.2;
+// Cada planalto tem CID_PLATE_W telas de largura; com a Fase 2 são CID_PLATES planaltos lado a lado (src/data/citadel.js).
+// O arrasto vai de uma ponta à outra da faixa inteira.
+const CID_PLATE_W=1.2;
+const CID_PLAT_W=CID_PLATE_W*(typeof CID_PLATES!=="undefined"?CID_PLATES:1);
 function cidMaxPan(){
   const root=$("citadel");
   const vw=(root&&root.clientWidth)||window.innerWidth||360;
   return vw*(CID_PLAT_W-1)/2;
 }
-// Câmera (0..1) que põe o ponto x% do planalto no meio da tela
-function cidCamForGx(gx){
-  return Math.max(0,Math.min(1,0.5+(gx/100-0.5)*CID_PLAT_W/(CID_PLAT_W-1)));
+// Câmera (0..1) que põe o ponto x% do planalto p (-1, 0, 1) no meio da tela
+function cidCamForGx(gx,p){
+  const n=CID_PLAT_W/CID_PLATE_W,i=(n>1?(p||0)+1:0);
+  const f=(i+gx/100)/n;
+  return Math.max(0,Math.min(1,0.5+(f-0.5)*CID_PLAT_W/(CID_PLAT_W-1)));
+}
+// Camadas largas o bastante para o arrasto mais longo da Fase 2 (na Fase 1 valem as larguras do CSS)
+function cidFitLayers(root){
+  if(CID_PLAT_W<=CID_PLATE_W)return;
+  const pan=(CID_PLAT_W-1)/2;
+  for(const l of CID_SPEEDS){
+    if(l.sel===".cid-mid"||l.sel===".cid-isles")continue; // ilhas: posições em % da faixa, não podem espalhar
+    const el=root.querySelector(l.sel);if(!el)continue;
+    const half=0.5+pan*l.sp+0.12;
+    el.style.width=(half*200)+"%";el.style.left=(50-half*100)+"%";
+  }
+  const mid=root.querySelector(".cid-mid");
+  if(mid){mid.style.width=(CID_PLAT_W*100)+"%";mid.style.left=(-(CID_PLAT_W-1)/2*100)+"%"}
 }
 
 function cidApplyTransform(){
@@ -78,7 +95,7 @@ function cidBuildingWidthPx(id){
   const root=$("citadel");
   const vw=root?(root.clientWidth||360):360;
   const b=CID_B[id];if(!b)return 160;
-  if(b.g)return Math.round(vw*CID_PLAT_W*b.g.w);
+  if(b.g)return Math.round(vw*CID_PLATE_W*b.g.w);
   const baseW=Math.min(280,Math.max(155,vw*0.58));
   return Math.round(baseW*(b.scale||1));
 }
@@ -144,11 +161,19 @@ function cidBuildScene(){
   // 5. Chão + Prédios do meio (1,00)
   const mid=document.createElement("div");mid.className="cid-layer cid-mid";mid.id="cidMid";
   // Planalto: o chão alto vai do horizonte ao pé da tela; os prédios ficam nos lotes dele (CID_B[id].g)
-  const plat=document.createElement("div");plat.className="cid-plateau";plat.id="cidPlateau";
-  const gnd=document.createElement("img");gnd.className="cid-plateau-img";gnd.src="img/cid/chao_alto.webp";gnd.alt="";gnd.decoding="async";
-  gnd.onerror=()=>{gnd.onerror=()=>{gnd.style.display="none"};gnd.src="img/cid/chao.webp"};
-  plat.appendChild(gnd);
-  mid.appendChild(plat);
+  // Fase 2: 3 planaltos (esquerda e direita espelhados); plates[p+1] é o planalto p (-1, 0, 1)
+  const nPl=Math.round(CID_PLAT_W/CID_PLATE_W),plates=[];
+  for(let i=0;i<nPl;i++){
+    const pl=document.createElement("div");pl.className="cid-plateau";
+    if(nPl>1){pl.style.width="calc("+(100/nPl)+"% + 2px)";pl.style.left="calc("+(i*100/nPl)+"% - 1px)"} // 1 px de sobra: sem fresta na emenda
+    const center=(nPl===1||i===1);
+    if(center)pl.id="cidPlateau";
+    const gnd=document.createElement("img");gnd.className="cid-plateau-img"+(center?"":" flip");gnd.src="img/cid/chao_alto.webp";gnd.alt="";gnd.decoding="async";
+    gnd.onerror=()=>{gnd.onerror=()=>{gnd.style.display="none"};gnd.src="img/cid/chao.webp"};
+    pl.appendChild(gnd);mid.appendChild(pl);plates.push(pl);
+  }
+  const plat=plates[nPl>1?1:0];
+  const plateOf=g=>nPl>1?plates[(g.p||0)+1]:plat;
 
   // 6. Muralha + Pátio (1,15)
   const frontB=document.createElement("div");frontB.className="cid-layer cid-front-b";frontB.id="cidFrontB";
@@ -167,10 +192,10 @@ function cidBuildScene(){
 
   root.append(sky,isles,mtns,back,mid,frontB,fg,hint);
 
-  // Monta os 5 prédios da Fase 1 (phase:2 não aparecem na cena)
-  for(const id of CID_PHASE1){
+  // Monta os prédios da cena (Fase 1; com CID_P2_ON, também os da Fase 2)
+  for(const id of CID_SCENE){
     const b=CID_B[id];
-    const host=b.g?plat:b.depth==="back"?back:b.depth==="front"?frontB:mid;
+    const host=b.g?plateOf(b.g):b.depth==="back"?back:b.depth==="front"?frontB:mid;
     const btn=document.createElement("button");
     btn.type="button";btn.className="cid-b";btn.id="cidB_"+id;btn.dataset.cid=id;
     const px=b.g?b.g.x:b.x,py=b.g?b.g.y:b.y;
@@ -203,6 +228,30 @@ function cidBuildScene(){
     };
     host.appendChild(btn);
   }
+
+  // Santuários (Fase 2): só o lugar e a arte; o estágio vem de cidSanStage(s) quando a Etapa 6 existir
+  if(CID_P2_ON)for(const s of CID_SAN_ORDER){
+    const g=CID_SAN_LOTS[s];
+    const btn=document.createElement("button");
+    btn.type="button";btn.className="cid-b cid-san";btn.id="cidS_"+s;btn.dataset.san=s;
+    btn.style.left=g.x+"%";btn.style.top=g.y+"%";
+    const nm="Santuário "+(typeof SCH!=="undefined"&&SCH[s]?"de "+SCH[s].n:s);
+    btn.setAttribute("aria-label",nm);
+    const art=document.createElement("div");art.className="cid-b-art";
+    const im=document.createElement("img");im.className="cid-b-img";im.alt="";im.decoding="async";
+    art.appendChild(im);
+    const lbl=document.createElement("span");lbl.className="cid-b-lbl";
+    const t=document.createElement("span");t.textContent=nm;lbl.appendChild(t);
+    btn.append(art,lbl);
+    btn.onclick=e=>{
+      if(_cidDrag&&_cidDrag.moved)return;
+      e.stopPropagation();
+      _cidVel=0;_cidTarget=cidCamForGx(g.x,g.p);_cidKick();
+      if(typeof openCidShrine==="function")openCidShrine(s);
+    };
+    plateOf(g).appendChild(btn);
+  }
+  cidFitLayers(root);
 
   // Arrasto com inércia (mouse + toque via Pointer Events)
   root.addEventListener("pointerdown",e=>{
@@ -261,10 +310,14 @@ function cidBuildScene(){
 }
 
 function cidSizeBuildings(){
-  for(const id of CID_PHASE1){
+  for(const id of CID_SCENE){
     const btn=$("cidB_"+id);if(!btn)continue;
     const w=cidBuildingWidthPx(id);
     btn.style.width=w+"px";
+  }
+  if(CID_P2_ON){
+    const root=$("citadel"),vw=root?(root.clientWidth||360):360;
+    for(const s of CID_SAN_ORDER){const btn=$("cidS_"+s);if(btn)btn.style.width=Math.round(vw*CID_PLATE_W*CID_SAN_LOTS[s].w)+"px"}
   }
 }
 
@@ -296,7 +349,7 @@ function cidTapBuilding(id){
   const btn=$("cidB_"+id);
   if(btn){btn.classList.remove("pulse");void btn.offsetWidth;btn.classList.add("pulse")}
   if(typeof sfx==="function")sfx("summon");
-  if(b.g){_cidVel=0;_cidTarget=cidCamForGx(b.g.x);_cidKick()}
+  if(b.g){_cidVel=0;_cidTarget=cidCamForGx(b.g.x,b.g.p);_cidKick()}
   else cidCenterOn(b.x,false);
   if(typeof openCidPanel==="function")openCidPanel(id);
   else cidOpenTarget(id);
@@ -576,7 +629,13 @@ function renderCitadel(){
   const done=cidTick();
   if(done&&typeof cidShowDoneReward==="function")cidShowDoneReward(done);
   const cs=cidState();
-  for(const id of CID_PHASE1){
+  if(CID_P2_ON)for(const s of CID_SAN_ORDER){
+    const im=$("cidS_"+s)&&$("cidS_"+s).querySelector(".cid-b-img");if(!im)continue;
+    const st=typeof cidSanStage==="function"?cidSanStage(s):1;
+    const want="img/cid/san_"+s+"_"+st+".webp";
+    if(im.dataset.src!==want){im.dataset.src=want;im.src=want}
+  }
+  for(const id of CID_SCENE){
     const b=CID_B[id],btn=$("cidB_"+id);if(!btn)continue;
     const st=cidStage(id),unl=cidUnlocked(id);
     btn.classList.toggle("locked",!unl);

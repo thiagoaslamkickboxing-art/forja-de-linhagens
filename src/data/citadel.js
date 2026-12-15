@@ -100,6 +100,36 @@ const CID_B={
 const CID_ORDER=Object.keys(CID_B);
 const CID_PHASE1=CID_ORDER.filter(id=>CID_B[id].phase===1);
 
+// ---- Layout da Fase 2 (15/12/2026) ----
+// Com a Fase 2 ligada, a cena tem 3 planaltos lado a lado: o original no meio (p:0) e uma cópia espelhada de cada lado
+// (p:-1 esquerda, p:1 direita; as cópias emendam sem costura porque são o espelho da borda). Os lotes g{x,y,w} são em %
+// do planalto onde o prédio está, já na imagem como aparece na tela (espelhada nos lados). w = fração da largura de UM planalto.
+// Direita: bairro dos Desafios, ao lado do Coliseu. Esquerda: Salões e santuários.
+// CID_P2_ON fica false até o código da Fase 2 existir; para ver o layout antes: localStorage "cid-p2" = "1".
+const CID_P2_ON=(()=>{try{return localStorage.getItem("cid-p2")==="1"}catch(e){return false}})();
+const CID_PLATES=CID_P2_ON?3:1;
+// Os lotes dos lados são o espelho (100 - x) dos lotes do original: biblio→(78,8.5), coliseu→(21,8), torre→(21,17),
+// mercado→(76,27.5), forja→(24.6,36.5); e os de baixo (78,53), (25,53), (24,66), (74,64).
+const CID_P2_LOTS={
+  tronos:{p:-1,x:24.6,y:36.5,w:0.44},
+  torre: {p:0, x:78.7,y:17,w:0.26},
+  gloria:{p:1, x:78,y:8.5,w:0.32},
+  jaula: {p:1, x:21,y:8,w:0.30},
+  arauto:{p:1, x:76,y:27.5,w:0.30},
+  treino:{p:1, x:24.6,y:36.5,w:0.44}
+};
+if(CID_P2_ON)for(const id in CID_P2_LOTS)CID_B[id].g=CID_P2_LOTS[id];
+const CID_SCENE=CID_ORDER.filter(id=>CID_B[id].phase===1||CID_P2_ON);
+// Santuários (8, um por escola): estágio pela Afinidade (Etapa 6, ainda não feita); aqui só o lugar na cena.
+const CID_SAN_ORDER=["F","G","L","N","R","S","T","W"];
+// Todos no planalto da esquerda, em volta do Salão dos Nove Tronos (os Deuses e os Arquitetos lado a lado).
+const CID_SAN_LOTS={
+  F:{p:-1,x:78,y:8.5,w:0.32}, G:{p:-1,x:21,y:8,w:0.32},
+  L:{p:-1,x:21,y:18,w:0.32},  N:{p:-1,x:76,y:27.5,w:0.32},
+  R:{p:-1,x:78,y:53,w:0.32},  S:{p:-1,x:25,y:53,w:0.32},
+  T:{p:-1,x:24,y:66,w:0.32},  W:{p:-1,x:74,y:64,w:0.32}
+};
+
 function makeBlankCid(){
   const b={};for(const id of CID_ORDER)b[id]=1;
   return{b,obra:null,n:{diario:0,semanal:0}};

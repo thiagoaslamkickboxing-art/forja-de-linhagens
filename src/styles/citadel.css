@@ -153,6 +153,9 @@
   -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 4%);
   mask-image:linear-gradient(to bottom,transparent 0%,#000 4%);
 }
+/* Fase 2: planaltos dos lados são o espelho do original (emendam sem costura) */
+.cid-plateau-img.flip{transform:scaleX(-1)}
+.cid-san .cid-b-lbl{font-size:11px;max-width:110px}
 .cid-ground{
   position:absolute;
   left:50%;bottom:0;
