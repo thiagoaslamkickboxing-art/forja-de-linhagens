@@ -325,11 +325,11 @@ function cidOpenTarget(id){
   const b=CID_B[id];if(!b)return;
   if(!cidUnlocked(id)){if(typeof sfx==="function")sfx("no");if(typeof hToast==="function")hToast(cidLockReason(id));return}
   const op=b.opens;
-  if(op==="H"){setTab("H");return}
+  if(op==="H"){setTab("H");if(typeof setHView==="function")setHView("H");return}
   if(op==="L"){setTab("L");return}
   if(op==="grim"){if(typeof openGrimoire==="function")openGrimoire();return}
   if(op==="profile"){if(typeof openProfile==="function")openProfile();return}
-  if(op==="arch"){setTab("H");const ab=document.querySelector('#hSeg button[data-hv="A"]');if(ab)ab.click();return}
+  if(op==="arch"){setTab("H");if(typeof setHView==="function")setHView("A");else{const ab=document.querySelector('#hSeg button[data-hv="A"]');if(ab)ab.click()}return}
   if(op==="D"||op.startsWith("D:")){
     if(typeof setChalFilter==="function"){
       if(op==="D:treino")setChalFilter(["puzzle","loan","onehp","speed"]);
@@ -439,10 +439,12 @@ const CID_OPEN_LBL={
   mercado:"Abrir a Loja",
   biblio:"Abrir o Grimório",
   coliseu:"Abrir Escalada",
+  tronos:"Abrir Arquitetos",
   torre:"Abrir Desafio Semanal",
   treino:"Abrir Campo de Treino",
   jaula:"Abrir Caça ao Chefe",
   arauto:"Abrir Desafio Diário",
+  gloria:"Abrir Perfil e Ranking",
   muralha:""
 };
 const WALL_MAT_LBL={pedra:"Pedra simples",reforcada:"Pedra reforçada",atual:"Muralha Dourada",runas:"Dourada com Runas"};
