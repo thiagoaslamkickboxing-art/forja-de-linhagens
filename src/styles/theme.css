@@ -2242,6 +2242,8 @@ body.gyro-on.home:not(.fx-low) #altar .aSlot:not(.empty) {
 .rMapOv.on {
   display: flex;
 }
+/* Com o mapa aberto, a faixa de baús ficava por cima das fases de baixo e roubava o toque (14/12/2026) */
+body:has(#rMapOv.on) #altar { display: none !important; }
 .rMapBar {
   display: flex;
   align-items: center;
