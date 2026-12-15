@@ -337,7 +337,7 @@ function cidOpenTarget(id){
   const op=b.opens;
   if(op==="H"){setTab("H");if(typeof setHView==="function")setHView("H");return}
   if(op==="L"){setTab("L");return}
-  if(op==="grim"){if(typeof openGrimoire==="function")openGrimoire();return}
+  if(op==="grim"){if(typeof openGrim==="function")openGrim();else if(typeof openGrimoire==="function")openGrimoire();return}
   if(op==="profile"){if(typeof openProfile==="function")openProfile();return}
   if(op==="arch"){setTab("H");if(typeof setHView==="function")setHView("A");else{const ab=document.querySelector('#hSeg button[data-hv="A"]');if(ab)ab.click()}return}
   if(op==="D"||op.startsWith("D:")){

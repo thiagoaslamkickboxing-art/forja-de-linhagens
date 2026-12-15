@@ -77,7 +77,7 @@ const GUIDES=[
       text:"Baús prontos abrem na hora. É só tocar em Abrir."}]},
   {id:"g3",when:()=>guideWins()>=1,steps:[
     {title:"Evoluir heróis",target:"#cidB_forja",voice:"g3_evoluir",pose:"aponta",tap:1,
-      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidCenterOn==="function")cidCenterOn(CID_B.forja.x,true)},
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidFocusBuilding==="function")cidFocusBuilding("forja",true)},
       done:()=>($("cidModal")&&$("cidModal").classList.contains("on"))||guideTab("H")(),iff:()=>!guideTab("H")(),
       text:"Cartas e moedas evoluem um herói. Toque na Forja."},
     {title:"Sua coleção",pose:"aponta",tap:1,done:()=>$("hero").classList.contains("on"),
