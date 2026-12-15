@@ -394,3 +394,68 @@ Todas as artes vieram no canvas inteiro (2000×1125, a Torre em 1500×2000), com
   9. Montanhas, primeiro plano, névoa e andaimes.
   10. As 12 muralhas da batalha.
 - **Fase 2 (56 imagens):** Tronos, Torre, Treino, Jaula, Arauto, Glória e os 8 santuários. Só depois do teste da Fase 1 (`PLANO_CIDADELA.md` §5.1).
+
+## 8. Refazer: chão plano e muralha em volta da cidade (15/12/2026)
+
+O que muda:
+- **Chão:** o chão de hoje (`chao_alto`) tem barrancos de pedra, plataformas e escadas. O novo é **plano, num nível só**, com as mesmas praças nos mesmos lugares.
+- **Muralha:** hoje é um prédio solto no meio da cidade. A nova é uma **faixa na frente da cidade**, com o portão no meio, em toda a largura do planalto. O botão da Muralha passa a ser o portão.
+- **Ordem dos materiais:** a mesma da batalha. Estágio 1 pedra simples, 2 reforçada, 3 branca e dourada, 4 dourada com runas.
+
+São **5 imagens**: 1 chão e 4 muralhas, uma por pedido. Para os planaltos dos lados eu recorto o trecho liso de cada muralha, sem o portão. Se a repetição ficar feia, peço 4 trechos lisos à parte.
+
+Salvar em `img/novas/cidadela/` com os nomes `cid_chao_plano.jpg` e `cid_muralha_frente_<1-4>.jpg`.
+
+### 8.1 Chão plano
+**Instrução de sistema desligada** (ou outra conversa). Formato **3:4 vertical**.
+
+Anexe estas 2 imagens:
+- `img/novas/cidadela/cid_chao_alto.webp`, o chão de hoje;
+- `public/img/cid/forja_4.webp`, para o estilo.
+
+Cole:
+```
+Redraw the first attached image, the ground of a fantasy hub city, as a completely FLAT ground: one single ground level everywhere.
+Keep exactly: the same camera (three-quarter view from slightly above, about 30 degrees looking down), the same hand-painted style, colors and light as the second attached image (warm late-afternoon sun from the upper left), and the same layout: the same nine paved plazas in the same positions and sizes, the same stone paths connecting them, the lanterns, the grass patches, and the wide paved courtyard across the bottom.
+Remove completely: every rock cliff, ledge and terrace step, every raised platform, every staircase and every retaining wall or balustrade. The plazas become flat paved stone inlays flush with the grass, each with a simple carved border and a faint golden inlay pattern in the center. The paths run between them at the same level.
+The bottom fifth of the image is a flat paved courtyard with an empty strip along the very bottom edge, where a city wall will be placed later.
+Left and right edges: only grass and paving, no plaza or lantern cut by the edge, so that a mirrored copy placed beside it joins without a visible seam.
+At the very top, the ground fades into soft distant green hills; above the hills, solid flat pure magenta #FF00FF.
+No buildings, no people, no text, no border.
+```
+
+### 8.2 Muralha da frente (4 estágios)
+**Instrução de sistema do §2 ligada.** Formato **16:9**. Faça o **estágio 4 primeiro**. Nos outros estágios, sempre anexe o estágio 4 escolhido.
+
+| Estágio | Muralha da batalha para anexar (material) |
+|---|---|
+| 4 | `public/img/hud/wall_runas_0.webp` |
+| 3 | `public/img/hud/wall_0.webp` |
+| 2 | `public/img/hud/wall_reforcada_0.webp` |
+| 1 | `public/img/hud/wall_pedra_0.webp` |
+
+**Estágio 4.** Anexe `forja_4.webp`, `cid_chao_plano.jpg` (o chão novo) e `wall_runas_0.webp`. Cole:
+```
+Building: The Citadel Front Wall — the outer city wall that encloses the city, seen from OUTSIDE the city, from the front, from the same camera as the attached ground: three-quarter view from slightly above, about 30 degrees looking down, the wall running straight from the left edge of the image to the right edge, its outer face toward the viewer and the walkway on top visible.
+In the exact center, a grand gatehouse: two round towers with conical roofs and banners, a tall arched gate with closed golden-bound doors, and a glowing rune above the arch. Left and right of the gatehouse: plain wall with crenellations and a small square tower halfway to each end.
+Material: white stone with gold trim and glowing blue runes along the top, exactly like the third attached image (the battle wall).
+The wall fills the full width of the image and about one third of its height, centered vertically. Its base is a clean straight line of foundation stones; its left and right ends are cut cleanly vertically, in the middle of plain wall, with no tower at the ends, so a section can be repeated beside it.
+Solid flat pure magenta #FF00FF above and below the wall. No ground, no city behind it, no people. Stage 4 of 4.
+```
+
+**Estágio 3.** Anexe o estágio 4 escolhido e `wall_0.webp`. Cole:
+```
+The first attached image is Stage 4 of the Citadel Front Wall. Draw Stage 3 of 4: the same wall, same camera, same width and height in the image, same gatehouse position and the same clean vertical ends. Material: white stone with gold trim like the second attached image (the battle wall), no runes and no blue glow. The gate towers are a little lower and have no banners. Solid flat pure magenta #FF00FF above and below.
+```
+
+**Estágio 2.** Anexe o estágio 4 escolhido e `wall_reforcada_0.webp`. Cole:
+```
+The first attached image is Stage 4 of the Citadel Front Wall. Draw Stage 2 of 4: the same wall, same camera, same width and height in the image, same gatehouse position and the same clean vertical ends. Material: reinforced grey stone with iron bands and crenellations like the second attached image (the battle wall), no gold, no runes. The gatehouse is two square stone towers with a heavy wooden gate. No small towers along the wall. Solid flat pure magenta #FF00FF above and below.
+```
+
+**Estágio 1.** Anexe o estágio 4 escolhido e `wall_pedra_0.webp`. Cole:
+```
+The first attached image is Stage 4 of the Citadel Front Wall. Draw Stage 1 of 4: the same wall, same camera, same width and height in the image, same gate position and the same clean vertical ends. Material: plain rough grey stone like the second attached image (the battle wall), lower, with simple crenellations, no towers: only a plain arched opening with a simple wooden gate in the center. Solid flat pure magenta #FF00FF above and below.
+```
+
+Depois das 5 imagens, eu recorto, troco o chão, reposiciono os 11 prédios e os 8 santuários nas praças novas e ponho a muralha na frente dos 3 planaltos.

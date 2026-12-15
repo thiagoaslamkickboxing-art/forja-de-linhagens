@@ -114,7 +114,9 @@ const CID_PLATES=CID_P2_ON?3:1;
 // mercado→(76,27.5), forja→(24.6,36.5); e os de baixo (78,53), (25,53), (24,66), (74,64).
 const CID_P2_LOTS={
   tronos:{p:-1,x:24.6,y:36.5,w:0.44},
-  torre: {p:0, x:78.7,y:17,w:0.26},
+  // 15/12: o Coliseu (baixo) ficava atrás da Torre (alta). Coliseu vem para o lote da frente; a Torre vai para a direita.
+  coliseu:{p:0, x:78.7,y:17,w:0.32},
+  torre: {p:1, x:78,y:53,w:0.26},
   gloria:{p:1, x:78,y:8.5,w:0.32},
   jaula: {p:1, x:21,y:8,w:0.30},
   arauto:{p:1, x:76,y:27.5,w:0.30},
