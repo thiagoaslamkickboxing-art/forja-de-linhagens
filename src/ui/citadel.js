@@ -84,8 +84,15 @@ function _cidLoop(){
 function _cidKick(){if(!_cidRaf)_cidRaf=requestAnimationFrame(_cidLoop)}
 
 function cidCenterOn(xPct,instant){
-  // Converte posição x (0..100 no panorama) para câmera (0..1)
-  const tgt=Math.max(0,Math.min(1,(xPct-15)/70));
+  // Converte posição x (0..100 no planalto central) para câmera (0..1)
+  const tgt=CID_P2_ON?cidCamForGx(xPct,0):Math.max(0,Math.min(1,(xPct-15)/70));
+  _cidVel=0;
+  if(instant){_cidTarget=null;_cidCam=tgt;cidApplyTransform()}
+  else{_cidTarget=tgt;_cidKick()}
+}
+function cidFocusBuilding(id,instant){
+  const b=CID_B[id];if(!b)return;
+  const tgt=b.g?cidCamForGx(b.g.x,b.g.p):Math.max(0,Math.min(1,(b.x-15)/70));
   _cidVel=0;
   if(instant){_cidTarget=null;_cidCam=tgt;cidApplyTransform()}
   else{_cidTarget=tgt;_cidKick()}

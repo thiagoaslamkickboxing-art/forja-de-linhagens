@@ -39,11 +39,15 @@ const GUIDES=[
       text:"Escolha o deck, depois jogue. O Arquiteto do deck vai junto."}]},
   {id:"cid",when:()=>true,steps:[
     {title:"A Cidadela",target:"#cidB_forja",pose:"sorri",
-      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidCenterOn==="function")cidCenterOn(CID_B.forja.x,true)},
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidFocusBuilding==="function")cidFocusBuilding("forja",true)},
       text:"Bem-vindo à Cidadela da Partilha! Arraste para os lados para ver a Forja, o Mercado, a Biblioteca, o Coliseu e a Muralha."},
     {title:"Ilhas no horizonte",target:"#cidIsle_0",pose:"aponta",
       go:()=>{if(typeof cidCenterOn==="function")cidCenterOn(20,true)},
       text:"Os reinos flutuam no horizonte. Toque numa ilha para ver as fases ou use JOGAR para ir direto à próxima."}]},
+  {id:"cid2",when:()=>typeof CID_P2_ON!=="undefined"&&!!CID_P2_ON,steps:[
+    {title:"A Cidadela cresceu",target:"#cidB_forja",pose:"surpreso",
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidFocusBuilding==="function")cidFocusBuilding("forja",true)},
+      text:"A Cidadela cresceu: arraste para os lados para ver os novos prédios e os santuários."}]},
 
   {id:"u1",when:()=>realmDone(0),old:()=>realmDone(0),steps:[
     {title:"Nova escola",voice:"u1_escola",pose:"surpreso",go:()=>guideGoH("H"),
@@ -111,16 +115,17 @@ const GUIDES=[
       text:"Com a barra cheia e moedas, evolua aqui. Alguns níveis liberam melhorias."}]},
 
   {id:"u3",when:()=>realmDone(0),old:()=>realmDone(0),steps:[
-    {title:"Desafios",target:"#cidB_coliseu",pose:"aponta",tap:1,
-      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidCenterOn==="function")cidCenterOn(CID_B.coliseu.x,true)},
+    {title:"Desafios",target:"#cidB_torre",pose:"aponta",tap:1,
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();closeRealmMap();setTab("F");if(typeof cidFocusBuilding==="function")cidFocusBuilding("torre",true)},
       done:()=>($("cidModal")&&$("cidModal").classList.contains("on"))||guideTab("D")(),iff:()=>!guideTab("D")(),
-      text:"Os Desafios abriram no Coliseu. Toque para ver."},
-    {title:"Sete modos",target:"#dDots",voice:"u3_desafios",pose:"sorri",
-      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();setTab("D")},
-      text:"Desafios: sete modos com regras próprias. A Escalada vem depois."}]},
+      text:"Os Desafios abriram nos prédios à direita: Torre das Provas, Campo de Treino, Jaula e Quadro do Arauto. Toque na Torre para ver."},
+    {title:"Modos de Desafio",target:"#dDots",voice:"u3_desafios",pose:"sorri",
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();if(typeof setChalFilter==="function")setChalFilter(null);setTab("D")},
+      text:"Cada prédio à direita abre seu desafio, com regras próprias. A Escalada fica no Coliseu."}]},
   {id:"u4",when:()=>escUnlocked(),old:()=>escUnlocked(),steps:[
-    {title:"Escalada",target:"#dCar .dCard .dTop",voice:"u4_escalada",pose:"surpreso",go:()=>{setTab("D");goChalCard(0)},
-      text:"A Escalada abriu. Até onde você sobe? Vitórias dão Brasões e fazem subir de liga."}]},
+    {title:"Escalada",target:"#dCar .dCard .dTop",voice:"u4_escalada",pose:"surpreso",
+      go:()=>{if(typeof closeCidPanel==="function")closeCidPanel();if(typeof setChalFilter==="function")setChalFilter(["esc"]);setTab("D");goChalCard(0)},
+      text:"A Escalada abriu no Coliseu. Até onde você sobe? Vitórias dão Brasões e fazem subir de liga."}]},
   {id:"u5",when:()=>REALMS.some((x,r)=>realmDone(r)&&realmStars(r)>=30),old:()=>REALMS.some((x,r)=>realmDone(r)&&realmStars(r)>=30),steps:[
     {title:"Modo Difícil",target:"#rMapHard",voice:"u5_dificil",pose:"aponta",
       go:()=>{const r=REALMS.findIndex((x,i)=>realmDone(i)&&realmStars(i)>=30);if(r>=0)curRealm=r;setTab("F");openRealmMap()},
