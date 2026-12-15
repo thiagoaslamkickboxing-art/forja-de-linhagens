@@ -18,6 +18,7 @@ function setTab(t){
   applyMenuTabBg(t);
   if(window.MENUFX&&window.MENUFX.on)window.MENUFX.tab(t);
   if(t!=="F"&&typeof closeRealmMap==="function")closeRealmMap();
+  if(t!=="D"&&typeof setChalFilter==="function")setChalFilter(null);
   if(t==="F"){renderRealmMap();if(typeof renderCitadel==="function")renderCitadel()}
   if(t==="P"&&typeof renderPass==="function")renderPass();
   if(t==="D")renderChallenges();

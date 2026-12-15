@@ -21,16 +21,28 @@ function escLeagueList(curLg){
   });
   return box;
 }
-const CHAL_N=8; // cartões no carrossel de Desafios (Escalada + 7)
+const CHAL_MODES=["esc","daily","weekly","puzzle","boss","loan","onehp","speed"];
+const CHAL_N=CHAL_MODES.length; // cartões no carrossel de Desafios (Escalada + 7)
+function chalVisibleModes(){
+  return chalFilter?CHAL_MODES.filter(m=>chalFilter.includes(m)):CHAL_MODES;
+}
+function chalCount(){
+  const car=$("dCar");
+  const n=car&&car.children.length?car.children.length:chalVisibleModes().length;
+  return Math.max(1,n);
+}
 function goChalCard(idx){
-  curChal=Math.max(0,Math.min(CHAL_N-1,idx));
+  const n=chalCount();
+  curChal=Math.max(0,Math.min(n-1,idx));
   const car=$("dCar");
   if(car&&car.children[curChal])car.scrollTo({left:car.children[curChal].offsetLeft,behavior:"smooth"});
   updateChalNav();
 }
 function updateChalNav(){
-  $("dCount").textContent=(curChal+1)+" / "+CHAL_N;
-  $("dPrev").disabled=curChal<=0;$("dNext").disabled=curChal>=CHAL_N-1;
+  const n=chalCount();
+  curChal=Math.max(0,Math.min(n-1,curChal));
+  $("dCount").textContent=(curChal+1)+" / "+n;
+  $("dPrev").disabled=curChal<=0;$("dNext").disabled=curChal>=n-1;
   const dots=$("dDots");
   if(dots)Array.from(dots.children).forEach((b,i)=>b.classList.toggle("on",i===curChal));
 }
@@ -67,8 +79,16 @@ function renderChallenges(){
   const icos=["⚒","☀","📅","🧩","👑","🎴","❤","⏱"];
   const uiKeys=["ico_escalada","ico_des_diario","ico_des_semanal","ico_des_quebra","ico_des_chefe","ico_des_aleatorio","ico_des_sobrev","ico_des_sobrev"];
   const modeUiKey={esc:"ico_escalada",daily:"ico_des_diario",weekly:"ico_des_semanal",puzzle:"ico_des_quebra",boss:"ico_des_chefe",loan:"ico_des_aleatorio",onehp:"ico_des_sobrev",speed:"ico_des_sobrev"};
+  const visModes=chalVisibleModes();
+  const show=m=>visModes.includes(m);
+  curChal=Math.max(0,Math.min(visModes.length-1,curChal));
   dots.classList.add("dGrid");
-  names.forEach((nm,i)=>{const b=document.createElement("button");b.className=i===curChal?"on":"";b.setAttribute("aria-label",nm);b.onclick=()=>goChalCard(i);const ic=document.createElement("span");if(typeof uiArtHas==="function"&&uiArtHas(uiKeys[i]))ic.appendChild(uiIcoEl(uiKeys[i],"dGridIco"));else ic.textContent=icos[i]||"•";const tx=document.createElement("b");tx.textContent=nm;b.append(ic,tx);dots.appendChild(b)});
+  visModes.forEach((m,vi)=>{
+    const i=CHAL_MODES.indexOf(m),nm=names[i];
+    const b=document.createElement("button");b.className=vi===curChal?"on":"";b.setAttribute("aria-label",nm);b.onclick=()=>goChalCard(vi);
+    const ic=document.createElement("span");if(typeof uiArtHas==="function"&&uiArtHas(uiKeys[i]))ic.appendChild(uiIcoEl(uiKeys[i],"dGridIco"));else ic.textContent=icos[i]||"•";
+    const tx=document.createElement("b");tx.textContent=nm;b.append(ic,tx);dots.appendChild(b);
+  });
 
   const makeCard=(mode,ico,title,sub,grad,border)=>{
     const card=document.createElement("div");card.className="dCard";card.style.borderColor=border;
@@ -87,7 +107,7 @@ function renderChallenges(){
   const addChip=(box,txt,col,cd)=>{const sp=document.createElement("span");sp.className="chip";sp.textContent=txt;if(col)sp.style.borderColor=col;if(cd)sp.dataset.cd=cd;box.appendChild(sp);return sp};
 
   // 0. Escalada (ligas) — GDD §6.1
-  {
+  if(show("esc")){
     const unl=escUnlocked(),rw=unl?escSeasonTick():null;
     if(rw){persist(true);hToast("Temporada da Escalada encerrada: melhor liga "+ESC_LEAGUES[rw.lg-1].n+(rw.gems?" · +"+rw.gems+" gemas":"")+".")}
     const e=escState(),lg=escLgOf(e.pts),L=ESC_LEAGUES[lg-1],B=ESC_BANDS[L.f],nx=ESC_LEAGUES[lg];
@@ -126,7 +146,7 @@ function renderChallenges(){
   }
 
   // 1. Desafio Diário
-  {
+  if(show("daily")){
     const dc=dailyConfig(),got=ch.dailyDay===today();
     const b=makeCard("daily","☀","Desafio Diário",dc.rn+" · 8 ondas","linear-gradient(135deg,#6b4e12,#1c2a22)","#e4b548");
     const rl=document.createElement("div");rl.className="dRule";rl.innerHTML="<b>Regra de hoje:</b> "+dc.chal.n+" — "+dc.chal.d+" Deck sorteado com 6 heróis da sua coleção.";
@@ -141,7 +161,7 @@ function renderChallenges(){
   }
 
   // 2. Desafio Semanal
-  {
+  if(show("weekly")){
     const wc=weeklyConfig(),got=ch.weeklyDone===weekId(),step=ch.weeklyStep||0,hp=ch.weeklyHp||100;
     const b=makeCard("weekly","⚔","Desafio Semanal","3 etapas seguidas · renova às segundas","linear-gradient(135deg,#521d94,#181c2e)","#c07bff");
     const rl=document.createElement("div");rl.className="dRule";rl.innerHTML="<b>Regra:</b> vença 3 etapas crescentes em sequência. <b>A muralha não recupera</b> entre etapas (atual: <b>"+hp+"%</b>).";
@@ -161,7 +181,7 @@ function renderChallenges(){
   }
 
   // 3. Quebra-cabeça (20 fases)
-  {
+  if(show("puzzle")){
     const doneN=Object.keys(ch.puzzles).length;
     const pz=PUZZLES.find(x=>x.id===selPuz)||PUZZLES[0];
     const b=makeCard("puzzle","♟","Quebra-cabeça",doneN+"/20 concluídos","linear-gradient(135deg,#1d5c55,#122224)","#6be0cf");
@@ -183,7 +203,7 @@ function renderChallenges(){
   }
 
   // 4. Caça ao Chefe
-  {
+  if(show("boss")){
     const unl=unlockedBosses();
     if(!unl.includes(selBoss))selBoss=unl[0]||"forest";
     const b=makeCard("boss","☠","Caça ao Chefe","Chefes 3× mais fortes · melhor tempo","linear-gradient(135deg,#7a1d1d,#1f1215)","#ff6b57");
@@ -212,7 +232,7 @@ function renderChallenges(){
   }
 
   // 5. Deck Emprestado
-  {
+  if(show("loan")){
     const dk=loanDeck(loanSeed);
     const b=makeCard("loan","🎲","Deck Emprestado","6 heróis aleatórios no Nível 5","linear-gradient(135deg,#254d78,#14202e)","#5aa9ff");
     const rl=document.createElement("div");rl.className="dRule";rl.innerHTML="<b>Regra:</b> jogue 7 ondas com 6 heróis sorteados de toda a coleção (mesmo bloqueados), todos no <b>Nível 5</b>.";
@@ -229,7 +249,7 @@ function renderChallenges(){
   }
 
   // 6. Sem Margem
-  {
+  if(show("onehp")){
     const oc=oneHpConfig(),got=ch.oneHpDay===today();
     const b=makeCard("onehp","💀","Sem Margem",oc.rn+" · 7 ondas · 1 PV","linear-gradient(135deg,#6e1c36,#1e1018)","#ff5c7a");
     const rl=document.createElement("div");rl.className="dRule";rl.innerHTML="<b>Regra:</b> a muralha tem apenas <b>1 ponto de vida</b>. Nenhum inimigo pode passar!";
@@ -243,7 +263,7 @@ function renderChallenges(){
   }
 
   // 7. Contra o Tempo
-  {
+  if(show("speed")){
     const b=makeCard("speed","⏱","Contra o Tempo","10 ondas no menor tempo","linear-gradient(135deg,#7a4510,#221912)","#ff9a3c");
     const rl=document.createElement("div");rl.className="dRule";rl.innerHTML="<b>Regra:</b> vença 10 ondas o mais rápido possível. Chamar ondas antes economiza segundos no cronômetro!";
     const mt=document.createElement("div");mt.className="dMeta";
@@ -271,5 +291,5 @@ $("dNext").onclick=()=>goChalCard(curChal+1);
 $("dCar").addEventListener("scroll",()=>{
   const car=$("dCar"),w=car.clientWidth;if(w<40)return;
   const idx=Math.round(car.scrollLeft/(w+12));
-  if(idx!==curChal&&idx>=0&&idx<CHAL_N){curChal=idx;updateChalNav()}
+  if(idx!==curChal&&idx>=0&&idx<chalCount()){curChal=idx;updateChalNav()}
 });

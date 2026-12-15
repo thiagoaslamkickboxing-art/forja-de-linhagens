@@ -125,7 +125,7 @@ function cidBadgeFor(id){
       }
     }
   }
-  if(id==="coliseu"){
+  if(id==="arauto"){
     const ch=typeof ensureChalState==="function"?ensureChalState():null;
     if(ch&&ch.dailyDay!==today())return"!";
   }
@@ -336,6 +336,7 @@ function cidOpenTarget(id){
       else if(op==="D:weekly")setChalFilter(["weekly"]);
       else if(op==="D:boss")setChalFilter(["boss"]);
       else if(op==="D:daily")setChalFilter(["daily"]);
+      else if(op==="D:esc"||op==="D")setChalFilter(["esc"]);
       else setChalFilter(null);
     }
     setTab("D");
@@ -434,10 +435,14 @@ function renderCitadelIsles(){
 }
 
 const CID_OPEN_LBL={
-  forja:"Abrir Heróis e Arquitetos",
+  forja:"Abrir Heróis",
   mercado:"Abrir a Loja",
   biblio:"Abrir o Grimório",
-  coliseu:"Abrir Desafios",
+  coliseu:"Abrir Escalada",
+  torre:"Abrir Desafio Semanal",
+  treino:"Abrir Campo de Treino",
+  jaula:"Abrir Caça ao Chefe",
+  arauto:"Abrir Desafio Diário",
   muralha:""
 };
 const WALL_MAT_LBL={pedra:"Pedra simples",reforcada:"Pedra reforçada",atual:"Muralha Dourada",runas:"Dourada com Runas"};
