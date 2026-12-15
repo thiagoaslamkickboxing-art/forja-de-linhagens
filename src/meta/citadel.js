@@ -14,6 +14,16 @@ function cidState(){
 }
 function cidStage(id){return(cidState().b[id]||1)}
 function cidWallStage(){return cidStage("muralha")}
+function cidSanStage(s){
+  const p=typeof schAffinPct==="function"?schAffinPct(s):0;
+  let st=1;
+  if(typeof AFFIN!=="undefined"&&Array.isArray(AFFIN)){
+    for(let i=0;i<Math.min(3,AFFIN.length);i++){
+      if(p>=AFFIN[i][0]-1e-9)st=i+2;
+    }
+  }
+  return st;
+}
 function cidDevOn(){
   try{
     if(typeof P!=="undefined"&&P&&Number(P.devUsed))return true;

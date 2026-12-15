@@ -1,6 +1,6 @@
 /* ================= Cidadela da Partilha: cena 2,5D, arrasto, giroscópio e painel ================= */
 let _cidCam=0.5,_cidVel=0,_cidTarget=null,_cidDrag=null,_cidRaf=0,_cidGx=0,_cidGy=0;
-let _cidBuilt=false,_cidPanelId=null,_cidHintHidden=false;
+let _cidBuilt=false,_cidPanelId=null,_cidShrineSch=null,_cidHintHidden=false;
 
 function _cidReduced(){
   try{return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return false}
@@ -239,7 +239,10 @@ function cidBuildScene(){
     btn.setAttribute("aria-label",nm);
     const art=document.createElement("div");art.className="cid-b-art";
     const im=document.createElement("img");im.className="cid-b-img";im.alt="";im.decoding="async";
-    art.appendChild(im);
+    im.onerror=()=>{btn.classList.add("is-fb")};
+    const fb=document.createElement("div");fb.className="cid-b-fb";
+    fb.textContent=(typeof SCH!=="undefined"&&SCH[s]&&SCH[s].ico)||"✦";
+    art.append(im,fb);
     const lbl=document.createElement("span");lbl.className="cid-b-lbl";
     const t=document.createElement("span");t.textContent=nm;lbl.appendChild(t);
     btn.append(art,lbl);
@@ -451,6 +454,7 @@ const WALL_MAT_LBL={pedra:"Pedra simples",reforcada:"Pedra reforçada",atual:"Mu
 
 function closeCidPanel(){
   _cidPanelId=null;
+  _cidShrineSch=null;
   const m=$("cidModal");if(m)m.classList.remove("on");
 }
 
@@ -467,8 +471,97 @@ function cidShowDoneReward(done){
 function openCidPanel(id){
   if(!CID_B[id])return;
   _cidPanelId=id;
+  _cidShrineSch=null;
   renderCidPanel(id);
   const m=$("cidModal");if(m)m.classList.add("on");
+}
+
+function openCidShrine(s){
+  if(!s||typeof SCH==="undefined"||!SCH[s])return;
+  _cidPanelId=null;
+  _cidShrineSch=s;
+  renderCidShrine(s);
+  const m=$("cidModal");if(m)m.classList.add("on");
+}
+
+function renderCidShrine(s){
+  const sc=typeof SCH!=="undefined"?SCH[s]:null,body=$("cidMBody"),tit=$("cidMTitle");
+  if(!sc||!body)return;
+  const st=typeof cidSanStage==="function"?cidSanStage(s):1;
+  const pct=typeof schAffinPct==="function"?schAffinPct(s):0;
+  const pctInt=Math.round(pct*100);
+  const bon=typeof schAffinBonus==="function"?schAffinBonus(s):0;
+  const nxt=typeof schAffinNext==="function"?schAffinNext(s):null;
+  const isWk=typeof weekSchool==="function"&&weekSchool()===s;
+  const nm="Santuário de "+sc.n;
+  if(tit)tit.textContent=nm;
+  body.textContent="";
+
+  // 1. Cabeçalho: arte do estágio atual e status automático
+  const head=document.createElement("div");head.className="cid-m-head";
+  const th=document.createElement("img");th.className="cid-m-thumb";th.src="img/cid/san_"+s+"_"+st+".webp";th.alt=nm;
+  th.onerror=()=>{th.style.display="none"};
+  const info=document.createElement("div");
+  const stgEl=document.createElement("div");stgEl.className="cid-m-stg";
+  stgEl.textContent="Estágio "+st+" de 4 · Cresce com a Afinidade";
+  const desc=document.createElement("p");desc.className="cid-m-desc";
+  desc.textContent="Santuário da escola "+sc.n+". Sem obras nem custo: evolui automaticamente conforme sua coleção cresce.";
+  info.append(stgEl,desc);
+  head.append(th,info);
+  body.appendChild(head);
+
+  // Escola da Semana (quando ativa para esta escola)
+  if(isWk&&typeof weekSchoolBonusText==="function"){
+    const wk=document.createElement("div");wk.className="cid-m-week";
+    wk.textContent="✦ Escola da Semana: "+weekSchoolBonusText();
+    body.appendChild(wk);
+  }
+
+  // 2. Afinidade da escola
+  const afBox=document.createElement("div");afBox.className="cid-m-up";
+  const afH=document.createElement("h4");afH.textContent="Afinidade de "+sc.n;
+  const afRow=document.createElement("div");afRow.className="cid-m-row";
+  afRow.innerHTML="<span>Progresso: <b>"+pctInt+"%</b></span><span>Bônus atual: <b>"+(bon>0?("+"+Math.round(bon*100)+"% vida e dano"):"0%")+"</b></span>";
+  const bar=document.createElement("div");bar.className="cid-m-bar";
+  const fill=document.createElement("i");fill.style.width=Math.max(0,Math.min(100,pctInt))+"%";fill.style.background=sc.c||"#ffd984";
+  bar.appendChild(fill);
+  const nxRow=document.createElement("div");nxRow.className="cid-m-row";
+  nxRow.textContent=nxt?("Próxima faixa: "+Math.round(nxt.at*100)+"% (+"+Math.round(nxt.b*100)+"% vida e dano)"):"Afinidade máxima atingida!";
+  afBox.append(afH,afRow,bar,nxRow);
+  body.appendChild(afBox);
+
+  // 3. Deus da escola
+  const gdBox=document.createElement("div");gdBox.className="cid-m-up";
+  const gdH=document.createElement("h4");gdH.textContent="Deus da Escola";
+  const gid=typeof godOfSch==="function"?godOfSch(s):null;
+  const found=gid&&typeof godFound==="function"&&godFound(gid);
+  const gdBody=document.createElement("div");gdBody.className="cid-m-lore";
+  if(found){
+    const gName=document.createElement("b");gName.textContent=(C[gid]&&C[gid].n)||gid;
+    const gLore=document.createElement("p");gLore.className="cid-m-desc";
+    gLore.textContent=(typeof LORE!=="undefined"&&LORE[gid])||"";
+    gdBody.append(gName,gLore);
+  }else{
+    gdBody.textContent="Deus ainda não descoberto";
+  }
+  gdBox.append(gdH,gdBody);
+  body.appendChild(gdBox);
+
+  // 4. Botão: Ver heróis da escola (abre coleção já filtrada por fSch)
+  const act=document.createElement("div");act.className="cid-m-act";
+  const goBtn=document.createElement("button");goBtn.type="button";goBtn.className="btn go botao primario";
+  goBtn.textContent="Ver heróis de "+sc.n;
+  goBtn.onclick=()=>{
+    closeCidPanel();
+    setTab("H");
+    if(typeof setHView==="function")setHView("H");
+    if(typeof initHeroControls==="function")initHeroControls();
+    if(typeof hFilters!=="undefined")hFilters.sch=s;
+    const fs=$("fSch");if(fs)fs.value=s;
+    if(typeof renderHeroes==="function")renderHeroes();
+  };
+  act.appendChild(goBtn);
+  body.appendChild(act);
 }
 
 function renderCidPanel(id){
@@ -636,11 +729,14 @@ function renderCitadel(){
   const done=cidTick();
   if(done&&typeof cidShowDoneReward==="function")cidShowDoneReward(done);
   const cs=cidState();
+  const wkSch=typeof weekSchool==="function"?weekSchool():null;
   if(CID_P2_ON)for(const s of CID_SAN_ORDER){
-    const im=$("cidS_"+s)&&$("cidS_"+s).querySelector(".cid-b-img");if(!im)continue;
+    const sBtn=$("cidS_"+s);if(!sBtn)continue;
+    sBtn.classList.toggle("week-on",wkSch===s);
+    const im=sBtn.querySelector(".cid-b-img");if(!im)continue;
     const st=typeof cidSanStage==="function"?cidSanStage(s):1;
     const want="img/cid/san_"+s+"_"+st+".webp";
-    if(im.dataset.src!==want){im.dataset.src=want;im.src=want}
+    if(im.dataset.src!==want){sBtn.classList.remove("is-fb");im.dataset.src=want;im.src=want}
   }
   for(const id of CID_SCENE){
     const b=CID_B[id],btn=$("cidB_"+id);if(!btn)continue;
@@ -665,4 +761,5 @@ function renderCitadel(){
   cidSizeBuildings();
   cidApplyTransform();
   if(_cidPanelId&&$("cidModal")&&$("cidModal").classList.contains("on")&&typeof renderCidPanel==="function")renderCidPanel(_cidPanelId);
+  else if(_cidShrineSch&&$("cidModal")&&$("cidModal").classList.contains("on")&&typeof renderCidShrine==="function")renderCidShrine(_cidShrineSch);
 }

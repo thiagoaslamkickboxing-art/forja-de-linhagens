@@ -26,7 +26,7 @@ function backGuardMsg(){
     // Fecha painel da Cidadela ou volta de uma sub-tela para a Cidadela antes de avisar saída
     try{
       const cm=document.getElementById("cidModal");
-      if(cm&&cm.classList.contains("on")){cm.classList.remove("on");backArmed=false;backGuardArm();return}
+      if(cm&&cm.classList.contains("on")){if(typeof closeCidPanel==="function")closeCidPanel();else cm.classList.remove("on");backArmed=false;backGuardArm();return}
       const rm=document.getElementById("rMapOv");
       if(rm&&rm.classList.contains("on")&&typeof closeRealmMap==="function"){closeRealmMap();backArmed=false;backGuardArm();return}
       const hm=document.getElementById("home");
