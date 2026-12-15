@@ -105,8 +105,8 @@ const CID_PHASE1=CID_ORDER.filter(id=>CID_B[id].phase===1);
 // (p:-1 esquerda, p:1 direita; as cópias emendam sem costura porque são o espelho da borda). Os lotes g{x,y,w} são em %
 // do planalto onde o prédio está, já na imagem como aparece na tela (espelhada nos lados). w = fração da largura de UM planalto.
 // Direita: bairro dos Desafios, ao lado do Coliseu. Esquerda: Salões e santuários.
-// CID_P2_ON fica false até o código da Fase 2 existir; para ver o layout antes: localStorage "cid-p2" = "1".
-const CID_P2_ON=(()=>{try{return localStorage.getItem("cid-p2")==="1"}catch(e){return false}})();
+// Fase 2 ligada: 3 planaltos lado a lado (11 prédios + 8 santuários).
+const CID_P2_ON=true;
 const CID_PLATES=CID_P2_ON?3:1;
 // Os lotes dos lados são o espelho (100 - x) dos lotes do original: biblio→(78,8.5), coliseu→(21,8), torre→(21,17),
 // mercado→(76,27.5), forja→(24.6,36.5); e os de baixo (78,53), (25,53), (24,66), (74,64).
