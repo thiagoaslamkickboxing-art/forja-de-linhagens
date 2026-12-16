@@ -372,11 +372,14 @@ const STUDIO_HTML = `<!DOCTYPE html>
             <div class="row between">
               <div class="row" style="gap:5px;">
                 <span class="muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Personagem:</span>
-                <button class="pill" data-stature="0.72" style="border-color:#86efac66;color:#86efac;">Goblin</button>
-                <button class="pill" data-stature="0.86" style="border-color:#fcd34d66;color:#fcd34d;">Anão</button>
-                <button class="pill" data-stature="1.00" style="border-color:#93c5fd66;color:#93c5fd;">Humano</button>
-                <button class="pill" data-stature="1.24" style="border-color:#fb923c66;color:#fb923c;">Titã</button>
-                <button class="pill" data-stature="1.42" style="border-color:#fef08a66;color:#fef08a;">Deus</button>
+                <!-- Régua do jogo (GDD §10, 16/12/2026): mesma tabela de spS usada na padronização -->
+                <button class="pill" data-stature="0.86" style="border-color:#86efac66;color:#86efac;" title="Goblin">Goblin 0,86</button>
+                <button class="pill" data-stature="0.88" style="border-color:#fcd34d66;color:#fcd34d;" title="Anão e halfling">Anão/Halfling 0,88</button>
+                <button class="pill" data-stature="1.00" style="border-color:#93c5fd66;color:#93c5fd;" title="Humano, elfo, morto e draconato">Humano 1</button>
+                <button class="pill" data-stature="1.08" style="border-color:#f8717166;color:#f87171;" title="Orc">Orc 1,08</button>
+                <button class="pill" data-stature="1.12" style="border-color:#c4b5fd66;color:#c4b5fd;" title="Herói montado">Montaria 1,12</button>
+                <button class="pill" data-stature="1.24" style="border-color:#fb923c66;color:#fb923c;" title="Titã, golem, colosso e fera grande">Titã/Fera 1,24</button>
+                <button class="pill" data-stature="1.42" style="border-color:#fef08a66;color:#fef08a;" title="Imperador Dragão">Dragão 1,42</button>
               </div>
               <label class="muted" style="font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;">
                 <input id="opt-ruler" type="checkbox" checked /> Régua de altura
@@ -536,11 +539,14 @@ const STUDIO_HTML = `<!DOCTYPE html>
     const schCol = s => (SCH[s] || SCH_X).c;
     const POS_NAME = { b: "Atrás", g: "Chão", f: "Frente" };
     const STATURE_MARKS = [
-      { id: "Goblin", mul: 0.72, col: "#86efac" },
-      { id: "Anão",   mul: 0.86, col: "#fcd34d" },
-      { id: "Humano", mul: 1.00, col: "#93c5fd" },
-      { id: "Titã",   mul: 1.24, col: "#fb923c" },
-      { id: "Deus",   mul: 1.42, col: "#fef08a" }
+      // mesma régua do jogo (GDD §10); "dir" põe o rótulo à direita quando duas linhas ficam juntas
+      { id: "Goblin",   mul: 0.86, col: "#86efac", dir: 1 },
+      { id: "Anão",     mul: 0.88, col: "#fcd34d" },
+      { id: "Humano",   mul: 1.00, col: "#93c5fd" },
+      { id: "Orc",      mul: 1.08, col: "#f87171", dir: 1 },
+      { id: "Montaria", mul: 1.12, col: "#c4b5fd" },
+      { id: "Titã",     mul: 1.24, col: "#fb923c" },
+      { id: "Dragão",   mul: 1.42, col: "#fef08a" }
     ];
 
     const st = {
@@ -1362,11 +1368,12 @@ const STUDIO_HTML = `<!DOCTYPE html>
             ctx.setLineDash([4, 4]);
             ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(PW, ly); ctx.stroke();
             ctx.setLineDash([]);
+            const lx = mk.dir ? PW - 60 : 4;
             ctx.fillStyle = "#0f131acc";
-            ctx.fillRect(4, ly - 13, 52, 13);
+            ctx.fillRect(lx, ly - 13, 56, 13);
             ctx.fillStyle = mk.col;
             ctx.textAlign = "left";
-            ctx.fillText(mk.id, 7, ly - 1);
+            ctx.fillText(mk.id, lx + 3, ly - 1);
           }
           ctx.restore();
         }
